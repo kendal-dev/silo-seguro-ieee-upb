@@ -97,6 +97,10 @@ public static class ArmarSilo
         etiqueta.AddComponent<MirarCamara>();
         rayos.etiqueta = texto;
 
+        // 🆕 05/12 (evento): panel «la IA ayuda a decidir» (8082). También arranca solo sin la escena: no se duplica.
+        if (UnityEngine.Object.FindAnyObjectByType<PanelDecisiones>() == null)
+            new GameObject("Panel decisiones IA").AddComponent<PanelDecisiones>();
+
         AgregarControles();   // 🆕 04/12: prueba de LEDs y buzzer con los controles
         AgregarManos();       // 🆕 04/12 noche: seguimiento de manos (los controles no tienen pilas)
         AgregarBotones();     // 🆕 04/12 noche: botones flotantes que se aprietan con el dedo
