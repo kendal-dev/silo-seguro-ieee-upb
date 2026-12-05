@@ -25,6 +25,9 @@ using Meta.Net.NativeWebSocket;
 }
 [Serializable] public class MensajeDecisiones { public DecisionesIA decisiones; }
 [Serializable] public class MensajeDecisionesSinHist { public DecisionesIASinHist decisiones; }
+// 🆕 05/12: lo que manda herramientas/vision_persona.py por el 8083. La foto viene pero no se lee (no está el campo).
+// «activa» NO quiere decir «cámara prendida»: es si el script tiene al silo frenado (LEEME-vision). No se usa acá.
+[Serializable] public class MensajeCamara { public bool persona; public string crudo; public string hora; }
 
 public class PanelDecisiones : MonoBehaviour
 {
@@ -47,6 +50,14 @@ public class PanelDecisiones : MonoBehaviour
     readonly ConcurrentQueue<string> cola = new ConcurrentQueue<string>();
     WebSocket ws; float reintento; volatile bool abierto;
     float ultimoMensaje = -999f; bool hayDatos;
+
+    // 🆕 05/12: línea «Cámara: nadie / PERSONA» (vision_persona.py, puerto 8083). Solo informa: no manda nada.
+    [Tooltip("Vacío = usa la misma máquina que SiloWebSocket, puerto 8083")]
+    public string urlCamara = "";
+    readonly ConcurrentQueue<string> colaCam = new ConcurrentQueue<string>();
+    WebSocket wsCam; float reintentoCam; volatile bool abiertoCam;
+    float ultimoCam = -999f; int estadoCam = -2;   // -2 sin conexión · -1 la IA no respondió · 0 nadie · 1 persona
+    TextMesh camara;
 
     Transform raiz; TextMesh titulo, cuerpo, pie; Renderer luz; Renderer fondo;
     MaterialPropertyBlock mpb; RayosX rayos;
@@ -94,8 +105,12 @@ public class PanelDecisiones : MonoBehaviour
         pie = Texto("Pie", new Vector3(-0.185f, -0.205f, 0f), tamanoLetra * 0.85f);
         pie.text = Partir(Pie, anchoLinea + 6); pie.color = new Color(0.75f, 0.8f, 0.85f);
 
+        camara = Texto("Camara", new Vector3(-0.185f, 0.175f, 0f), tamanoLetra * 1.2f);
+        MostrarCamara(-2);
+
         SinConexion();
         Conectar();
+        ConectarCamara();
     }
 
     TextMesh Texto(string nombre, Vector3 pos, float tam)
@@ -133,8 +148,49 @@ public class PanelDecisiones : MonoBehaviour
         try { await esta.Connect(); } catch (Exception) { if (esta == ws) { abierto = false; reintento = Time.time + 5f; } }
     }
 
+    string UrlCamara()
+    {
+        if (!string.IsNullOrEmpty(urlCamara)) return urlCamara;
+        var s = FindAnyObjectByType<SiloWebSocket>();
+        try { if (s) return "ws://" + new Uri(s.url).Host + ":8083"; } catch (Exception) { }
+        return "ws://localhost:8083";
+    }
+
+    async void ConectarCamara()
+    {
+        var esta = new WebSocket(UrlCamara()); wsCam = esta;
+        esta.OnOpen += () => { if (esta == wsCam) abiertoCam = true; };
+        esta.OnMessage += (data, off, len) => { if (esta == wsCam) colaCam.Enqueue(Encoding.UTF8.GetString(data, off, len)); };
+        esta.OnClose += (c) => { if (esta == wsCam) { abiertoCam = false; reintentoCam = Time.time + 5f; } };
+        esta.OnError += (e) => { if (esta == wsCam) { abiertoCam = false; reintentoCam = Time.time + 5f; } };
+        try { await esta.Connect(); } catch (Exception) { if (esta == wsCam) { abiertoCam = false; reintentoCam = Time.time + 5f; } }
+    }
+
+    void LeerCamara(string json)
+    {
+        MensajeCamara m = null;
+        try { m = JsonUtility.FromJson<MensajeCamara>(json); }
+        catch (Exception e) { Debug.LogWarning("Cámara: JSON raro " + e.Message); }
+        if (m == null) return;
+        ultimoCam = Time.time;
+        MostrarCamara(m.crudo == "ERROR" ? -1 : m.persona ? 1 : 0);
+    }
+
+    void MostrarCamara(int e)
+    {
+        if (camara == null || e == estadoCam) return;
+        estadoCam = e;
+        camara.text = e == 1 ? "Cámara: PERSONA" : e == 0 ? "Cámara: nadie" : e == -1 ? "Cámara: la IA no respondió" : "Cámara: sin conexión";
+        camara.color = e == 1 ? Rojo : e == 0 ? Verde : Gris;
+    }
+
     void Update()
     {
+        while (colaCam.TryDequeue(out var jc)) LeerCamara(jc);
+        if (reintentoCam > 0f && Time.time > reintentoCam) { reintentoCam = 0f; ConectarCamara(); }
+        // el servidor manda cada ~3 s: 15 s sin nada = sin conexión (no se muestra un dato viejo)
+        if (estadoCam != -2 && (!abiertoCam || Time.time - ultimoCam > 15f)) MostrarCamara(-2);
+
         // Esta copia de NativeWebSocket no tiene DispatchMessageQueue: los mensajes llegan a la cola y se leen acá.
         while (cola.TryDequeue(out var json)) Leer(json);
         if (reintento > 0f && Time.time > reintento) { reintento = 0f; Conectar(); }
@@ -217,7 +273,7 @@ public class PanelDecisiones : MonoBehaviour
         float yFinCuerpo = 0.065f - lineas * altoLinea;
         pie.transform.localPosition = new Vector3(-0.185f, yFinCuerpo - 0.015f, 0f);
         if (fondo == null) return;
-        float arriba = 0.14f, abajo = yFinCuerpo - 0.015f - 2.5f * altoLinea;
+        float arriba = 0.20f, abajo = yFinCuerpo - 0.015f - 2.5f * altoLinea;
         fondo.transform.localPosition = new Vector3(0.01f, (arriba + abajo) * 0.5f, 0.006f);
         fondo.transform.localScale = new Vector3(0.42f, arriba - abajo, 1f);
     }
@@ -259,5 +315,9 @@ public class PanelDecisiones : MonoBehaviour
         if (mirar.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(mirar, Vector3.up);
     }
 
-    void OnDestroy() { if (ws != null) { var w = ws; ws = null; _ = w.Close(); } }
+    void OnDestroy()
+    {
+        if (ws != null) { var w = ws; ws = null; _ = w.Close(); }
+        if (wsCam != null) { var w = wsCam; wsCam = null; _ = w.Close(); }
+    }
 }
