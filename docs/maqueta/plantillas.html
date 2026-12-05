@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Silo Seguro · plantillas de la maqueta</title>
+<style>
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#ddd}
+.pag{width:210mm;height:297mm;background:#fff;margin:0 auto 8mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+.pag:last-child{page-break-after:auto;break-after:auto}
+svg{display:block;width:210mm;height:297mm}
+text{font-family:'Segoe UI',Arial,sans-serif;fill:#13232b}
+.t1{font-size:7px;font-weight:700}.t2{font-size:4.2px;font-weight:700}.t3{font-size:3.4px}.t4{font-size:2.8px;fill:#3d5560}
+.corte{fill:none;stroke:#000;stroke-width:.35}
+.doblez{fill:none;stroke:#1565c0;stroke-width:.3;stroke-dasharray:2 1.2}
+.guia{fill:none;stroke:#9fb3bc;stroke-width:.2;stroke-dasharray:1 1}
+.cota{fill:none;stroke:#b8860b;stroke-width:.25}
+.rojo{fill:none;stroke:#b3261e;stroke-width:.35}
+.relleno{fill:#eef3f5;stroke:none}
+@media print{html,body{background:#fff}.pag{margin:0}}
+</style>
+</head>
+<body>
+<div id="paginas"></div>
+<script>
+// ===================== medidas (mm) — las del balde de la lista de compras: medir el real =====================
+const BOCA = 190, FONDO = 160, ALTO = 210;          // diámetros exteriores y alto del balde
+const PARED = 2;                                    // espesor estimado de la pared
+const PISO = 40;                                    // altura del falso fondo sobre el fondo interior
+const AIRE_D = 30, AIRE_Y = 20;                     // entrada de aire: diámetro y altura del centro
+const DISCO = 158;                                  // disco rígido del falso fondo (cartón)
+const MALLA = 178;                                  // malla mosquitero: el disco + 10 mm de solapa por lado
+const GRANO = 110;                                  // capa de soya sobre el falso fondo (2 kg ≈ 11 cm, guía 3D)
+const DHT_AB = PISO + 50, DHT_AR = PISO + GRANO + 10;
+const TAPA = 190;
+const dAlto = h => FONDO + (BOCA - FONDO) * h / ALTO;   // diámetro exterior a la altura h
+
+const NS = "http://www.w3.org/2000/svg";
+let svg;
+function pagina(){ const d=document.createElement("div"); d.className="pag"; svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","0 0 210 297"); d.appendChild(svg); document.getElementById("paginas").appendChild(d); return svg; }
+function el(t,a,txt){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; svg.appendChild(e); return e; }
+const tx=(x,y,c,s,anchor)=>el("text",{x,y,class:c,"text-anchor":anchor||"start"},s);
+function lineas(x,y,c,arr,dy){ arr.forEach((s,i)=>tx(x,y+i*dy,c,s)); }
+function cabecera(n,titulo,sub,escala){
+  tx(12,14,"t1","Silo Seguro · "+titulo);
+  tx(12,20,"t3",sub);
+  tx(198,14,"t2",n,"end");
+  tx(198,8,"t4",escala?"ESCALA 1:1 · al 100 %":"con medidas, no es tamaño real","end");
+  if(escala) regla(12,285);
+  el("line",{x1:12,y1:23,x2:198,y2:23,stroke:"#13232b","stroke-width":.3});
+}
+function regla(x,y){ // control de escala: 100 mm
+  el("rect",{x,y:y-3,width:100,height:3,fill:"#13232b"});
+  for(let i=0;i<=10;i++) el("line",{x1:x+i*10,y1:y-4.5,x2:x+i*10,y2:y,stroke:"#13232b","stroke-width":.3});
+  tx(x+102,y-0.5,"t4","← 10 cm justos con una regla; si no, reimprimí al 100 %");
+}
+function circulo(cx,cy,d,c){ return el("circle",{cx,cy,r:d/2,class:c||"corte"}); }
+function cruz(cx,cy,l){ el("path",{d:`M${cx-l} ${cy}H${cx+l}M${cx} ${cy-l}V${cy+l}`,class:"guia"}); }
+function cotaH(x1,x2,y,txt){ el("path",{d:`M${x1} ${y}H${x2}M${x1} ${y-1.5}V${y+1.5}M${x2} ${y-1.5}V${y+1.5}`,class:"cota"}); tx((x1+x2)/2,y-1.2,"t4",txt,"middle"); }
+function cotaV(x,y1,y2,txt,izq){ el("path",{d:`M${x} ${y1}V${y2}M${x-1.5} ${y1}H${x+1.5}M${x-1.5} ${y2}H${x+1.5}`,class:"cota"}); tx(x+(izq?-1.5:1.5),(y1+y2)/2+1,"t4",txt,izq?"end":"start"); }
+function leyenda(y){ el("line",{x1:12,y1:y,x2:22,y2:y,class:"corte"}); tx(24,y+1,"t4","cortar");
+  el("line",{x1:42,y1:y,x2:52,y2:y,class:"doblez"}); tx(54,y+1,"t4","doblar");
+  el("line",{x1:72,y1:y,x2:82,y2:y,class:"guia"}); tx(84,y+1,"t4","guía (no cortar)");
+  el("line",{x1:112,y1:y,x2:122,y2:y,class:"rojo"}); tx(124,y+1,"t4","agujero en el balde o la tapa"); }
+
+// ============================ 1 · portada ============================
+pagina(); cabecera("1 / 7","plantillas de la maqueta","Sáb 05/12 · IEEE UPB 4.0 · con los materiales que llegaron (lista de José Miguel)",true);
+tx(12,33,"t2","Antes de cortar nada");
+lineas(12,39,"t3",[
+ "1. Imprimí TODO en A4, al 100 % («tamaño real»). Con una regla, la barra de abajo tiene que medir 10 cm.",
+ "2. Medí el balde. Estas plantillas son para boca Ø 19 cm, fondo Ø 16 cm y alto 21 cm (por fuera).",
+ "   Si el tuyo es distinto, probá primero el disco del falso fondo (hoja 3) adentro antes de cortar el resto.",
+ "3. Probá cada pieza en su lugar ANTES de pegar con silicona. La silicona no se despega.",
+ "4. El balde se corta con el cúter caliente o haciendo varias pasadas suaves: el plástico se raja si se fuerza."],5.2);
+tx(12,72,"t2","Materiales que tenemos");
+lineas(12,78,"t3",[
+ "· Balde transparente 19 × 16 × 21 cm con tapa      · Malla mosquitero 30 × 30 cm      · Cúter      · 3 barras de silicona",
+ "· Soya      · Muñequito de 3 a 5 cm (la persona, para la cámara)      · Precintos y cinta doble faz",
+ "· Cartón de una caja (para el disco, la compuerta, los separadores, la caja de abajo y el soporte del LCD)",
+ "· La electrónica: ESP32, 3 DHT22, servo, LCD, ventilador 12 V, fin de carrera, LED RGB, cables"],5.2);
+tx(12,104,"t2","Herramientas que hacen falta");
+tx(12,110,"t3","Regla · fibra o marcador · tijera · pistola de silicona · algo con punta para los agujeros chicos (un clavo caliente o la punta del cúter)");
+tx(12,122,"t2","Qué hay en cada hoja");
+lineas(12,128,"t3",[
+ "Hoja 2 · Vista de costado del balde a tamaño real: dónde va cada cosa y a qué altura. Apoyala contra el balde para marcar.",
+ "Hoja 3 · Disco del falso fondo (cartón, Ø 15,8 cm, con agujeros de 5 mm). Es el piso por donde sube el aire.",
+ "Hoja 4 · Malla mosquitero (Ø 17,8 cm) que va encima del disco para que la soya no se caiga.",
+ "Hoja 5 · Tapa: 4 salidas de aire, el agujero de los cables de los sensores y el del LED RGB.",
+ "Hoja 6 · Pared del balde: entrada de aire Ø 3 cm y cable del servo · compuerta · 4 separadores · ventilador.",
+ "Hoja 7 · Soporte del LCD (1:1) · caja de abajo y base de la maqueta (dibujos con medidas)."],5.2);
+tx(12,166,"t2","Orden de armado (≈ 1 h 30 min)");
+lineas(12,172,"t3",[
+ "1. Marcá en el balde, con la hoja 2, la entrada de aire y la línea del falso fondo (a 4 cm del piso de adentro).",
+ "2. Cortá la entrada de aire Ø 3 cm y el agujero del cable del servo (hoja 6).",
+ "3. Pegá el servo adentro, en el piso, al lado de la entrada, con la compuerta de cartón en su brazo (hoja 6).",
+ "   Probá desde el tablero (pestaña Pruebas → Abrir compuerta) que tapa y destapa el agujero ANTES de seguir.",
+ "4. Pegá los 4 separadores de 4 cm en el piso, sin tapar la entrada ni el giro de la compuerta.",
+ "5. Cortá el disco (hoja 3), apoyalo en los separadores. Encima, la malla (hoja 4): doblá la solapa contra la pared y pegala.",
+ "6. Pegá el DHT22 de abajo a 5 cm sobre la malla, contra la pared del lado de adelante (que se vea).",
+ "7. Echá la soya. Pegá el DHT22 de arriba 1 cm por encima de donde quedó la soya.",
+ "8. Perforá la tapa (hoja 5). Pasá los cables de los sensores por el agujero de cables y el LED RGB por el del centro.",
+ "9. Pegá el ventilador por fuera, sobre la entrada de aire, soplando hacia adentro (la flecha del ventilador hacia el balde).",
+ "10. Fin de carrera: pegalo en el borde del balde de forma que la tapa cerrada apriete la palanquita.",
+ "11. Caja y base (hoja 7). Probá todo con la pestaña Pruebas del tablero antes del video."],5.2);
+tx(12,240,"t2","Lo que todavía hay que medir (no está en estas hojas)");
+lineas(12,246,"t3",[
+ "· Cuánta soya hay: si es menos de 2 kg, la capa queda más baja. El sensor de arriba va 1 cm sobre la soya que haya.",
+ "· El tamaño del ventilador: la hoja 6 trae el recuadro de 40, 60 y 80 mm. Medilo y usá el que corresponda.",
+ "· El espesor real de la pared y si el fondo de adentro es plano (en la esquina suele haber una curva)."],5.2);
+leyenda(270);
+
+// ============================ 2 · vista lateral 1:1 ============================
+pagina(); cabecera("2 / 7","vista de costado del balde","Apoyá esta hoja contra el balde (el fondo sobre la línea gruesa de abajo) y marcá las alturas con fibra.",true);
+{ const cx=105, y0=262;
+  const Y=h=>y0-h, X=(h,sg)=>cx+sg*dAlto(h)/2;
+  const caja=(x,y,w,h)=>el("rect",{x,y,width:w,height:h,fill:"#fff",opacity:.9});
+  el("path",{d:`M${X(0,-1)} ${Y(0)} L${X(ALTO,-1)} ${Y(ALTO)} M${X(0,1)} ${Y(0)} L${X(ALTO,1)} ${Y(ALTO)} M${X(0,-1)} ${Y(0)} H${X(0,1)}`,fill:"none",stroke:"#13232b","stroke-width":.6});
+  el("line",{x1:X(ALTO,-1),y1:Y(ALTO),x2:X(ALTO,1),y2:Y(ALTO),stroke:"#13232b","stroke-width":1});
+  el("path",{d:`M${X(PISO,-1)+PARED} ${Y(PISO)} L${X(PISO+GRANO,-1)+PARED} ${Y(PISO+GRANO)} H${X(PISO+GRANO,1)-PARED} L${X(PISO,1)-PARED} ${Y(PISO)}Z`,fill:"#f4e7c5",stroke:"none"});
+  tx(cx-20,Y(PISO+GRANO*0.72),"t2","SOYA","middle"); tx(cx-20,Y(PISO+GRANO*0.72)+5,"t4","≈ 2 kg · capa de 11 cm","middle");
+  el("line",{x1:X(PISO,-1)+PARED,y1:Y(PISO),x2:X(PISO,1)-PARED,y2:Y(PISO),stroke:"#1565c0","stroke-width":1.2});
+  tx(cx,Y(PISO)+4,"t3","falso fondo + malla · a 4 cm del piso","middle");
+  [-55,-20,20,55].forEach(dx=>el("rect",{x:cx+dx-3,y:Y(PISO),width:6,height:PISO,fill:"none",stroke:"#9fb3bc","stroke-width":.3}));
+  // entrada de aire en la pared izquierda; ventilador afuera
+  circulo(X(AIRE_Y,-1)+1,Y(AIRE_Y),AIRE_D,"rojo");
+  el("rect",{x:X(AIRE_Y,-1)-11,y:Y(AIRE_Y)-15,width:9,height:30,fill:"#dfe6ea",stroke:"#13232b","stroke-width":.3});
+  caja(cx-36,Y(28)-3.5,72,15);
+  tx(cx,Y(28),"t4","← entrada de aire Ø 3 cm (centro a 2 cm del piso)","middle");
+  tx(cx,Y(28)+4,"t4","ventilador por fuera · compuerta y servo por dentro","middle");
+  tx(cx,Y(28)+8,"t4","4 separadores de 4 cm bajo el falso fondo","middle");
+  // sensores, con el texto adentro del balde
+  [[DHT_AB,"DHT22 de abajo · 5 cm sobre la malla"],[DHT_AR,"DHT22 de arriba · 1 cm sobre la soya"]].forEach(([h,t])=>{
+    const xs=X(h,1)-PARED-10;
+    el("rect",{x:xs,y:Y(h)-7.5,width:8,height:15,fill:"#fff",stroke:"#2e7d32","stroke-width":.5});
+    caja(xs-62,Y(h)-2.6,60,4); tx(xs-2,Y(h)+0.6,"t3",t+" →","end"); });
+  [-55,-30,30,55].forEach(dx=>el("rect",{x:cx+dx-5,y:Y(ALTO)-1,width:10,height:2,fill:"#b3261e"}));
+  tx(cx,Y(ALTO)+6,"t4","salidas de aire Ø 1 cm en la tapa y cables de los sensores (hoja 5)","middle");
+  cotaH(X(ALTO,-1),X(ALTO,1),Y(ALTO)-5,"boca Ø 19 cm");
+  cotaH(X(0,-1),X(0,1),Y(0)+5,"fondo Ø 16 cm");
+  cotaV(X(0,1)-14,Y(0),Y(PISO),"4 cm",true);
+  cotaV(cx+70,Y(PISO+GRANO+20),Y(ALTO),"",false); tx(cx+68,Y(ALTO)+14,"t4","alto total 21 cm","end");
+}
+
+// ============================ 3 · disco del falso fondo ============================
+pagina(); cabecera("3 / 7","disco del falso fondo","Cartón firme (de una caja). Recortá el círculo y hacé los agujeros de 5 mm: por ahí sube el aire.",true);
+{ const cx=105, cy=150;
+  circulo(cx,cy,DISCO); cruz(cx,cy,8);
+  let n=0; for(let x=-75;x<=75;x+=15) for(let y=-75;y<=75;y+=15){ if(Math.hypot(x,y)<=DISCO/2-10){ circulo(cx+x,cy+y,5); n++; } }
+  cotaH(cx-DISCO/2,cx+DISCO/2,cy+DISCO/2+8,"Ø 15,8 cm");
+  lineas(12,252,"t3",[
+   `· ${n} agujeros de Ø 5 mm, cada 1,5 cm. Hacelos con un clavo caliente o girando la punta del cúter.`,
+   "· Probalo adentro del balde ANTES de hacer los agujeros: tiene que apoyar a 4 cm del piso sin trabarse.",
+   "  Si queda flojo, no importa: la malla de la hoja 4 tapa el borde. Si no entra, recortá 2 mm alrededor.",
+   "· Va apoyado sobre los 4 separadores de la hoja 6. Opcional: forralo con cinta para que la humedad no lo ablande."],5.2);
+}
+
+// ============================ 4 · malla ============================
+pagina(); cabecera("4 / 7","malla mosquitero","Recortá la plantilla en papel, apoyala sobre la malla y cortá alrededor con tijera.",true);
+{ const cx=105, cy=145;
+  circulo(cx,cy,MALLA); circulo(cx,cy,DISCO,"doblez"); cruz(cx,cy,8);
+  for(let a=0;a<360;a+=20){ const r1=DISCO/2, r2=MALLA/2, t=a*Math.PI/180;
+    el("line",{x1:cx+r1*Math.cos(t),y1:cy+r1*Math.sin(t),x2:cx+r2*Math.cos(t),y2:cy+r2*Math.sin(t),class:"corte"}); }
+  cotaH(cx-MALLA/2,cx+MALLA/2,cy+MALLA/2+8,"Ø 17,8 cm");
+  tx(cx,cy-DISCO/2+8,"t4","línea azul = borde del disco: doblá la solapa hacia arriba","middle");
+  lineas(12,250,"t3",[
+   "· Los 18 cortes chicos (de la línea azul al borde) dejan que la solapa doble contra la pared curva sin arrugarse.",
+   "· Apoyá la malla sobre el disco, doblá la solapa de 1 cm hacia arriba y pegala a la pared con un hilo de silicona.",
+   "· Así la soya no se cae por el borde del disco. Con la malla de 30 × 30 cm sobra para cortar una segunda si sale mal."],5.2);
+}
+
+// ============================ 5 · tapa ============================
+pagina(); cabecera("5 / 7","tapa","Centrá la plantilla sobre la tapa (pegada con cinta) y marcá los agujeros con la punta del cúter.",true);
+{ const cx=105, cy=140;
+  circulo(cx,cy,TAPA,"guia"); cruz(cx,cy,10);
+  [45,135,225,315].forEach(a=>{ const t=a*Math.PI/180; circulo(cx+55*Math.cos(t),cy+55*Math.sin(t),10,"rojo"); });
+  circulo(cx,cy,5,"rojo"); tx(cx,cy+8,"t4","LED RGB Ø 5 mm","middle");
+  circulo(cx+40,cy,12,"rojo"); tx(cx+40,cy+11,"t4","cables de los","middle"); tx(cx+40,cy+14.5,"t4","sensores Ø 12 mm","middle");
+  tx(cx+55*Math.cos(Math.PI/4)+8,cy+55*Math.sin(Math.PI/4)+8,"t4","salida de aire Ø 1 cm");
+  // lengüeta del fin de carrera
+  el("rect",{x:cx-10,y:cy+TAPA/2-1,width:20,height:14,class:"rojo"}); tx(cx,cy+TAPA/2+17,"t4","acá, en el borde: el fin de carrera (la tapa cerrada aprieta la palanquita)","middle");
+  cotaH(cx-TAPA/2,cx+TAPA/2,cy-TAPA/2-4,"Ø 19 cm (borde del balde)");
+  lineas(12,262,"t3",[
+   "· 4 salidas de Ø 1 cm: por ahí sale el aire que mete el ventilador. Sin salidas, el ventilador no mueve aire.",
+   "· El agujero de cables: pasá los dos DHT22 antes de pegar los sensores. Tapá el hueco que sobre con un poco de silicona."],5.2);
+}
+
+// ============================ 6 · pared, compuerta, separadores, ventilador ============================
+pagina(); cabecera("6 / 7","piezas chicas","Pared del balde, compuerta, separadores y ventilador. Recortá cada recuadro por la línea negra.",true);
+{ // plantilla de pared
+  const x=14,y=32;
+  el("rect",{x,y,width:60,height:55,class:"corte"});
+  el("line",{x1:x,y1:y+55,x2:x+60,y2:y+55,stroke:"#13232b","stroke-width":1});
+  circulo(x+30,y+55-AIRE_Y,AIRE_D,"rojo"); cruz(x+30,y+55-AIRE_Y,4);
+  circulo(x+52,y+55-AIRE_Y,6,"rojo"); tx(x+52,y+55-AIRE_Y-5,"t4","servo Ø 6","middle");
+  el("line",{x1:x,y1:y+55-PISO,x2:x+60,y2:y+55-PISO,class:"doblez"}); tx(x+2,y+55-PISO-1.2,"t4","falso fondo (4 cm)");
+  tx(x+30,y+55+4,"t4","← esta línea, sobre el piso de adentro","middle");
+  tx(x,y-2,"t2","A · Plantilla de pared (entrada de aire Ø 3 cm)");
+  lineas(80,38,"t3",["Pegala con cinta por fuera del balde, con la línea gruesa","a la altura del piso de ADENTRO (se ve a través del plástico).","Marcá los dos círculos rojos y cortá con el cúter,","de a poco, por dentro de la marca.","El de 6 mm es para sacar el cable del servo."],4.6);
+  // compuerta
+  const cx0=14, cy0=104;
+  tx(cx0,cy0-2,"t2","B · Compuerta (cartón, 2 capas pegadas)");
+  el("rect",{x:cx0,y:cy0,width:40,height:40,class:"corte"});
+  el("rect",{x:cx0+46,y:cy0,width:40,height:40,class:"corte"});
+  [[cx0,cy0],[cx0+46,cy0]].forEach(([a,b])=>{ circulo(a+20,b+20,AIRE_D,"guia"); el("rect",{x:a+16,y:b+33,width:8,height:5,class:"rojo"}); });
+  tx(cx0+20,cy0+46,"t4","capa 1","middle"); tx(cx0+66,cy0+46,"t4","capa 2","middle");
+  lineas(104,cy0+6,"t3",["El círculo gris es el agujero de 3 cm: la compuerta","lo tapa entero. El rectángulo rojo es donde va pegado","el brazo del servo (con silicona o un precinto).","Servo adentro, en el piso, con el eje vertical:","al girar 90° la compuerta se corre y destapa el agujero.","Probalo con el tablero ANTES de pegar el falso fondo."],4.6);
+  // separadores
+  const sx=14, sy=160;
+  tx(sx,sy-2,"t2","C · 4 separadores de 4 cm (cartón: doblar en triángulo y pegar la pestaña)");
+  for(let i=0;i<4;i++){ const x0=sx+i*46; el("rect",{x:x0,y:sy,width:42,height:40,class:"corte"});
+    [12,24,36].forEach(d=>el("line",{x1:x0+d,y1:sy,x2:x0+d,y2:sy+40,class:"doblez"})); tx(x0+39,sy+21,"t4","pestaña","middle"); }
+  // ventilador
+  const vy=212;
+  tx(14,vy-4,"t2","D · Ventilador: medí el tuyo y usá su recuadro (va por fuera, sobre la entrada)");
+  [[40,32,14],[60,50,62]].forEach(([l,p,x0])=>{
+    const y0=vy+(60-l)/2;
+    el("rect",{x:x0,y:y0,width:l,height:l,class:"guia"}); circulo(x0+l/2,y0+l/2,l-4,"guia"); circulo(x0+l/2,y0+l/2,AIRE_D,"rojo");
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>circulo(x0+l/2+a*p/2,y0+l/2+b*p/2,3.5,"corte"));
+    tx(x0+l/2,y0+l+4,"t4",`${l} mm · tornillos cada ${p} mm`,"middle"); });
+  lineas(130,vy+4,"t3",["Centrá el círculo rojo sobre la","entrada de aire y marcá los","4 tornillos (o pegalo con","silicona por el borde).","Si es de 80 mm: los tornillos","van cada 71,5 mm.","La flecha del ventilador","apunta HACIA el balde."],4.6);
+}
+
+// ============================ 7 · soporte LCD, caja y base ============================
+pagina(); cabecera("7 / 7","soporte del LCD, caja de abajo y base","El soporte del LCD es a tamaño real (la regla de abajo sirve para controlarlo). La caja y la base son dibujos chicos con medidas.",false);
+{ // soporte LCD 1:1
+  const x=14,y=32;
+  tx(x,y-2,"t2","A · Soporte del LCD (1:1) · doblar en triángulo y pegar la pestaña");
+  el("rect",{x,y,width:92,height:105,class:"corte"});
+  [45,90].forEach(d=>el("line",{x1:x,y1:y+d,x2:x+92,y2:y+d,class:"doblez"}));
+  el("rect",{x:x+6,y:y+4.5,width:80,height:36,class:"guia"}); tx(x+46,y+24,"t4","acá va el LCD (8 × 3,6 cm)","middle");
+  tx(x+46,y+68,"t4","espalda","middle"); tx(x+46,y+98,"t4","pestaña: pegala abajo de la cara","middle");
+  tx(x+96,y+8,"t3","Queda inclinado hacia quien mira."); tx(x+96,y+13,"t3","Pegá el LCD con doble faz;"); tx(x+96,y+18,"t3","los 4 cables salen por atrás.");
+  // caja (1:4)
+  const k=0.25, bx=14, by=160;
+  tx(bx,by-4,"t2","B · Caja de abajo 20 × 20 × 4 cm (al 25 %)");
+  const T=200*k, H=40*k;
+  el("path",{d:`M${bx+H} ${by}H${bx+H+T}V${by+H}H${bx+H+T+H}V${by+H+T}H${bx+H+T}V${by+2*H+T}H${bx+H}V${by+H+T}H${bx}V${by+H}H${bx+H}Z`,class:"corte"});
+  el("rect",{x:bx+H,y:by+H,width:T,height:T,class:"doblez"});
+  el("rect",{x:bx+H+T/2-3.75,y:by+H+T,width:7.5,height:5,class:"rojo"});
+  tx(bx+H+T/2,by+H+T/2-1,"t4","tapa: 20 × 20 cm","middle"); tx(bx+H+T/2,by+H+T/2+3,"t4","el balde, centrado","middle");
+  tx(bx+H+T+H+3,by+H+3,"t4","lados de 4 cm");
+  lineas(bx,by+2*H+T+7,"t3",["Cortá la cruz por la línea negra, doblá los 4 lados","hacia abajo y pegá las esquinas con cinta.","Ventana roja de 3 × 2 cm: por ahí pasa el USB."],4.6);
+  // base (1:5)
+  const ax=104, ay=160, s5=0.2, W=420*s5, Hh=300*s5;
+  tx(ax,ay-4,"t2","C · Base 42 × 30 cm (al 20 %)");
+  el("rect",{x:ax,y:ay,width:W,height:Hh,class:"corte"});
+  el("circle",{cx:ax+110*s5,cy:ay+Hh-160*s5,r:95*s5,class:"guia"}); tx(ax+110*s5,ay+Hh-160*s5+1,"t4","balde","middle");
+  el("rect",{x:ax+240*s5,y:ay+Hh-155*s5,width:165*s5,height:55*s5,class:"guia"}); tx(ax+322*s5,ay+Hh-126*s5,"t4","protoboard","middle");
+  el("rect",{x:ax+240*s5,y:ay+Hh-45*s5,width:80*s5,height:36*s5,class:"guia"}); tx(ax+280*s5,ay+Hh-25*s5,"t4","LCD","middle");
+  tx(ax+W/2,ay+Hh+4,"t4","frente (donde está el jurado)","middle");
+  lineas(ax,ay+Hh+11,"t3",["Centro del balde: 11 cm desde la izquierda","y 16 cm desde el frente.","Protoboard entre 24 y 40,5 cm, a 10 cm del frente.","LCD al frente. DHT22 de afuera sobre la base,","lejos del ventilador."],4.6);
+  regla(12,285);
+}
+</script>
+</body>
+</html>
