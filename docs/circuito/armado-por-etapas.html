@@ -66,6 +66,7 @@ nav button.extra{border-style:dashed;border-color:#ba7517}
   <h1>Armado por etapas</h1>
   <p>Una pieza por vez. Probamos, y recién ahí la siguiente.</p>
 </header>
+<p class="aviso"><strong>Hoy 05/12:</strong> el chequeo de la puerta y el ventilador está en la <a href="#17">etapa 17</a>.</p>
 <p class="aviso"><strong>Siempre:</strong> desenchufá el USB (y, desde la etapa 9, el cargador del ventilador) antes de mover cables. Las dos patas de una pieza <em>nunca</em> van en la misma columna (número). Lo nuevo de cada etapa titila en el dibujo.</p>
 <section class="mapa" aria-label="Mapa de etapas hasta la demo">
   <div class="hecho"><h3>Hecho (04/12)</h3>Etapas <a href="#1">1</a>–<a href="#5">5</a>: los dos LEDs, el buzzer y la puerta, probados por el cable USB.</div>
@@ -156,7 +157,7 @@ const ETAPAS = [
    "Revisá dos veces el + y el −. Al revés, el sensor se calienta y se quema.",
    "Pegale una etiqueta «ABAJO» al cable. Si el cable no llega al silo, se alarga con otro macho-hembra: macho del primero en la hembra del segundo, y cinta en la unión. Como mucho dos empalmes: a 3,3 V un cable muy largo da lecturas fallidas."],
   prueba:"Enchufá el USB y mirá el tablero (puente USB). En 4 s, «abajo» deja de decir 22,0 °C y 72 % (eso es el valor de arranque, no una lectura). Lo normal es que el LED pase de rojo a verde («Estable»). Echale el aliento 3 s, de cerca: la humedad de abajo tiene que subir a 85-95 % en menos de 10 s y bajar sola en un minuto. Al soplarle puede quedar verde («Ventilando»): el aire de afuera todavía es un valor fijo, 26 °C y 77 %.",
-  falla:"Si queda ROJO y el tablero dice «Puerta»: falta el cable de a15 a la línea +. Si sigue en 22,0 y 72, no lee. 1) Desenchufá y mirá que el amarillo esté en la columna 5 (D4), no en la 4 ni en la 6. 2) El + en la línea + y el − en la línea −. 3) Si la cajita con rejilla es AZUL (no blanca), es un DHT11 y no un DHT22: avisá y cambio una línea. 4) Si el número queda clavado aunque soples, se soltó un cable: el firmware se queda con la última lectura y no avisa. 5) Diagnóstico: Claude puede cargar firmware/dht_crudo, que imprime «nan» si no hay sensor en D4 (con el puente USB cerrado)."},
+  falla:"Si queda ROJO y el tablero dice «Puerta»: falta el cable de a15 a la línea +. Si sigue en 22,0 y 72, no lee. 1) Desenchufá y mirá que el amarillo esté en la columna 5 (D4), no en la 4 ni en la 6. 2) El + en la línea + y el − en la línea −. 3) Si la cajita con rejilla es AZUL (no blanca), es un DHT11 y no un DHT22: avisá y cambio una línea. 4) Si el número queda clavado aunque soples, se soltó un cable: desde el 05/12 el firmware lo avisa a los 30 s (el tablero muestra «—»). 5) Diagnóstico: Claude puede cargar firmware/dht_crudo, que imprime «nan» si no hay sensor en D4 (con el puente USB cerrado)."},
  {t:"Etapa 7 · DHT22 afuera (TX2)", m:"El aire de afuera. Con este, el silo se puede NEGAR a ventilar de verdad: es el corazón de la demo («Mojá el sensor. Mirá cómo se niega»). Si conseguís dos sensores, el segundo va acá, no arriba.",
   partes:["esp","gnd","v3","verde","rojo","buz","puls","cierre","dhtAb","dhtAf"],nuevo:["dhtAf"],
   pasos:["Desenchufá el USB.",
@@ -277,7 +278,21 @@ const ETAPAS = [
    "Rojo a la línea <b class='k'>+</b> de ABAJO (3,3 V), negro a la línea <b class='k'>−</b> de abajo.",
    "Etiqueta «AFUERA»."],
   prueba:`Enchufá y esperá unos 10 s: el firmware lo prueba como DHT22, falla 3 veces y pasa a leerlo como DHT11. Entonces «afuera» deja de decir 26,0 / 77, el JSON trae "af11":1 y el Serial dice «Afuera: leyendo como DHT11». Los números salen redondos (27,0 · 65,0): el DHT11 no da decimales. La bolsa con el paño de la etapa 7 anda igual, un poco más lento.`,
-  falla:`A los 20 s sigue en 26,0 y 77: el amarillo no está en la columna 7, o + y − están al revés (desenchufá ya: se calienta). La humedad no sube con la bolsa: el DHT11 es lento y no mide bien arriba de 90 %; dejalo más tiempo. Si el Serial dice «vuelve a probar DHT22» cada tanto: cable flojo.`}
+  falla:`A los 20 s sigue en 26,0 y 77: el amarillo no está en la columna 7, o + y − están al revés (desenchufá ya: se calienta). La humedad no sube con la bolsa: el DHT11 es lento y no mide bien arriba de 90 %; dejalo más tiempo. Si el Serial dice «vuelve a probar DHT22» cada tanto: cable flojo.`},
+ // 🆕 05/12 15:40: la etapa de HOY. Va al final para no correr la numeración (los tildes se guardan por número).
+ //    hoy:true = se dibuja como las etapas 1-10 (sin el lado de arriba) aunque su número sea mayor.
+ {t:"Etapa 17 · Hoy: puerta cerrada + ventilador girando", hoy:true, m:"El chequeo de HOY, con lo que armó Denzel: el ventilador en la protoboard chica (etapa 9) y la puerta como cable. La placa ve la puerta ABIERTA desde las 10:53: el cable de a15 se salió al armar lo demás, y con la puerta abierta el firmware deja el ventilador en 0 % a propósito. Arriba y afuera todavía no tienen DHT22: el tablero los muestra «—» y afuera usa el clima real.",
+  partes:["esp","gnd","v3","verde","rojo","buz","puls","cierre","dhtAb","fan"],nuevo:["cierre","fan"],
+  pasos:["Desenchufá el USB <strong>y el cargador</strong> del ventilador.",
+   "<strong>La puerta:</strong> un macho-macho de <b class='k'>a15</b> a un agujero libre de la línea <b class='k'>+</b> de la grande (la de 3V3, no la −). Mirá el rótulo de la placa: la columna 15 tiene que ser <b class='k'>D23</b>. Si movieron el ESP32, poné el cable en la columna de D23.",
+   "En la columna de D23 no tiene que haber nada más que ese cable (y el pulsador de la etapa 5, si está). Nada de la 33 kΩ ni de la 10 kΩ de la otra guía.",
+   "Los 2 cables entre las protoboards: <b class='k'>a39</b> de la grande (D5) a <b class='k'>a3</b> de la chica, y <b class='k'>a9</b> de la chica a la línea <b class='k'>−</b> de la grande. Sin el segundo no gira nunca.",
+   "La chica, de una mirada: TIP31C de frente en <b class='k'>e7</b> (B) · <b class='k'>e8</b> (C) · <b class='k'>e9</b> (E) · 220 Ω de <b class='k'>d3</b> a <b class='k'>d7</b> · diodo de <b class='k'>c8</b> a <b class='k'>c12</b> con <strong>la raya en la 12</strong> · rojo del ventilador en <b class='k'>e12</b>, negro en <b class='k'>d8</b> · jack − en <b class='k'>b9</b>, + en <b class='k'>a12</b>.",
+   "Enchufá solo el cargador: el ventilador queda <strong>quieto</strong>. Si gira solo, desenchufá: el negro no está en la 8.",
+   "Enchufá el USB y avisale a Claude. Claude lee la puerta: tiene que decir «cerrada» y el tablero deja de decir «Puerta».",
+   "Claude corre <b class='k'>python -I herramientas\probar_ventilador.py</b>: 30 % → 60 % → 100 %, te pregunta si gira y al final lo devuelve a automático."],
+  prueba:"El tablero pasa de «Puerta» (rojo) a «Estable» o «No ventila». La prueba del ventilador: al 60 % y al 100 % gira (al 30 % puede zumbar sin arrancar: es normal con 2 cables). Con el ventilador girando, sacás el cable de a15: se para en el acto, LED rojo y pitido. Lo volvés a poner.",
+  falla:"Sigue «Puerta» con el cable puesto: la columna 15 no es D23 (se movió el ESP32), el cable fue a la línea − o no entra hasta el fondo. No gira y algo se calienta: diodo al revés, desenchufá el cargador ya. No gira y nada se calienta: TIP31C dado vuelta, falta a9 → línea −, o falta a39 → a3. La prueba dice qué medir con el multímetro (B-E ≈ 0,7 V · C-E menos de 1 V al 100 %). Si nada funciona antes de las 18:00: se desenchufa el cargador, el tablero muestra igual el %, y el video se graba con eso."},
 ];
 const X=c=>50+(c-1)*15, ns="http://www.w3.org/2000/svg";
 const R={j:50,i:64,h:78,g:92,f:106,e:136,d:150,c:164,b:178,a:192};
@@ -488,8 +503,8 @@ let i=0; const hechas=new Set(JSON.parse(localStorage.getItem("silo-etapas")||"[
 const claveDe=k=>"silo-pasos-"+k+(ETAPAS[k].v?"-v"+ETAPAS[k].v:"");
 ETAPAS.forEach((e,k)=>{if(e.v&&JSON.parse(localStorage.getItem(claveDe(k))||"[]").length<e.pasos.length)hechas.delete(k);});
 const nav=document.getElementById("nav");
-ETAPAS.forEach((e,k)=>{const b=document.createElement("button");b.textContent=(k+1)+". "+e.t.split("· ")[1];if(k>=10)b.classList.add("extra");b.onclick=()=>ir(k);nav.appendChild(b);});
-function ir(k){i=k;const e=ETAPAS[k];EXT=k>=10;const fuera=e.partes.some(p=>p==="servo"||p==="lcd"||p==="peri");
+ETAPAS.forEach((e,k)=>{const b=document.createElement("button");b.textContent=(k+1)+". "+e.t.split("· ")[1];if(k>=10&&!e.hoy)b.classList.add("extra");b.onclick=()=>ir(k);nav.appendChild(b);});
+function ir(k){i=k;const e=ETAPAS[k];EXT=k>=10&&!e.hoy;const fuera=e.partes.some(p=>p==="servo"||p==="lcd"||p==="peri");
  svg.setAttribute("viewBox",!EXT?(e.partes.includes("fan")?"8 28 712 516":"8 28 712 352"):fuera?"8 -170 712 550":"8 -14 712 394");base();
  // 🆕 en las etapas extra, lo de abajo (ya probado) queda más tenue para que se lea la mitad de arriba
  e.partes.forEach(p=>{const g=el("g",e.nuevo.includes(p)?{class:"nuevo"}:{opacity:e.nuevo.length?(EXT&&ABAJO.has(p)?0.3:0.55):1});DIB[p](g);});
