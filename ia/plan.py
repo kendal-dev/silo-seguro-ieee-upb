@@ -30,6 +30,7 @@ def construir_plan():
 
     entradas = []
     for h in horas:
+        T, HR = h["afuera_T"], h["afuera_HR"]
         if sesgo_T is None:
             sens = None                                   # sin sensor no se opina
         else:
@@ -39,7 +40,8 @@ def construir_plan():
         votos = [h["clima_seca"]] + ([sens] if sens is not None else [])
         acuerdo = "fuerte" if all(votos) and len(votos) == 2 else ("punteado" if any(votos) else "no")
         entradas.append({"hora": h["hora"], "sol_o_luna": h["sol_o_luna"],
-                         "clima_seca": h["clima_seca"], "sensores_seca": sens, "acuerdo": acuerdo})
+                         "clima_seca": h["clima_seca"], "sensores_seca": sens, "acuerdo": acuerdo,
+                         "afuera_T": round(T, 1), "afuera_HR": round(HR, 1)})   # el aire usado (corregido si hay sensor)
 
     return {
         "generado": datetime.datetime.now().isoformat(timespec="seconds"),

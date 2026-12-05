@@ -21,7 +21,8 @@ MINUTOS = 10
 HR_LIMITE = 70.0      # la misma del firmware: necesita ventilar si HR abajo > 70 %
 
 def leer_serie():
-    rutas = sorted(glob.glob(os.path.join(DATOS, "serie-*.csv")))
+    # "-falso" = datos del servidor falso apartados a mano: no se mezclan con la placa real
+    rutas = sorted(r for r in glob.glob(os.path.join(DATOS, "serie-*.csv")) if "falso" not in os.path.basename(r))
     if not rutas:
         return []
     with open(rutas[-1], encoding="utf-8") as f:

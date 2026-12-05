@@ -75,7 +75,7 @@ def proximas_24h(d, grano_T, grano_HR):
 def grano_del_csv():
     """Último dato de abajo (el grano) del CSV más nuevo que dejó registrar.py."""
     import csv
-    rutas = sorted(glob.glob(os.path.join(DATOS, "serie-*.csv")))
+    rutas = sorted(r for r in glob.glob(os.path.join(DATOS, "serie-*.csv")) if "falso" not in os.path.basename(r))
     if not rutas:
         return None
     with open(rutas[-1], encoding="utf-8") as f:
