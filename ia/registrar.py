@@ -41,9 +41,12 @@ async def main(url):
     n = 0
     while True:
         try:
-            async with websockets.connect(url) as ws:
+            async with websockets.connect(url, open_timeout=5) as ws:
                 print("Registrando desde", url, "→", archivo_de_hoy(), flush=True)
-                async for msg in ws:
+                while True:
+                    # 🆕 05/12 15:05: vigilante. Si el puente se cae «a medias» (USB trabado), la conexión
+                    # queda abierta sin datos y antes esperaba para siempre. Sin datos en 15 s → reconecta.
+                    msg = await asyncio.wait_for(ws.recv(), 15)
                     try:
                         guardar(plano(json.loads(msg)))
                         n += 1
@@ -51,8 +54,11 @@ async def main(url):
                             print(f"  {n} filas", flush=True)
                     except (ValueError, AttributeError):
                         pass                      # mensaje que no es una lectura: se ignora
-        except (OSError, websockets.ConnectionClosed) as e:
-            print("Sin conexión, reintento en 3 s:", e)
+        except asyncio.TimeoutError:
+            print("15 s sin datos de la placa: reconecto", flush=True)
+            await asyncio.sleep(1)
+        except Exception as e:                    # 🆕 cualquier otra falla tampoco lo mata
+            print("Sin conexión, reintento en 3 s:", type(e).__name__, e, flush=True)
             await asyncio.sleep(3)
 
 if __name__ == "__main__":
