@@ -115,7 +115,8 @@ button.aviso{border-color:var(--alarm);color:var(--alarm);background:transparent
 #explica{font-size:21px;margin-top:10px;color:var(--ink);font-weight:600}
 #explica small{display:block;font-size:16px;font-weight:400;color:var(--gray);margin-top:3px;max-width:720px}
 .e-ventilando{--estado:var(--accentText)}
-.e-puerta,.e-sonda{--estado:var(--alarm)}
+.e-puerta,.e-sonda,.e-persona{--estado:var(--alarm)}
+#explica small.cam{color:var(--alarm);font-weight:700}
 .e-off{--estado:var(--gray)}
 .anim-in{animation:entra .3s var(--ease)}
 @keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -324,7 +325,7 @@ header{border-bottom-color:var(--line)}
 /* la palabra nunca se sale de su columna: «PUERTA ABIERTA» y «SIN CONEXIÓN» se achican solas (cqi = ancho del texto) */
 :root{--fsPal:76px}
 :root .ver #palabra{font-size:min(var(--fsPal),14.5cqi)}
-:root .ver.e-puerta #palabra{font-size:min(var(--fsPal),12cqi)}
+:root .ver.e-puerta #palabra,:root .ver.e-persona #palabra{font-size:min(var(--fsPal),12cqi)}
 .cadena{background:var(--paper);border-color:var(--line2);border-radius:10px}
 .paso{border-right-color:var(--line)}
 .paso .q svg{overflow:visible}
@@ -398,7 +399,7 @@ input[type=range]::-moz-range-thumb{background:var(--brand);border-color:var(--c
   .ver{grid-template-columns:1fr;gap:14px;padding:14px 14px 14px 20px}
   .ver-izq{gap:14px}.ver-ico{width:52px;height:52px}
   :root{--fsPal:44px}
-  :root .ver #palabra,:root .ver.e-puerta #palabra{font-size:44px;white-space:normal}
+  :root .ver #palabra,:root .ver.e-puerta #palabra,:root .ver.e-persona #palabra{font-size:44px;white-space:normal}
   #explica{font-size:17px}#explica small{font-size:14px}
   .cadena{grid-template-columns:1fr}
   .paso{border-right:0;border-bottom:1px solid var(--line)}.paso:last-child{border-bottom:0}
@@ -510,7 +511,24 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
 .dc-conn.on{color:var(--ink)}.dc-conn.on i{border:0;background:var(--ok)}
 .dc-conn.off{color:var(--alarm)}.dc-conn.off i{border:0;border-radius:2px;background:var(--alarm)}
 .dc-cuerpo{flex:1 1 auto;min-height:0;overflow-y:auto;padding:7px 10px;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin}
-.deci.sin-ia .dc-cuerpo>*:not(.dc-alerta){opacity:.5}
+.deci.sin-ia .dc-cuerpo>*:not(.dc-alerta):not(.dc-cam){opacity:.5}
+/* 🆕 05/12 (tarde): 0 · cámara (IA de visión, ws://<host>:8083). Apagada = una línea gris; con persona = roja y latiendo */
+.dc-cam{flex:none;display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper);min-width:0}
+.dc-cam img{flex:none;height:92px;width:auto;max-width:42%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--paper2);display:block}
+.dc-cam img[hidden]{display:none}
+.dc-cam-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.dc-cam .dc-l{flex-wrap:nowrap}
+.dc-cam-hora{margin-left:auto;font-weight:600;letter-spacing:0;text-transform:none}
+.dc-cam-ver{font-size:19px;font-weight:900;line-height:1.1;color:var(--ok);display:flex;align-items:center;gap:6px}
+.dc-cam-mod{font-size:12.5px;color:var(--gray);font-variant-numeric:tabular-nums}
+.dc-cam-pie{font-size:12px;font-weight:700;color:var(--ink);line-height:1.25}
+.dc-cam.si{border:2px solid var(--alarm);background:var(--alarmTint);animation:camLate 1.2s ease-in-out infinite}
+.dc-cam.si .dc-cam-ver{color:var(--alarm);letter-spacing:.02em}
+@keyframes camLate{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--alarm) 35%,transparent)}}
+@media (prefers-reduced-motion:reduce){.dc-cam.si{animation:none}}
+.dc-cam.off{padding:0 2px;border:0;background:none;animation:none}
+.dc-cam.off img,.dc-cam.off .dc-l,.dc-cam.off .dc-cam-mod,.dc-cam.off .dc-cam-pie{display:none}
+.dc-cam.off .dc-cam-ver{font-size:12.5px;font-weight:600;color:var(--gray)}
 .dc-t{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);min-width:0}
 .dc-l{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dc-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -591,6 +609,7 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
   .dc-semaf i{width:22px;height:22px}.linea24{height:28px}.ticks24{font-size:13px;height:18px}.dc-leyenda{font-size:13px}
   .dc-rec{font-size:17px}.dc-pq p{font-size:17px}.dc-pq{padding:10px 18px}.dc-pie{font-size:15px}.dc-conn{font-size:15px}
   .dc-cuerpo{padding:10px 14px;gap:10px}.dc-t{padding:10px 12px}
+  .dc-cam img{height:140px}.dc-cam-ver{font-size:24px}.dc-cam-mod,.dc-cam-pie{font-size:14px}
 }
 @media (max-width:1360px){.deci{flex-basis:430px}}
 @media (max-height:800px){.medio{margin-top:8px;gap:8px}}
@@ -806,6 +825,15 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
 <aside class="deci sin-ia" id="deci" aria-labelledby="deciT">
   <div class="dc-cab"><h2 class="lbl" id="deciT">Decisiones</h2><span class="dc-conn" id="iaConn" role="status"><i aria-hidden="true"></i><span>IA: sin conexión</span></span></div>
   <div class="dc-cuerpo">
+    <div class="dc-cam off" id="dcCam">
+      <img id="dcCamFoto" alt="Lo que ve la cámara dentro del silo" hidden>
+      <div class="dc-cam-txt">
+        <div class="dc-l">Cámara (IA)<span class="dc-cam-hora num" id="dcCamHora"></span></div>
+        <div class="dc-cam-ver" id="dcCamVer" role="status">Cámara: apagada</div>
+        <div class="dc-cam-mod" id="dcCamMod"></div>
+        <div class="dc-cam-pie">La IA puede frenar el ventilador, nunca prenderlo</div>
+      </div>
+    </div>
     <div class="dc-alerta" id="dcAlerta" role="alert" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1z" fill="currentColor"/><path d="M12 9v5" stroke="var(--card)" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.4" fill="var(--card)"/></svg>
       <div><b>Punto caliente</b><span id="dcAlertaTxt"></span></div>
@@ -921,9 +949,10 @@ const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%
 const hora=t=>new Date(t).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 
 const TXT={estable:'Grano estable: no hace falta ventilar',ventilando:'Ventilando: el aire de afuera seca el grano',
-  bloqueado:'No ventila: el aire de afuera mojaría el grano',puerta:'Puerta abierta: ventilador cortado por cable',manual:'Control manual desde el visor',sonda:'Alarma: una sonda pasó el límite'};
-const PALABRA={estable:'ESTABLE',ventilando:'VENTILA',bloqueado:'NO VENTILA',puerta:'PUERTA ABIERTA',manual:'MANUAL',sonda:'ALARMA'};
-const CORTO={estable:'Estable',ventilando:'Ventila',bloqueado:'No ventila',puerta:'Puerta',manual:'Manual',sonda:'Sonda'};
+  bloqueado:'No ventila: el aire de afuera mojaría el grano',puerta:'Puerta abierta: ventilador cortado por cable',manual:'Control manual desde el visor',sonda:'Alarma: una sonda pasó el límite',
+  persona:'PERSONA DENTRO DEL SILO · ventilador cortado'};
+const PALABRA={estable:'ESTABLE',ventilando:'VENTILA',bloqueado:'NO VENTILA',puerta:'PUERTA ABIERTA',manual:'MANUAL',sonda:'ALARMA',persona:'PERSONA DENTRO'};
+const CORTO={estable:'Estable',ventilando:'Ventila',bloqueado:'No ventila',puerta:'Puerta',manual:'Manual',sonda:'Sonda',persona:'Persona'};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const quieto=()=>reduce.matches||document.documentElement.classList.contains('captura');
 
@@ -936,6 +965,7 @@ function icono(est){
     case 'bloqueado': return `${P('M24 32v-8a12 12 0 0 1 24 0v8','fill="none" stroke="var(--ink)" stroke-width="5"')}<rect x="16" y="31" width="40" height="30" rx="4" fill="var(--ink)"/><circle cx="36" cy="44" r="4" fill="var(--paper)"/>${P('M36 46v7','stroke="var(--paper)" stroke-width="4"')}`;
     case 'puerta': return `<rect x="6" y="6" width="60" height="60" rx="3" fill="var(--alarm)"/>${P('M24 54V18h18v36','fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"')}${P('M42 18l10 6v32l-10-2','fill="#fff"')}`;
     case 'manual': return `<circle cx="36" cy="36" r="28" fill="none" stroke="var(--brand)" stroke-width="5"/>${P('M36 18v18l12 8','fill="none" stroke="var(--brand)" stroke-width="5" stroke-linecap="round"')}`;
+    case 'persona': return `${P('M36 4 70 66H2Z','fill="var(--alarm)" stroke-linejoin="round"')}<circle cx="36" cy="30" r="6" fill="#fff"/>${P('M24 58c0-10 5-17 12-17s12 7 12 17Z','fill="#fff"')}`;
     case 'sonda': return `${P('M36 3 69 36 36 69 3 36Z','fill="var(--alarm)"')}${P('M36 20v22','stroke="#fff" stroke-width="7" stroke-linecap="round"')}<circle cx="36" cy="53" r="4.5" fill="#fff"/>`;
     default: return `<circle cx="36" cy="36" r="27" fill="none" stroke="var(--gray)" stroke-width="5" stroke-dasharray="8 8"/>`;
   }
@@ -993,18 +1023,19 @@ function sinConexion(si){
 
 /* ---------- veredicto ---------- */
 let verActual='';
-function ponerVeredicto(est,palabra,txt,sub){
+function ponerVeredicto(est,palabra,txt,sub,cam){
   const clave=est+'|'+palabra,v=$('ver');
-  v.classList.remove('e-estable','e-ventilando','e-bloqueado','e-puerta','e-manual','e-sonda','e-off');v.classList.add('e-'+est);
+  v.classList.remove('e-estable','e-ventilando','e-bloqueado','e-puerta','e-manual','e-sonda','e-persona','e-off');v.classList.add('e-'+est);
   const ex=$('explica');ex.textContent=txt;
   if(sub){const s=document.createElement('small');s.textContent=sub;ex.append(s);}
+  if(cam){const s=document.createElement('small');s.className='cam';s.textContent='⚠ '+cam;ex.append(s);}  // 🆕 05/12: "persona":1 con otro estado (p. ej. puerta)
   if(clave!==verActual){
     verActual=clave;$('palabra').textContent=palabra;
     const vi=$('verIco');vi.innerHTML=icono(est);vi.classList.remove('ico-in');void vi.offsetWidth;vi.classList.add('ico-in');
     $('anuncio').textContent=palabra.charAt(0)+palabra.slice(1).toLowerCase()+'. '+txt;
     const t=$('verTxt');t.classList.remove('anim-in');void t.offsetWidth;t.classList.add('anim-in');
     v.classList.remove('barre');void v.offsetWidth;v.classList.add('barre');
-    if(est==='puerta'||est==='sonda'){const i=$('verIco');i.classList.remove('pulso');void i.offsetWidth;i.classList.add('pulso');}
+    if(est==='puerta'||est==='sonda'||est==='persona'){const i=$('verIco');i.classList.remove('pulso');void i.offsetWidth;i.classList.add('pulso');}
   }
 }
 
@@ -1096,7 +1127,8 @@ function limpio(d){
   const A=a=>({T:num(a&&a.T,NaN),HR:num(a&&a.HR,NaN)});
   return {abajo:A(d.abajo),arriba:A(d.arriba||d.abajo),afuera:A(d.afuera),ds:Array.isArray(d.ds)?d.ds.slice(0,4):[],
     duty:num(d.duty,0),puerta:(d.puerta===1||d.puerta===true)?1:0,estado:String(d.estado||'estable'),
-    modo:d.modo==='manual'?'manual':'auto',lim:fin(d.lim)?d.lim:null,sonda:num(d.sonda,-1)};
+    modo:d.modo==='manual'?'manual':'auto',lim:fin(d.lim)?d.lim:null,sonda:num(d.sonda,-1),
+    persona:(d.persona===1||d.persona===true)?1:0};
 }
 
 /* ---------- registro y CSV (mismas columnas que el tablero anterior) ---------- */
@@ -1135,12 +1167,14 @@ function mostrar(dato,repintar){
     sub='No es una falla, es una decisión'+(p.length?': '+p.join(' y '):'')+'.';
   }else if(est==='ventilando')sub='El aire de afuera tiene '+f1(mA)+' g/m³ menos de agua que el del grano.';
   else if(est==='estable')sub='El aire del grano está seco (humedad abajo '+r0(ab.HR)+' %).';
-  else if(est==='puerta')sub='Cerrá la puerta y el silo vuelve a decidir solo.';
+  else if(est==='puerta')sub=d.persona?'Primero que salga; después cerrá la puerta y el silo vuelve a decidir solo.':'Cerrá la puerta y el silo vuelve a decidir solo.';
   else if(est==='manual')sub='Ventilador al '+d.duty+' %. Vuelve solo a automático a los 2 min.';
   else if(est==='sonda')sub='Ventilador apagado y alarma sonando hasta que baje 1 °C del límite.';
+  else if(est==='persona')sub='La cámara ve a alguien adentro. El ventilador sigue en 0 hasta que deje de verlo.';
+  const cam=d.persona&&est!=='persona'?'la cámara ve a alguien adentro':'';
   if(d.modo==='manual'&&!manualDesde)manualDesde=manualPedido&&ahora-manualPedido<10000?manualPedido:ahora;
   if(d.modo!=='manual')manualDesde=0;
-  if(vivo)ponerVeredicto(PALABRA[est]?est:'estable',PALABRA[est]||est.toUpperCase(),txt,sub);
+  if(vivo)ponerVeredicto(PALABRA[est]?est:'estable',PALABRA[est]||est.toUpperCase(),txt,sub,cam);
 
   // cadena de decisión
   const paso=(id,ok,r,marca)=>{const p=$(id);p.querySelector('svg').innerHTML=ok===null?NA:ok?OK:NO(marca?'var(--alarm)':'var(--ink)');p.querySelector('.r').textContent=r;
@@ -1150,7 +1184,8 @@ function mostrar(dato,repintar){
   paso('p3',necesita?sinRocio:null,necesita?'Margen '+f1(mR)+' °C '+(sinRocio?'(más de 2)':'(hace falta más de 2)'):'No se mira: el grano no lo pide',necesita&&!sinRocio);
   escala('p1',ab.HR,40,100,umb);escala('p2',mA,-6,10,1);escala('p3',mR,-6,18,2);
   const tapa={puerta:'Manda la puerta: abierta, el ventilador queda cortado.',
-    sonda:'Manda la alarma de la sonda: el ventilador queda apagado.',manual:'Manda el operador: control manual por 2 min.'}[est];
+    sonda:'Manda la alarma de la sonda: el ventilador queda apagado.',manual:'Manda el operador: control manual por 2 min.',
+    persona:'Manda la cámara: hay alguien adentro, el ventilador queda cortado.'}[est];
   $('cadena').classList.toggle('tapada',!!tapa&&vivo);
   if(tapa&&vivo){$('manda').innerHTML=`<svg width="26" height="26" viewBox="0 0 72 72" aria-hidden="true">${icono(est)}</svg><span></span>`;$('manda').lastChild.textContent=tapa;}
 
@@ -1789,6 +1824,46 @@ if(P.get('demo')&&!P.get('ia')){
     historial:[{hora:hh(0).slice(0,2)+':03',estado:'bloqueado',motivo:'bloqueó: el grano está húmedo (68 %) pero el aire de afuera (71 %) lo mojaría'}],
     generado:new Date().toISOString()});
 }else conectaIA();
+})();
+</script>
+<script>
+/* 🆕 05/12 (tarde): TARJETA «CÁMARA (IA)». Conexión APARTE a vision_persona.py (ws://<mismo host>:8083, reintento cada 5 s).
+   ?vision=ws://host:puerto apunta a otro servidor. Solo lee: nunca escribe en el socket.
+   Lo que frena el ventilador es el ESP32 ("estado":"persona"); esta tarjeta solo muestra lo que vio la cámara. */
+(function(){
+'use strict';
+const g=id=>document.getElementById(id),P=new URLSearchParams(location.search);
+const URL_V=P.get('vision')||('ws://'+(location.hostname||'localhost')+':8083');
+let vs=null,vT=null,vViejo=null;
+const C=g('dcCam'),F=g('dcCamFoto'),V=g('dcCamVer');
+function apagada(s){C.className='dc-cam off';F.hidden=true;F.removeAttribute('src');V.textContent=s;g('dcCamHora').textContent='';g('dcCamMod').textContent='';}
+function pinta(d){
+  if(!d||typeof d!=='object')return;
+  clearTimeout(vViejo);vViejo=setTimeout(()=>apagada('Cámara: sin datos nuevos'),15000);  // manda cada ~3 s: no se muestra una foto vieja
+  if(d.crudo==='ERROR'){apagada('Cámara: la IA no respondió'+(d.hora?' ('+d.hora+')':''));C.title=String(d.error||'');return;}
+  C.title='';
+  const si=d.persona===true||d.persona===1;
+  C.className='dc-cam '+(si?'si':'no');
+  V.textContent='';const ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent=si?'⚠':'✔';
+  V.append(ic,si?'PERSONA DENTRO':'Nadie adentro');
+  if(typeof d.foto==='string'&&d.foto.indexOf('data:image/')===0){F.src=d.foto;F.hidden=false;}else{F.hidden=true;F.removeAttribute('src');}
+  g('dcCamHora').textContent=d.hora?String(d.hora):'';
+  const mod=String(d.modelo||'qwen2.5vl').split(':')[0];
+  const lat=typeof d.latencia_ms==='number'&&isFinite(d.latencia_ms)?' · '+(d.latencia_ms/1000).toLocaleString('es-BO',{minimumFractionDigits:1,maximumFractionDigits:1})+' s':'';
+  g('dcCamMod').textContent=mod+' local'+lat;
+}
+function cae(){
+  if(vs){vs.onopen=vs.onclose=vs.onerror=vs.onmessage=null;try{vs.close();}catch(e){}}vs=null;
+  clearTimeout(vViejo);apagada('Cámara: apagada');clearTimeout(vT);vT=setTimeout(conecta,5000);
+}
+function conecta(){
+  try{vs=new WebSocket(URL_V);}catch(e){cae();return;}
+  vs.onopen=()=>{if(C.classList.contains('off'))V.textContent='Cámara: esperando la primera foto…';};
+  vs.onclose=cae;
+  vs.onmessage=e=>{let j;try{j=JSON.parse(e.data);}catch(err){return;}try{pinta(j);}catch(err){console.error('vision',err);}};
+}
+C.title='';V.title='Servidor de la cámara: '+URL_V;
+conecta();
 })();
 </script>
 <div id="navFx" hidden>
