@@ -103,6 +103,11 @@ public static class ArmarSilo
         // 🆕 05/12 (evento): aviso de persona dentro (la cámara le avisa al ESP32). También arranca solo: no se duplica.
         if (UnityEngine.Object.FindAnyObjectByType<AvisoPersona>() == null)
             new GameObject("Aviso persona").AddComponent<AvisoPersona>();
+        // 🆕 05/12 (evento): palanca del ventilador (grip) y gemelo anclado al balde. También arrancan solos: no se duplican.
+        if (UnityEngine.Object.FindAnyObjectByType<PalancaSilo>() == null)
+            new GameObject("Palanca silo").AddComponent<PalancaSilo>();
+        if (UnityEngine.Object.FindAnyObjectByType<GemeloBalde>() == null)
+            new GameObject("Gemelo balde").AddComponent<GemeloBalde>();
 
         AgregarControles();   // 🆕 04/12: prueba de LEDs y buzzer con los controles
         AgregarManos();       // 🆕 04/12 noche: seguimiento de manos (los controles no tienen pilas)
