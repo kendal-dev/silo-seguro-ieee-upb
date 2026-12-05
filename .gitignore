@@ -1,0 +1,29 @@
+# Unity (quest/)
+quest/[Ll]ibrary/
+quest/[Tt]emp/
+quest/[Oo]bj/
+quest/[Bb]uild/
+quest/[Bb]uilds/
+quest/[Ll]ogs/
+quest/[Uu]serSettings/
+quest/*.csproj
+quest/*.sln
+quest/*.slnx
+# Token de Meta: nunca al repo
+**/Assets/Resources/DevAgentSettings.asset
+**/Assets/Resources/DevAgentSettings.asset.meta
+
+# Binarios generados
+*.apk
+*.aab
+firmware/*/build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

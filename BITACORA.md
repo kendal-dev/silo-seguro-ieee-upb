@@ -1,0 +1,7 @@
+# Bitácora del evento
+
+Un renglón por paso que funciona o que falla, con la hora real. Se escribe en el momento, no al final.
+
+| Día | Hora | Quién | Qué | Resultado |
+|---|---|---|---|---|
+| sáb 05/12 | 08:24 | Daniel | Repo creado: README, declaración y bitácora | ✅ |
