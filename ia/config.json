@@ -1,0 +1,77 @@
+{
+ "_nota": "Parámetros ajustables de la IA del silo. Explicación de cada clave en ia/LEEME.md §11. Si falta una clave o vale algo inválido, se usa el valor por defecto (el de antes del 05/12) y se avisa en consola. servidor_ia.py la relee sola si cambia. La física del firmware controla el ventilador: esto solo cambia lo que la IA informa.",
+ "ubicacion": {
+  "_nota": "Santa Cruz de la Sierra. Para el pronóstico de Open-Meteo (clima.py --bajar) y la altura del sol.",
+  "lat": -17.78,
+  "lon": -63.18,
+  "zona": "America/La_Paz"
+ },
+ "ventilador": {
+  "_nota": "Supuesto, no medido: 5500 W = un ventilador de aireación de ~7,5 HP. Sale en energía, ahorro y en decisiones.config. Con otra potencia el texto no dice HP (no se inventa la equivalencia).",
+  "potencia_w": 5500
+ },
+ "temporizador": {
+  "_nota": "El temporizador a ciegas contra el que se compara el ahorro (práctica común sin sensores). Horas enteras HH:00.",
+  "desde": "22:00",
+  "hasta": "06:00"
+ },
+ "regla_firmware": {
+  "_nota": "ESPEJO de la regla del firmware (silo_seguro.ino). EL FIRMWARE MANDA: cambiar esto NO cambia lo que hace el ESP32, solo lo que la IA calcula. Tiene que ser igual al firmware. Prende si HR abajo > hr_prende (apaga bajo hr_apaga) o arriba > abajo + delta_arriba_c; el aire sirve si AH afuera < AH grano - ah_margen_gm3 y T grano > rocío afuera + rocio_margen_c.",
+  "hr_prende": 70,
+  "hr_apaga": 67,
+  "delta_arriba_c": 4,
+  "ah_margen_gm3": 1,
+  "rocio_margen_c": 2
+ },
+ "riesgo": {
+  "_nota": "Amarillo si HR abajo > hr_amarillo o si a este ritmo pasa hr_prende en menos de horas_aviso_70.",
+  "hr_amarillo": 65,
+  "horas_aviso_70": 12
+ },
+ "punto_caliente": {
+  "_nota": "Rectas sobre los últimos ventana_min minutos: alerta si abajo sube > umbral_c_h y en total >= subida_min_c más que afuera. Criterio de diseño, no medido en un silo real.",
+  "ventana_min": 10,
+  "umbral_c_h": 1.0,
+  "subida_min_c": 0.5,
+  "arriba_real_min": 30
+ },
+ "ollama": {
+  "_nota": "Modelo de texto para decisiones.explicacion. keep_alive null = no se manda (Ollama usa el suyo).",
+  "url": "http://localhost:11434/api/generate",
+  "modelo_texto": "qwen2.5:3b",
+  "timeout_s": 8,
+  "temperatura": 0.1,
+  "num_predict": 140,
+  "keep_alive": null
+ },
+ "vision": {
+  "_nota": "herramientas/vision_persona.py (lo lee al arrancar; los argumentos de consola ganan). La cámara solo puede FRENAR. firmware_suelta_s = cuánto tarda el firmware en soltar solo sin on:1 (lo decide el firmware).",
+  "ollama_url": "http://localhost:11434/api/chat",
+  "modelo": "qwen2.5vl:3b",
+  "prompt": 2,
+  "intervalo_s": 2.0,
+  "lado_px": 448,
+  "si_para_frenar": 2,
+  "no_para_soltar": 2,
+  "timeout_s": 15,
+  "puerto": 8083,
+  "keep_alive": "12h",
+  "camara": "USB2.0 FHD UVC WebCam",
+  "firmware_suelta_s": 8
+ },
+ "servidor": {
+  "_nota": "Los puertos se leen al arrancar (cambiarlos pide reiniciar servidor_ia). intervalo_s y espera_silo_s se aplican en caliente.",
+  "puerto_silo": 8081,
+  "puerto_ia": 8082,
+  "intervalo_s": 10,
+  "espera_silo_s": 3
+ },
+ "relleno_arriba": {
+  "_nota": "Lo que manda el firmware cuando no hay sensor arriba: si arriba vale esto todo el tiempo, no se usa.",
+  "T": 23.0,
+  "HR": 70.0
+ },
+ "historial": {
+  "maximo": 8
+ }
+}
