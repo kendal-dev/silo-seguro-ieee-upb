@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "author": "SekaiXR Labs",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dhtAb", "top": -140, "left": -200, "attrs": { "temperature": "22", "humidity": "72" } },
+    { "type": "wokwi-dht22", "id": "dhtAr", "top": -140, "left": -90, "attrs": { "temperature": "23", "humidity": "70" } },
+    { "type": "wokwi-dht22", "id": "dhtAf", "top": -140, "left": 20, "attrs": { "temperature": "26", "humidity": "77" } },
+    { "type": "board-ds18b20", "id": "ds1", "top": -130, "left": 150, "attrs": { "temperature": "22.5" } },
+    { "type": "wokwi-resistor", "id": "rDs", "top": -60, "left": 190, "attrs": { "value": "4700" } },
+    { "type": "wokwi-led", "id": "fan", "top": 40, "left": 220, "attrs": { "color": "blue", "label": "VENTILADOR" } },
+    { "type": "wokwi-led", "id": "ledV", "top": 110, "left": 220, "attrs": { "color": "green" } },
+    { "type": "wokwi-led", "id": "ledR", "top": 170, "left": 220, "attrs": { "color": "red" } },
+    { "type": "wokwi-buzzer", "id": "buz", "top": 230, "left": 220, "attrs": {} },
+    { "type": "wokwi-slide-switch", "id": "puerta", "top": 260, "left": -160, "attrs": { "label": "PUERTA" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "dhtAb:VCC", "esp:3V3", "red", [] ], [ "dhtAb:GND", "esp:GND.1", "black", [] ], [ "dhtAb:SDA", "esp:D4", "green", [] ],
+    [ "dhtAr:VCC", "esp:3V3", "red", [] ], [ "dhtAr:GND", "esp:GND.1", "black", [] ], [ "dhtAr:SDA", "esp:RX2", "green", [] ],
+    [ "dhtAf:VCC", "esp:3V3", "red", [] ], [ "dhtAf:GND", "esp:GND.1", "black", [] ], [ "dhtAf:SDA", "esp:TX2", "green", [] ],
+    [ "ds1:VCC", "esp:3V3", "red", [] ], [ "ds1:GND", "esp:GND.1", "black", [] ], [ "ds1:DQ", "esp:D18", "blue", [] ],
+    [ "rDs:1", "esp:3V3", "red", [] ], [ "rDs:2", "esp:D18", "blue", [] ],
+    [ "fan:A", "esp:D5", "blue", [] ], [ "fan:C", "esp:GND.2", "black", [] ],
+    [ "ledV:A", "esp:D19", "green", [] ], [ "ledV:C", "esp:GND.2", "black", [] ],
+    [ "ledR:A", "esp:D21", "red", [] ], [ "ledR:C", "esp:GND.2", "black", [] ],
+    [ "buz:1", "esp:GND.2", "black", [] ], [ "buz:2", "esp:D22", "orange", [] ],
+    [ "puerta:2", "esp:D23", "orange", [] ], [ "puerta:1", "esp:3V3", "red", [] ], [ "puerta:3", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}
