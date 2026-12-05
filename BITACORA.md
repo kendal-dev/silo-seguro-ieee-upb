@@ -14,3 +14,4 @@ Un renglón por paso que funciona o que falla, con la hora real. Se escribe en e
 | sáb 05/12 | 09:21 | Daniel + Claude | Quest: plan de 24 h en el cielo y punto caliente que late (lee el 8082) | ✅ compila · ⬜ sin ver en el visor |
 | sáb 05/12 | 09:22 | Daniel + Claude | Arranque de un clic con la IA incluida | ✅ probado: 8081 + 8082 andando |
 | sáb 05/12 | 09:23 | Daniel + Claude | Quest: perilla del ventilador con el joystick derecho | ✅ compila · ⬜ sin ver en el visor |
+| sáb 05/12 | 10:43 | Denzel + Daniel + Claude | Placa armada hasta la etapa 13 (sin los 5 V) · firmware cargado en COM7 · DHT22 abajo real: 20,3 °C · 69,7 % | ✅ · arriba y afuera todavía con valores de relleno · LCD sin detectar (le faltan los 5 V) |
