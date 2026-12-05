@@ -1,52 +1,62 @@
-# Video de la demo · 1:00 · Silo Seguro
+# Video de la demo · ≤ 1:30 · Silo Seguro
 
-Va dentro de la lámina 4. Lo pasa la organización desde su compu: **el video tiene que entenderse sin audio** y Daniel lo narra en vivo (`GUION-3MIN.md`, lámina 4).
+**Se graba HOY, sáb 05/12, a las 19:00.** Va en la página que sigue a la lámina 4 (PDF página 5). Lo pasa la organización: **tiene que entenderse sin audio**. Daniel lo narra en vivo (`GUION-3MIN.md`, tramo «Video»).
+Reescrito el sáb 05/12 ~13:15 con lo de hoy: un DHT22 real abajo, afuera = clima real de Santa Cruz, LCD, cámara con visión local, panel de decisiones.
 
-## Cómo se graba
+## Reglas de la grabación
 
-- **Una toma continua, con celular, en horizontal.** Sin cortes: una toma sin cortes prueba que no hay edición.
-- El celular en la mano de alguien que no es Daniel (Daniel es la mano del sensor y el que se pone el Quest).
-- Encuadre: la maqueta a la izquierda, la pantalla del tablero a la derecha, en el mismo cuadro. Si no entran, se gira el celular entre una y otra (sin cortar).
-- Luz de frente, no contra una ventana. Tablero con el brillo al máximo.
-- Sin hablar durante la toma (lo narra Daniel en el pitch). El sonido del buzzer de la puerta puede quedar.
-- Grabar **tres tomas buenas** y elegir la mejor. Duración final entre 55 s y 65 s; si sobra, se recorta solo el principio y el final.
-- Arriba a la izquierda, un papel con la hora escrita a mano (o el reloj de la laptop en cuadro): es la prueba de que se grabó en el evento.
+- Celular en horizontal, 1080p. Modo avión. Batería > 50 %.
+- **Camarógrafo:** Luis Miguel (o Denzel). **Manos:** Daniel. **Quest puesto:** Orlando (o Denzel). ⬜ confirmar quién.
+- Pocas tomas, cortes limpios. Nada acelerado ni editado por dentro de una toma: cada toma es continua.
+- Reloj de la laptop en cuadro en la toma 1 (prueba de que se grabó en el evento).
+- Sin hablar. El pitido de la puerta puede quedar.
+- Grabar cada toma **dos veces** y elegir la mejor. Total final: **≤ 90 s**.
+- Luz de frente. Tablero con el brillo al máximo.
+- 🔴 Nada con datos falsos sin decirlo. Si una toma no sale, se corta del video y del guion; no se simula.
 
 ## Toma por toma
 
-| Segundo | Qué se ve en cuadro | Qué tiene que pasar |
-|---|---|---|
-| 0-3 | Plano general: el balde-silo, la placa, el ventilador y el tablero | El tablero marca el estado de reposo (ventilador apagado) |
-| 3-10 | Mano que se cierra sobre el sensor de abajo (el DHT22 del fondo) | La mano lo calienta |
-| 10-20 | Giro a la pantalla del tablero | Sube la temperatura de abajo; cambia el número y el estado |
-| 20-30 | Giro al ventilador | **El ventilador arranca solo.** Que se vean las aspas moviéndose (o el LED, si sigue siendo LED) |
-| 30-45 | Toma de la vista del Quest (transmisión en la laptop o grabación del visor) | Rayos X: las capas del silo con el cartel de cada sensor. Arriba, el plan del cielo con las horas en verde |
-| 45-55 | Vuelta a la maqueta: una mano abre la puerta | Pitido. **El ventilador se para.** El tablero marca puerta abierta |
-| 55-60 | Plano del tablero con «puerta abierta» | Queda quieto 3 s para que se lea |
+| # | Qué se ve | Quién | Duración | Qué tiene que estar corriendo |
+|---|---|---|---|---|
+| 1 | Plano general: balde-silo, placa, LCD con el estado y la laptop con el reloj | Camarógrafo | 8 s | Placa encendida (5 V), LCD andando, puente USB 8081 |
+| 2 | Tablero en la laptop: semáforo, «afuera» con el clima real (afFuente = clima) y el panel «Decisiones + Ahorro» con su «por qué» | Camarógrafo | 12 s | Puente 8081 · `afuera_clima.py` · `servidor_ia.py` 8082 · `tablero/tablero.html` abierto |
+| 3 | Daniel sopla sobre el DHT22 de abajo → sube la humedad en el LCD y en el tablero → **el semáforo cambia** | Daniel + camarógrafo (giro LCD → tablero, sin cortar) | 20 s | Lo mismo que 2. ⬜ Medir antes cuántos segundos tarda en cambiar (el 04/12 tardó ~25 s con el aliento) |
+| 4 | Con el ventilador girando (o su LED), Daniel abre la puerta → pitido → **el ventilador se corta**. LCD y tablero marcan puerta abierta | Daniel + camarógrafo | 12 s | Lo mismo. Ventilador prendido antes (si el aire no sirve: usar la perilla/modo manual y decirlo en el guion) |
+| 5 | Cierra la puerta. Mete el muñequito en el balde frente a la cámara → **PERSONA DENTRO** en el LCD, en el tablero y en el Quest | Daniel + camarógrafo | 15 s | `herramientas/vision_persona.py` con la cámara apuntando al balde + Ollama con `qwen2.5vl:3b`. ⬜ **Sin probar con el balde y el muñequito: probarlo a las 18:30** |
+| 6 | Vista del Quest: rayos X del silo, carteles por sensor, plan de 24 h en el cielo, panel de decisiones flotante | Orlando con el Quest · camarógrafo graba la transmisión en la laptop | 15 s | App del Quest abierta y conectada · transmisión del visor a la laptop. ⬜ Panel flotante y aviso PERSONA DENTRO sin ver en el visor |
+| | **Total** | | **82 s** | |
 
-Si en el segundo 20-30 el tablero dice «se niega» (porque afuera ese día está más húmedo que abajo), **la toma igual sirve**: Daniel usa la frase de repuesto del guion. No se fuerza nada.
+Si la toma 3 tarda más de 20 s en cambiar el semáforo: recortar el medio con un corte limpio y un texto chico «+ N s». No se acelera.
 
-## Qué tiene que andar antes de grabar (lista, en este orden)
+## Lista antes de las 19:00 (en este orden)
 
-1. ⬜ El ESP32 conectado por el puente USB y el tablero recibiendo datos (`herramientas/`, puente en `ws://localhost:8081`).
-2. ⬜ Probar **una vez** sin grabar que la mano en el sensor de abajo cambia el estado del tablero, y medir cuántos segundos tarda. Hoy esto no está probado con la mano: el 04/12 se probó con el aliento y tardó unos 25 s en ventilar y volver. Si tarda más de 15 s, la toma 10-20 se alarga y se recorta el plano general.
-3. ⬜ El ventilador real de 12 V probado (el 04/12 estaba «sin probar»). Si no anda, se graba el LED del ventilador y Daniel dice «el ventilador» igual: el LED lo representa en la maqueta.
-4. ⬜ La puerta: probar abrir y cerrar 3 veces seguidas, las 3 tienen que parar el ventilador. Anotar si corta **por cable** o **por código** (eso cambia una frase del guion).
-5. ⬜ El Quest cargado, con la app de rayos X abierta y mostrando los datos de los sensores reales (el 04/12 los rayos X andaban solo con datos falsos).
-6. ⬜ El plan en el cielo visible en el visor. Si no está listo, se graba sin él y se corta esa frase del guion.
-7. ⬜ La transmisión del Quest a la laptop probada (ver plan B).
-8. Celular con batería y espacio. Modo avión (que no entre una llamada a mitad de la toma).
+1. ⬜ 18:15 · Placa + LCD + puente 8081 andando. Tablero recibiendo datos.
+2. ⬜ `afuera_clima.py` mandando el clima (en el tablero, afFuente = clima). `servidor_ia.py` en 8082 con el panel lleno.
+3. ⬜ Una prueba de aliento sin grabar: anotar segundos hasta que cambia el semáforo.
+4. ⬜ Puerta: abrir y cerrar 3 veces, las 3 cortan.
+5. ⬜ 18:30 · Cámara + `vision_persona.py`: muñequito en el balde 3 veces. Anotar cuántas lo ve y cuánto tarda. Si no lo ve: probar más luz o acercar la cámara. Si sigue sin verlo, la toma 5 se corta.
+6. ⬜ Quest cargado, app abierta, transmisión a la laptop probada.
+7. Celular con espacio y en modo avión.
 
-## Plan B si el Quest no transmite a la laptop
+## Plan B
 
-1. **Grabar desde el visor:** en el Quest, la grabación de pantalla propia del visor. Se graba la parte de rayos X por separado (15 s) y se pasa a la laptop por cable.
-2. Entonces el video deja de ser una sola toma: es **la toma de la maqueta (sin la parte del Quest) + 15 s del visor pegados en el segundo 30**. Se pega con un corte limpio y un texto chico abajo: «vista del visor, grabada hoy». No se esconde el corte.
-3. Si tampoco se puede grabar desde el visor: el celular filma a una persona con el Quest puesto moviendo la mano sobre el silo (3-5 s) y el video sigue con la maqueta. Daniel usa la frase de repuesto del guion: «Y esto mismo se ve en el visor, por capas, sin entrar al silo.»
-4. Nunca se usa una grabación de los rayos X con datos falsos sin decirlo.
+- **Quest no transmite:** grabar con la grabación propia del visor (15 s) y pegarla como toma 6, con un texto chico «vista del visor, grabada hoy».
+- **La cámara no ve al muñequito:** se corta la toma 5. Daniel no dice la frase del muñeco. La lámina «Cámara con IA local» queda, con la foto de la prueba con la placa.
+- **El ventilador real no anda:** se graba su LED y se dice «el ventilador» igual: en la maqueta lo representa.
 
-## Entrega del video
+## Fotos para los huecos del deck (sacarlas en la misma sesión)
 
-- Exportar en MP4 (H.264), 1080p, menos de 50 MB.
-- ⬜ Preguntar a la organización el formato del deck: si es PDF, el video no corre adentro; se sube aparte y se les pide que lo pongan en la lámina 4.
-- ⬜ Preguntar si arranca solo al llegar a la lámina o lo arrancan ellos.
-- Guardar el archivo en `docs/pitch/` del repo solo si pesa poco; si no, en Drive con el enlace en este archivo (los binarios pesados no van a Git).
+| Lámina (deck) | Foto |
+|---|---|
+| 7 · Eje 01 | LCD o tablero con afuera húmedo y ventilador apagado (o captura del historial de decisiones) |
+| 8 · Eje 03 | Maqueta con la puerta abierta y el ventilador parado |
+| 9 · Cámara | Muñequito en el balde + PERSONA DENTRO en el LCD o tablero (🔴 sin caras de personas reales) |
+| 10 · Eje 04 | Captura del panel «Decisiones + Ahorro» el domingo a la mañana |
+| 11 · XR | Captura del visor: rayos X + panel de decisiones |
+
+## Entrega
+
+- MP4 (H.264), 1080p, < 50 MB.
+- ⬜ Preguntar a la organización el formato del deck: en PDF el video no corre; subirlo aparte.
+- ⬜ ¿Arranca solo al llegar a la lámina?
+- El video no va a Git si pesa: Drive, con el enlace en este archivo.
