@@ -23,6 +23,13 @@
 //   on:1 → estado "persona" durante 8 s (cada orden lo renueva; si la cámara deja de avisar, se suelta sola).
 //   on:0 → se suelta ya. Ventilador en 0, LED rojo, pitido largo al entrar. Prioridad: puerta → persona → sonda → manual → regla.
 //   Regla del producto: la IA puede FRENAR el ventilador, nunca prenderlo. Campo nuevo al final del JSON: "persona":0|1
+// 🆕 05/12 15:30 · LLEGAN LOS 2 DHT22 (arriba D16 y afuera D17, cada uno con su 10 kΩ de DATA a 3V3).
+//   Antes, un DHT22 que no estaba (o que se soltaba) dejaba su ÚLTIMO valor para siempre: arriba mandaba el relleno
+//   23,0 °C / 70 % como si fuera real y la regla lo usaba (arriba − abajo > 4 °C). Ahora cada DHT22 tiene hora de su
+//   última lectura buena: si pasan 30 s sin una, queda «sin dato» y la regla no lo usa.
+//   · Sin ABAJO la regla no ventila sola (no sabe cómo está el grano). Sin ARRIBA decide solo con la humedad de abajo.
+//   · Afuera ya lo hacía (afFuente): cuando el DHT22 de afuera lee, manda el sensor y el clima queda de respaldo.
+//   Campos nuevos al final del JSON: "abOk":0|1,"arOk":0|1 (1 = lectura buena en los últimos 30 s).
 #include <WiFi.h>
 #include <Wire.h>
 #include <WebSocketsServer.h>
@@ -134,9 +141,14 @@ void pwm(int pct) {
 #endif
 }
 
-void leerDHT(DHT& d, Aire& a) {          // si una lectura falla, se queda el valor anterior
+bool lecturaValida(float t, float h);
+unsigned long abMs = 0, arMs = 0; bool abAlguna = false, arAlguna = false;   // 🆕 05/12: hora de la última lectura buena
+bool dhtOk(bool alguna, unsigned long ms) { return alguna && millis() - ms < 30000UL; }
+bool abOk() { return dhtOk(abAlguna, abMs); }
+bool arOk() { return dhtOk(arAlguna, arMs); }
+void leerDHT(DHT& d, Aire& a, unsigned long& ms, bool& alguna) {   // si una lectura falla, se queda el valor anterior…
   float t = d.readTemperature(), h = d.readHumidity();
-  if (!isnan(t) && !isnan(h)) { a.T = t; a.HR = h; }
+  if (lecturaValida(t, h)) { a.T = t; a.HR = h; ms = millis(); alguna = true; }   // …pero a los 30 s deja de valer
 }
 
 // ======================= 🆕 04/12 (noche): piezas opcionales =======================
@@ -334,6 +346,7 @@ void lcdComponer() {
   char l[24];
   snprintf(l, sizeof l, "%-11.11s%3d%%", e, duty); lcdLinea(0, l);
   if ((long)(lcdAvisoHasta - millis()) > 0) lcdLinea(1, lcdAviso);
+  else if (!abOk()) { snprintf(l, sizeof l, "Ab --  Af %d%%", (int)lroundf(af.HR)); lcdLinea(1, l); }   // 🆕 sin DHT22 abajo
   else { snprintf(l, sizeof l, "Ab %d%% Af %d%%", (int)lroundf(ab.HR), (int)lroundf(af.HR)); lcdLinea(1, l); }
 }
 // Escribe a lo sumo un tramo de 8 caracteres que cambiaron: 1 transmisión de ≤36 bytes ≈ 3,5 ms a 100 kHz.
@@ -353,7 +366,7 @@ void lcdTick() {
 // ====================================================================================
 
 void leer() {
-  leerDHT(dAb, ab); leerDHT(dAr, ar); leerAfuera();                    // 🆕 afuera: con repuesto DHT11
+  leerDHT(dAb, ab, abMs, abAlguna); leerDHT(dAr, ar, arMs, arAlguna); leerAfuera();                    // 🆕 afuera: con repuesto DHT11
 #if !PLAN_B                                                   // plan B: D18 es el azul del RGB, sin sondas
   if (nDs == 0) { ds.begin(); nDs = ds.getDeviceCount(); }   // 🆕 04/12: si se enchufaron después del arranque, las encuentra igual
   if (nDs > 0) {
@@ -366,8 +379,9 @@ void leer() {
 
 void decidir() {
   bool ventilaba = strcmp(estado, "ventilando") == 0;
-  bool necesita = ab.HR > (ventilaba ? 67 : 70) || (ar.T - ab.T) > 4;   // histéresis de 3 puntos
-  bool sirve = afueraConfiable() && AH(af.T, af.HR) < AH(ab.T, ab.HR) - 1 && ab.T > rocio(af.T, af.HR) + 2;   // 🆕 05/12: sin dato de afuera, no
+  // 🆕 05/12 15:30: solo con lecturas frescas. Sin abajo no ventila sola; sin arriba no usa la diferencia de capas.
+  bool necesita = abOk() && (ab.HR > (ventilaba ? 67 : 70) || (arOk() && (ar.T - ab.T) > 4));   // histéresis de 3 puntos
+  bool sirve = abOk() && afueraConfiable() && AH(af.T, af.HR) < AH(ab.T, ab.HR) - 1 && ab.T > rocio(af.T, af.HR) + 2;   // 🆕 05/12: sin dato de afuera, no
   if (manual && millis() > manualHasta) manual = false;                 // el manual vuelve solo a automático
   // alarma por sonda, con histéresis de 1 °C
   int antes = sondaAlta; sondaAlta = -1; float peor = -1000;
@@ -405,9 +419,9 @@ void enviar() {
   snprintf(j, sizeof j,
     "{\"abajo\":{\"T\":%.1f,\"HR\":%.1f},\"arriba\":{\"T\":%.1f,\"HR\":%.1f},\"afuera\":{\"T\":%.1f,\"HR\":%.1f},"
     "\"ds\":[%s],\"duty\":%d,\"puerta\":%d,\"estado\":\"%s\",\"modo\":\"%s\",\"lim\":%.1f,\"sonda\":%d,\"prueba\":%d,"
-    "\"perilla\":%d,\"hayPerilla\":%d,\"compuerta\":%d,\"af11\":%d,\"rgb\":[%d,%d,%d],\"lcd\":%d,\"afFuente\":\"%s\",\"persona\":%d}",   // 🆕 campos al final
+    "\"perilla\":%d,\"hayPerilla\":%d,\"compuerta\":%d,\"af11\":%d,\"rgb\":[%d,%d,%d],\"lcd\":%d,\"afFuente\":\"%s\",\"persona\":%d,\"abOk\":%d,\"arOk\":%d}",   // 🆕 campos al final
     ab.T, ab.HR, ar.T, ar.HR, af.T, af.HR, ds4, duty, puerta ? 1 : 0, estado, manual ? "manual" : "auto", limSonda, sondaAlta, prueba ? 1 : 0,
-    perillaPct, hayPerilla ? 1 : 0, compAng, af11 ? 1 : 0, rgbAhora[0], rgbAhora[1], rgbAhora[2], lcdDir ? 1 : 0, afFuente, hayPersona() ? 1 : 0);   // 🔧 05/12: lo que dice la cámara, aunque la puerta mande en "estado"
+    perillaPct, hayPerilla ? 1 : 0, compAng, af11 ? 1 : 0, rgbAhora[0], rgbAhora[1], rgbAhora[2], lcdDir ? 1 : 0, afFuente, hayPersona() ? 1 : 0, abOk() ? 1 : 0, arOk() ? 1 : 0);   // 🔧 05/12: lo que dice la cámara, aunque la puerta mande en "estado"
   Serial.println(j);
   ws.broadcastTXT(j);
 }
