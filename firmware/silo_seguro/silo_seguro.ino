@@ -19,6 +19,10 @@
 //   · DHT11 de repuesto: en el lugar del DHT22 de AFUERA (D17). Si el DHT22 falla 3 veces seguidas, prueba leerlo como DHT11.
 //   Órdenes nuevas: {"cmd":"rgb","r":0-255,"g":0-255,"b":0-255} · {"cmd":"tono","hz":100-4000,"ms":20-2000} · {"cmd":"servo","ang":0-180}
 //   Campos nuevos al final del JSON: "perilla","hayPerilla","compuerta","af11","rgb":[r,g,b],"lcd"
+// 🆕 05/12 · PERSONA DENTRO (visión por computadora, herramientas/vision_persona.py): {"cmd":"persona","on":1|0}.
+//   on:1 → estado "persona" durante 8 s (cada orden lo renueva; si la cámara deja de avisar, se suelta sola).
+//   on:0 → se suelta ya. Ventilador en 0, LED rojo, pitido largo al entrar. Prioridad: puerta → persona → sonda → manual → regla.
+//   Regla del producto: la IA puede FRENAR el ventilador, nunca prenderlo. Campo nuevo al final del JSON: "persona":0|1
 #include <WiFi.h>
 #include <Wire.h>
 #include <WebSocketsServer.h>
@@ -110,6 +114,10 @@ int sondaAlta = -1;          // índice de la sonda en alarma (-1 = ninguna)
 //    {"cmd":"led","color":"verde"|"rojo","on":1|0} · {"cmd":"pitido","ms":300} · {"cmd":"fin_prueba"}
 bool prueba = false, pruebaV = false, pruebaR = false;
 unsigned long pruebaHasta = 0;
+// 🆕 05/12: PERSONA DENTRO (la cámara). Se suelta sola a los 8 s si no llega otra orden on:1.
+bool personaOn = false, personaAntes = false;
+unsigned long personaHasta = 0;
+bool hayPersona() { return personaOn && (long)(personaHasta - millis()) > 0; }
 
 float es(float T) { return 6.112f * expf(17.67f * T / (T + 243.5f)); }                          // hPa
 float AH(float T, float HR) { return es(T) * HR / 100.0f * 100.0f / (461.5f * (T + 273.15f)) * 1000.0f; } // g/m³
@@ -251,7 +259,7 @@ void rgbTick() {
   if (!strcmp(estado, "estable"))         { c[0] = 0;   c[1] = 255; c[2] = 0;   per = 4000; }
   else if (!strcmp(estado, "ventilando")) { c[0] = 255; c[1] = 110; c[2] = 0;   per = 2000; }
   else if (!strcmp(estado, "manual"))     { c[0] = 0;   c[1] = 200; c[2] = 255; per = 3000; }
-  else                                    { c[0] = 255; c[1] = 0;   c[2] = 0;   per = 1200; }   // bloqueado · puerta · sonda
+  else                                    { c[0] = 255; c[1] = 0;   c[2] = 0;   per = 1200; }   // bloqueado · puerta · persona · sonda
   float resp = 0.35f + 0.65f * (0.5f + 0.5f * sinf(6.2832f * (float)(t % (unsigned long)per) / per));
   if (rgbOrden) { c[0] = rgbO[0]; c[1] = rgbO[1]; c[2] = rgbO[2]; resp = 1; }
   for (int i = 0; i < 3; i++) rgbAhora[i] = c[i];
@@ -321,7 +329,8 @@ void lcdIniciar() {
 void lcdComponer() {
   if (!lcdDir) return;
   const char* e = !strcmp(estado, "ventilando") ? "VENTILA" : !strcmp(estado, "estable") ? "ESTABLE" : !strcmp(estado, "bloqueado") ? "BLOQUEADO"
-                : !strcmp(estado, "puerta") ? "PUERTA" : !strcmp(estado, "sonda") ? "SONDA" : !strcmp(estado, "manual") ? "MANUAL" : estado;
+                : !strcmp(estado, "puerta") ? "PUERTA" : !strcmp(estado, "sonda") ? "SONDA" : !strcmp(estado, "manual") ? "MANUAL"
+                : !strcmp(estado, "persona") ? "PERSONA" : estado;   // 🆕 05/12: entra en 11 chars; la fila 2 dice "PERSONA DENTRO" 4 s al entrar
   char l[24];
   snprintf(l, sizeof l, "%-11.11s%3d%%", e, duty); lcdLinea(0, l);
   if ((long)(lcdAvisoHasta - millis()) > 0) lcdLinea(1, lcdAviso);
@@ -368,7 +377,10 @@ void decidir() {
     if (dsT[i] > lim && dsT[i] > peor) { peor = dsT[i]; sondaAlta = i; }
   }
   if (sondaAlta >= 0 && antes < 0) buzHasta = millis() + 600;          // pitido largo al entrar en alarma
+  bool persona = hayPersona();
+  if (!persona) personaOn = false;
   if (puerta)               { estado = "puerta";     duty = 0; }
+  else if (persona)         { estado = "persona";    duty = 0; }   // 🆕 05/12: la cámara vio a alguien adentro
   else if (sondaAlta >= 0)  { estado = "sonda";      duty = 0; }
   else if (manual)          { estado = "manual";     duty = dutyManual; }
   else if (necesita && sirve){ estado = "ventilando"; duty = 80; }
@@ -380,18 +392,22 @@ void decidir() {
   if (!prueba) { digitalWrite(PIN_LED_V, bien); digitalWrite(PIN_LED_R, !bien); }
   if (puerta && !puertaAntes) buzHasta = millis() + 300;               // pitido al abrir la puerta
   puertaAntes = puerta;
+  // 🆕 05/12: al ENTRAR en persona (no en cada renovación): pitido largo, chirrido grave y aviso en la pantalla
+  bool enPersona = !strcmp(estado, "persona");
+  if (enPersona && !personaAntes) { buzHasta = millis() + 1500; senal("PERSONA", CH_ROJO, 3); snprintf(lcdAviso, sizeof lcdAviso, "PERSONA DENTRO"); lcdAvisoHasta = millis() + 4000; }
+  personaAntes = enPersona;
 }
 
 void enviar() {
   char ds4[64] = "";
   for (int i = 0; i < nDs && i < 4; i++) { char b[12]; snprintf(b, sizeof b, "%s%.2f", i ? "," : "", isnan(dsT[i]) ? -127.0f : dsT[i]); strcat(ds4, b); }  // JSON no acepta nan
-  char j[512];
+  char j[512];                          // 🆕 05/12: peor caso con "persona" ≈ 343 chars (4 sondas en -127.00): sobra
   snprintf(j, sizeof j,
     "{\"abajo\":{\"T\":%.1f,\"HR\":%.1f},\"arriba\":{\"T\":%.1f,\"HR\":%.1f},\"afuera\":{\"T\":%.1f,\"HR\":%.1f},"
     "\"ds\":[%s],\"duty\":%d,\"puerta\":%d,\"estado\":\"%s\",\"modo\":\"%s\",\"lim\":%.1f,\"sonda\":%d,\"prueba\":%d,"
-    "\"perilla\":%d,\"hayPerilla\":%d,\"compuerta\":%d,\"af11\":%d,\"rgb\":[%d,%d,%d],\"lcd\":%d,\"afFuente\":\"%s\"}",   // 🆕 campos al final
+    "\"perilla\":%d,\"hayPerilla\":%d,\"compuerta\":%d,\"af11\":%d,\"rgb\":[%d,%d,%d],\"lcd\":%d,\"afFuente\":\"%s\",\"persona\":%d}",   // 🆕 campos al final
     ab.T, ab.HR, ar.T, ar.HR, af.T, af.HR, ds4, duty, puerta ? 1 : 0, estado, manual ? "manual" : "auto", limSonda, sondaAlta, prueba ? 1 : 0,
-    perillaPct, hayPerilla ? 1 : 0, compAng, af11 ? 1 : 0, rgbAhora[0], rgbAhora[1], rgbAhora[2], lcdDir ? 1 : 0, afFuente);
+    perillaPct, hayPerilla ? 1 : 0, compAng, af11 ? 1 : 0, rgbAhora[0], rgbAhora[1], rgbAhora[2], lcdDir ? 1 : 0, afFuente, hayPersona() ? 1 : 0);   // 🔧 05/12: lo que dice la cámara, aunque la puerta mande en "estado"
   Serial.println(j);
   ws.broadcastTXT(j);
 }
@@ -412,6 +428,13 @@ void procesarOrden(const String& m) {
       if (lecturaValida(T, HR) && HR >= 1) { climaT = T; climaHR = HR; climaMs = millis(); climaAlguna = true; }
     }
     return;                                                             // sin destello ni chirrido: llega cada minuto
+  }
+  if (m.indexOf("\"persona\"") >= 0) {                                 // 🆕 05/12: {"cmd":"persona","on":1|0} · la cámara
+    bool on = m.indexOf("\"on\":1") >= 0 || m.indexOf("\"on\": 1") >= 0 || m.indexOf("\"on\":true") >= 0;
+    if (on) { personaOn = true; personaHasta = millis() + 8000UL; }    // se renueva con cada orden; sola se suelta a los 8 s
+    else    personaOn = false;                                          // on:0 → se suelta ya
+    decidir();                                                          // corta el ventilador YA, sin esperar los 2 s
+    return;                                                             // en silencio: el pitido lo da decidir() al ENTRAR
   }
   if (m.indexOf("\"led\"") >= 0) {                                      // 🆕 04/12: prueba de LEDs
     bool on = m.indexOf("\"on\":1") >= 0 || m.indexOf("\"on\": 1") >= 0 || m.indexOf("\"on\":true") >= 0;
@@ -506,7 +529,7 @@ void loop() {
   static const char* estadoAntes = nullptr;
   if (estadoAntes != estado) {                                          // notita al cambiar de estado
     bool bien = !strcmp(estado, "ventilando") || !strcmp(estado, "estable") || !strcmp(estado, "manual");
-    if (estadoAntes && strcmp(estadoAntes, estado) && (long)(cantaHasta - millis()) <= 0) tocar(bien ? CH_BIEN : CH_MAL, 1);
+    if (estadoAntes && strcmp(estadoAntes, estado) && strcmp(estado, "persona") && (long)(cantaHasta - millis()) <= 0) tocar(bien ? CH_BIEN : CH_MAL, 1);   // 🆕 persona tiene su propio chirrido
     estadoAntes = estado;
   }
   static unsigned long tRapido = 0, tPerilla = 0, tLcd = 0;
