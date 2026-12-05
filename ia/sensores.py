@@ -1,5 +1,6 @@
 # IA chica SIN internet: rectas (regresión lineal) sobre los últimos N minutos del CSV.
-# (a) punto caliente: abajo se calienta solo y el aire de afuera no lo explica.
+# (a) punto caliente: abajo se calienta solo y el aire de afuera no lo explica
+#     (pendiente > umbral Y subida total >= 0,5 °C en la ventana, para no saltar con el ruido).
 # (b) cuándo la HR de abajo pasaría el 70 % si sigue la tendencia.
 # Uso: python sensores.py [--minutos 10] [--umbral 1.0]
 import csv, datetime, glob, json, os, sys
@@ -18,6 +19,11 @@ DATOS = os.path.join(AQUI, "datos")
 # Para la demo se puede bajar con --umbral.
 UMBRAL_CALIENTE = 1.0
 MINUTOS = 10
+# 🆕 05/12: además de la pendiente, abajo tiene que haber SUBIDO de verdad en la ventana.
+# El DHT22 da pasos de 0,1 °C: con la recta sola, 20,9 → 21,1 °C en 10 min daba ROJO (falso).
+# 0,5 °C = cinco pasos del sensor, bastante por encima de su ruido. Una mano o el aliento
+# sobre el sensor sube varios °C en 1-2 min y lo pasa enseguida. Criterio de diseño, no medido.
+SUBIDA_MIN = 0.5
 HR_LIMITE = 70.0      # la misma del firmware: necesita ventilar si HR abajo > 70 %
 
 def leer_serie():
@@ -55,7 +61,17 @@ def ventana(filas, minutos):
     desde = fin - datetime.timedelta(minutes=minutos)
     return [((t - fin).total_seconds() / 3600, v) for t, v in puntos if t >= desde]
 
-def analizar(minutos=MINUTOS, umbral=UMBRAL_CALIENTE, filas=None):
+def subida_total(v, k):
+    """Cuánto subió en la ventana (°C): mediana del último décimo (≈ el último minuto)
+    menos mediana del primer tercio. Las medianas se comen el ruido de ±0,1 °C del DHT22;
+    el último décimo deja ver rápido una subida que recién empieza (la mano de la demo)."""
+    med = lambda xs: sorted(xs)[len(xs) // 2]
+    prim = [p[k] for _, p in v[:max(1, len(v) // 3)]]
+    ult = [p[k] for _, p in v[-max(1, len(v) // 10):]]
+    return med(ult) - med(prim)
+
+def analizar(minutos=MINUTOS, umbral=UMBRAL_CALIENTE, filas=None, subida_min=None):
+    subida_min = SUBIDA_MIN if subida_min is None else subida_min
     filas = leer_serie() if filas is None else filas
     v = ventana(filas, minutos)
     if len(v) < 3:
@@ -69,8 +85,15 @@ def analizar(minutos=MINUTOS, umbral=UMBRAL_CALIENTE, filas=None):
 
     sube_abajo = pend["abajo_T"]
     sube_afuera = pend["afuera_T"]
-    # «El aire no lo explica»: abajo sube más que el umbral Y sube al menos el umbral más que afuera.
-    caliente = sube_abajo > umbral and (sube_abajo - sube_afuera) > umbral
+    # Subida TOTAL en la ventana: mediana del último décimo menos mediana del primer tercio.
+    # Filtra el ruido del DHT22 (pasos de 0,1 °C): en 10 min una recta sobre 20,9 → 21,1 °C
+    # ya da más de 1 °C/h, pero 0,2 °C no es calor que nazca adentro.
+    d_abajo = subida_total(v, "abajo_T")
+    d_afuera = subida_total(v, "afuera_T")
+    # «El aire no lo explica»: abajo sube más que el umbral Y sube al menos el umbral más que afuera,
+    # Y en total subió al menos SUBIDA_MIN más que afuera.
+    caliente = (sube_abajo > umbral and (sube_abajo - sube_afuera) > umbral
+                and d_abajo >= subida_min and (d_abajo - d_afuera) >= subida_min)
 
     hr_ahora, hr_pend = ajuste["abajo_HR"], pend["abajo_HR"]
     if hr_ahora > HR_LIMITE:
@@ -89,7 +112,9 @@ def analizar(minutos=MINUTOS, umbral=UMBRAL_CALIENTE, filas=None):
         "pendiente_afuera_T_c_h": round(sube_afuera, 2),
         "pendiente_abajo_HR_pct_h": round(hr_pend, 2),
         "punto_caliente": {"alerta": caliente, "umbral_c_h": umbral,
-                           "sube_abajo_c_h": round(sube_abajo, 2), "sube_afuera_c_h": round(sube_afuera, 2)},
+                           "sube_abajo_c_h": round(sube_abajo, 2), "sube_afuera_c_h": round(sube_afuera, 2),
+                           "subida_min_c": subida_min,
+                           "subio_abajo_c": round(d_abajo, 2), "subio_afuera_c": round(d_afuera, 2)},
         "hr_70": hr70,
         "grano_ahora": {"T": round(ajuste["abajo_T"], 2), "HR": round(hr_ahora, 2)},
         "afuera_medio": {"T": round(medio("afuera_T"), 2), "HR": round(medio("afuera_HR"), 2)},
