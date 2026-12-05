@@ -1125,7 +1125,10 @@ function escala(id,v,min,max,umbral){
 const num=(x,d)=>fin(x)?x:d;
 function limpio(d){
   const A=a=>({T:num(a&&a.T,NaN),HR:num(a&&a.HR,NaN)});
-  return {abajo:A(d.abajo),arriba:A(d.arriba||d.abajo),afuera:A(d.afuera),ds:Array.isArray(d.ds)?d.ds.slice(0,4):[],
+  // 🆕 05/12 15:30: el firmware dice si cada DHT22 leyó bien en los últimos 30 s (abOk/arOk). Si dice 0, el número es
+  //    viejo o de relleno: se muestra «—» y la regla no lo usa (igual que el ESP32). Firmware viejo: no viene → se usa.
+  const sinDato={T:NaN,HR:NaN};
+  return {abajo:d.abOk===0?sinDato:A(d.abajo),arriba:d.arOk===0?sinDato:A(d.arriba||d.abajo),afuera:A(d.afuera),ds:Array.isArray(d.ds)?d.ds.slice(0,4):[],
     duty:num(d.duty,0),puerta:(d.puerta===1||d.puerta===true)?1:0,estado:String(d.estado||'estable'),
     modo:d.modo==='manual'?'manual':'auto',lim:fin(d.lim)?d.lim:null,sonda:num(d.sonda,-1),
     persona:(d.persona===1||d.persona===true)?1:0};

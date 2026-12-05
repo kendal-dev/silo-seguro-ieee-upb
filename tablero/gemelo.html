@@ -1239,11 +1239,11 @@ const TXT={estable:['Todo bien','El grano está seco. El ventilador descansa.','
 function sensorLbl(o,a,name,gris){const c=gris?'#7d8b91':'#'+hrColor(a&&a.HR).getHexString();o.e.style.setProperty('--c',c);
  o.e.innerHTML=gris?name+'<small>'+(esRelleno(a)?'sin sensor (valor de relleno)':'sin dato')+'</small>':name+': '+f1(a.T)+' °C · '+r0(a.HR)+' %'+'<small>DHT22</small>'}
 function aplicar(){const d=D||{},ab=d.abajo||{},ar=d.arriba||{},af=d.afuera||{};
- const arGris=!ar||esRelleno(ar)||!fin(ar.HR);
- sensorLbl(lb.abajo,ab,'Abajo',!fin(ab.HR));sensorLbl(lb.arriba,ar,'Arriba',arGris);
+ const arGris=d.arOk===0||!ar||esRelleno(ar)||!fin(ar.HR),abGris=d.abOk===0||!fin(ab.HR);   // 🆕 05/12 15:30: abOk/arOk del firmware
+ sensorLbl(lb.abajo,ab,'Abajo',abGris);sensorLbl(lb.arriba,ar,'Arriba',arGris);
  sensorLbl(lb.afuera,af,d.afFuente==='clima'?'Afuera · clima Santa Cruz':'Afuera',!fin(af.HR));
  if(d.afFuente==='clima')lb.afuera.e.querySelector('small').textContent='pronóstico, no sensor';
- for(const [k,gris] of [['abajo',!fin(ab.HR)],['arriba',arGris],['afuera',!fin(af.HR)]]){const m=S[k].userData.m;const c=gris?cGr:hrColor(d[k]&&d[k].HR);m.color.copy(c);m.emissive.copy(c).multiplyScalar(.35)}
+ for(const [k,gris] of [['abajo',abGris],['arriba',arGris],['afuera',!fin(af.HR)]]){const m=S[k].userData.m;const c=gris?cGr:hrColor(d[k]&&d[k].HR);m.color.copy(c);m.emissive.copy(c).multiplyScalar(.35)}
  grainMat.color.copy(soyBase).lerp(hrColor(ab.HR),fin(ab.HR)?.45:0);
  const duty=fin(d.duty)?d.duty:0;lb.fan.e.innerHTML='Ventilador: '+duty+' %'+'<small>'+(duty>0?'girando':'quieto')+'</small>';lb.fan.e.style.setProperty('--c',duty>0?'#4de1ff':'#5d6f77');
  const ang=fin(d.compuerta)?d.compuerta:0;lb.gate.e.innerHTML='Compuerta: '+ang+'°<small>servo SG90</small>';lb.gate.e.style.setProperty('--c','#c9a06a');
