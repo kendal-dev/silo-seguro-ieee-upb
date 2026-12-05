@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primer sensor DHT22 (abajo) · sin quemar nada</title>
+<style>
+:root{--fondo:#06141D;--tarjeta:#0B1F2B;--borde:#173447;--verde:#45E08E;--rojo:#FF5A6A;--oro:#FFC94D;--cian:#4DE1FF;--texto:#E8F1F5;--suave:#9DB3C0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--texto);font:19px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.envoltura{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
+h1{font-size:30px;line-height:1.2;margin:0 0 14px;font-weight:700}
+h1 small{display:block;font-size:18px;font-weight:400;color:var(--suave);margin-top:6px}
+h2{font-size:23px;margin:0 0 12px}
+.aviso{display:flex;align-items:center;gap:14px;background:#3a0f17;border:3px solid var(--rojo);border-radius:16px;padding:16px 20px;margin:0 0 20px;font-size:24px;font-weight:800;color:#fff;letter-spacing:.01em}
+.aviso span.ico{font-size:34px;line-height:1}
+.aviso em{font-style:normal;color:var(--rojo)}
+.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:16px;padding:18px 20px;margin:0 0 18px}
+.lienzo{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;background:#081a24;border:1px solid var(--borde)}
+.lienzo svg{display:block;width:100%;height:auto;min-width:0}
+.desliza{display:none;color:var(--suave);font-size:16px;margin:8px 0 0}
+@media (max-width:700px){
+ body{font-size:18px}
+ h1{font-size:25px}
+ .aviso{font-size:20px;padding:14px 16px}
+ .lienzo svg{min-width:680px}
+ .desliza{display:block}
+ .envoltura{padding:16px 12px 50px}
+ .tarjeta{padding:16px 14px}
+}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;font-size:16px;color:var(--suave)}
+.leyenda i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.selector p{margin:0 0 10px}
+.botones{display:flex;flex-wrap:wrap;gap:10px}
+.botones button{font:inherit;font-size:21px;font-weight:700;padding:12px 20px;border-radius:12px;border:2px solid var(--borde);background:#0f2a39;color:var(--texto);cursor:pointer;min-width:150px;font-family:ui-monospace,Consolas,monospace}
+.botones button[aria-pressed="true"]{border-color:var(--cian);background:#0d3a4a;color:#fff;box-shadow:0 0 0 3px rgba(77,225,255,.18)}
+.nota{color:var(--suave);font-size:17px;margin:12px 0 0}
+.nota strong{color:var(--oro)}
+table{width:100%;border-collapse:collapse;font-size:19px}
+th,td{text-align:left;padding:12px 10px;border-top:1px solid var(--borde);vertical-align:top}
+th{color:var(--suave);font-size:15px;text-transform:uppercase;letter-spacing:.06em;border-top:none}
+td:first-child{white-space:nowrap}
+td .chip{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:8px;vertical-align:-2px}
+code,.k{font-family:ui-monospace,Consolas,monospace;background:#12303f;color:var(--cian);padding:1px 7px;border-radius:6px;font-weight:700}
+@media (max-width:560px){table{font-size:17px}th,td{padding:10px 6px}}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{border-top:1px solid var(--borde)}
+ul.check li:first-child{border-top:none}
+ul.check label{display:flex;gap:14px;align-items:flex-start;padding:13px 4px;cursor:pointer}
+ul.check input{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:30px;margin:0;border:2.5px solid var(--suave);border-radius:8px;background:transparent;cursor:pointer;display:grid;place-items:center}
+ul.check input:checked{background:var(--verde);border-color:var(--verde)}
+ul.check input:checked::after{content:"✓";color:#06141D;font-weight:900;font-size:21px;line-height:1}
+ul.check input:checked+span{color:var(--suave)}
+.estado{margin:12px 0 0;font-weight:700;font-size:20px}
+.estado.listo{color:var(--verde)}
+.estado.falta{color:var(--oro)}
+.borrar{font:inherit;font-size:16px;margin-top:10px;background:none;border:1px solid var(--borde);color:var(--suave);padding:6px 12px;border-radius:8px;cursor:pointer}
+.caja-verde{border:2px solid var(--verde)}
+.caja-verde h2{color:var(--verde)}
+.caja-roja{border:2px solid var(--rojo)}
+.caja-roja h2{color:var(--rojo)}
+.paso{display:flex;gap:12px;margin:0 0 12px}
+.paso b.num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#12303f;color:var(--cian);font-size:18px}
+.frio{color:var(--cian);font-weight:800}
+.caliente{color:var(--rojo);font-weight:800}
+ul.lista{margin:0;padding-left:22px}
+ul.lista li{margin:0 0 10px}
+a.volver{display:inline-block;font-size:20px;font-weight:700;color:#06141D;background:var(--cian);padding:12px 20px;border-radius:12px;text-decoration:none}
+a.volver:focus-visible,.botones button:focus-visible,ul.check input:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.nuevo{animation:titila 1.7s ease-in-out infinite}
+@keyframes titila{50%{opacity:.5}}
+.anillo{animation:anillo 1.7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes anillo{50%{transform:scale(1.25);opacity:.55}}
+@media (prefers-reduced-motion:reduce){.nuevo,.anillo{animation:none}}
+#dib.abierta #g-puerta{opacity:.3}
+#dib.abierta #g-puerta path{stroke-dasharray:8 10}
+#dib .sacado{display:none}
+#dib.abierta .sacado{display:block}
+.btn-puerta{font:inherit;font-size:20px;font-weight:800;padding:14px 22px;border-radius:12px;border:2px solid var(--cian);background:#0c2633;color:var(--cian);cursor:pointer;margin:6px 0 14px}
+.resultado{font-size:20px;font-weight:700;padding:12px 14px;border-radius:10px;background:#0a1f2a}
+.resultado.ok{color:var(--verde)}
+.resultado.mal{color:var(--rojo)}
+</style>
+</head>
+<body>
+<div class="envoltura">
+
+<h1>Primer sensor DHT22 (abajo) · sin quemar nada<small>Etapa 6 de la guía. Las etapas 1 a 5 ya están armadas: no se toca nada de eso.</small></h1>
+
+<p class="aviso" role="alert"><span class="ico" aria-hidden="true">⚠</span><span>Todo con el USB <em>DESENCHUFADO</em></span></p>
+
+<section class="tarjeta" aria-labelledby="t-dibujo">
+ <h2 id="t-dibujo">El dibujo · lo nuevo titila</h2>
+ <div class="lienzo"><svg id="dib" viewBox="0 0 940 760" role="img" aria-label="Protoboard, columnas 1 a 16, con el ESP32 arriba y el DHT22 abajo, fuera de la protoboard"></svg></div>
+ <p class="desliza">Deslizá el dibujo con el dedo → (o hacé zoom con dos dedos).</p>
+ <div class="leyenda">
+  <span><i style="background:#FF5A6A"></i>rojo: + del sensor → línea +</span>
+  <span><i style="background:#111;box-shadow:0 0 0 2px #9fb0b8"></i>negro: − del sensor → línea −</span>
+  <span><i style="background:#FFD43B"></i>amarillo: out → <b>b5</b></span>
+  <span><i style="background:#FF8A96"></i>macho-macho: a15 → línea + (puerta cerrada)</span>
+  <span><i style="background:#56656e"></i>gris tenue: ya estaba</span>
+ </div>
+</section>
+
+<section class="tarjeta selector" aria-labelledby="t-sel">
+ <h2 id="t-sel">¿Qué dice tu sensor?</h2>
+ <p>Leé lo impreso al lado de cada patita, de izquierda a derecha, con la cajita blanca mirándote. Si adelante no dice nada, dalo vuelta: a veces está atrás (y ahí el orden se ve al revés: por eso manda lo impreso).</p>
+ <div class="botones" role="group" aria-label="Rótulos de las patitas">
+  <button type="button" data-orden="A" aria-pressed="true">+ out −</button>
+  <button type="button" data-orden="B" aria-pressed="false">VCC DATA GND</button>
+  <button type="button" data-orden="C" aria-pressed="false">S + −</button>
+ </div>
+ <p class="nota"><strong>Guiate por lo impreso, no por la posición.</strong> En «S + −» el <b>+</b> es la del medio. Si el tuyo dice otra cosa (DAT, GND, 3.3V…), igual: el cable rojo va a la que diga + o VCC, el negro a la que diga − o GND, el amarillo a la que queda.</p>
+</section>
+
+<section class="tarjeta" aria-labelledby="t-tabla">
+ <h2 id="t-tabla">Los 3 cables (macho-hembra)</h2>
+ <p class="nota" style="margin:0 0 10px">La punta <b>hembra</b> va al sensor, la <b>macho</b> a la protoboard.</p>
+ <table>
+  <thead><tr><th>Color</th><th>Del sensor</th><th>Al protoboard</th></tr></thead>
+  <tbody>
+   <tr><td><span class="chip" style="background:#FF5A6A"></span>Rojo</td><td><code id="tb-mas">+</code></td><td>Un agujero libre de la línea <b style="color:var(--rojo)">+ (roja)</b>, la de 3V3. Nunca a VIN ni a 5V.</td></tr>
+   <tr><td><span class="chip" style="background:#111;box-shadow:0 0 0 2px #9fb0b8"></span>Negro</td><td><code id="tb-menos">−</code></td><td>Un agujero libre de la línea <b style="color:#6fb6ff">− (azul)</b>.</td></tr>
+   <tr><td><span class="chip" style="background:#FFD43B"></span>Amarillo</td><td><code id="tb-out">out</code></td><td><code>b5</code> · columna 5 · <b style="color:var(--verde)">D4</b></td></tr>
+  </tbody>
+ </table>
+ <p class="nota">Y uno más, macho-macho: <code>a15</code> → un agujero libre de la línea <b style="color:var(--rojo)">+</b>. Es la <strong>puerta cerrada</strong>: sin él, el silo queda en rojo «puerta» pase lo que pase con el sensor.</p>
+</section>
+
+<section class="tarjeta" aria-labelledby="t-check">
+ <h2 id="t-check">Antes de enchufar · las 4</h2>
+ <ul class="check" id="check">
+  <li><label><input type="checkbox" data-k="c1"><span>El <b>+</b> del sensor va a la línea <b style="color:var(--rojo)">roja</b> y el <b>−</b> a la <b style="color:#6fb6ff">azul</b>.</span></label></li>
+  <li><label><input type="checkbox" data-k="c2"><span>El <b>out</b> (amarillo) está en <code>b5</code>, la <b>columna 5</b> (D4). No en la 4 ni en la 6.</span></label></li>
+  <li><label><input type="checkbox" data-k="c3"><span>Ningún cable va <b>directo</b> de la línea roja a la azul.</span></label></li>
+  <li><label><input type="checkbox" data-k="c4"><span>La línea roja sale de <b>3V3</b> (columna 1, el cable de <code>b1</code>), <b>no de VIN</b>.</span></label></li>
+ </ul>
+ <p class="estado falta" id="estado">Faltan 4. Recién con las 4 marcadas, enchufás.</p>
+ <button type="button" class="borrar" id="borrar">Desmarcar todo</button>
+</section>
+
+<section class="tarjeta caja-verde" aria-labelledby="t-enchufar">
+ <h2 id="t-enchufar">Al enchufar</h2>
+ <div class="paso"><b class="num">1</b><div>A los <b>10 segundos</b>, tocá el sensor con el dedo.<br><span class="frio">Frío o tibio = bien.</span><br><span class="caliente">Caliente = desenchufá YA.</span> Tenés el + y el − al revés: cambialos y volvé a revisar las 4.</div></div>
+ <div class="paso"><b class="num">2</b><div>En el tablero, <b>abajo</b> deja de decir <code>22,0 °C</code> y <code>72 %</code> y muestra el número real (cambia un poco cada pocos segundos).</div></div>
+ <div class="paso"><b class="num">3</b><div>Echale el aliento de cerca, 3 segundos: la <b>humedad de abajo sube</b> (85-95 %) en menos de 10 s y baja sola en un minuto.</div></div>
+ <div class="paso"><b class="num">4</b><div><b>Afuera</b> y <b>arriba</b> siguen con números de ejemplo (<code>26 °C 77 %</code> y <code>23 °C 70 %</code>). Está bien: todavía no tienen sensor.</div></div>
+ <div class="paso"><b class="num">5</b><div>Si queda <b style="color:var(--rojo)">rojo «Puerta»</b>: falta el cable de <code>a15</code> a la línea +.</div></div>
+</section>
+
+<section class="tarjeta" aria-labelledby="t-puerta">
+ <h2 id="t-puerta">Probar la puerta · con el cable rosado</h2>
+ <p class="nota">El cable de <code>a15</code> a la línea <b style="color:var(--rojo)">+</b> hace de <strong>tapa del silo</strong>. Puesto = tapa cerrada. Sacado = alguien abrió la tapa.</p>
+ <button type="button" class="btn-puerta" id="btn-puerta">Simular: sacar el cable</button>
+ <div class="resultado ok" id="res-puerta">Cable PUESTO → puerta cerrada. El LED rojo se apaga y el silo decide solo (verde o rojo según el sensor).</div>
+ <div class="paso" style="margin-top:14px"><b class="num">1</b><div>Con el cable puesto, mirá el tablero: tiene que decir <b>puerta cerrada</b>.</div></div>
+ <div class="paso"><b class="num">2</b><div><b>Sacá una sola punta</b> (la de la línea +). En menos de 2 s: <b style="color:var(--rojo)">LED rojo + pitido</b>, y el tablero dice <b>«PUERTA ABIERTA»</b>. El ventilador (LED de D5) se apaga.</div></div>
+ <div class="paso"><b class="num">3</b><div>Volvé a meterla: se calla y vuelve a decidir solo.</div></div>
+ <div class="paso"><b class="num">4</b><div>Repetilo <b>4 veces</b>. Las 4 tienen que cambiar. Si una falla, apretá el cable hasta el fondo.</div></div>
+ <p class="nota">Con el <strong>pulsador</strong> de la etapa 5 en lugar del cable es igual: <b>apretado = cerrada</b>, <b>suelto = abierta</b>. Para la demo queda mejor el pulsador pegado al borde de la tapa del balde.</p>
+</section>
+
+<section class="tarjeta caja-roja" aria-labelledby="t-noanda">
+ <h2 id="t-noanda">Si no anda</h2>
+ <ul class="lista">
+  <li><b>Sigue en 22,0 / 72</b> → no lee. Desenchufá y mirá: el amarillo no está en la <b>columna 5</b>, o el sensor no tiene energía (el rojo no llega a la línea +, o el negro a la −).</li>
+  <li><b>Cables flojos</b> → apretá las puntas hembra en las patitas y las macho en el agujero, hasta el fondo.</li>
+  <li><b>Probá otro cable</b> → los macho-hembra baratos a veces vienen cortados por dentro. Cambiá primero el amarillo.</li>
+  <li>El número queda <b>clavado</b> aunque soples → se soltó un cable: el firmware se queda con la última lectura.</li>
+ </ul>
+</section>
+
+<script>
+(function(){
+ var b=document.getElementById("btn-puerta"),r=document.getElementById("res-puerta"),d=document.getElementById("dib"),ab=false;
+ b.addEventListener("click",function(){
+  ab=!ab;d.classList.toggle("abierta",ab);
+  b.textContent=ab?"Simular: volver a ponerlo":"Simular: sacar el cable";
+  r.className="resultado "+(ab?"mal":"ok");
+  r.textContent=ab?"Cable SACADO → PUERTA ABIERTA. LED rojo + pitido al toque, ventilador apagado. Pasa lo que pase con el sensor.":"Cable PUESTO → puerta cerrada. El LED rojo se apaga y el silo decide solo (verde o rojo según el sensor).";
+ });
+})();
+</script>
+<p><a class="volver" href="../armado-por-etapas.html#6">← Volver a la guía · etapa 6</a></p>
+
+</div>
+<script>
+(function(){
+ "use strict";
+ var NS="http://www.w3.org/2000/svg";
+ var svg=document.getElementById("dib");
+ var C={rojo:"#FF5A6A",verde:"#45E08E",oro:"#FFC94D",cian:"#4DE1FF",texto:"#E8F1F5",suave:"#9DB3C0",tenue:"#56656e",azulLinea:"#3D8BFF",amarillo:"#FFD43B"};
+ function X(c){return 110+(c-1)*44;}
+ var R={e:196,d:228,c:260,b:296,a:332};
+ var MENOS=380,MAS=414,NUM=462,PIN=552;
+ var ORDENES={
+  A:{roles:["+","out","-"],rot:["+","out","−"]},
+  B:{roles:["+","out","-"],rot:["VCC","DATA","GND"]},
+  C:{roles:["out","+","-"],rot:["S","+","−"]}
+ };
+ function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+ function tx(x,y,s,a,p){var o={x:x,y:y,fill:C.texto,"font-size":16,"text-anchor":"middle","font-family":"system-ui,Segoe UI,sans-serif"};for(var k in a)o[k]=a[k];var e=el("text",o,p);e.textContent=s;return e;}
+ function cable(d,color,p,ancho){return el("path",{d:d,stroke:color,"stroke-width":ancho||6,"stroke-linecap":"round","stroke-linejoin":"round",fill:"none"},p);}
+ function punta(x,y,color,p){el("circle",{cx:x,cy:y,r:7.5,fill:color,stroke:"#fff","stroke-width":2},p);}
+
+ function base(){
+  // agujeros de las filas visibles (a, b) y las de debajo de la placa (c, d, e), columnas 1-16
+  for(var c=1;c<=16;c++){
+   ["e","d","c","b","a"].forEach(function(r){el("circle",{cx:X(c),cy:R[r],r:4.5,fill:"#2a4554"});});
+   el("circle",{cx:X(c),cy:MENOS,r:4.5,fill:"#2a4554"});
+   el("circle",{cx:X(c),cy:MAS,r:4.5,fill:"#2a4554"});
+  }
+  // líneas de alimentación de abajo: − azul (adentro), + roja (afuera)
+  el("line",{x1:84,x2:800,y1:MENOS-15,y2:MENOS-15,stroke:C.azulLinea,"stroke-width":3});
+  el("line",{x1:84,x2:800,y1:MAS+15,y2:MAS+15,stroke:C.rojo,"stroke-width":3});
+  tx(60,MENOS+9,"−",{fill:C.azulLinea,"font-size":34,"font-weight":800});
+  tx(60,MAS+10,"+",{fill:C.rojo,"font-size":32,"font-weight":800});
+  tx(808,MENOS+6,"línea − (azul)",{fill:C.azulLinea,"font-size":16,"text-anchor":"start","font-weight":700});
+  tx(808,MAS+6,"línea + (roja)",{fill:C.rojo,"font-size":16,"text-anchor":"start","font-weight":700});
+  // letras de fila a la izquierda
+  ["e","d","c"].forEach(function(r){tx(60,R[r]+6,r,{fill:"#4b6472","font-size":18});});
+  tx(60,R.b+7,"b",{fill:C.texto,"font-size":22,"font-weight":700});
+  tx(60,R.a+7,"a",{fill:C.texto,"font-size":22,"font-weight":700});
+  // números de columna, grandes, abajo
+  for(var k=1;k<=16;k++){
+   var esp=(k===5||k===15);
+   tx(X(k),NUM+7,String(k),{fill:k===5?C.oro:(k===15?"#FF8A96":C.suave),"font-size":esp?26:21,"font-weight":esp?800:600});
+  }
+  tx(808,NUM+6,"← columna",{fill:C.suave,"font-size":15,"text-anchor":"start"});
+ }
+
+ function esp32(){
+  var g=el("g",{});
+  // USB a la izquierda
+  el("rect",{x:34,y:112,width:56,height:58,rx:6,fill:"#8fa0a8",stroke:"#c9d4d9","stroke-width":2},g);
+  tx(62,104,"USB",{fill:C.suave,"font-size":15,"font-weight":700},g);
+  // placa: tapa las filas f-j y también c, d, e (los pines caen en la fila c)
+  el("rect",{x:84,y:16,width:672,height:R.c+20-16,rx:12,fill:"#1d2226",stroke:"#3c464d","stroke-width":2},g);
+  el("rect",{x:300,y:44,width:150,height:80,rx:6,fill:"#2b3237",stroke:"#4a555c"},g);
+  tx(375,92,"ESP32",{fill:"#f1efe8","font-size":26,"font-weight":800},g);
+  tx(560,70,"tapa las filas f-j",{fill:"#6f7d85","font-size":15},g);
+  tx(560,92,"(y la c, d, e)",{fill:"#6f7d85","font-size":15},g);
+  var pins=["3V3","GND","D15","D2","D4","RX2","TX2","D5","D18","D19","D21","RX0","TX0","D22","D23"];
+  pins.forEach(function(s,i){
+   var c=i+1,x=X(c),d4=(s==="D4");
+   el("rect",{x:x-6,y:R.c-6,width:12,height:12,rx:2,fill:d4?C.verde:"#c9c7bd"},g);
+   tx(x,R.c-18,s,{fill:d4?C.verde:C.oro,"font-size":d4?19:15,"font-weight":d4?800:600,"font-family":"Consolas,ui-monospace,monospace"},g);
+  });
+ }
+
+ function viejos(){
+  var g=el("g",{opacity:.55});
+  // etapa 1: b1 → línea + (salta la línea − entre agujeros) · a2 → línea −
+  cable("M"+X(1)+" "+R.b+" V"+(MENOS-18)+" L"+(X(1)+22)+" "+(MENOS-4)+" V"+(MAS-18)+" L"+X(1)+" "+MAS,C.tenue,g,5);
+  cable("M"+X(2)+" "+R.a+" V"+MENOS,C.tenue,g,5);
+  [[X(1),R.b],[X(1),MAS],[X(2),R.a],[X(2),MENOS]].forEach(function(p){el("circle",{cx:p[0],cy:p[1],r:6,fill:C.tenue,stroke:"#9aa7ae","stroke-width":1.5},g);});
+  // cables de las etapas 1-5 que siguen a la derecha (no se tocan)
+  var g2=el("g",{opacity:.3});
+  [[10,R.b],[11,R.a],[14,R.a],[15,R.b]].forEach(function(s){
+   var x=X(s[0]),y=s[1];
+   cable("M"+x+" "+y+" q14 18 34 18","#7b8a92",g2,4);
+   el("circle",{cx:x,cy:y,r:5.5,fill:"#7b8a92"},g2);
+  });
+  tx(110,506,"↑ columnas 1 y 2:",{fill:"#8b9aa2","font-size":15,"text-anchor":"start"});
+  tx(110,526,"ya estaba (etapa 1)",{fill:"#8b9aa2","font-size":15,"text-anchor":"start"});
+  tx(800,214,"cables grises",{fill:"#8b9aa2","font-size":14,"text-anchor":"start"});
+  tx(800,232,"cortitos: siguen",{fill:"#8b9aa2","font-size":14,"text-anchor":"start"});
+  tx(800,250,"a las etapas 1-5,",{fill:"#8b9aa2","font-size":14,"text-anchor":"start"});
+  tx(800,268,"no se tocan",{fill:"#8b9aa2","font-size":14,"text-anchor":"start"});
+ }
+
+ function nuevo(orden){
+  var o=ORDENES[orden];
+  var g=el("g",{"class":"nuevo"});
+  // puerta cerrada: a15 → línea + (macho-macho)
+  var x15=X(15);
+  g=el("g",{id:"g-puerta"},g);
+  cable("M"+x15+" "+R.a+" V"+(MENOS-18)+" L"+(x15+22)+" "+(MENOS-4)+" V"+(MAS-18)+" L"+x15+" "+MAS,"#FF8A96",g,6);
+  punta(x15,R.a,"#FF8A96",g);punta(x15,MAS,"#FF8A96",g);
+  tx(808,R.a+2,"a15 → +",{fill:"#FF8A96","font-size":17,"font-weight":800,"text-anchor":"start"},g);
+  tx(808,R.a+22,"puerta cerrada",{fill:"#FF8A96","font-size":15,"font-weight":800,"text-anchor":"start"},g);
+  tx(808,R.a+44,"SACADO = abierta",{fill:"#FF5A6A","font-size":15,"font-weight":800,"text-anchor":"start","class":"sacado"},g.parentNode);
+  g=g.parentNode;
+
+  // módulo DHT22: 3 patitas, entre columnas (4-5, 5-6, 6-7) para que los cables crucen las líneas sin pisar agujeros
+  var px=[X(4)+22,X(5)+22,X(6)+22];
+  o.roles.forEach(function(rol,i){
+   var x=px[i],k=4+i,kMas=[4,6,8][i]; // el + nunca cae en la columna 5: la 5 es solo del amarillo
+   if(rol==="+"){
+    cable("M"+x+" "+PIN+" V"+(MAS+22)+" L"+X(kMas)+" "+MAS,C.rojo,g,7);
+    punta(X(kMas),MAS,C.rojo,g);
+   } else if(rol==="-"){
+    var d="M"+x+" "+PIN+" V"+(MENOS+20)+" L"+X(k+1)+" "+MENOS;
+    cable(d,"#b9c6cc",g,10);cable(d,"#111",g,6);
+    punta(X(k+1),MENOS,"#111",g);
+   } else {
+    cable("M"+x+" "+PIN+" V"+(R.a+20)+" L"+X(5)+" "+R.b,C.amarillo,g,7);
+    punta(X(5),R.b,C.amarillo,g);
+   }
+  });
+  // placa del módulo
+  var cx=px[1];
+  el("rect",{x:cx-115,y:PIN,width:230,height:150,rx:10,fill:"#1e5aa8",stroke:"#4d8fe0","stroke-width":2},g);
+  px.forEach(function(x){el("rect",{x:x-4,y:PIN-14,width:8,height:20,rx:1,fill:"#d7dbdc"},g);});
+  o.rot.forEach(function(s,i){
+   var rol=o.roles[i],col=rol==="+"?"#ffb3bb":(rol==="-"?"#e9eef0":C.amarillo);
+   tx(px[i],PIN+30,s,{fill:col,"font-size":s.length>3?16:22,"font-weight":800,"font-family":"Consolas,ui-monospace,monospace"},g);
+  });
+  // cajita blanca con rejilla
+  el("rect",{x:cx-58,y:PIN+44,width:116,height:96,rx:6,fill:"#f4f2ec",stroke:"#a6a397","stroke-width":2},g);
+  for(var r=0;r<5;r++)for(var c=0;c<6;c++)el("rect",{x:cx-50+c*17.5,y:PIN+52+r*17,width:10,height:10,rx:2,fill:"#c9c5b8"},g);
+  tx(cx,PIN+178,"DHT22 · ABAJO",{fill:C.texto,"font-size":22,"font-weight":800},g);
+  tx(cx+128,PIN+70,"módulo",{fill:C.suave,"font-size":15,"text-anchor":"start"});
+  tx(cx+128,PIN+90,"fuera de la",{fill:C.suave,"font-size":15,"text-anchor":"start"});
+  tx(cx+128,PIN+110,"protoboard",{fill:C.suave,"font-size":15,"text-anchor":"start"});
+
+  // b5 marcado: anillo + etiqueta sobre la placa, con flecha
+  el("circle",{cx:X(5),cy:R.b,r:15,fill:"none",stroke:C.oro,"stroke-width":3.5,"class":"anillo"});
+  var e=el("g",{});
+  el("rect",{x:X(5)-112,y:150,width:224,height:40,rx:20,fill:C.oro},e);
+  tx(X(5),177,"b5 · columna 5 · D4",{fill:"#06141D","font-size":19,"font-weight":800},e);
+  el("path",{d:"M"+X(5)+" 190 V"+(R.c-40)+" M"+(X(5)-7)+" "+(R.c-48)+" L"+X(5)+" "+(R.c-40)+" L"+(X(5)+7)+" "+(R.c-48),stroke:C.oro,"stroke-width":3,fill:"none","stroke-linecap":"round"},e);
+ }
+
+ function dibujar(orden){
+  svg.innerHTML="";
+  base();esp32();viejos();nuevo(orden);
+  var o=ORDENES[orden];
+  function rot(r){return o.rot[o.roles.indexOf(r)];}
+  document.getElementById("tb-mas").textContent=rot("+");
+  document.getElementById("tb-menos").textContent=rot("-");
+  document.getElementById("tb-out").textContent=rot("out");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-orden]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-orden")===orden?"true":"false");});
+ }
+
+ function leer(k,def){try{var v=localStorage.getItem(k);return v===null?def:v;}catch(e){return def;}}
+ function guardar(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+ var orden=leer("dht22ab-orden","A");if(!ORDENES[orden])orden="A";
+ Array.prototype.forEach.call(document.querySelectorAll("[data-orden]"),function(b){
+  b.addEventListener("click",function(){orden=b.getAttribute("data-orden");guardar("dht22ab-orden",orden);dibujar(orden);});
+ });
+ dibujar(orden);
+
+ // checklist guardado
+ var cajas=Array.prototype.slice.call(document.querySelectorAll("#check input"));
+ var estado=document.getElementById("estado");
+ function contar(){
+  var n=cajas.filter(function(c){return c.checked;}).length;
+  if(n===4){estado.textContent="Las 4 listas. Ahora sí: enchufá el USB.";estado.className="estado listo";}
+  else{estado.textContent="Faltan "+(4-n)+". Recién con las 4 marcadas, enchufás.";estado.className="estado falta";}
+ }
+ cajas.forEach(function(c){
+  c.checked=leer("dht22ab-"+c.getAttribute("data-k"),"0")==="1";
+  c.addEventListener("change",function(){guardar("dht22ab-"+c.getAttribute("data-k"),c.checked?"1":"0");contar();});
+ });
+ document.getElementById("borrar").addEventListener("click",function(){cajas.forEach(function(c){c.checked=false;guardar("dht22ab-"+c.getAttribute("data-k"),"0");});contar();});
+ contar();
+})();
+</script>
+</body>
+</html>

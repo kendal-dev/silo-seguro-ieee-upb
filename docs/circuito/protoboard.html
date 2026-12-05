@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Protoboard · Silo Seguro (prueba D)</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:16px 24px;color:#1d2a30;background:#fafaf7}
+h1{font-size:22px;margin:0 0 4px} p.sub{margin:0 0 12px;color:#5a6a70}
+.wrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+svg{background:#fff;border:1px solid #d8d6cc;border-radius:10px;max-width:100%}
+.pasos{flex:1;min-width:320px;max-width:520px}
+.paso{display:flex;gap:10px;padding:8px 10px;border:1px solid #e2e0d6;border-radius:8px;margin-bottom:6px;background:#fff;cursor:pointer}
+.paso:hover{border-color:#0a8fa8}.paso.on{background:#e6f6f9;border-color:#0a8fa8}
+.paso input{margin-top:3px}.paso b{color:#0a8fa8}
+.n{display:inline-block;min-width:22px;height:22px;border-radius:11px;background:#0a8fa8;color:#fff;font-weight:700;text-align:center;line-height:22px;font-size:13px}
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px}
+.f{background:#fff;border:1px solid #e2e0d6;border-radius:8px;padding:10px;font-size:14px}
+.f h3{margin:0 0 6px;font-size:15px}
+.banda{display:inline-block;width:14px;height:14px;border:1px solid #888;vertical-align:middle;margin-right:2px}
+.g{opacity:.15;transition:opacity .2s}.g.on{opacity:1}.todo .g{opacity:1}
+</style></head><body>
+<h1>Protoboard · Silo Seguro · prueba D</h1>
+<p class="sub">Todo del lado libre del ESP32 (fila a). Tocá un paso para ver solo esa conexión; tocá «ver todo» para el circuito completo. <b>Armalo con el ESP32 desenchufado.</b></p>
+<div class="wrap">
+<svg id="pb" viewBox="0 0 1000 330" width="1000"></svg>
+<div class="pasos" id="pasos"></div>
+</div>
+<div class="ficha">
+ <div class="f"><h3>Rieles (las filas largas)</h3>Línea <b style="color:#d23">roja = +</b> (3,3 V) · línea <b style="color:#26c">azul = −</b> (GND, tierra). Casi siempre el riel está unido de punta a punta, <b>pero en algunas protoboard 830 la línea de color se corta a la mitad (cerca de la columna 30) y el riel también</b>: si ves ese corte, poné un cable corto que lo una (rojo con rojo, azul con azul), arriba y abajo. Si en tu protoboard están en otro orden, guiate por el <b>color de la línea</b>.</div>
+ <div class="f"><h3>Columnas</h3>Los 5 huecos <b>a-e</b> de una columna están unidos entre sí, y los 5 huecos <b>f-j</b> también. El <b>canal del medio corta</b>: e45 y f45 NO están unidos (por eso las piezas lo cruzan).</div>
+ <div class="f"><h3>LED</h3><b>Pata larga = + (ánodo)</b>, va arriba (fila e), donde llega el cable del pin. Pata corta = − (cátodo), con el <b>borde plano</b> en el plástico; va abajo (fila f).</div>
+ <div class="f"><h3>Buzzer</h3>Tiene un <b>«+»</b> marcado arriba o en el sticker, y la <b>pata más larga es +</b>. El + va arriba (e35).</div>
+ <div class="f"><h3>Resistencia 220 Ω (×2)</h3><span class="banda" style="background:#c0392b"></span><span class="banda" style="background:#c0392b"></span><span class="banda" style="background:#7b4a12"></span><span class="banda" style="background:#c9a227"></span> rojo · rojo · marrón · dorado. <b>No tiene + ni −.</b> Una bajo cada LED.</div>
+ <div class="f"><h3>Resistencia 10 kΩ (×1)</h3><span class="banda" style="background:#7b4a12"></span><span class="banda" style="background:#111"></span><span class="banda" style="background:#e67e22"></span><span class="banda" style="background:#c9a227"></span> marrón · negro · naranja · dorado. <b>No tiene + ni −.</b> Va del pulsador al −.</div>
+ <div class="f"><h3>Pulsador</h3>4 patas, <b>sin + ni −</b>. Va cruzando el canal en <b>e28 · e30 · f28 · f30</b>. Si la puerta no cambia al apretarlo: girarlo 90° en los mismos 4 huecos.</div>
+ <div class="f"><h3>Si tu ESP32 está al revés</h3>Da igual en qué columna caiga cada pin: el cable sale del hueco de la <b>fila a justo arriba del pin con ese nombre</b> (leelo impreso en la placa).</div>
+</div>
+<script>
+const S=document.getElementById('pb'),NS='http://www.w3.org/2000/svg';
+const X=c=>60+(c-1)*14, Y={tp:52,tn:66,a:100,b:114,c:128,d:142,e:156,f:184,g:198,h:212,i:226,j:240,bn:274,bp:288};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||S).appendChild(e);return e}
+function tx(x,y,s,a,p){const t=el('text',Object.assign({x,y,'font-size':12,'font-family':'Segoe UI,Arial','text-anchor':'middle',fill:'#1d2a30'},a||{}),p);t.textContent=s;return t}
+el('rect',{x:36,y:36,width:912,height:268,rx:8,fill:'#f3f1ea',stroke:'#c9c6b8'});
+[['tp','#d23','+'],['tn','#26c','−'],['bn','#26c','−'],['bp','#d23','+']].forEach(([r,c,s])=>{el('line',{x1:52,x2:936,y1:Y[r]-8,y2:Y[r]-8,stroke:c,'stroke-width':1.2});tx(44,Y[r]+4,s,{fill:c,'font-weight':700,'font-size':15})});
+el('rect',{x:40,y:168,width:904,height:8,fill:'#e2dfd3'});
+for(let c=1;c<=63;c++){for(const r of ['tp','tn','a','b','c','d','e','f','g','h','i','j','bn','bp'])el('circle',{cx:X(c),cy:Y[r],r:2.6,fill:'#b9b5a6'});}
+'abcdefghij'.split('').forEach(r=>tx(48,Y[r]+4,r,{fill:'#7a786e','font-size':11}));
+[1,5,10,15,20,25,28,30,35,40,45,50,55,60].forEach(c=>{tx(X(c),84,c,{fill:'#7a786e','font-size':10});tx(X(c),260,c,{fill:'#7a786e','font-size':10})});
+const esp=el('g',{});
+el('rect',{x:X(1)-9,y:107,width:X(15)-X(1)+18,height:140,rx:6,fill:'#26313a'},esp);
+tx((X(1)+X(15))/2,212,'ESP32',{fill:'#fff','font-size':16,'font-weight':700},esp);
+tx((X(1)+X(15))/2,230,'tapa las filas b-j',{fill:'#c8d3d8','font-size':11},esp);
+const pines={1:'3V3',2:'GND',10:'D19',11:'D21',14:'D22',15:'D23'};
+for(let c=1;c<=15;c++)el('circle',{cx:X(c),cy:Y.b,r:3,fill:pines[c]?'#ffd36b':'#8aa'},esp);
+Object.entries(pines).forEach(([c,s],i)=>tx(X(+c),i%2?150:134,s,{fill:'#ffd36b','font-size':11,'font-weight':700},esp));
+function g(id){return el('g',{class:'g',id})}
+function hueco(x,y,p){el('circle',{cx:x,cy:y,r:4,fill:'#fff',stroke:'#111','stroke-width':1.2},p)}
+function cable(x1,y1,x2,y2,h,col,p,lbl){el('path',{d:`M${x1} ${y1} C${x1} ${h},${x2} ${h},${x2} ${y2}`,fill:'none',stroke:col,'stroke-width':3.5,'stroke-linecap':'round'},p);hueco(x1,y1,p);hueco(x2,y2,p);if(lbl){const t=tx(x2+7,y2+4,lbl,{'font-size':11,'font-weight':700,fill:col,'text-anchor':'start',stroke:'#f3f1ea','stroke-width':3,'paint-order':'stroke'},p)}}
+function resist(x,y1,y2,bandas,val,p){el('line',{x1:x,y1:y1,x2:x,y2:y2,stroke:'#777','stroke-width':1.5},p);const m=(y1+y2)/2;el('rect',{x:x-6,y:m-13,width:12,height:26,rx:4,fill:'#e7d3a8',stroke:'#8a7448'},p);bandas.forEach((b,i)=>el('rect',{x:x-6,y:m-10+i*6,width:12,height:3,fill:b},p));hueco(x,y1,p);hueco(x,y2,p);tx(x+26,m+4,val,{'font-size':11,'font-weight':700},p)}
+function badge(x,y,n,p){el('circle',{cx:x,cy:y,r:9,fill:'#0a8fa8'},p);tx(x,y+4,n,{fill:'#fff','font-size':11,'font-weight':700},p)}
+const R220=['#c0392b','#c0392b','#7b4a12','#c9a227'],R10k=['#7b4a12','#111','#e67e22','#c9a227'];
+const P=[];
+let p=g('p1');cable(X(1),Y.a,X(3),Y.tp,28,'#d23',p);badge(X(4)+8,40,1,p);P.push(['p1','<b>Cable rojo:</b> hueco <b>a</b> sobre el pin <b>3V3</b> → <b>riel rojo (+) de arriba</b>.']);
+p=g('p2');cable(X(2),Y.a,X(6),Y.tn,30,'#222',p);badge(X(7)+6,24,2,p);P.push(['p2','<b>Cable negro:</b> hueco <b>a</b> sobre el pin <b>GND</b> → <b>riel azul (−) de arriba</b>.']);
+p=g('p3');el('path',{d:`M${X(60)} ${Y.tp} C975 ${Y.tp},975 ${Y.bp},${X(60)} ${Y.bp}`,fill:'none',stroke:'#d23','stroke-width':3.5},p);el('path',{d:`M${X(62)} ${Y.tn} C990 ${Y.tn},990 ${Y.bn},${X(62)} ${Y.bn}`,fill:'none',stroke:'#222','stroke-width':3.5},p);[[60,'tp'],[60,'bp'],[62,'tn'],[62,'bn']].forEach(([c,r])=>hueco(X(c),Y[r],p));badge(985,170,3,p);P.push(['p3','<b>Puentes de rieles</b> (columna 60-62, a la derecha): <b>rojo de arriba → rojo de abajo</b> y <b>azul de arriba → azul de abajo</b>.']);
+function led(c,col,nombre,pin,h,id,n,txt){const q=g(id);el('line',{x1:X(c),y1:Y.e,x2:X(c),y2:Y.f,stroke:'#999','stroke-width':1.5},q);el('circle',{cx:X(c),cy:172,r:9,fill:col,stroke:'#333'},q);hueco(X(c),Y.e,q);hueco(X(c),Y.f,q);tx(X(c)+15,Y.e+3,'+ larga',{'font-size':10,'text-anchor':'start'},q);tx(X(c)+15,Y.f+8,'− corta',{'font-size':10,'text-anchor':'start'},q);cable(X(pin[1]),Y.a,X(c),Y.a,h,col,q,pin[0]);resist(X(c),Y.j,Y.bn,R220,'220 Ω',q);badge(X(c)-16,172,n,q);P.push([id,txt])}
+led(45,'#3d9a2a','LED verde',['D19',10],8,'p4',4,'<b>LED verde:</b> pata <b>larga en e45</b>, corta en <b>f45</b>. Cable de <b>D19 → a45</b>. Resistencia <b>220 Ω</b> de <b>j45 → riel azul (−) de abajo</b>.');
+led(40,'#d23','LED rojo',['D21',11],22,'p5',5,'<b>LED rojo:</b> pata <b>larga en e40</b>, corta en <b>f40</b>. Cable de <b>D21 → a40</b>. Resistencia <b>220 Ω</b> de <b>j40 → riel azul (−) de abajo</b>.');
+p=g('p6');el('line',{x1:X(35),y1:Y.e,x2:X(35),y2:Y.f,stroke:'#999','stroke-width':1.5},p);el('circle',{cx:X(35),cy:172,r:11,fill:'#111'},p);tx(X(35),176,'+',{fill:'#fff','font-size':12,'font-weight':700},p);hueco(X(35),Y.e,p);hueco(X(35),Y.f,p);cable(X(14),Y.a,X(35),Y.a,36,'#e08a00',p,'D22');cable(X(35),Y.j,X(37),Y.bn,250,'#222',p);badge(X(35)-18,172,6,p);P.push(['p6','<b>Buzzer:</b> pata <b>+ en e35</b>, pata − en <b>f35</b>. Cable de <b>D22 → a35</b>. Cable negro de <b>j35 → riel azul (−) de abajo</b>.']);
+p=g('p7');el('rect',{x:X(28)-7,y:Y.e-7,width:X(30)-X(28)+14,height:Y.f-Y.e+14,rx:3,fill:'#555'},p);el('circle',{cx:(X(28)+X(30))/2,cy:170,r:7,fill:'#222'},p);['e','f'].forEach(r=>[28,30].forEach(c=>hueco(X(c),Y[r],p)));cable(X(15),Y.a,X(28),Y.a,52,'#7f3fbf',p,'D23');resist(X(28),Y.j,Y.bn,R10k,'',p);tx(X(28)-34,Y.j+14,'10 kΩ',{'font-size':11,'font-weight':700},p);cable(X(30),Y.j,X(32),Y.bp,262,'#d23',p);badge(X(28)-22,172,7,p);P.push(['p7','<b>Pulsador:</b> sus 4 patas en <b>e28 · e30 · f28 · f30</b>. Cable de <b>D23 → a28</b>. Resistencia <b>10 kΩ</b> de <b>j28 → riel azul (−) de abajo</b>. Cable rojo de <b>j30 → riel rojo (+) de abajo</b>.']);
+P.push(['todo','<b>Revisión (2 min):</b> nada va del + directo al −; <b>los puentes del paso 3 van rojo con rojo y azul con azul</b> (si cruzás un rojo con un azul, el 3,3 V queda en corto); una 220 Ω bajo cada LED; la 10 kΩ es marrón-negro-<b>naranja</b>; patas largas de los LEDs arriba; todo bien hundido. Recién ahí enchufá el ESP32 y decile a Claude «cargalo».']);
+const L=document.getElementById('pasos');
+const vt=document.createElement('div');vt.className='paso';vt.innerHTML='<span class="n">★</span><span><b>Ver todo</b> el circuito</span>';L.appendChild(vt);
+function mostrar(id){document.querySelectorAll('.paso').forEach(x=>x.classList.remove('on'));S.classList.toggle('todo',id==='todo');document.querySelectorAll('.g').forEach(x=>x.classList.toggle('on',x.id===id))}
+vt.onclick=()=>{mostrar('todo');vt.classList.add('on')};
+P.forEach(([id,h],i)=>{const d=document.createElement('label');d.className='paso';d.innerHTML=`<input type="checkbox"><span class="n">${i+1}</span><span>${h}</span>`;d.onclick=e=>{if(e.target.tagName!=='INPUT'){mostrar(id);d.classList.add('on')}};L.appendChild(d)});
+vt.onclick();
+</script>
+</body></html>

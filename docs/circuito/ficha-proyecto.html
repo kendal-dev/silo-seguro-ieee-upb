@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Silo Seguro · ficha del proyecto</title>
+<style>
+@page{size:A4;margin:14mm}
+*{box-sizing:border-box}
+body{font:10.5pt/1.4 'Segoe UI',Inter,Arial,sans-serif;color:#13232b;margin:0}
+h1{font-size:26pt;margin:0;letter-spacing:-.5px}h1 b{color:#b8860b}
+.sub{font-size:12pt;color:#3d5560;margin:2px 0 10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:8.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:1.5px solid #13232b;border-radius:20px;padding:2px 9px}
+.tag.e{border-color:#b8860b;color:#8a6408}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c{border:1.5px solid #c9d6dc;border-radius:10px;padding:9px 12px}
+.c h2{font-size:9pt;margin:0 0 4px;text-transform:uppercase;letter-spacing:.08em;color:#8a6408}
+.c p,.c li{margin:0;font-size:10pt}.c ul{margin:0;padding-left:16px}
+.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}td,th{border-bottom:1px solid #dbe4e8;padding:3px 5px;text-align:left;vertical-align:top}th{color:#3d5560}
+.nv{display:grid;grid-template-columns:70px 1fr;gap:3px 8px;font-size:9.5pt}.nv b{color:#8a6408}
+.pie{margin-top:10px;font-size:8.5pt;color:#5b7079;border-top:1px solid #dbe4e8;padding-top:6px}
+</style>
+</head>
+<body>
+<h1>Silo <b>Seguro</b></h1>
+<p class="sub">El silo que decide solo cuándo ventilar, y un visor para ver adentro del grano.</p>
+<div class="tags"><span class="tag e">Eje 01 · Monitoreo y control de procesos</span><span class="tag">Agroindustria de oleaginosas</span><span class="tag">SekaiXR Labs</span></div>
+
+<div class="g">
+  <div class="c"><h2>01 · La problemática</h2><p>En los acopios, el secado del grano se controla <b>a ojo</b> y se anota en papel. Si se ventila con aire más húmedo que el grano (como en diciembre en Santa Cruz), <b>se moja la soya</b>, se calienta y aparecen hongos.</p></div>
+  <div class="c"><h2>02 · Quién lo sufre</h2><p>El <b>encargado del acopio o del silo</b> en plantas de soya: decide cuándo ventilar sin datos. El mismo problema tiene un silo de <b>azúcar</b> (la humedad lo apelmaza).</p></div>
+  <div class="c"><h2>03 · Por qué importa</h2><ul><li><b>Costo:</b> grano que se pierde por humedad y calor.</li><li><b>Tiempo:</b> ventilar a ciegas gasta horas de ventilador y de personal.</li><li><b>Seguridad:</b> entrar al silo con el ventilador andando.</li></ul></div>
+  <div class="c"><h2>04 · Propuesta inicial</h2><p>Un silo que <b>ventila solo cuando el aire de afuera seca el grano</b> (compara los gramos de agua por m³ de afuera y de adentro) y <b>se niega cuando lo mojaría</b>. La puerta <b>corta el ventilador por cable</b>. Funciona sin WiFi. Un tablero web registra todo y el visor muestra las capas del grano.</p></div>
+  <div class="c full"><h2>05 · Tecnologías</h2>
+    <table>
+      <tr><th>Pieza</th><th>Para qué</th></tr>
+      <tr><td>ESP32</td><td>Decide solo con la regla del aire exterior; sirve los datos por WiFi (WebSocket)</td></tr>
+      <tr><td>3 DHT22 · 4 DS18B20</td><td>Temperatura y humedad abajo, arriba y afuera · temperatura por capas del grano</td></tr>
+      <tr><td>Ventilador 12 V + MOSFET</td><td>La aireación (actuador), con velocidad variable</td></tr>
+      <tr><td>Interruptor de puerta en serie</td><td>Seguridad por hardware: con la puerta abierta no hay 12 V en el ventilador</td></tr>
+      <tr><td>Tablero web</td><td>Lecturas en vivo, registro con hora y CSV (reemplaza el papel)</td></tr>
+      <tr><td>Meta Quest 3 (opcional, uno por planta)</td><td>Rayos X del silo: capas de color sobre el silo real · control manual supervisado</td></tr>
+      <tr><td>Red propia (hotspot)</td><td>No depende del WiFi del campus</td></tr>
+    </table></div>
+  <div class="c"><h2>Arquitectura</h2><div class="nv"><b>Nivel 2</b><span>Tablero web y Quest 3: supervisan</span><b>Nivel 1</b><span>ESP32: decide, con o sin WiFi</span><b>Nivel 0</b><span>Sensores, ventilador, puerta</span></div></div>
+  <div class="c"><h2>La demo (60 s)</h2><ul><li>Paño húmedo → <b>se niega a ventilar</b></li><li>Aire seco → ventila solo</li><li>Puerta abierta → se corta por cable</li><li>Sin WiFi → sigue decidiendo</li></ul></div>
+</div>
+<p class="pie">Antes del evento probamos la regla de control en un simulador (Wokwi). En planta: el mismo control con sensores industriales y un PLC. Equipo: Daniel · Denzel · Luis Miguel · Orlando.</p>
+</body>
+</html>
