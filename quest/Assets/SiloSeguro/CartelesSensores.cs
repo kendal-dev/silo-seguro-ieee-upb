@@ -18,15 +18,19 @@ public class CartelesSensores : MonoBehaviour
     public float umbralFlecha = 0.3f;
 
     Cartel abajo, arriba, afuera;
+    [Tooltip("Segundos con arriba clavado en 23,0 °C / 70 % para mostrar «sin sensor» (es el relleno del puente)")]
+    public float rellenoTras = 60f;
+    float rellenoDesde = -1f;
 
     class Cartel
     {
         public TextMesh txt;
         float tAnterior = float.NaN, tiempoAnterior;
 
-        public void Poner(string nombre, Aire a, float ventana, float umbral)
+        public void Poner(string nombre, Aire a, float ventana, float umbral, string fuente = null)
         {
             if (a == null) { txt.text = nombre + "\n— sin dato —"; txt.color = Color.gray; return; }
+            if (!string.IsNullOrEmpty(fuente)) nombre += "\n" + fuente;   // 🆕 05/12: de dónde sale el dato
             // flecha: compara con la lectura guardada hace ≥ ventana segundos
             string flecha = "=";
             if (float.IsNaN(tAnterior)) { tAnterior = a.T; tiempoAnterior = Time.time; }
@@ -69,11 +73,29 @@ public class CartelesSensores : MonoBehaviour
     void OnEnable()  { SiloWebSocket.AlLlegar += AlLlegar; }
     void OnDisable() { SiloWebSocket.AlLlegar -= AlLlegar; }
 
+    // Qué dice el cartel de afuera según "afFuente" del ESP32. Si no vino, nada extra.
+    static string Fuente(string f)
+    {
+        switch (f)
+        {
+            case "clima": return "clima Santa Cruz";
+            case "sensor": return "sensor";
+            case "viejo": return "dato viejo";
+            case "ninguno": return "sin fuente";
+            default: return null;
+        }
+    }
+
     void AlLlegar(LecturaSilo l)
     {
         if (abajo == null) return;
         abajo.Poner("Abajo", l.abajo, ventanaFlecha, umbralFlecha);
-        arriba.Poner("Arriba", l.arriba, ventanaFlecha, umbralFlecha);
-        afuera.Poner("Afuera", l.afuera, ventanaFlecha, umbralFlecha);
+        // 🆕 05/12: arriba no tiene sensor: el puente manda 23/70 fijos. Si se queda clavado ahí más de 1 min, se dice.
+        bool relleno = !string.IsNullOrEmpty(l.afFuente) && l.arriba != null
+                       && Mathf.Abs(l.arriba.T - 23f) < 0.001f && Mathf.Abs(l.arriba.HR - 70f) < 0.001f;
+        if (!relleno) rellenoDesde = -1f; else if (rellenoDesde < 0f) rellenoDesde = Time.time;
+        if (relleno && Time.time - rellenoDesde > rellenoTras) { arriba.txt.text = "Arriba\nsin sensor"; arriba.txt.color = Color.gray; }
+        else arriba.Poner("Arriba", l.arriba, ventanaFlecha, umbralFlecha);
+        afuera.Poner("Afuera", l.afuera, ventanaFlecha, umbralFlecha, Fuente(l.afFuente));
     }
 }

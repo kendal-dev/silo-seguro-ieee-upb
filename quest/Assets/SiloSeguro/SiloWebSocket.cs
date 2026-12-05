@@ -14,6 +14,7 @@ using Meta.Net.NativeWebSocket;
     public float[] ds; public int duty; public int puerta; public string estado; public string modo;
     public float lim; public int sonda = -1;   // 🆕 04/12: alarma por sonda
     public int prueba;
+    public string afFuente;                    // 🆕 05/12: de dónde sale «afuera»: sensor | clima | viejo | ninguno (null = no vino)
     public int compuerta;                      // 🆕 05/12: ángulo del servo de la compuerta que informa el ESP32                         // 🆕 04/12: 1 = los LEDs los manda la prueba del visor (30 s)
 }
 
