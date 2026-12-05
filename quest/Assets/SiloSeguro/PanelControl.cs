@@ -164,18 +164,21 @@ public class PanelControl : MonoBehaviour
 
     void LateUpdate() { Colocar(false); }
 
-    // Delante del silo (entre quien mira y el balde), apoyado en la base, inclinado como una consola.
+    // 05/12 18:00: delante de QUIEN MIRA, a la altura de las manos, inclinado como una consola.
+    // Antes iba pegado al silo virtual, y si el gemelo quedó guardado en otro lugar de la sala el panel no se veía.
+    // Sigue el giro de la cabeza solo cuando te das vuelta más de 40°, así no se escapa mientras lo apretás.
+    Vector3 haciaFijo; bool hayHacia;
     void Colocar(bool deUna)
     {
-        if (rayos == null) rayos = FindAnyObjectByType<RayosX>();
         var cam = Camera.main;
-        Vector3 baseSilo = rayos != null ? rayos.transform.position : new Vector3(0f, 0.8f, 0.6f);
-        Vector3 ojos = cam != null ? cam.transform.position : new Vector3(0f, 1.5f, 0f);
-        Vector3 hacia = baseSilo - ojos; hacia.y = 0f;
-        if (hacia.sqrMagnitude < 1e-4f) hacia = Vector3.forward;
-        hacia.Normalize();
-        float radio = rayos != null ? rayos.radio : 0.12f;
-        Vector3 objetivo = baseSilo - hacia * (radio + delante) + Vector3.up * altura;
+        if (cam == null) return;
+        Vector3 ojos = cam.transform.position;
+        Vector3 mira = cam.transform.forward; mira.y = 0f;
+        if (mira.sqrMagnitude < 1e-4f) mira = Vector3.forward;
+        mira.Normalize();
+        if (!hayHacia || deUna || Vector3.Angle(haciaFijo, mira) > 40f) { haciaFijo = mira; hayHacia = true; }
+        Vector3 hacia = haciaFijo;
+        Vector3 objetivo = ojos + hacia * 0.45f + Vector3.up * -0.32f;
         transform.position = deUna ? objetivo : Vector3.Lerp(transform.position, objetivo, Time.deltaTime * 3f);
         // +Z mira al silo (el texto se lee desde -Z); +inclinación tira la cara hacia arriba.
         Quaternion q = Quaternion.LookRotation(hacia, Vector3.up) * Quaternion.Euler(inclinacion, 0f, 0f);
