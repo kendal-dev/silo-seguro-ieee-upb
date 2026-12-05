@@ -1,115 +1,138 @@
 # Guion del pitch · 3:00 · Silo Seguro
 
-**IEEE UPB Hackathon 4.0 · domingo 06/12 · eje 01: monitoreo y control de procesos.**
-Habla solo Daniel. Las láminas las pasa la organización desde su compu. La demo es un video de ~1:00 dentro de la lámina 4.
+**IEEE UPB Hackathon 4.0 · domingo 06/12 · ejes 01 control · 03 seguridad · 04 eficiencia energética.**
+Habla solo Daniel. Las láminas las pasa la organización desde su compu. La demo es el video (~1:00), en la página que sigue a la lámina 4.
 
 - Lo que se dice va en las líneas con `>`. Todo lo demás es indicación, no se dice.
-- ⬜ = dato o pieza que hoy no está verificada. Si a la hora de subir el deck sigue sin verificar, se dice la frase de repuesto.
-- Ritmo: 130 palabras por minuto como máximo. Conteo al final.
+- ⬜ = dato o pieza que hoy no está medida. Si a la hora de subir el deck sigue sin medir, se usa la frase de repuesto.
+- La física decide. La palabra «IA» aparece solo en seguridad, y solo para frenar.
+- Cifras: todas salen de `RESPUESTAS-MENTORES.md`. Nada que no esté ahí.
+- Reescrito el sáb 05/12 ~13:10 con lo de hoy (un DHT22 real, clima real afuera, cámara, panel de decisiones).
 
 ## Antes de empezar (no se dice)
 
-- ⬜ Preguntar a la organización: ¿hay control para pasar láminas, o hay que pedir «siguiente»? ¿En qué formato se sube (HTML, PDF, PowerPoint)? En PDF el video no corre: si piden PDF, subir el video aparte y pedir que lo pongan en la lámina 4.
-- ⬜ Preguntar si el video arranca solo o lo arrancan ellos. Daniel narra mirando la pantalla, no el reloj.
-- La lámina 6 («Por dentro») repite el video: pedir que se saque del deck que se sube. Si queda, pasa sin hablar.
+- ⬜ Preguntar a la organización: ¿pasan ellos las láminas o hay que pedir «siguiente»? ¿Formato (PDF o PowerPoint)? En PDF el video no corre: subirlo aparte.
+- ⬜ ¿El video arranca solo? Daniel narra mirando la pantalla, no el reloj.
+- ⬜ Láminas que pasan sin hablar: 4, 5, 6, 12 y 13 del deck. Pedir que las saquen del deck que se sube, o pedir «siguiente» rápido.
+
+## Orden de láminas (14 en el deck, 15 páginas en el PDF)
+
+| PDF | Deck | Lámina | ¿Se habla? |
+|---|---|---|---|
+| 1 | 1 | Portada | sí |
+| 2 | 2 | El problema | sí |
+| 3 | 3 | La decisión de secado | sí |
+| 4 | 4 | Miren el ventilador | no (puente al video) |
+| 5 | — | VIDEO DE LA DEMO | sí |
+| 6 | 5 | Arquitectura | no |
+| 7 | 6 | Por dentro | no |
+| 8 | 7 | Eje 01 · Control | sí |
+| 9 | 8 | Eje 03 · Seguridad | sí |
+| 10 | 9 | Cámara con IA local | sí |
+| 11 | 10 | Eje 04 · Eficiencia | sí |
+| 12 | 11 | XR · ver adentro sin entrar | sí |
+| 13 | 12 | Viabilidad | no |
+| 14 | 13 | Qué hicimos acá | no |
+| 15 | 14 | Cierre | sí |
 
 ## Tramos
 
 | Tiempo | Lámina | Palabras |
 |---|---|---|
-| 0:00-0:15 | 1 · Portada | 31 |
-| 0:15-0:35 | 2 · El problema | 35 |
-| 0:35-0:55 | 3 · La decisión de secado | 35 |
-| 0:55-1:55 | 4 · Video de la demo | 88 |
-| 1:55-2:22 | 5 · Arquitectura y la IA | 58 |
-| 2:22-2:37 | 7 · Viabilidad | 30 |
-| 2:37-2:47 | 7b · Qué hicimos acá | 24 |
-| 2:47-3:00 | 9 · Cierre | 27 |
-| **Total** | | **328** |
+| 0:00-0:10 | Portada | 22 |
+| 0:10-0:35 | El problema | 57 |
+| 0:35-0:52 | La decisión | 39 |
+| 0:52-1:45 | Video | 53 |
+| 1:45-2:02 | Eje 01 · Control | 34 |
+| 2:02-2:25 | Eje 03 + Cámara | 52 |
+| 2:25-2:40 | Eje 04 · Eficiencia | 31 |
+| 2:40-2:50 | XR | 26 |
+| 2:50-3:00 | Cierre | 25 |
+| **Total** | | **339** |
 
 ## Palabra por palabra
 
-### 0:00-0:15 · Lámina 1 · Portada
+### 0:00-0:10 · Portada
 
 > Somos SekaiXR Labs. Esto es Silo Seguro.
-> Eje cero uno: monitoreo y control de procesos.
-> Un silo de grano que ventila solo cuando el aire de afuera de verdad lo seca.
+> Un silo de soya que ventila solo cuando el aire de afuera seca el grano.
 
-### 0:15-0:35 · Lámina 2 · El problema
+### 0:10-0:35 · El problema
 
-> En un acopio, el operario revisa el silo y se va.
-> Mientras tanto, el grano se calienta y afuera cambia la humedad.
-> ¿Prendo el ventilador o no?
-> Prenderlo es fácil. Lo difícil es saber cuándo.
+> Santa Cruz tiene el ochenta y cinco por ciento de la capacidad de silos de Bolivia.
+> En 2025 se cosecharon tres millones trescientas mil toneladas de soya.
+> En Brasil, más de la mitad de lo que se pierde tras la cosecha se pierde guardado.
+> En Estados Unidos, en 2025, veintiún personas quedaron atrapadas en grano. Seis murieron.
 
-*(No decir cada cuántas horas es la ronda: el «08:00 · 10:00» de la lámina es un ejemplo.)*
+*(Fuentes: MDPyEP, ANAPO, ESALQ-LOG, Purdue. «Más de la mitad» = 52 %. No decir pérdidas de Bolivia: no se publican.)*
 
-### 0:35-0:55 · Lámina 3 · La decisión de secado
+### 0:35-0:52 · La decisión de secado
 
-> Un día de diciembre, el aire de afuera puede traer casi cinco gramos más de agua por metro cúbico.
-> Ventilar a ojo no seca: [PAUSA] moja.
-> Nuestro controlador compara los dos aires antes de prender nada.
+> Prender el ventilador es fácil. Lo difícil es saber cuándo.
+> Si el aire de afuera trae más agua que el aire del grano, ventilar moja.
+> La placa hace esa cuenta, la fórmula de Magnus, cada dos segundos. Sin internet.
 
-*(«Casi cinco»: el cálculo da +4,77 g/m³ en el playbook y +4,9 g en la lámina. Las dos son «casi cinco». No decir el decimal.)*
+### 0:52-1:45 · Video (lo pasa la organización)
 
-### 0:55-1:55 · Lámina 4 · El video (lo pasa la organización)
+Daniel dice cada frase cuando aparece su toma (`VIDEO-DEMO.md`).
 
-Daniel mira la pantalla y dice cada frase cuando aparece su toma (ver `VIDEO-DEMO.md`).
-
-| Toma en el video | Daniel dice |
+| Toma | Daniel dice |
 |---|---|
-| 0-10 s · mano en el sensor de abajo | > Esta es nuestra maqueta, grabada hoy. Pongo la mano en el sensor de abajo: el grano se calienta. |
-| 10-20 s · el tablero cambia | > El tablero lo ve en segundos y compara con el aire de afuera. |
-| 20-30 s · arranca el ventilador | > Ese aire puede secar. [PAUSA] El ventilador arranca solo. |
-| 30-45 s · Quest, rayos X y el plan en el cielo | > En el visor, el silo con rayos X: cada capa con su sensor, a su altura. Arriba, el plan de las próximas horas. En verde, las que secan. El plan propone. No prende nada. |
-| 45-60 s · se abre la puerta | > Alguien abre la puerta. [PAUSA] El ventilador se para. Aunque el aire sirva, la puerta gana. |
+| 1 · placa + LCD | > Esta es la maqueta, grabada ayer acá. |
+| 2-3 · aliento + tablero | > Soplo sobre el sensor: el grano se humedece. La placa lo compara con el clima real de Santa Cruz y decide. |
+| 4 · puerta | > Abro la puerta: el ventilador se corta. |
+| 5 · muñequito | > Pongo un muñeco adentro: la cámara lo ve y frena. |
+| 6 · Quest | > Y en el visor, el silo por dentro. |
 
-Frases de repuesto, según lo que haya quedado en el video:
-- Si en la toma de 20-30 s el tablero dice «se niega» (afuera más húmedo): «Ese aire mojaría el grano. [PAUSA] Se niega.» (mismo largo).
-- ⬜ Si el plan en el cielo no quedó en el video: cortar «Arriba, el plan… No prende nada.» y quedarse callado mirando los rayos X.
-- ⬜ Si el Quest no quedó en el video (plan B de `VIDEO-DEMO.md`): «Y esto mismo se ve en el visor, por capas, sin entrar al silo.»
+- ⬜ Si la toma 5 no salió (muñequito sin probar): cortar esa frase y callar 3 s.
+- ⬜ Si el Quest no salió: cortar la última frase; se cubre en la lámina XR.
 
-### 1:55-2:22 · Lámina 5 · Arquitectura y la IA
+### 1:45-2:02 · Eje 01 · Control
 
-> Tres niveles, como en una planta.
-> Abajo, los sensores. En el medio, el ESP32 decide cada dos segundos, sin internet.
-> Arriba, tablero y visor: solo miran.
-> La IA mira la serie de los sensores y avisa antes: un punto que se calienta, las horas que secan.
-> Pero la IA solo puede frenar. [PAUSA] La seguridad la da el cable.
+> Eje uno: control.
+> Ayer a mediodía el aire de afuera estaba al setenta y uno por ciento de humedad.
+> La placa no ventiló. Era lo correcto: ese aire no secaba.
+> Ventila solo cuando sirve.
 
-- ⬜ «La seguridad la da el cable» es literal solo si la puerta corta el ventilador **por cable** (salida A del playbook §3.1). Si quedó por código, decir: «Pero la IA solo puede frenar. En la planta real, la seguridad la da el cable.» (+4 palabras).
-- ⬜ «Un punto que se calienta» y «las horas que secan»: decirlo solo si esa IA corre el domingo. Si no corre ninguna: «La IA nos ayudó a programar. Dentro del silo no adivina nada.»
+- ⬜ Confirmar en el historial de decisiones (8082) la hora y el motivo. La bitácora de las 12:05 dice afuera 25,2 °C · 71 %. Si el motivo no fue «el aire no seca», decir: «La placa no ventiló: no hacía falta.»
 
-### 2:22-2:37 · Lámina 7 · Viabilidad
+### 2:02-2:25 · Eje 03 · Seguridad + Cámara
 
-> Antes de armar, lo probamos en simulación: cuatro casos, cuatro respuestas correctas.
-> La maqueta: unos seiscientos cincuenta bolivianos.
-> En una planta, sensores industriales y un PLC. La regla no cambia.
+> Eje tres: seguridad. Dos defensas.
+> Primera: la puerta corta el ventilador por cable. No pasa por el código.
+> Segunda: una cámara con un modelo de visión que corre en la laptop, sin internet. Si ve a una persona adentro, frena en unos tres segundos.
+> La IA puede frenar el ventilador. Nunca prenderlo.
 
-- ⬜ «Seiscientos cincuenta bolivianos» es el presupuesto, no el gasto. Si hay boletas, decir el total real; si no, «unos seiscientos cincuenta bolivianos de presupuesto».
+*(«Unos tres segundos» = 2,9 s por foto, medido. No decir «detecta siempre».)*
 
-### 2:37-2:47 · Lámina 7b · Qué hicimos acá
+### 2:25-2:40 · Eje 04 · Eficiencia
 
-> Trajimos un ensayo, declarado en el repositorio.
-> Acá armamos la maqueta, la IA y el visor con datos reales. Cada paso tiene su hora.
+> Eje cuatro: eficiencia.
+> Contra un temporizador a ciegas, ocho horas cada noche, nuestra regla ventiló ⬜ [N] horas anoche.
+> Son ⬜ [N] kilovatios hora menos, con un ventilador de siete caballos y medio.
 
-- ⬜ Ajustar la lista a lo que de verdad se hizo en el evento (mirar `BITACORA.md` el domingo a la mañana). Si hubo mentor, cambiar la segunda frase por: «___ nos dijo ___; cambiamos ___.»
-- ⬜ La lámina 7b tiene ___ vacíos: llenarlos o borrar las filas 3 y 4 antes de subir el deck.
+- ⬜ [N h · N kWh]: sacarlo del panel «Decisiones + Ahorro» el domingo a la mañana, con la noche del sábado.
+- Repuesto si no hay datos de la noche: «Contra un temporizador a ciegas, la regla ventila solo las horas que secan. El tablero lleva la cuenta.» (sin números).
+- El ventilador de 7,5 HP (5.500 W) es un supuesto de planta, no el de la maqueta. Si preguntan, decirlo.
 
-### 2:47-3:00 · Lámina 9 · Cierre
+### 2:40-2:50 · XR
 
-> Silo Seguro en tres frases.
-> Aire que seca: ventila. Aire que moja: no. Puerta abierta: nada arranca.
+> Y el operador ve adentro sin entrar: en el visor, el silo con rayos X, cada sensor a su altura y la decisión flotando al lado.
+
+- ⬜ El panel de decisiones flotante no se vio en el visor. Si no anda el domingo: cortar «y la decisión flotando al lado».
+
+### 2:50-3:00 · Cierre
+
+> Aire que seca: ventila. Aire que moja: no. Puerta abierta o persona adentro: se para.
 > Buscamos un acopio para un piloto de cuatro semanas. Gracias.
 
 ## Conteo
 
-Contado con un script sobre las líneas `>` de este archivo (solo el texto hablado, sin las frases de repuesto):
+Contado con script sobre las líneas `>` (sin repuestos): ver el total abajo. A 130 por minuto son ~2:30 de voz; quedan ~30 s para pausas y tomas del video.
+Si a las 2:25 el reloj va pasado: cortar la lámina XR. El cierre no se corta nunca.
 
-- **328 palabras** en 3:00 (máximo pedido: 390). A 130 por minuto son 2:31 de voz. Quedan ~29 s para pausas y para esperar las tomas del video. Ningún tramo pasa de 130 por minuto: el más cargado es la lámina 5 (58 palabras en 27 s).
-- El video tiene 88 palabras en 60 s: va holgado a propósito, porque Daniel no controla cuándo arranca.
-- Si a las 2:22 el reloj va pasado: cortar la lámina 7b entera (24 palabras). El cierre no se corta nunca.
+**Total: 339 palabras** (máximo pedido: 340).
 
 ## Lo que no se dice
 
-«En vivo» (es un video) · «la puerta corta por cable» si no se hizo por cable · «tres DHT22 reales» si arriba y afuera siguen con valores fijos · precios en dólares · el precio de la soya · cifras de la IA que no se midieron (por ejemplo el error de la predicción) · «la IA decide».
+«En vivo» (es un video) · «la IA decide» o «la IA controla» · «tres DHT22» (hay uno real; afuera es el clima de Santa Cruz que manda la laptop; arriba es relleno) · «detecta siempre» · pérdidas de Bolivia · «80 % menos horas» · «nadie lo hace» o «primero en el mundo» · precios en dólares de la maqueta · cifras de ahorro que no salieron del panel.
