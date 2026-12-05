@@ -38,7 +38,9 @@ Usamos IA (Claude y ChatGPT) como apoyo para investigar, escribir y revisar cód
 materiales, siempre dirigida por el equipo. Cada integrante sabe explicar su parte: Denzel el firmware,
 Luis Miguel el tablero, Daniel el visor y la regla de control.
 
-Dentro del producto corre una IA local (Ollama, modelo qwen2.5), sin internet.
+Dentro del producto no corre ningún modelo de lenguaje. La decisión de ventilar es una regla física
+(fórmula de Magnus). Encima va un aviso temprano por tendencia (regresión lineal sobre la serie de los sensores),
+que solo informa y nunca prende el ventilador.
 
 ## Librerías y fuentes
 
