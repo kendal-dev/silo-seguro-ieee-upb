@@ -1,0 +1,108 @@
+# Ahorro REAL (eje 04) con lo que MIDIÓ la placa, minuto a minuto.
+# Compara un temporizador a ciegas (22:00-06:00, práctica común sin sensores) contra la regla del
+# firmware (la misma de magnus.py) usando la serie guardada por registrar.py.
+# Uso: python ahorro_serie.py [ruta.csv] [--potencia 5500]
+# Escribe datos/ahorro-AAAA-MM-DD.json (git lo ignora).
+import csv, datetime, glob, json, os, sys
+from magnus import humedad_absoluta, necesita_ventilar, aire_sirve
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+DATOS = os.path.join(AQUI, "datos")
+POTENCIA_W = 5500
+HORAS_TIMER = set(range(22, 24)) | set(range(0, 6))   # 22:00 a 06:00
+RELLENO_ARRIBA = (23.0, 70.0)                          # el firmware lo manda cuando no hay sensor
+SUPUESTO = ("Ventilador de aireación de ~7,5 HP = {w:.0f} W (supuesto, no medido). "
+            "Temporizador a ciegas = 8 h nocturnas (22:00-06:00). "
+            "Abajo = sensor DHT22 real; afuera = la columna afuera del CSV (clima real de Santa Cruz "
+            "o sensor, según afuera_clima.py); arriba se ignora si es el relleno 23,0 / 70,0.")
+
+def csv_de_hoy():
+    rutas = sorted(r for r in glob.glob(os.path.join(DATOS, "serie-*.csv")) if "falso" not in os.path.basename(r))
+    return rutas[-1] if rutas else None
+
+def por_minuto(ruta):
+    """Una lectura por minuto: la última de cada minuto (la placa manda cada ~2 s)."""
+    mins = {}
+    with open(ruta, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                t = datetime.datetime.fromisoformat(r["hora"])
+                v = {k: float(r[k]) for k in ("abajo_T", "abajo_HR", "arriba_T", "arriba_HR", "afuera_T", "afuera_HR")}
+            except (ValueError, KeyError, TypeError):
+                continue
+            mins[t.replace(second=0, microsecond=0)] = v
+    return sorted(mins.items())
+
+def calcular(minutos, potencia_w=POTENCIA_W):
+    arriba_es_relleno = all((v["arriba_T"], v["arriba_HR"]) == RELLENO_ARRIBA for _, v in minutos)
+    timer = regla = timer_moja = timer_regla = 0
+    ventilaba = False
+    noche = 0
+    for t, v in minutos:
+        arriba_T = v["abajo_T"] if arriba_es_relleno else v["arriba_T"]   # sin sensor: no aporta
+        necesita = necesita_ventilar(v["abajo_HR"], v["abajo_T"], arriba_T, ventilaba)
+        sirve = aire_sirve(v["abajo_T"], v["abajo_HR"], v["afuera_T"], v["afuera_HR"])
+        ventila = necesita and sirve
+        ventilaba = ventila
+        regla += ventila
+        if t.hour in HORAS_TIMER:
+            noche += 1
+            timer += 1
+            # «mojaría»: el aire de afuera trae más agua por m³ que el aire del grano (igual que decisiones.py)
+            timer_moja += humedad_absoluta(v["afuera_T"], v["afuera_HR"]) > humedad_absoluta(v["abajo_T"], v["abajo_HR"])
+            timer_regla += ventila
+    h = lambda m: round(m / 60, 2)
+    return {
+        "desde": minutos[0][0].isoformat(timespec="minutes"), "hasta": minutos[-1][0].isoformat(timespec="minutes"),
+        "minutos_con_dato": len(minutos), "minutos_en_horario_timer": noche,
+        "arriba_es_relleno": arriba_es_relleno,
+        "horas_temporizador": h(timer), "horas_regla": h(regla),
+        "horas_temporizador_con_aire_que_moja": h(timer_moja),
+        "horas_ahorradas": h(max(0, timer - regla)),
+        "kwh_temporizador": round(potencia_w * timer / 60 / 1000, 2),
+        "kwh_regla": round(potencia_w * regla / 60 / 1000, 2),
+        "kwh_ahorrados": round(potencia_w * max(0, timer - regla) / 60 / 1000, 2),
+        "potencia_w": potencia_w, "supuesto": SUPUESTO.format(w=potencia_w),
+        "cubre_la_noche": noche > 0,
+    }
+
+def resumen(r, ruta):
+    out = [f"Serie: {os.path.basename(ruta)} · {r['desde'][11:]} a {r['hasta'][11:]} · {r['minutos_con_dato']} min con dato"]
+    if r["arriba_es_relleno"]:
+        out.append("Arriba: relleno 23,0 / 70,0 (sin sensor) → no se usa.")
+    hueco = (datetime.datetime.fromisoformat(r["hasta"]) - datetime.datetime.fromisoformat(r["desde"])).total_seconds() / 60 + 1
+    if r["minutos_con_dato"] < hueco:
+        out.append(f"Huecos: {r['minutos_con_dato']} de {hueco:.0f} min tienen dato (la placa o registrar.py estuvieron cortados).")
+    out.append(f"Regla del firmware: ventilaría {r['horas_regla']} h ({r['kwh_regla']} kWh).")
+    if not r["cubre_la_noche"]:
+        out.append("Temporizador 22-06: todavía no hay datos de 22 a 06 → 0 h en este período.")
+        out.append("No hay comparación honesta todavía: correr mañana a las 7 con la serie de la noche.")
+    else:
+        out.append(f"Temporizador 22-06: {r['horas_temporizador']} h con dato ({r['kwh_temporizador']} kWh), "
+                   f"de las que {r['horas_temporizador_con_aire_que_moja']} h el aire de afuera mojaba el grano.")
+        out.append(f"Ahorro: {r['horas_ahorradas']} h = {r['kwh_ahorrados']} kWh con {r['potencia_w']} W.")
+        if r["minutos_en_horario_timer"] < 8 * 60:
+            out.append(f"Ojo: solo {r['minutos_en_horario_timer']} de 480 min de la noche tienen dato.")
+    out.append("Supuesto: " + r["supuesto"])
+    return "\n".join(out)
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    pot = float(a[a.index("--potencia") + 1]) if "--potencia" in a else POTENCIA_W
+    libres = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] != "--potencia")]
+    ruta = libres[0] if libres else csv_de_hoy()
+    if not ruta or not os.path.exists(ruta):
+        sys.exit("No hay serie: corré registrar.py o pasá la ruta del CSV.")
+    m = por_minuto(ruta)
+    if not m:
+        sys.exit("La serie no tiene filas válidas.")
+    r = calcular(m, pot)
+    print(resumen(r, ruta))
+    dia = r["desde"][:10]
+    salida = os.path.join(DATOS, f"ahorro-{dia}.json")
+    with open(salida, "w", encoding="utf-8") as f:
+        json.dump(r, f, ensure_ascii=False, indent=2)
+    print("Escrito:", os.path.relpath(salida, AQUI))

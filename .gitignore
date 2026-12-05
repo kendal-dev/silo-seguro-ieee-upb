@@ -36,3 +36,5 @@ docs/pitch/_capturas/
 
 # Visión: última foto y veredicto (herramientas/vision_persona.py)
 herramientas/_vision/
+# Ahorro real calculado sobre la serie (ia/ahorro_serie.py)
+ia/datos/ahorro-*.json
