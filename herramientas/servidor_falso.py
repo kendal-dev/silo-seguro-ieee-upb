@@ -8,6 +8,10 @@
 #   {"cmd":"led","color":"verde"|"rojo","on":1|0}  → modo prueba 30 s (prueba=1), se renueva con cada orden de LED
 #   {"cmd":"pitido","ms":300}                        → 50 a 2000 ms. Igual que el firmware, NO entra en modo prueba
 #   {"cmd":"fin_prueba"}                             → prueba=0, los LEDs vuelven a la regla
+#   {"cmd":"persona","on":1|0}                       → 🆕 05/12: lo que manda vision_persona.py. Como el firmware,
+#                                                      suelta solo si pasan 8 s sin un on:1
+#   python servidor_falso.py --persona               → 🆕 además el guion simula a alguien adentro: 4-10 s
+#                                                      (puerta cerrada: "estado":"persona") y 36-40 s (con la puerta abierta)
 # Imprime cada orden y lo que harían los LEDs y el buzzer de verdad.
 import asyncio, json, math, socket, sys, time
 import websockets
@@ -20,7 +24,8 @@ except Exception:
 estado = {"modo": "auto", "duty_manual": 60, "manual_hasta": 0.0,
           "lim": 40.0, "sonda": -1,
           "prueba_hasta": 0.0, "led_v": False, "led_r": False,
-          "ultimo_est": "estable"}
+          "ultimo_est": "estable", "persona_hasta": 0.0}
+GUION_PERSONA = "--persona" in sys.argv
 
 def es(t):  # presión de vapor de saturación (hPa), Magnus
     return 6.112 * math.exp(17.67 * t / (t + 243.5))
@@ -74,8 +79,12 @@ def lectura():
     if estado["sonda"] >= 0 and antes < 0:
         print(f"ALARMA: la sonda {estado['sonda'] + 1} pasó {estado['lim']:.1f} °C  (el buzzer sonaría 600 ms)")
 
+    persona = 1 if (time.time() < estado["persona_hasta"]
+                    or (GUION_PERSONA and (4 <= s < 10 or s >= 36))) else 0
     if puerta:
         est, duty = "puerta", 0
+    elif persona:
+        est, duty = "persona", 0                 # prioridad del firmware: puerta → persona → sonda → manual → regla
     elif estado["sonda"] >= 0:
         est, duty = "sonda", 0
     elif estado["modo"] == "manual":
@@ -94,7 +103,8 @@ def lectura():
         print("Fin del modo prueba (pasaron 30 s): los LEDs vuelven a la regla")
     return {"abajo": abajo, "arriba": arriba, "afuera": afuera, "ds": ds,
             "duty": duty, "puerta": puerta, "estado": est, "modo": estado["modo"],
-            "lim": round(estado["lim"], 1), "sonda": estado["sonda"], "prueba": 1 if prueba else 0}
+            "lim": round(estado["lim"], 1), "sonda": estado["sonda"], "prueba": 1 if prueba else 0,
+            "persona": persona}
 
 def numero(cmd, clave, defecto):
     try:
@@ -130,6 +140,11 @@ def ordenar(cmd):
     elif c == "pitido":
         ms = int(max(50, min(2000, numero(cmd, "ms", 300))))
         print(f"  -> PIIIP {ms} ms (el buzzer del pin 22)")
+    elif c == "persona":
+        on = cmd.get("on") in (1, True, "1")
+        estado["persona_hasta"] = time.time() + 8 if on else 0.0
+        print("  -> PERSONA DENTRO: ventilador cortado (suelta solo a los 8 s sin otro on:1)" if on
+              else "  -> la cámara ya no ve a nadie")
     elif c == "fin_prueba":
         estado["prueba_hasta"] = 0.0
         print("  -> fin de la prueba: los LEDs vuelven a la regla")
