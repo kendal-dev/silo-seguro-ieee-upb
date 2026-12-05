@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silo Seguro · finanzas</title>
+<style>
+*{box-sizing:border-box}
+:root{--t:#13232b;--s:#3d5560;--l:#dbe4e8;--o:#b8860b;--od:#8a6408;--v:#1f7a4d;--r:#b3261e;--f:#f6f8f9}
+body{font:15px/1.45 'Segoe UI',Inter,Arial,sans-serif;color:var(--t);margin:0;background:#fff}
+.hoja{max-width:1180px;margin:0 auto;padding:26px 28px 60px}
+h1{font-size:32px;margin:0;letter-spacing:-.5px}h1 b{color:var(--o)}
+.sub{color:var(--s);margin:2px 0 14px;font-size:16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--od);margin:30px 0 8px;border-bottom:2px solid var(--l);padding-bottom:5px}
+h2 span{color:var(--s);text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;margin-left:6px}
+.barra{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.barra button{font:inherit;font-size:13px;border:1.5px solid var(--t);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer}
+.barra button:hover{background:var(--f)}
+.tarjetas{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.t{border:1.5px solid #c9d6dc;border-radius:12px;padding:12px 14px;background:#fff}
+.t .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--s);font-weight:700}
+.t .n{font-size:28px;font-weight:800;margin:4px 0 2px;letter-spacing:-.5px}
+.t .d{font-size:12.5px;color:var(--s)}
+.t.oro{border-color:var(--o);background:#fffaf0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--l);padding:6px 7px;text-align:left;vertical-align:middle}
+th{color:var(--s);font-size:12px;text-transform:uppercase;letter-spacing:.05em;background:var(--f)}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.grupo td{background:#eef3f5;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--s)}
+tr.tot td{font-weight:800;border-top:2px solid var(--t);font-size:15px}
+input[type=number]{width:88px;font:inherit;font-size:14px;text-align:right;border:1.5px solid #c9d6dc;border-radius:6px;padding:3px 6px}
+input.vacio{border-color:var(--o);background:#fffaf0}
+select{font:inherit;font-size:13px;border:1px solid #c9d6dc;border-radius:6px;padding:2px 4px;background:#fff}
+.est{font-size:11px;color:var(--od);font-weight:700;margin-left:4px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.c{border:1.5px solid #c9d6dc;border-radius:12px;padding:12px 16px}
+.c h3{margin:0 0 6px;font-size:16px}
+.c p,.c li{margin:4px 0;font-size:14px}.c ul{margin:4px 0;padding-left:18px}
+.calc{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;font-size:14px}
+.res{font-size:22px;font-weight:800;color:var(--v)}
+.res.gris{color:#8a9aa1;font-size:15px;font-weight:600}
+.etq{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+.etq.ver{background:#e3f4ea;color:var(--v)}.etq.sup{background:#fff1d6;color:var(--od)}.etq.fal{background:#fde7e5;color:var(--r)}
+.nota{font-size:13px;color:var(--s);margin:6px 0}
+.no li{color:var(--r)}
+.fuentes{font-size:12.5px;color:var(--s)}
+@media (max-width:900px){.tarjetas{grid-template-columns:1fr 1fr}.dos{grid-template-columns:1fr}}
+@media print{.barra{display:none}.hoja{padding:0}input{border:none!important;background:none!important}h2{break-after:avoid}.c,.t{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="hoja">
+<h1>Silo <b>Seguro</b> · finanzas</h1>
+<p class="sub">Lo que costó el prototipo, lo que costaría en un silo real, cómo lo ofrecemos y cuánto puede ahorrar. SekaiXR Labs · IEEE UPB 4.0 · 05/12/2026.</p>
+<div class="barra">
+ <button id="bImp">Imprimir o guardar PDF</button>
+ <button id="bCsv">Bajar la lista en CSV</button>
+ <button id="bBorrar">Borrar los precios que cargué</button>
+</div>
+<p class="nota">Las casillas <span style="background:#fffaf0;border:1.5px solid var(--o);border-radius:4px;padding:0 5px">amarillas</span> no tienen precio todavía: se escribe lo que se pagó y el total se suma solo (queda guardado en este navegador). Las que dicen <span class="est">≈</span> son precios aproximados de la guía de compras, no un ticket. Etiquetas: <span class="etq ver">verificado</span> con fuente · <span class="etq sup">supuesto</span> · <span class="etq fal">falta medir</span>.</p>
+
+<!-- ================= RESUMEN ================= -->
+<h2>1 · Resumen</h2>
+<div class="tarjetas">
+ <div class="t oro"><div class="k">Prototipo · lo que gastamos</div><div class="n" id="rGasto">—</div><div class="d" id="rGastoD">compras del equipo</div></div>
+ <div class="t"><div class="k">Prototipo · valor de todo</div><div class="n" id="rValor">—</div><div class="d">con lo que ya teníamos y lo prestado</div></div>
+ <div class="t"><div class="k">Sistema comercial, por silo</div><div class="n">USD 10.000</div><div class="d">+ USD 200/año · GSI GrainVue <span class="etq ver">verificado</span></div></div>
+ <div class="t"><div class="k">Grano en riesgo, silo de 5.000 t</div><div class="n">≈ USD 16.700</div><div class="d">por campaña <span class="etq sup">supuesto</span> si Bolivia pierde como Brasil</div></div>
+</div>
+
+<!-- ================= MATERIALES ================= -->
+<h2>2 · Lista de materiales del prototipo <span>la maqueta del IEEE: balde, placa y ventilador</span></h2>
+<table id="tabla">
+ <thead><tr><th>Pieza</th><th class="num">Cant.</th><th>Para qué</th><th>De dónde</th><th class="num">Precio c/u (Bs)</th><th class="num">Subtotal (Bs)</th></tr></thead>
+ <tbody id="cuerpo"></tbody>
+ <tfoot>
+  <tr class="tot"><td colspan="5">Lo que gastamos (solo «compramos»)</td><td class="num" id="tGasto">—</td></tr>
+  <tr><td colspan="5">Lo que ya teníamos</td><td class="num" id="tTeniamos">—</td></tr>
+  <tr><td colspan="5">Lo prestado</td><td class="num" id="tPrestado">—</td></tr>
+  <tr class="tot"><td colspan="5">Valor total del prototipo</td><td class="num" id="tValor">—</td></tr>
+ </tfoot>
+</table>
+<p class="nota" id="faltan"></p>
+<p class="nota">No entran al costo: el <b>Meta Quest 3</b> y la laptop (son de Daniel y no son parte del producto; el visor sirve para capacitar y mostrar al gerente, no para el operador de todos los días). Las sondas DS18B20 que nombra la ficha no están en esta maqueta.</p>
+
+<!-- ================= SILO REAL ================= -->
+<h2>3 · Cuánto cuesta implementarlo en un silo real <span>lo que cambia del prototipo a planta</span></h2>
+<div class="dos">
+ <div class="c">
+  <h3>Qué se cambia</h3>
+  <p>La regla de decisión <b>es la misma</b>. Lo caro de un silo real no es la lógica: son los cables de sensores, el tablero eléctrico y la instalación.</p>
+  <table id="real">
+   <thead><tr><th>Parte</th><th>En la maqueta</th><th class="num">Costo (Bs)</th></tr></thead>
+   <tbody></tbody>
+   <tfoot><tr class="tot"><td colspan="2">Costo de implementación por silo</td><td class="num" id="tReal">—</td></tr></tfoot>
+  </table>
+  <p class="nota">Ningún precio de esta tabla está cotizado todavía <span class="etq fal">falta medir</span>. Se cotiza con un proveedor eléctrico de Santa Cruz; hasta entonces no se dice un número.</p>
+ </div>
+ <div class="c">
+  <h3>Contra qué competimos</h3>
+  <ul>
+   <li><b>GSI GrainVue:</b> unos USD 10.000 de equipo por silo + USD 200 por año <span class="etq ver">Farm Progress</span>.</li>
+   <li>También venden control por aire exterior <b>AGI BinManager, OPI Integris, AgroLog</b> y Kepler Weber + Procer (Brasil, atiende Sudamérica).</li>
+   <li>Lo nuestro: la regla en un <b>ESP32 que decide solo</b>, sin internet ni suscripción, que dice en pantalla por qué ventila o no, y con la <b>puerta que corta el ventilador</b>.</li>
+  </ul>
+  <h3 style="margin-top:12px">Lo que todavía no es viable</h3>
+  <ul>
+   <li>El DHT22 dentro del grano (polvo, condensación): en planta van sondas en cable colgado.</li>
+   <li>3 puntos de medición para un silo grande.</li>
+   <li>El Quest como herramienta diaria del operador.</li>
+  </ul>
+ </div>
+</div>
+
+<!-- ================= CÓMO LO OFRECEMOS ================= -->
+<h2>4 · Cómo planeamos ofrecerlo</h2>
+<div class="dos">
+ <div class="c">
+  <h3>A quién</h3>
+  <p><b>Acopios medianos de soya y otros granos en Santa Cruz.</b> Santa Cruz tiene el 85 % de la capacidad de silos de Bolivia: 381 silos y 3,67 millones de toneladas <span class="etq ver">MDPyEP</span>.</p>
+  <p>Todavía <b>no hay cliente confirmado</b>.</p>
+  <h3 style="margin-top:12px">Cómo entramos</h3>
+  <ol style="margin:4px 0;padding-left:20px;font-size:14px">
+   <li><b>Piloto de 4 semanas</b> en un silo, con un responsable de planta. Mide lo que hoy no sabemos: horas de ventilador ahorradas y cuántos segundos antes avisa.</li>
+   <li>Con los números del piloto, la oferta al acopio.</li>
+  </ol>
+ </div>
+ <div class="c">
+  <h3>Qué vendemos <span class="etq sup">propuesta del equipo</span></h3>
+  <ul>
+   <li><b>Equipo + instalación, pago único.</b> Sin suscripción: es el argumento contra los USD 200/año del comercial y contra depender de internet en el campo.</li>
+   <li><b>Mantenimiento opcional</b> (revisar y cambiar sondas por campaña).</li>
+   <li><b>Capacitación con realidad mixta:</b> el gemelo del silo en el Quest, para entrenar al personal en seguridad (entrar al silo, la puerta) y mostrarle al gerente qué pasa adentro.</li>
+  </ul>
+  <p class="nota">El precio de venta se fija después del piloto y de cotizar la sección 3. Precio de venta = costo de implementación + instalación + margen.</p>
+  <div class="calc" style="margin-top:8px">
+   <label for="margen">Margen sobre el costo (%)</label><input type="number" id="margen" min="0" step="5">
+   <span>Precio de venta sugerido</span><span class="res gris" id="rPrecio">falta el costo de la sección 3</span>
+  </div>
+ </div>
+</div>
+
+<!-- ================= AHORROS ================= -->
+<h2>5 · Cuánto ahorra</h2>
+<div class="dos">
+ <div class="c">
+  <h3>Grano que no se pierde</h3>
+  <ul>
+   <li>En 2025 se cosecharon <b>3,29 millones de toneladas de soya</b> <span class="etq ver">ANAPO</span>.</li>
+   <li>Bolivia no publica cuánto se pierde dentro del silo. En Brasil, el almacenamiento es el <b>52 %</b> de la pérdida poscosecha de soya <span class="etq ver">ESALQ-LOG</span>.</li>
+   <li>Si acá pasa lo mismo: 3,29 Mt × 1,17 % × 52,3 % ≈ <b>20.100 t por año</b> × USD 545/t ≈ <b>USD 11 millones por año</b> <span class="etq sup">supuesto</span>.</li>
+   <li>Un silo de 5.000 t: ≈ 30 t ≈ <b>USD 16.700 por campaña</b> <span class="etq sup">supuesto</span>.</li>
+  </ul>
+ </div>
+ <div class="c">
+  <h3>Energía del ventilador <span class="etq fal">falta medir</span></h3>
+  <p class="nota">Comparación: un temporizador a ciegas que ventila 8 h cada noche contra la regla, que ventila solo cuando el aire de afuera seca. Las horas de la regla salen de <code>ia/ahorro_serie.py</code> con la serie de una noche entera (la primera es la del sábado al domingo).</p>
+  <div class="calc">
+   <label for="pot">Potencia del ventilador (kW) <span class="etq sup">supuesto 7,5 HP</span></label><input type="number" id="pot" step="0.1">
+   <label for="hTimer">Horas por noche del temporizador</label><input type="number" id="hTimer" step="0.5">
+   <label for="hRegla">Horas por noche de la regla (medidas)</label><input type="number" id="hRegla" step="0.1">
+   <label for="tarifa">Tarifa eléctrica (Bs por kWh)</label><input type="number" id="tarifa" step="0.01">
+   <label for="noches">Noches de ventilación por campaña</label><input type="number" id="noches" step="1">
+   <span>Ahorro por noche</span><span class="res gris" id="rNoche">faltan datos</span>
+   <span>Ahorro por campaña</span><span class="res gris" id="rCampana">faltan datos</span>
+  </div>
+ </div>
+</div>
+<div class="dos" style="margin-top:14px">
+ <div class="c">
+  <h3>En cuánto se paga solo</h3>
+  <div class="calc">
+   <label for="tc">Tipo de cambio (Bs por USD)</label><input type="number" id="tc" step="0.01">
+   <label for="perdida">Grano que se salva por campaña (USD)</label><input type="number" id="perdida" step="100">
+   <span>Ahorro total por campaña</span><span class="res gris" id="rAhorro">faltan datos</span>
+   <span>Se paga en</span><span class="res gris" id="rRetorno">faltan datos</span>
+  </div>
+  <p class="nota">«Grano que se salva» arranca vacío a propósito: los USD 16.700 son lo que se puede perder, no lo que el sistema evita. Lo que evita solo lo dice el piloto.</p>
+ </div>
+ <div class="c">
+  <h3>Seguridad</h3>
+  <p>En EE. UU., en 2025, hubo <b>21 atrapamientos en grano y 6 muertos</b> <span class="etq ver">Purdue</span>. En la región: Palotina (Brasil, 2023, 8 muertos por explosión), Itapúa y Loma Plata (Paraguay, 2026).</p>
+  <p>Silo Seguro corta el ventilador y la compuerta cuando se abre la puerta. Ese costo evitado no se pone en plata.</p>
+ </div>
+</div>
+
+<!-- ================= NO DECIR + FUENTES ================= -->
+<h2>6 · Lo que no decimos y las fuentes</h2>
+<div class="dos">
+ <div class="c no">
+  <h3 style="color:var(--t)">No decir (no está verificado)</h3>
+  <ul>
+   <li>Un precio propio en dólares.</li>
+   <li>Pérdidas de Bolivia como dato medido.</li>
+   <li>«80 % menos horas de ventilador», «2 % de merma evitable», «nadie lo hace».</li>
+   <li>Un ahorro de energía antes de tener la noche medida.</li>
+  </ul>
+  <p class="nota" style="color:var(--s)">Si preguntan un número que no está acá: «No lo medimos; eso es lo que mide el piloto.»</p>
+ </div>
+ <div class="c fuentes">
+  <h3 style="color:var(--t)">Fuentes</h3>
+  ANAPO en Correo del Sur (21/12/2025 y 27/03/2026) · MDPyEP/DGAPIEP, Programa de almacenamiento de alimentos · ESALQ-LOG/USP en Agroanalysis (FGV) · MDPyEP, Complejo de oleaginosas, feb 2025 (USD 545/t) · Farm Progress (GSI GrainVue) · Purdue, 2025 Summary of Agricultural Confined Space-related Injuries and Fatalities (jul 2026). Detalle en <code>docs/pitch/RESPUESTAS-MENTORES.md</code>.
+ </div>
+</div>
+</div>
+
+<script>
+// Lista de materiales. Origen: compramos / teníamos / prestado. p = precio aproximado de la guía (≈), null = sin precio.
+const MAT = [
+ ["Placa y control"],
+ ["ESP32 (placa de desarrollo)",1,"El cerebro: decide cuándo ventilar y manda los datos por WiFi","teniamos",null],
+ ["Cable USB",1,"Alimentación y datos con la laptop","teniamos",null],
+ ["Protoboard grande",1,"El circuito del ESP32","teniamos",null],
+ ["Protoboard chica",1,"El circuito de 12 V del ventilador, aparte","teniamos",null],
+ ["Cables dupont (juego)",1,"Conexiones","teniamos",null],
+ ["Sensores"],
+ ["DHT22",1,"Temperatura y humedad abajo (el primero)","teniamos",null],
+ ["DHT22",2,"Temperatura y humedad arriba y afuera","compramos",null],
+ ["Fin de carrera (microswitch)",1,"Detecta la puerta abierta","compramos",null],
+ ["Potenciómetro 10 kΩ",1,"Perilla para simular el grano en la demo","compramos",4],
+ ["DHT11",1,"Repuesto","prestado",null],
+ ["Ventilador (actuador)"],
+ ["Ventilador 12 V",1,"La aireación","teniamos",null],
+ ["Transistor TIP31C",1,"Le da la corriente al ventilador desde la señal del ESP32","teniamos",null],
+ ["Batería 9 V",1,"Alimenta el ventilador","teniamos",null],
+ ["Diodo 1N4007",2,"Protege el transistor del motor","compramos",0.75],
+ ["Jack DC hembra con bornera",1,"Para enchufar un cargador de 12 V","compramos",4.5],
+ ["Salidas y avisos"],
+ ["Servo SG90",1,"La compuerta","prestado",null],
+ ["Pantalla LCD 16×2 I2C",1,"Muestra la decisión y el porqué","prestado",null],
+ ["LED rojo y LED verde",2,"Estado del silo","teniamos",null],
+ ["LED RGB cátodo común",1,"Estado en color","compramos",3],
+ ["Buzzer pasivo",1,"Alarmas con tonos","compramos",4],
+ ["Resistencias"],
+ ["Resistencia 10 kΩ",4,"Puerta y base del transistor","compramos",0.5],
+ ["Resistencia 220 Ω",7,"LEDs, RGB y base del transistor","compramos",0.5],
+ ["Resistencia 33 kΩ",2,"Divisor de la puerta","compramos",0.5],
+ ["Resistencia 47 kΩ",1,"Divisor de la puerta (cargador alto)","compramos",0.5],
+ ["Maqueta"],
+ ["Balde transparente (19 × 16 × 21 cm)",1,"El silo","compramos",null],
+ ["Malla mosquitero 30 × 30 cm",1,"El piso ventilado del silo","compramos",null],
+ ["Barras de silicona",3,"Pegar todo","compramos",null],
+ ["Cúter",1,"Herramienta para la maqueta","compramos",null],
+ ["Soya (un poco)",1,"El grano","compramos",null],
+ ["Muñequito de 3 a 5 cm",1,"La persona dentro del silo, para la cámara","compramos",null],
+ ["Precintos y cinta doble faz",1,"Sujetar la placa y los cables","teniamos",null],
+];
+const REAL = [
+ ["Controlador (ESP32 o PLC) en gabinete estanco","ESP32 en protoboard"],
+ ["Sondas de temperatura y humedad en cable colgado","3 DHT22 sueltos"],
+ ["Contactor o variador para el ventilador de planta (220/380 V)","TIP31C y ventilador de 12 V"],
+ ["Interruptor de seguridad de la puerta, industrial","Fin de carrera de juguete"],
+ ["Sensor de afuera con protector de sol y lluvia","DHT22 sobre la mesa"],
+ ["Cableado y tablero eléctrico","Cables dupont"],
+ ["Instalación y puesta en marcha (mano de obra)","—"],
+];
+const ORIG = {compramos:"Compramos",teniamos:"Ya teníamos",prestado:"Prestado"};
+const KEY = "silo-finanzas-v1";
+let G = JSON.parse(localStorage.getItem(KEY) || "{}");
+const guardar = () => localStorage.setItem(KEY, JSON.stringify(G));
+const bs = n => "Bs " + n.toLocaleString("es-BO",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const usd = n => "USD " + Math.round(n).toLocaleString("es-BO");
+const val = id => { const v = G[id]; return (v===undefined||v===""||v===null) ? null : Number(v); };
+
+function campo(id, def){ // input numérico ligado a G, con valor por defecto opcional
+  const i = document.createElement("input"); i.type="number"; i.min="0"; i.step="0.5"; i.id=id;
+  if (G[id]===undefined && def!=null) G[id]=def;
+  i.value = G[id] ?? ""; i.className = (i.value==="") ? "vacio" : "";
+  i.oninput = () => { G[id]=i.value; i.className = i.value==="" ? "vacio" : ""; guardar(); pintar(); };
+  return i;
+}
+
+// tabla de materiales
+const cuerpo = document.getElementById("cuerpo");
+MAT.forEach((m,k) => {
+  const tr = document.createElement("tr");
+  if (m.length===1){ tr.className="grupo"; tr.innerHTML=`<td colspan="6">${m[0]}</td>`; cuerpo.appendChild(tr); return; }
+  const [nom,cant,para,orig,p] = m;
+  const oid = "o"+k; if (!G[oid]) G[oid]=orig;
+  tr.innerHTML = `<td><b>${nom}</b></td><td class="num">${cant}</td><td>${para}</td><td></td><td class="num"></td><td class="num" id="s${k}">—</td>`;
+  const sel = document.createElement("select");
+  for (const o in ORIG){ const op=document.createElement("option"); op.value=o; op.textContent=ORIG[o]; sel.appendChild(op); }
+  sel.value = G[oid]; sel.onchange = () => { G[oid]=sel.value; guardar(); pintar(); };
+  tr.children[3].appendChild(sel);
+  const inp = campo("p"+k, p); tr.children[4].appendChild(inp);
+  if (p!=null){ const e=document.createElement("span"); e.className="est"; e.textContent="≈"; e.title="Precio aproximado de la guía de compras, no un ticket"; tr.children[4].appendChild(e); }
+  cuerpo.appendChild(tr);
+});
+// tabla del silo real
+const tb = document.querySelector("#real tbody");
+REAL.forEach((r,k) => {
+  const tr=document.createElement("tr"); tr.innerHTML=`<td>${r[0]}</td><td style="color:var(--s);font-size:13px">${r[1]}</td><td class="num"></td>`;
+  const i=campo("r"+k,null); i.step="100"; i.style.width="100px"; tr.children[2].appendChild(i); tb.appendChild(tr);
+});
+// calculadoras (valores por defecto solo donde el repo ya los tiene: 5,5 kW y 8 h son los supuestos de ia/config.json)
+const ligar = (id,def) => { const i=document.getElementById(id); if (G[id]===undefined && def!=null) G[id]=def; i.value=G[id]??""; i.className=i.value===""?"vacio":"";
+  i.oninput=()=>{G[id]=i.value; i.className=i.value===""?"vacio":""; guardar(); pintar();}; };
+ligar("pot",5.5); ligar("hTimer",8); ligar("hRegla",null); ligar("tarifa",null); ligar("noches",null);
+ligar("tc",null); ligar("perdida",null); ligar("margen",null);
+
+function res(id, txt, ok){ const e=document.getElementById(id); e.textContent=txt; e.className = ok ? "res" : "res gris"; }
+
+function pintar(){
+  const tot = {compramos:0,teniamos:0,prestado:0}; let faltan = {compramos:0,teniamos:0,prestado:0};
+  MAT.forEach((m,k) => { if (m.length===1) return;
+    const p = val("p"+k), o = G["o"+k], s = document.getElementById("s"+k);
+    if (p===null){ s.textContent="—"; faltan[o]++; return; }
+    const sub = p*m[1]; tot[o]+=sub; s.textContent = bs(sub);
+  });
+  const conF = (n,f) => bs(n) + (f ? ` (faltan ${f})` : "");
+  document.getElementById("tGasto").textContent = conF(tot.compramos,faltan.compramos);
+  document.getElementById("tTeniamos").textContent = conF(tot.teniamos,faltan.teniamos);
+  document.getElementById("tPrestado").textContent = conF(tot.prestado,faltan.prestado);
+  const valor = tot.compramos+tot.teniamos+tot.prestado, fT = faltan.compramos+faltan.teniamos+faltan.prestado;
+  document.getElementById("tValor").textContent = conF(valor,fT);
+  document.getElementById("rGasto").textContent = (faltan.compramos?"≥ ":"") + bs(tot.compramos);
+  document.getElementById("rGastoD").textContent = faltan.compramos ? `faltan ${faltan.compramos} precios de lo comprado` : "compras del equipo, completo";
+  document.getElementById("rValor").textContent = (fT?"≥ ":"") + bs(valor);
+  document.getElementById("faltan").textContent = fT ? `Faltan ${fT} precios. Mientras falten, los totales son un piso («≥»), no el costo real.` : "Todos los precios cargados.";
+
+  // silo real
+  let real=0, fR=0; REAL.forEach((r,k)=>{ const v=val("r"+k); if (v===null) fR++; else real+=v; });
+  document.getElementById("tReal").textContent = fR===REAL.length ? "sin cotizar" : (fR?`≥ ${bs(real)} (faltan ${fR})`:bs(real));
+  const mg = val("margen");
+  if (fR===0 && mg!==null) res("rPrecio", bs(real*(1+mg/100)), true);
+  else res("rPrecio", fR ? "falta cotizar la sección 3" : "falta el margen", false);
+
+  // energía
+  const pot=val("pot"), hT=val("hTimer"), hR=val("hRegla"), tar=val("tarifa"), no=val("noches");
+  let ahorroE=null;
+  if (pot!==null && hT!==null && hR!==null && tar!==null){
+    const kwh = Math.max(0,hT-hR)*pot, bsN = kwh*tar;
+    res("rNoche", `${kwh.toLocaleString("es-BO",{maximumFractionDigits:1})} kWh · ${bs(bsN)}`, true);
+    if (no!==null){ ahorroE = bsN*no; res("rCampana", bs(ahorroE), true); } else res("rCampana","faltan las noches",false);
+  } else { res("rNoche", hR===null ? "falta medir las horas de la regla" : "faltan datos", false); res("rCampana","faltan datos",false); }
+
+  // retorno
+  const tc=val("tc"), per=val("perdida");
+  if (tc!==null && (ahorroE!==null || per!==null)){
+    const anual = (ahorroE||0) + (per||0)*tc;
+    res("rAhorro", bs(anual) + (ahorroE===null||per===null ? " (parcial)" : ""), true);
+    if (fR===0 && anual>0){ const c = real/anual; res("rRetorno", c<1 ? `menos de una campaña (${(c*100).toFixed(0)} %)` : `${c.toFixed(1)} campañas`, true); }
+    else res("rRetorno", fR ? "falta cotizar la sección 3" : "faltan datos", false);
+  } else { res("rAhorro","faltan datos",false); res("rRetorno","faltan datos",false); }
+}
+pintar(); guardar();
+
+document.getElementById("bImp").onclick = () => print();
+document.getElementById("bBorrar").onclick = () => { if (confirm("¿Borrar todos los precios y datos que cargaste en esta página?")){ localStorage.removeItem(KEY); location.reload(); } };
+document.getElementById("bCsv").onclick = () => {
+  const f = [["Pieza","Cantidad","Para qué","De dónde","Precio c/u (Bs)","Subtotal (Bs)"]];
+  MAT.forEach((m,k)=>{ if (m.length===1) return; const p=val("p"+k); f.push([m[0],m[1],m[2],ORIG[G["o"+k]],p??"",p===null?"":p*m[1]]); });
+  const csv = "﻿" + f.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="silo-seguro-materiales.csv"; a.click();
+};
+</script>
+</body>
+</html>
