@@ -27,6 +27,8 @@ if (-not $ya) {
   if ($esp -and -not $Falso) {
     Ok "ESP32 en $($esp.Puerto) ($($esp.Nombre)). Arranco el puente USB."
     Start-Process powershell -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.WindowTitle='PUENTE USB $($esp.Puerto)'; python -I '$raiz\herramientas\puente_usb.py' $($esp.Puerto) 8081"
+    # 🆕 05/12: el aire de afuera con el clima real (sin sensor de afuera, la regla no ventila sola)
+    Start-Process powershell -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.WindowTitle='AFUERA = CLIMA'; Start-Sleep 4; python -I '$raiz\herramientas\afuera_clima.py'"
   } else {
     if (-not $Falso) { Ojo "No veo el ESP32 por USB. Arranco el SERVIDOR FALSO (datos inventados) en el 8081." }
     Start-Process powershell -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.WindowTitle='SERVIDOR FALSO'; Set-Location '$raiz\herramientas'; python -I servidor_falso.py"
