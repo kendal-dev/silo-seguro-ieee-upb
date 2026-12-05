@@ -1,8 +1,10 @@
 ﻿# Arranque del sábado 05/12 (IEEE UPB 4.0) · un solo comando deja todo andando.
 #   1. Busca el ESP32 por USB. Si está → puente USB en ws://localhost:8081. Si no → servidor falso en el mismo puerto.
-#   2. Deja Ollama (qwen2.5:3b) cargado en memoria 12 h: la primera pregunta tarda ~2 min en frío, cargado ~1 s.
+#   2. Revisa que estén los modelos de Ollama (texto y visión, de ia\config.json) y los deja cargados 12 h:
+#      la primera pregunta tarda ~2 min en frío, cargado ~1 s.
 #   3. Dice la IP de la laptop (para el Quest: ws://IP:8081) y si el Quest está conectado por adb.
 #   4. Abre el tablero y la agenda.
+#   5. 🆕 Corre herramientas\diagnostico.py (semáforo de todas las piezas, ~15 s).
 # Uso:  powershell -ExecutionPolicy Bypass -File herramientas/arrancar.ps1   [-Falso]  (fuerza el servidor falso)
 param([switch]$Falso)
 $ErrorActionPreference = 'Continue'
@@ -48,13 +50,29 @@ if (-not (Get-NetTCPConnection -LocalPort 8082 -State Listen -ErrorAction Silent
   Ok "IA arrancada: serie en ia\datos\ y plan de 24 h en ws://localhost:8082."
 } else { Ojo "El 8082 ya está ocupado: la IA ya estaba corriendo." }
 
-# 2. Ollama cargado
+# 2. Ollama: ¿están los dos modelos? Y los deja cargados en memoria 12 h (texto + visión)
+#    🆕 05/12: los nombres salen de ia\config.json (ollama.modelo_texto y vision.modelo). Si falta uno, NO lo baja:
+#    dice el comando para que lo corra Daniel.
+$mTexto = 'qwen2.5:3b'; $mVision = 'qwen2.5vl:3b'
 try {
-  $null = Invoke-RestMethod -TimeoutSec 5 http://localhost:11434/api/tags
-  Ok "Ollama responde. Cargando qwen2.5:3b en memoria (en segundo plano)…"
-  # proceso aparte (un Start-Job moriría al cerrarse esta ventana)
-  Start-Process -WindowStyle Hidden curl.exe -ArgumentList '-s', 'http://localhost:11434/api/generate', '-d',
-    '"{\"model\":\"qwen2.5:3b\",\"prompt\":\"ok\",\"stream\":false,\"keep_alive\":\"12h\"}"'
+  $cj = Get-Content -Raw -Encoding UTF8 "$raiz\ia\config.json" | ConvertFrom-Json
+  if ($cj.ollama.modelo_texto) { $mTexto = $cj.ollama.modelo_texto }
+  if ($cj.vision.modelo)       { $mVision = $cj.vision.modelo }
+} catch { Ojo "No pude leer ia\config.json: uso $mTexto y $mVision." }
+try {
+  $tags = Invoke-RestMethod -TimeoutSec 5 http://localhost:11434/api/tags
+  $hay  = @($tags.models | ForEach-Object { $_.name })
+  Ok "Ollama responde."
+  foreach ($m in @($mTexto, $mVision)) {
+    if ($hay -contains $m) {
+      Ok "Modelo $m instalado. Lo cargo en memoria 12 h (en segundo plano)…"
+      # proceso aparte (un Start-Job moriría al cerrarse esta ventana)
+      $cuerpo = '"{\"model\":\"' + $m + '\",\"prompt\":\"ok\",\"stream\":false,\"keep_alive\":\"12h\"}"'
+      Start-Process -WindowStyle Hidden curl.exe -ArgumentList '-s', 'http://localhost:11434/api/generate', '-d', $cuerpo
+    } else {
+      Ojo "FALTA el modelo $m. Bajalo en una terminal con:  ollama pull $m"
+    }
+  }
 } catch { Ojo "Ollama no responde: abrilo desde el menú Inicio (Ollama)." }
 
 # 3. IP para el Quest y estado de adb
@@ -72,3 +90,9 @@ if (Test-Path $adb) {
 Start-Process "$raiz\tablero\tablero.html"
 Start-Process "C:\Users\kevin\ieee-entorno\AGENDA-POR-BLOQUES.html"
 Ok "Abrí el tablero y la agenda. En el tablero: botón Conectar (ws://localhost:8081)."
+
+# 5. 🆕 05/12: semáforo de todo (le da 20 s a las ventanas para levantar y a Ollama para cargar)
+Write-Host ""
+Write-Host "Espero 20 s y corro el diagnóstico…"
+Start-Sleep 20
+python -I "$raiz\herramientas\diagnostico.py"
