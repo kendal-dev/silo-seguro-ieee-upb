@@ -33,3 +33,6 @@ ia/datos/serie-*.csv
 ia/datos/_log*
 ia/datos/plan-24h.json
 docs/pitch/_capturas/
+
+# Visión: última foto y veredicto (herramientas/vision_persona.py)
+herramientas/_vision/
