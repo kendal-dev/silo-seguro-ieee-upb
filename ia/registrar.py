@@ -1,0 +1,62 @@
+# Guarda cada lectura del silo en ia/datos/serie-AAAA-MM-DD.csv (una fila por mensaje).
+# Se conecta como CLIENTE al 8081 (puente_usb.py o servidor_falso.py): no toca nada de lo que anda.
+# Uso: python registrar.py [ws://localhost:8081]     · Ctrl+C para cortar
+import asyncio, csv, datetime, json, os, sys
+import websockets
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # la consola de Windows (cp1252) no imprime la flecha
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+DATOS = os.path.join(AQUI, "datos")
+COLUMNAS = ["hora", "abajo_T", "abajo_HR", "arriba_T", "arriba_HR", "afuera_T", "afuera_HR",
+            "ds0", "ds1", "ds2", "ds3", "duty", "puerta", "estado", "modo"]
+
+def plano(d):
+    fila = {"hora": datetime.datetime.now().isoformat(timespec="seconds")}
+    for lugar in ("abajo", "arriba", "afuera"):
+        x = d.get(lugar) or {}
+        fila[f"{lugar}_T"], fila[f"{lugar}_HR"] = x.get("T", ""), x.get("HR", "")
+    ds = d.get("ds") or []
+    for i in range(4):
+        fila[f"ds{i}"] = ds[i] if i < len(ds) and ds[i] is not None else ""
+    for k in ("duty", "puerta", "estado", "modo"):
+        fila[k] = d.get(k, "")
+    return fila
+
+def archivo_de_hoy():
+    return os.path.join(DATOS, f"serie-{datetime.date.today().isoformat()}.csv")
+
+def guardar(fila):
+    ruta = archivo_de_hoy()
+    nuevo = not os.path.exists(ruta)
+    with open(ruta, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNAS)
+        if nuevo:
+            w.writeheader()
+        w.writerow(fila)
+
+async def main(url):
+    os.makedirs(DATOS, exist_ok=True)
+    n = 0
+    while True:
+        try:
+            async with websockets.connect(url) as ws:
+                print("Registrando desde", url, "→", archivo_de_hoy(), flush=True)
+                async for msg in ws:
+                    try:
+                        guardar(plano(json.loads(msg)))
+                        n += 1
+                        if n % 30 == 0:
+                            print(f"  {n} filas", flush=True)
+                    except (ValueError, AttributeError):
+                        pass                      # mensaje que no es una lectura: se ignora
+        except (OSError, websockets.ConnectionClosed) as e:
+            print("Sin conexión, reintento en 3 s:", e)
+            await asyncio.sleep(3)
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "ws://localhost:8081"))
+    except KeyboardInterrupt:
+        pass
