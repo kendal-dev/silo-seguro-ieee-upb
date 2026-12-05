@@ -42,13 +42,38 @@ def ip_local():
         return "?"
 
 
-async def leer_cable(f):
-    buf = b""
+cable = {"f": None}  # el puerto abierto; None mientras el ESP32 está desenchufado
+
+
+def cerrar_cable(motivo):
+    print("⚠ el cable se cortó (%s) · reintento cada 2 s" % motivo)
+    try:
+        cable["f"].close()
+    except (OSError, AttributeError):
+        pass
+    cable["f"] = None
+
+
+async def leer_cable():
+    # Si el ESP32 se desenchufa (o se reinicia y Windows le da el COM de nuevo), el puerto viejo queda muerto:
+    # se cierra y se reabre solo cuando vuelve. Antes quedaba colgado: aceptaba clientes y no mandaba nada.
+    buf, ultimo = b"", asyncio.get_running_loop().time()
     while True:
+        ahora = asyncio.get_running_loop().time()
+        if cable["f"] is None:
+            try:
+                cable["f"] = abrir(); buf, ultimo = b"", ahora
+                print("✔ cable conectado en", PUERTO)
+            except OSError:
+                await asyncio.sleep(2); continue
         try:
-            buf += f.read(4096) or b""
+            nuevo = cable["f"].read(4096) or b""
         except OSError as e:
-            print("⚠ el cable se cortó:", e); await asyncio.sleep(1); continue
+            cerrar_cable(e); await asyncio.sleep(2); continue
+        if nuevo:
+            buf += nuevo; ultimo = ahora
+        elif ahora - ultimo > 10:  # la placa manda cada 2 s: 10 s mudo = puerto muerto
+            cerrar_cable("10 s sin datos"); await asyncio.sleep(2); continue
         while b"\n" in buf:
             linea, buf = buf.split(b"\n", 1)
             texto = linea.decode("utf-8", "replace").strip()
@@ -65,26 +90,32 @@ async def leer_cable(f):
         await asyncio.sleep(0.05)
 
 
-async def atender(ws, f):
+async def atender(ws):
     clientes.add(ws)
     print("+ cliente conectado (%d)" % len(clientes))
     try:
         async for m in ws:
             m = (m if isinstance(m, str) else m.decode()).replace("\n", " ").strip()
-            if m:
-                f.write((m + "\n").encode())
-                print("→ orden al cable:", m)
+            if m and cable["f"] is not None:
+                try:
+                    cable["f"].write((m + "\n").encode())
+                    print("→ orden al cable:", m)
+                except OSError as e:
+                    print("⚠ no pude mandar la orden:", e)
     finally:
         clientes.discard(ws)
         print("- cliente desconectado (%d)" % len(clientes))
 
 
 async def main():
-    f = abrir()
+    try:
+        cable["f"] = abrir()
+    except OSError as e:
+        print("⚠ %s no está (%s). Espero a que enchufes el ESP32..." % (PUERTO, e))
     print("Puente USB listo: %s ↔ ws://localhost:%d  (y ws://%s:%d para el Quest en la misma red)" % (PUERTO, WS, ip_local(), WS))
     print("Abrí el tablero (silo-seguro/web/tablero.html) y tocá Conectar. Ctrl+C para cortar.")
-    async with websockets.serve(lambda ws: atender(ws, f), "0.0.0.0", WS):
-        await leer_cable(f)
+    async with websockets.serve(atender, "0.0.0.0", WS):
+        await leer_cable()
 
 
 if __name__ == "__main__":
