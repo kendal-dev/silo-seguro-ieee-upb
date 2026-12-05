@@ -16,6 +16,12 @@ public class RayosX : MonoBehaviour
     float limite;                    // 🆕 04/12: límite de las sondas que manda el ESP32 (0 = no vino)
     bool enAlarma;                   // en alarma, la capa sigue roja hasta 1 °C por debajo (igual que el ESP32)
     static readonly int ColorId = Shader.PropertyToID("_BaseColor");
+    // 🆕 05/12 15:10: sin datos frescos el silo se pinta gris y lo dice. Antes quedaba congelado
+    // en el último estado y parecía en vivo (no mostrar un dato viejo como si fuera de ahora).
+    public float sinDatosTras = 10f;
+    float ultimaLectura = -999f;
+    bool mostrandoSinDatos;
+    SiloWebSocket silo;
 
     void Awake()
     {
@@ -34,16 +40,36 @@ public class RayosX : MonoBehaviour
             var r = c.GetComponent<Renderer>(); r.sharedMaterial = materialCapa; rs[i] = r;
         }
         Pintar(22, 72, 23, 70, null, "Esperando datos…");
+        mostrandoSinDatos = false;
     }
 
     void OnEnable() { SiloWebSocket.AlLlegar += AlLlegar; }
     void OnDisable() { SiloWebSocket.AlLlegar -= AlLlegar; }
 
+    void Start() { silo = FindAnyObjectByType<SiloWebSocket>(); }
+
+    void Update()
+    {
+        bool enLinea = silo == null || silo.conectado;
+        bool viejo = !enLinea || Time.time - ultimaLectura > sinDatosTras;
+        if (viejo && !mostrandoSinDatos)
+        {
+            mostrandoSinDatos = true;
+            Color g = new Color(0.55f, 0.58f, 0.60f, alfa);
+            mpb.SetColor(ColorId, g);
+            for (int i = 0; i < capas; i++) rs[i].SetPropertyBlock(mpb);
+            if (etiqueta) etiqueta.text = ultimaLectura < 0f ? "Esperando datos de la placa…" : "Sin datos de la placa";
+        }
+    }
+
     void AlLlegar(LecturaSilo l)
     {
+        if (l == null || l.abajo == null || l.arriba == null) return;   // lectura incompleta: no pinta basura
+        ultimaLectura = Time.time; mostrandoSinDatos = false;
         string txt = l.estado == "bloqueado" ? "No ventila: el aire de afuera mojaría el grano"
-                   : l.estado == "ventilando" ? "Ventilando: el aire de afuera seca"
+                   : l.estado == "ventilando" ? "Ventilando " + l.duty + " %: el aire de afuera seca"
                    : l.estado == "puerta" ? "Puerta abierta: ventilador cortado"
+                   : l.estado == "persona" ? "Persona dentro: ventilador frenado"
                    : l.estado == "manual" ? "Manual " + l.duty + " %"
                    : l.estado == "sonda" ? "Alarma: sonda " + (l.sonda + 1) + " pasó " + l.lim.ToString("0") + " °C"
                    : "Grano estable";
