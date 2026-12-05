@@ -13,8 +13,21 @@ aire exterior, el ESP32 decide, y el Meta Quest 3 muestra el interior del silo c
 sensores (DHT22 abajo, arriba y afuera) → ESP32 (decide cada 2 s, mueve el ventilador, lee la puerta)
    → JSON cada 2 s por WebSocket
    → tablero web y Meta Quest 3
-   ← órdenes: {"cmd":"manual","duty":N} · {"cmd":"auto"}
+   ← órdenes: {"cmd":"manual","duty":N} · {"cmd":"auto"} · servo · lcd · rgb · tono (lista en tablero/LEEME-tablero.md)
 ```
+
+## Por dónde entrar
+
+| Si sos… | Abrí primero |
+|---|---|
+| Cualquiera, para saber cómo está todo | [`docs/VUELTA-1700.md`](docs/VUELTA-1700.md): estado medido de la placa y lo que sigue |
+| **Denzel** (electrónica) | [`docs/TAREA-DENZEL-ELECTRONICA.md`](docs/TAREA-DENZEL-ELECTRONICA.md) y [`docs/circuito/conexion-completa.html`](docs/circuito/conexion-completa.html) |
+| **Miguel** (backend y tablero) | [`docs/TAREA-MIGUEL-NOCHE.md`](docs/TAREA-MIGUEL-NOCHE.md) y [`tablero/LEEME-tablero.md`](tablero/LEEME-tablero.md) |
+| **Daniel** (XR) | [`docs/TRASPASO-1440.md`](docs/TRASPASO-1440.md) §Quest y [`docs/VUELTA-1430.md`](docs/VUELTA-1430.md) §3 |
+| La mentora de finanzas | [`docs/finanzas/finanzas.html`](docs/finanzas/finanzas.html) |
+| El pitch y el video | [`docs/pitch/`](docs/pitch/): guion, preguntas del jurado, video de la demo |
+
+Levantar todo de una: `herramientas\arrancar.ps1`. Ver qué falta: `python -I herramientas\diagnostico.py`.
 
 | Carpeta | Qué va |
 |---|---|
@@ -34,4 +47,12 @@ Cada paso se registra con su hora en [`BITACORA.md`](BITACORA.md) y en el histor
 
 ## Equipo
 
-SekaiXR Labs: Daniel Lozano (visor y regla de control) · Denzel (firmware) · Luis Miguel (tablero).
+SekaiXR Labs, desde el sáb 05/12 a las 17:15:
+
+| Quién | Se encarga de |
+|---|---|
+| **Daniel Lozano** | El XR: probar a fondo la escena del Meta Quest 3 (`quest/`) |
+| **Denzel** | Toda la electrónica: el circuito, la placa y el firmware (`firmware/`) |
+| **José Miguel** | Los componentes (llegó con los de su lista el 05/12, 17:00), el backend (`ia/`) y el diseño del tablero (`tablero/`) |
+
+🗄️ Antes decía: «Daniel Lozano (visor y regla de control) · Denzel (firmware) · Luis Miguel (tablero)».
