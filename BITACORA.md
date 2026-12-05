@@ -18,3 +18,4 @@ Un renglón por paso que funciona o que falla, con la hora real. Se escribe en e
 | sáb 05/12 | 11:30 | Daniel | XR funcionando con la placa (dicho por Daniel) | ✅ |
 | sáb 05/12 | 11:40 | Daniel + Claude | IA de apoyo a decisiones en el 8082 + panel «Decisiones + Ahorro» en el tablero · puente USB que se reconecta solo | ✅ tests OK, probado en el navegador · ⬜ ahorro sin sensor real de afuera (relleno) |
 | sáb 05/12 | 12:05 | Daniel + Claude | Un solo DHT22 (abajo): afuera pasa a ser el clima real de Santa Cruz que manda la laptop cada minuto · firmware cargado | ✅ la placa marca afFuente=clima (25,2 °C · 71 %) · sin sensor ni clima ya no ventila sola |
+| sáb 05/12 | 11:49 | Denzel | Pantalla LCD andando: muestra el estado y las lecturas | ✅ |
