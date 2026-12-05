@@ -27,3 +27,9 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Datos que se generan al correr (la serie del servidor falso no es un dato real)
+ia/datos/serie-*.csv
+ia/datos/_log*
+ia/datos/plan-24h.json
+docs/pitch/_capturas/
