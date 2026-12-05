@@ -30,6 +30,7 @@
 //   · Sin ABAJO la regla no ventila sola (no sabe cómo está el grano). Sin ARRIBA decide solo con la humedad de abajo.
 //   · Afuera ya lo hacía (afFuente): cuando el DHT22 de afuera lee, manda el sensor y el clima queda de respaldo.
 //   Campos nuevos al final del JSON: "abOk":0|1,"arOk":0|1 (1 = lectura buena en los últimos 30 s).
+// 🆕 05/12 16:30 · PRUEBA DE LA PANTALLA: {"cmd":"lcd","txt":"HOLA IEEE"} → fila 2 de la pantalla durante 6 s.
 #include <WiFi.h>
 #include <Wire.h>
 #include <WebSocketsServer.h>
@@ -435,6 +436,20 @@ void alRecibir(uint8_t n, WStype_t tipo, uint8_t* datos, size_t largo) {
 
 // 🆕 04/12: las mismas órdenes llegan por WebSocket o por el cable USB (una línea JSON por orden)
 void procesarOrden(const String& m) {
+  // 🆕 05/12 16:30: PRUEBA DE LA PANTALLA. {"cmd":"lcd","txt":"HOLA IEEE"} → la fila 2 muestra el texto 6 s (16 letras
+  //    como mucho, sin tildes: el LCD no las tiene). Va primero y corta acá, así un texto con «rojo» o «verde» no prende LEDs.
+  if (m.indexOf("\"cmd\":\"lcd\"") >= 0 || m.indexOf("\"cmd\": \"lcd\"") >= 0) {
+    int p = m.indexOf("\"txt\"");
+    if (p >= 0) {
+      int a = m.indexOf('"', m.indexOf(':', p) + 1), b = a >= 0 ? m.indexOf('"', a + 1) : -1;
+      if (a >= 0 && b > a) {
+        String t = m.substring(a + 1, b); t.toUpperCase();
+        snprintf(lcdAviso, sizeof lcdAviso, "%-16s", t.substring(0, 16).c_str());
+        lcdAvisoHasta = millis() + 6000;
+      }
+    }
+    return;
+  }
   if (m.indexOf("\"afuera\"") >= 0) {                                   // 🆕 05/12: {"cmd":"afuera","T":31.2,"HR":48} · en silencio
     int pt = m.indexOf("\"T\""), ph = m.indexOf("\"HR\"");
     if (pt >= 0 && ph >= 0) {
