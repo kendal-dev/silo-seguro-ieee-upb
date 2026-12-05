@@ -282,12 +282,17 @@ int lcdPoner(uint8_t* b, int n, uint8_t v, uint8_t rs) {             // un byte 
 void lcdNibble(uint8_t v) { uint8_t b[2] = {(uint8_t)(v | 0x0C), (uint8_t)(v | 0x08)}; lcdBytes(b, 2); }
 void lcdCmd(uint8_t v) { uint8_t b[4]; lcdBytes(b, lcdPoner(b, 0, v, 0)); }
 void lcdLinea(int f, const char* s) { int n = strlen(s); for (int i = 0; i < 16; i++) lcdQuiero[f][i] = i < n ? s[i] : ' '; }
+// 🆕 05/12 (evento): busca en todas las direcciones del PCF8574 (0x20-0x27) y del PCF8574A (0x38-0x3F),
+// y si no hay pantalla la vuelve a buscar cada 5 s desde lcdTick(): se puede enchufar con la placa prendida.
+bool lcdWire = false; unsigned long lcdBuscado = 0;
 void lcdIniciar() {
-  Wire.begin(PIN_SDA, PIN_SCL, 100000);                                 // el PCF8574 es de 100 kHz
-  Wire.setTimeOut(10);
-  const uint8_t dirs[2] = {0x27, 0x3F};
-  for (int i = 0; i < 2 && !lcdDir; i++) { Wire.beginTransmission(dirs[i]); if (Wire.endTransmission() == 0) lcdDir = dirs[i]; }
-  if (!lcdDir) { Serial.println("LCD: no hay (0x27/0x3F)"); return; }
+  if (!lcdWire) { Wire.begin(PIN_SDA, PIN_SCL, 100000); Wire.setTimeOut(10); lcdWire = true; }   // el PCF8574 es de 100 kHz
+  lcdBuscado = millis();
+  for (uint8_t d = 0x20; d <= 0x3F && !lcdDir; d++) {
+    if (d == 0x28) d = 0x38;   // salta el hueco entre las dos familias
+    Wire.beginTransmission(d); if (Wire.endTransmission() == 0) lcdDir = d;
+  }
+  if (!lcdDir) { Serial.println("LCD: no hay (0x20-0x27 / 0x38-0x3F)"); return; }
   Serial.printf("LCD en 0x%02X\n", lcdDir);
   uint8_t b0 = 0x08; lcdBytes(&b0, 1); delay(50);
   lcdNibble(0x30); delay(5); lcdNibble(0x30); delay(1); lcdNibble(0x30); delay(1); lcdNibble(0x20); delay(1);
@@ -306,7 +311,7 @@ void lcdComponer() {
 }
 // Escribe a lo sumo un tramo de 8 caracteres que cambiaron: 1 transmisión de ≤36 bytes ≈ 3,5 ms a 100 kHz.
 void lcdTick() {
-  if (!lcdDir) return;
+  if (!lcdDir) { if (millis() - lcdBuscado >= 5000) lcdIniciar(); return; }
   for (int f = 0; f < 2; f++) for (int p = 0; p < 16; p++) {
     if (lcdQuiero[f][p] == lcdHay[f][p]) continue;
     int fin = min(p + 8, 16);
