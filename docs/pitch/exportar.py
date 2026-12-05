@@ -54,7 +54,7 @@ NOTA_VIDEO = ("VIDEO DE LA DEMO (1:00). Reemplazar el recuadro por el video "
 def leer_deck():
     s = DECK.read_text(encoding="utf-8")
     lams = []
-    for tag in re.findall(r'<section class="lam"[^>]*>', s):
+    for tag in re.findall(r'<section class="lam(?: [^"]*)?"[^>]*>', s):
         n = re.search(r'data-n="([^"]+)"', tag).group(1)
         p = re.search(r'data-pasos="(\d+)"', tag)
         lams.append((n, p.group(1) if p else 0))

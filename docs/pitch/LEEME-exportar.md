@@ -5,13 +5,20 @@ El domingo las láminas las pasa la organización desde su compu. Por eso el dec
 
 ## Qué hay
 
-- `silo-seguro-pitch.pdf`: 10 páginas, 16:9. Una por lámina.
-- `silo-seguro-pitch.pptx`: 10 láminas, 16:9. Cada una es una imagen a pantalla completa.
+- `silo-seguro-pitch.pdf`: 15 páginas, 16:9. Una por lámina (14 del deck + la del video).
+- `silo-seguro-pitch.pptx`: 15 láminas, 16:9. Cada una es una imagen a pantalla completa.
   Las notas del orador están en las notas de PowerPoint.
 - La lámina 5 es nueva: **VIDEO DE LA DEMO (1:00)**. Va justo después de «Miren el ventilador».
   Tiene un recuadro vacío que dice «acá va el video».
 
 Cada lámina se capturó en su último paso, a 1920x1080, con las animaciones terminadas.
+
+- 🆕 sáb 05/12 ~13:15: cinco láminas nuevas después de «Por dentro»: **Eje 01 · Control**, **Eje 03 · Seguridad**,
+  **Cámara con IA local**, **Eje 04 · Eficiencia** y **XR · ver adentro sin entrar** (deck 7-11, PDF 8-12).
+  Cada una tiene a la derecha un recuadro punteado «⬜ FOTO»: se cambia por la foto o captura real.
+  En PowerPoint: clic en la lámina, Insertar > Imágenes, y se pone encima del recuadro.
+  En el HTML: reemplazar el `<div class="ej-hueco">…</div>` de esa lámina por `<img src="...">`.
+  El eje 04 tiene ⬜ [N] h y ⬜ [N] kWh: se completan con el panel «Decisiones + Ahorro».
 
 ## Cómo se regeneran
 
