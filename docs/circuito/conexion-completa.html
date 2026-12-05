@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silo Seguro · conexión completa</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.45 'Segoe UI',Inter,Arial,sans-serif;color:#13232b;margin:0;background:#fff}
+.hoja{max-width:1440px;margin:0 auto;padding:22px 24px 60px}
+h1{font-size:30px;margin:0}h1 b{color:#b8860b}
+.sub{color:#3d5560;margin:2px 0 12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#8a6408;margin:26px 0 8px;border-bottom:2px solid #dbe4e8;padding-bottom:5px}
+.alerta{border:2px solid #b3261e;background:#fdf1f0;border-radius:12px;padding:10px 16px;margin:10px 0}
+.alerta b{color:#b3261e}
+.alerta ul{margin:4px 0;padding-left:20px}
+svg{width:100%;height:auto;border:1.5px solid #dbe4e8;border-radius:12px;background:#fbfcfd}
+svg text{font-family:'Segoe UI',Inter,Arial,sans-serif}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.c{border:1.5px solid #c9d6dc;border-radius:12px;padding:10px 14px}
+.c h3{margin:0 0 4px;font-size:16px}.c p,.c li{font-size:14px;margin:3px 0}.c ul{margin:0;padding-left:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #dbe4e8;padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#f6f8f9;color:#3d5560;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tr.g td{background:#eef3f5;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#3d5560}
+td.ok{width:34px;text-align:center}input[type=checkbox]{width:18px;height:18px}
+tr.hecho td{color:#7c8c93;text-decoration:line-through}
+.k{font-family:Consolas,monospace;font-weight:700;background:#f1f4f6;border-radius:4px;padding:0 4px}
+.barra button{font:inherit;font-size:13px;border:1.5px solid #13232b;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;margin-right:6px}
+@media (max-width:900px){.tres{grid-template-columns:1fr}}
+@media print{.barra{display:none}}
+</style>
+</head>
+<body>
+<div class="hoja">
+<h1>Silo <b>Seguro</b> · conexión completa</h1>
+<p class="sub">Todo junto, 05/12: 3 DHT22, servo, pantalla, LEDs, RGB, buzzers, perilla, puerta y ventilador. Tres fuentes: el USB de la laptop, una batería de 6 V y una de 9 V.</p>
+<div class="barra"><button onclick="print()">Imprimir</button><button id="bLimpiar">Desmarcar todo</button></div>
+
+<div class="alerta"><b>Antes de conectar, las 3 reglas de las baterías</b>
+<ul>
+ <li><b>Todos los − juntos:</b> el − de la de 6 V y el − de la de 9 V van a la línea − (GND) del ESP32. Sin eso, ni el servo ni el ventilador obedecen.</li>
+ <li><b>El + de las baterías nunca toca la placa del ESP32</b> (ni 3V3, ni VIN, ni ningún pin). El + de 6 V va solo al rojo del servo; el + de 9 V, solo al ventilador.</li>
+ <li><b>Si algo se calienta, desconectá la batería ya.</b> Un DHT22 que calienta tiene + y − al revés. El DHT22, de frente (rejilla hacia vos): 1 = +, 2 = datos, 3 = nada, 4 = −.</li>
+</ul></div>
+
+<h2>1 · El diagrama</h2>
+<svg id="dib" viewBox="0 0 1400 960" role="img" aria-label="Diagrama de conexión del ESP32 con todas las piezas"></svg>
+
+<h2>2 · Las tres fuentes</h2>
+<div class="tres">
+ <div class="c"><h3>🔌 USB de la laptop → ESP32</h3><ul>
+  <li>Alimenta el ESP32 y lleva los datos al puente.</li>
+  <li>Da <b>3V3</b> (línea + de la protoboard): DHT22, perilla, puerta.</li>
+  <li>Da <b>VIN ≈ 5 V</b>: la pantalla.</li></ul></div>
+ <div class="c"><h3>🔋 Batería de 6 V → solo el servo</h3><ul>
+  <li><b>+</b> → rojo del servo.</li>
+  <li><b>−</b> → marrón del servo <b>y</b> línea − del ESP32.</li>
+  <li>Naranja del servo → <span class="k">D13</span>.</li>
+  <li>Así el servo no le roba corriente al USB y el ESP32 deja de reiniciarse al moverlo.</li></ul></div>
+ <div class="c"><h3>🔋 Batería de 9 V → solo el ventilador</h3><ul>
+  <li><b>+</b> → rojo del ventilador (y la raya del diodo).</li>
+  <li><b>−</b> → E del TIP31C <b>y</b> línea − del ESP32.</li>
+  <li>Ojo: una 9 V chica muchas veces no tiene fuerza para un ventilador de 12 V. Si no gira directo a la batería, no es el circuito: es la batería.</li></ul></div>
+</div>
+
+<h2>3 · Cable por cable <span style="text-transform:none;letter-spacing:0;font-weight:400;color:#3d5560">marcá cada uno al revisarlo · queda guardado</span></h2>
+<table><thead><tr><th>✔</th><th>Pieza</th><th>Pata de la pieza</th><th>Va a</th><th>Nota</th></tr></thead><tbody id="lista"></tbody></table>
+</div>
+
+<script>
+// ---------- tabla cable por cable (fuente única: también la usa el dibujo para los colores)
+const CAB = [
+ ["Fuentes"],
+ ["Batería 6 V","−","línea − (GND) del ESP32","GND común: obligatorio"],
+ ["Batería 9 V","−","línea − (GND) del ESP32","GND común: obligatorio"],
+ ["ESP32","3V3","línea + de la protoboard","3,3 V para sensores, perilla y puerta"],
+ ["ESP32","GND","línea − de la protoboard",""],
+ ["Sensores DHT22 (los 3 iguales)"],
+ ["DHT22 abajo","1 (+) · 2 (datos) · 4 (−)","+ 3V3 · datos D4 · − GND","Si tiene 4 patas: 10 kΩ de datos a 3V3. Si es módulo de 3 patas, ya la trae"],
+ ["DHT22 arriba","1 (+) · 2 (datos) · 4 (−)","+ 3V3 · datos D16 · − GND","ídem"],
+ ["DHT22 afuera","1 (+) · 2 (datos) · 4 (−)","+ 3V3 · datos D17 (TX2) · − GND","ídem · el que se calentó: revisar que + y − no estén al revés"],
+ ["Pantalla y servo"],
+ ["Pantalla LCD I2C","VCC · GND · SDA · SCL","VIN · GND · D32 · D33","VCC a VIN (5 V), no a 3V3 ni a la de 6 V"],
+ ["Servo SG90","naranja (señal)","D13",""],
+ ["Servo SG90","rojo (+)","+ de la batería de 6 V","no a VIN"],
+ ["Servo SG90","marrón (−)","− de la batería de 6 V","que también va a GND del ESP32"],
+ ["Puerta"],
+ ["Fin de carrera","C (común)","línea + (3V3)",""],
+ ["Fin de carrera","NO (normal abierto)","D23","NC queda libre"],
+ ["Resistencia 10 kΩ","una pata · otra pata","D23 · GND","sin ella D23 lee basura. Palanca apretada = puerta cerrada"],
+ ["Ventilador (protoboard chica)"],
+ ["Resistencia 220 Ω","una pata · otra pata","D5 · B del TIP31C",""],
+ ["TIP31C","B · C · E (de frente, letras hacia vos)","220 Ω · negro del ventilador · − de la 9 V y GND","la chapa de atrás es C: que no toque nada"],
+ ["Ventilador","rojo · negro","+ de la 9 V · C del TIP31C",""],
+ ["Diodo 1N4007","raya · otra pata","+ de la 9 V · C del TIP31C","al revés = cortocircuito: se calienta"],
+ ["Luces y sonido"],
+ ["LED verde","pata larga · corta","220 Ω → D19 · GND",""],
+ ["LED rojo","pata larga · corta","220 Ω → D21 · GND",""],
+ ["Buzzer activo","+ · −","D22 · GND",""],
+ ["Buzzer pasivo","+ · −","D14 · GND",""],
+ ["LED RGB cátodo común","R · G · B · pata larga","220 Ω → D25 · 220 Ω → D26 · 220 Ω → D27 · GND",""],
+ ["Perilla 10 kΩ","extremos · centro","3V3 y GND · D34",""],
+];
+const KEY="silo-conexion-v1"; let M=JSON.parse(localStorage.getItem(KEY)||"{}");
+const tb=document.getElementById("lista");
+CAB.forEach((c,i)=>{const tr=document.createElement("tr");
+ if(c.length===1){tr.className="g";tr.innerHTML=`<td colspan="5">${c[0]}</td>`;tb.appendChild(tr);return;}
+ tr.innerHTML=`<td class="ok"><input type="checkbox"></td><td><b>${c[0]}</b></td><td>${c[1]}</td><td>${c[2].replace(/\b(D\d+|3V3|VIN|GND)\b/g,'<span class="k">$1</span>')}</td><td>${c[3]}</td>`;
+ const cb=tr.querySelector("input");cb.checked=!!M[i];tr.classList.toggle("hecho",cb.checked);
+ cb.onchange=()=>{M[i]=cb.checked;tr.classList.toggle("hecho",cb.checked);localStorage.setItem(KEY,JSON.stringify(M));};
+ tb.appendChild(tr);});
+document.getElementById("bLimpiar").onclick=()=>{localStorage.removeItem(KEY);location.reload();};
+
+// ---------- el dibujo
+const S=document.getElementById("dib"), NS="http://www.w3.org/2000/svg";
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;S.appendChild(e);return e;}
+function caja(x,y,w,h,tit,lineas,borde){
+ el("rect",{x,y,width:w,height:h,rx:10,fill:"#fff",stroke:borde||"#9fb3bc","stroke-width":2});
+ el("text",{x:x+10,y:y+20,"font-size":15,"font-weight":700,fill:"#13232b"},tit);
+ lineas.forEach((l,i)=>{const t=el("text",{x:x+10,y:y+39+i*17,"font-size":12.5,fill:l[1]||"#3d5560"},l[0]);});
+}
+const C={tres:"#e0731b",gnd:"#222",cinco:"#c62828",seis:"#7b1fa2",nueve:"#1565c0",dat:"#2e7d32",i2c:"#00838f",pwm:"#b8860b",led:"#6d4c41"};
+// ESP32
+const X1=560,X2=840,Y0=150,DY=40;
+const IZQ=["EN","VP","VN","D34","D35","D32","D33","D25","D26","D27","D14","D12","D13","GND","VIN"];
+const DER=["D23","D22","TX0","RX0","D21","D19","D18","D5","D17 (TX2)","D16 (RX2)","D4","D2","D15","GND","3V3"];
+el("rect",{x:X1,y:Y0-40,width:X2-X1,height:DY*15+40,rx:14,fill:"#1d3b47",stroke:"#13232b","stroke-width":2});
+el("rect",{x:(X1+X2)/2-60,y:Y0+DY*15-8,width:120,height:34,rx:6,fill:"#b0bec5",stroke:"#607d8b"});
+el("text",{x:(X1+X2)/2,y:Y0+DY*15+14,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#263238"},"USB → laptop");
+el("text",{x:(X1+X2)/2,y:Y0-12,"text-anchor":"middle","font-size":18,"font-weight":800,fill:"#fff"},"ESP32");
+const py=i=>Y0+10+i*DY;
+const usados=new Set(["D34","D32","D33","D25","D26","D27","D14","D13","GND","VIN","D23","D22","D21","D19","D5","D17 (TX2)","D16 (RX2)","D4","3V3"]);
+IZQ.forEach((p,i)=>{const u=usados.has(p);el("circle",{cx:X1,cy:py(i),r:6,fill:u?"#ffd54f":"#546e7a",stroke:"#13232b"});
+ el("text",{x:X1+14,y:py(i)+5,"font-size":14,"font-weight":u?800:400,fill:u?"#fff":"#90a4ae"},p);});
+DER.forEach((p,i)=>{const u=usados.has(p);el("circle",{cx:X2,cy:py(i),r:6,fill:u?"#ffd54f":"#546e7a",stroke:"#13232b"});
+ el("text",{x:X2-14,y:py(i)+5,"text-anchor":"end","font-size":14,"font-weight":u?800:400,fill:u?"#fff":"#90a4ae"},p);});
+// cable de pin a pieza: horizontal con etiqueta
+function cable(lado,i,xFin,col,etq,yFin){const x=lado<0?X1:X2,y=py(i),yf=yFin??y;
+ const mid=lado<0?x-40:x+40;
+ el("path",{d:`M${x} ${y} H${mid} V${yf} H${xFin}`,fill:"none",stroke:col,"stroke-width":3.5,"stroke-linecap":"round","stroke-linejoin":"round"});
+ if(etq)el("text",{x:(mid+xFin)/2,y:yf-6,"text-anchor":"middle","font-size":11.5,"font-weight":700,fill:col},etq);}
+// ----- lado izquierdo
+const XL=330,WL=200;
+caja(XL-WL+30,py(3)-28,WL+10,56,"Perilla 10 kΩ",[["extremos: 3V3 y GND",C.tres]]); cable(-1,3,XL+40,C.dat,"centro");
+caja(XL-WL+30,py(5)-26,WL+10,72,"Pantalla LCD I2C",[["VCC → VIN (5 V) · GND",C.cinco],["SDA D32 · SCL D33",C.i2c]]);
+cable(-1,5,XL+40,C.i2c,"SDA",py(5)+8); cable(-1,6,XL+40,C.i2c,"SCL",py(6)+8);
+caja(XL-WL+30,py(7)-16,WL+10,100,"LED RGB (cátodo común)",[["220 Ω en cada color",C.led],["pata larga → GND",C.gnd],["R D25 · G D26 · B D27",C.led]]);
+cable(-1,7,XL+40,"#d32f2f","R 220 Ω"); cable(-1,8,XL+40,"#388e3c","G 220 Ω"); cable(-1,9,XL+40,"#1976d2","B 220 Ω");
+caja(XL-WL+30,py(10)-22,WL+10,46,"Buzzer pasivo",[["− → GND",C.gnd]]); cable(-1,10,XL+40,C.pwm,"+");
+// servo + batería 6 V
+caja(XL-WL+30,py(12)-30,WL+10,74,"Servo SG90 (compuerta)",[["rojo → + de la 6 V",C.seis],["marrón → − de la 6 V",C.seis]]); cable(-1,12,XL+40,C.pwm,"naranja");
+caja(60,py(14)+40,300,92,"🔋 Batería 6 V · solo el servo",[["+ → rojo del servo",C.seis],["− → marrón del servo",C.seis],["− → GND del ESP32 (común)",C.gnd]],C.seis);
+el("path",{d:`M200 ${py(14)+40} V${py(12)+44}`,fill:"none",stroke:C.seis,"stroke-width":3.5,"stroke-dasharray":"8 5"});
+el("text",{x:208,y:py(13)+20,"font-size":12,"font-weight":700,fill:C.seis},"+ y −");
+// GND y VIN izquierdos
+cable(-1,13,380,C.gnd,"GND → línea −");
+cable(-1,14,380,C.cinco,"VIN 5 V → VCC pantalla");
+// ----- lado derecho
+const XR=1020,WR=330;
+caja(XR,py(0)-34,WR,86,"Puerta · fin de carrera",[["C → 3V3",C.tres],["NO → D23 (NC libre)",C.dat],["10 kΩ de D23 a GND",C.gnd]]); cable(1,0,XR,C.dat,"NO");
+caja(XR,py(1)+58,WR,40,"Buzzer activo · − → GND",[]); cable(1,1,XR,C.pwm,"+",py(1)+78);
+caja(XR,py(4)-16,WR,40,"LED rojo · 220 Ω · corta → GND",[]); cable(1,4,XR,"#d32f2f","larga",py(4)+4);
+caja(XR,py(5)+6,WR,40,"LED verde · 220 Ω · corta → GND",[]); cable(1,5,XR,"#388e3c","larga",py(5)+26);
+// ventilador + 9 V
+caja(XR,py(7)-30,WR,128,"Ventilador · protoboard chica",[["D5 → 220 Ω → B del TIP31C",C.pwm],["TIP31C de frente: B · C · E",C.nueve],["C → negro del ventilador",C.nueve],["E → − de la 9 V y GND",C.gnd],["diodo: raya al + de la 9 V, otra a C",C.nueve]]);
+cable(1,7,XR,C.pwm,"220 Ω → B");
+caja(XR,py(14)+40,WR,92,"🔋 Batería 9 V · solo el ventilador",[["+ → rojo del ventilador",C.nueve],["− → E del TIP31C",C.nueve],["− → GND del ESP32 (común)",C.gnd]],C.nueve);
+el("path",{d:`M${XR+WR-20} ${py(14)+40} V${py(7)+98}`,fill:"none",stroke:C.nueve,"stroke-width":3.5,"stroke-dasharray":"8 5"});
+// DHT22
+const dht=[[8,"afuera"],[9,"arriba"],[10,"abajo"]];
+caja(905,py(8)-14,105,96,"3 × DHT22",[["+ → 3V3",C.tres],["− → GND",C.gnd],["datos ↓",C.dat]]);
+dht.forEach(([i,n],k)=>{el("path",{d:`M${X2} ${py(i)} H905`,fill:"none",stroke:C.dat,"stroke-width":3.5,"stroke-linecap":"round"});
+ el("text",{x:873,y:py(i)-6,"text-anchor":"middle","font-size":11,"font-weight":700,fill:C.dat},n);});
+// GND y 3V3 derechos
+cable(1,13,1000,C.gnd,"GND → línea −"); cable(1,14,1000,C.tres,"3V3 → línea +");
+el("text",{x:1010,y:py(13)+5,"font-size":12.5,fill:C.gnd},"− de la 9 V también acá");
+el("text",{x:1010,y:py(14)+5,"font-size":12.5,fill:C.tres},"DHT22 ×3 · perilla · puerta (C)");
+// leyenda
+const ley=[["3V3",C.tres],["GND (todos los − juntos)",C.gnd],["VIN 5 V (USB)",C.cinco],["Batería 6 V",C.seis],["Batería 9 V",C.nueve],["Datos",C.dat],["I2C",C.i2c],["Señal PWM",C.pwm]];
+ley.forEach(([t,c],i)=>{const x=70+(i%4)*330,y=900+Math.floor(i/4)*26;el("rect",{x,y:y-10,width:26,height:6,fill:c});el("text",{x:x+34,y:y-3,"font-size":13,fill:"#13232b"},t);});
+el("text",{x:70,y:60,"font-size":13,fill:"#3d5560"},"Pines en amarillo = usados. Grises = libres (no conectar nada).");
+</script>
+</body>
+</html>
