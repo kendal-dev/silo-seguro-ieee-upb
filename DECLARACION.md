@@ -23,8 +23,10 @@ commits marcados `[previo declarado]` y se anota abajo.
 | sáb 08:27 | Puente USB, servidor falso y chequeo (`herramientas/`) | `7ea561e` |
 | sáb 08:27 | Tablero web (`tablero/`) | `8c4e26d` |
 | sáb 08:27 | Escena y scripts del Meta Quest 3 (`quest/`) | `fed7b7a` |
+| sáb 08:29 | Deck del pitch y maqueta 3D (`docs/pitch/`) | `a4f5666` |
+| sáb 08:29 | Guías del circuito y ficha del proyecto (`docs/circuito/`) | `1c3066f` |
 
-Los cuatro commits llevan `[previo declarado]` en el título. Todo commit sin esa marca es trabajo del evento.
+Los seis commits llevan `[previo declarado]` en el título. Todo commit sin esa marca es trabajo del evento.
 
 ## En el evento (desde el sábado 05/12, 08:00)
 
