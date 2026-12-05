@@ -1416,7 +1416,7 @@ bind();try{start()}catch(e){console.error(e);$("error").hidden=false;$("error").
 if(!document.documentElement.classList.contains("deck")||!renderer)return;
 const q=new URLSearchParams(location.search);
 cfg.stage=16;cfg.assembly=false;cfg.backup=false;cfg.dims=false;cfg.view="general";
-item("fan12","Ventilador de 12 V",9,"Plástico negro","4 × 4 × 1 cm","En la entrada de aire, por fuera de la compuerta","D5 → MOSFET → 12 V · la puerta corta su alimentación","Deck · 04/12");
+item("fan12","Ventilador de 12 V",9,"Plástico negro","4 × 4 × 1 cm","En la entrada de aire, por fuera de la compuerta","D5 → TIP31C → 12 V · la puerta corta su alimentación","Deck · 04/12");
 labelSpec.length=0;$("callouts").innerHTML="";
 labelSpec.push(["high","DHT22 arriba",-1,-.30],["low","DHT22 abajo",-1,.30],["fan12","Ventilador 12 V",-1,.5],["outside","DHT22 afuera",1,.34]);
 let rotor=null,inflow=null;
@@ -1430,7 +1430,7 @@ function drawFan(){
   rotor=grp(g);const hub=cyl(rotor,.62,.62,.7,mat("#11171a"),0,0,0,24);hub.rotation.x=Math.PI/2;
   for(let i=0;i<7;i++){const arm=grp(rotor);arm.rotation.z=i*2*Math.PI/7;const b=cube(arm,.62,1.15,.07,mat("#252e33"),0,1.18,0);b.rotation.y=.42}
   const lbl=mesh(g,new T.CircleGeometry(.5,24),new T.MeshBasicMaterial({map:textTexture("12 V","#ffd36a","#11171a")}),0,0,-.37);
-  // cables del motor hasta el borde de la caja (el MOSFET queda en la protoboard)
+  // cables del motor hasta el borde de la caja (el TIP31C queda en la protoboard de 12 V)
   const p0=v(0,-2.05,-.2);root.updateMatrixWorld(true);
   const w0=g.localToWorld(p0.clone()),edge=v(21.1,4.05,-w0.z),down=v(21.1,.25,-w0.z),board=v(23.6,.25,9.7);
   for(const [col,dz] of [["#e3463b",.12],["#151d21",-.12]]){const pts=[w0.clone().add(new T.Vector3(0,0,dz)),v(w0.x,4.08,-w0.z-dz),edge.clone().add(new T.Vector3(0,0,dz)),down.clone().add(new T.Vector3(0,0,dz)),board.clone().add(new T.Vector3(0,0,dz))];mesh(root,new T.TubeGeometry(smoothPath(pts),40,.045,6,false),mat(col))}

@@ -99,16 +99,16 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.95em}
 <section class="etapa" data-e="3">
 <span class="tag">Etapa 3</span>
 <h2>Ventilador de 12 V</h2>
-<ul class="piezas"><li>Ventilador de 12 V (2 cables: rojo +, negro −)</li><li>MOSFET de nivel lógico, p. ej. IRLZ44N, o un módulo MOSFET <span class="conf">modelo a confirmar con Claude</span></li><li>Resistencia de 220 Ω y de 10 kΩ</li><li>Diodo 1N4007</li><li>Fuente de 12 V aparte</li></ul>
+<ul class="piezas"><li>Ventilador de 12 V (2 cables: rojo +, negro −)</li><li>Transistor TIP31C (el que ya tienen: no hace falta MOSFET)</li><li>Resistencia de 220 Ω y de 10 kΩ <span class="conf">no 1 kΩ en la base: el ventilador gira flojo</span></li><li>Diodo 1N4007</li><li>Cargador de 12 V DC, de al menos 0,5 A, en una protoboard aparte <span class="conf">el L7808CV es un regulador de 8 V: no se conecta</span></li></ul>
 <table><tr><th>Desde</th><th>Hasta</th></tr>
-<tr><td><b>D5</b></td><td>220 Ω → G (compuerta) del MOSFET</td></tr>
-<tr><td>G del MOSFET</td><td>10 kΩ → GND (lo deja apagado al arrancar)</td></tr>
-<tr><td>S (fuente) del MOSFET</td><td><b>GND</b></td></tr>
-<tr><td>D (drenador) del MOSFET</td><td>− del ventilador (negro)</td></tr>
+<tr><td><b>D5</b></td><td>220 Ω → B (base) del TIP31C</td></tr>
+<tr><td>B del TIP31C</td><td>10 kΩ → GND (lo deja apagado al arrancar)</td></tr>
+<tr><td>E (emisor) del TIP31C</td><td><b>GND</b></td></tr>
+<tr><td>C (colector) del TIP31C</td><td>− del ventilador (negro)</td></tr>
 <tr><td>+ de la fuente 12 V</td><td>+ del ventilador (rojo). En la etapa 4 pasa por la puerta</td></tr>
 <tr><td>− de la fuente 12 V</td><td><b>GND del ESP32</b> (GND común)</td></tr>
-<tr><td>Diodo 1N4007</td><td>raya al + del ventilador, la otra pata al − del ventilador</td></tr></table>
-<div class="ojo">IRLZ44N de frente (letras hacia vos, patas abajo): G · D · S, de izquierda a derecha. Si es un módulo: SIG/PWM a D5, VCC 3V3, GND, y el ventilador en sus bornes de salida.<br>El firmware deja el ventilador en 0 % si la puerta está «abierta». Hasta la etapa 4, dejá puesto el puente de la puerta de ayer (D23 a 3V3), o no gira.</div>
+<tr><td>Diodo 1N4007</td><td>en paralelo al ventilador: raya al + (lado de los 12 V), la otra pata al − del ventilador</td></tr></table>
+<div class="ojo">TIP31C de frente (letras hacia vos, patas abajo): <b>B · C · E</b>, de izquierda a derecha. La chapa de atrás está unida a C: que no toque otro cable.<br>Entre la protoboard del ESP32 y la de 12 V pasan solo 3 cables: GND con GND, D5 (por la 220 Ω) a la base, y la puerta a D23 por el divisor de la etapa 4. <b>Los 12 V nunca entran a la protoboard del ESP32.</b><br>El firmware deja el ventilador en 0 % si la puerta está «abierta». Hasta la etapa 4, dejá puesto el puente de la puerta de ayer (D23 a 3V3), o no gira.</div>
 <div class="prueba"><b>Prueba:</b> desde el tablero, modo manual al 60 %: gira. Volvé a automático.</div>
 <button class="marca" type="button"><span class="cx"></span><span>Etapa 3 lista</span></button>
 <p class="commit">Avisale a Daniel: commit.</p>
@@ -126,7 +126,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.95em}
 <tr><td>12 V después de la puerta</td><td>33 kΩ → un punto libre (el «medio»)</td></tr>
 <tr><td>el medio</td><td><b>D23</b></td></tr>
 <tr><td>el medio</td><td>10 kΩ → <b>GND</b></td></tr></table>
-<div class="ojo">Primero sacá lo de ayer en D23: el pulsador o el puente a 3V3 y su 10 kΩ. D23 queda solo con el divisor.<br>Poné la 10 kΩ a GND <b>antes</b> de enchufar los 12 V. Con la 10 kΩ suelta, el D23 recibe 12 V por la 33 kΩ.<br>Medí con tester antes de conectar D23: el medio tiene que dar unos 2,8 V con la puerta cerrada y 0 V abierta.</div>
+<div class="ojo">Primero sacá lo de ayer en D23: el pulsador o el puente a 3V3 y su 10 kΩ. D23 queda solo con el divisor.<br>Poné la 10 kΩ a GND <b>antes</b> de enchufar los 12 V. Con la 10 kΩ suelta, el D23 recibe 12 V por la 33 kΩ.<br>Medí con tester antes de conectar D23: el medio tiene que dar unos 2,8 V con la puerta cerrada y 0 V abierta.<br>Si el cargador marca más de 15 V sin carga, cambiá la 33 kΩ por una de 47 kΩ.</div>
 <div class="prueba"><b>Prueba:</b> ventilador girando → abrí la puerta: se para en el acto, tablero «Puerta», LED rojo y pitido. Cerrala: vuelve a decidir solo.</div>
 <button class="marca" type="button"><span class="cx"></span><span>Etapa 4 lista</span></button>
 <p class="commit">Avisale a Daniel: commit.</p>
