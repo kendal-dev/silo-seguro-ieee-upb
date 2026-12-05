@@ -80,6 +80,7 @@ public static class ArmarSilo
         rayosGo.transform.SetParent(ancla.transform, false);
         var rayos = rayosGo.AddComponent<RayosX>();
         rayos.materialCapa = mat; rayos.radio = 0.12f; rayos.alto = 0.30f;
+        rayosGo.AddComponent<CartelesSensores>();   // 🆕 05/12 (evento): un cartel por sensor a su altura real
 
         // Etiqueta de estado arriba del cilindro
         var etiqueta = new GameObject("Estado");
