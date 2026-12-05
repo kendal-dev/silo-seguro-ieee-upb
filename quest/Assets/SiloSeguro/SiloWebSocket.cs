@@ -13,7 +13,8 @@ using Meta.Net.NativeWebSocket;
     public Aire abajo; public Aire arriba; public Aire afuera;
     public float[] ds; public int duty; public int puerta; public string estado; public string modo;
     public float lim; public int sonda = -1;   // 🆕 04/12: alarma por sonda
-    public int prueba;                         // 🆕 04/12: 1 = los LEDs los manda la prueba del visor (30 s)
+    public int prueba;
+    public int compuerta;                      // 🆕 05/12: ángulo del servo de la compuerta que informa el ESP32                         // 🆕 04/12: 1 = los LEDs los manda la prueba del visor (30 s)
 }
 
 public class SiloWebSocket : MonoBehaviour
@@ -79,6 +80,8 @@ public class SiloWebSocket : MonoBehaviour
     public bool Led(string color, bool on) => Mandar("{\"cmd\":\"led\",\"color\":\"" + color + "\",\"on\":" + (on ? 1 : 0) + "}");
     public bool Pitido(int ms) => Mandar("{\"cmd\":\"pitido\",\"ms\":" + Mathf.Clamp(ms, 50, 2000) + "}");
     public bool FinPrueba() => Mandar("{\"cmd\":\"fin_prueba\"}");
+    // 🆕 05/12 (evento): el servo de la compuerta, 0-180°. El ESP32 entra en modo prueba 30 s.
+    public bool Servo(int ang) => Mandar("{\"cmd\":\"servo\",\"ang\":" + Mathf.Clamp(ang, 0, 180) + "}");
 
     bool Mandar(string json)
     {

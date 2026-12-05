@@ -38,7 +38,7 @@ public partial class BotonesMano : MonoBehaviour
     const float Hundir = 0.010f;        // cuánto se hunde al apretar
     static float ZCara => ZReposo - Grosor * 0.5f;   // cara del disco en reposo
 
-    enum Accion { Verde, Rojo, Buzzer, Terminar, Acomodar, Navidad }
+    enum Accion { Verde, Rojo, Buzzer, Terminar, Acomodar, Navidad, Compuerta }
 
     class Boton
     {
@@ -149,6 +149,8 @@ public partial class BotonesMano : MonoBehaviour
         botones.Add(NuevoBoton(Accion.Buzzer, "BUZZER", Ambar, new Vector3(x0 + 2f * separacion, 0f, 0f), diametro));
         botones.Add(NuevoBoton(Accion.Terminar, "TERMINAR", Gris, new Vector3(x0 + 3f * separacion, 0f, 0f), diametro));
         botones.Add(NuevoBoton(Accion.Navidad, "NAVIDAD", Dorado, new Vector3(0f, y2, 0f), diametro));
+        // 🆕 05/12 (evento): COMPUERTA abre (90°) y cierra (0°) el servo, a la izquierda de NAVIDAD
+        botones.Add(NuevoBoton(Accion.Compuerta, "COMPUERTA", Azul, new Vector3(x0, y2, 0f), diametro));
         // ACOMODAR, chico, debajo de TERMINAR (en la fila 1 a la derecha ensanchaba la placa a 46 cm)
         botones.Add(NuevoBoton(Accion.Acomodar, "ACOMODAR", Azul, new Vector3(x0 + 3f * separacion, y2, 0f), 0.032f));
 
@@ -195,7 +197,7 @@ public partial class BotonesMano : MonoBehaviour
                             accion == Accion.Acomodar ? 0.0010f : 0.0018f, TextAnchor.MiddleCenter, TextAlignment.Center);
         b.cara.color = new Color(0.05f, 0.05f, 0.06f);
         b.cara.text = accion == Accion.Buzzer ? "BIP" : accion == Accion.Terminar ? "FIN" : accion == Accion.Acomodar ? "AQUÍ"
-                    : accion == Accion.Navidad ? "♪" : "OFF";
+                    : accion == Accion.Navidad ? "♪" : accion == Accion.Compuerta ? "ABRIR" : "OFF";
 
         // Etiqueta grande debajo
         if (accion != Accion.Acomodar)
@@ -415,6 +417,14 @@ public partial class BotonesMano : MonoBehaviour
                 ok = silo != null && silo.Pitido(msPitido);
                 Avisar(ok ? "BUZZER: pitido de " + msPitido + " ms" : "BUZZER: sin conexión, no se mandó", !ok);
                 break;
+            case Accion.Compuerta:
+                {
+                    bool abrir = !compuertaAbierta;
+                    ok = silo != null && silo.Servo(abrir ? 90 : 0);
+                    if (ok) { compuertaAbierta = abrir; pruebaHasta = Time.time + DuracionPrueba; b.cara.text = abrir ? "CERRAR" : "ABRIR"; }
+                    Avisar(ok ? "COMPUERTA: " + (abrir ? "abierta (90°)" : "cerrada (0°)") : "COMPUERTA: sin conexión, no se mandó", !ok);
+                }
+                break;
             case Accion.Terminar:
                 ok = silo != null && silo.FinPrueba();
                 if (ok) pruebaHasta = 0f;
@@ -431,6 +441,8 @@ public partial class BotonesMano : MonoBehaviour
         else { b.errorHasta = Time.time + 0.6f; Sonar(clipError, 0.8f); }
         Debug.Log("Silo botones: " + b.accion + (ok ? " ok" : " sin conexión"));
     }
+
+    bool compuertaAbierta;   // 🆕 05/12
 
     bool AlternarLed(string color)
     {
