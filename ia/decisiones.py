@@ -410,6 +410,11 @@ def construir(plan, vivo=None, potencia_w=None, usar_ollama=True, historial=None
     d.pop("_estado")
     d.pop("_lugares")
     d["historial"] = historial.ultimos() if historial else []
+    try:                                         # 🆕 05/12: HR del grano en 6 h vs persistencia (prediccion.py)
+        import prediccion
+        d["prediccion_grano"] = prediccion.predecir()
+    except Exception as e:                       # una predicción rota no tumba las decisiones
+        d["prediccion_grano"] = {"error": str(e), "horas": [], "confianza": "baja", "linea_base": "persistencia"}
     d["config"] = config.resumen()               # 🆕 con qué supuestos se calculó (agregado, LEEME §11)
     if potencia_w is not None:
         d["config"]["potencia_w"] = potencia_w
