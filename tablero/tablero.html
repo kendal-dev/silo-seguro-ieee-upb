@@ -1,0 +1,1559 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silo Seguro · cuaderno del operador</title>
+<!--
+  SILO SEGURO · TABLERO (04/12/2026). Un solo archivo, 100 % offline: sin CDN, sin librerías, sin internet.
+  Se conecta directo al ESP32 (ws://192.168.4.1:81, botón ESP32) o al servidor falso (ws://localhost:8081).
+  La versión anterior quedó entera en tablero-anterior.html.
+
+  La idea: el tablero es un corte del depósito. A la izquierda el silo con sus dos capas y el cable de sondas;
+  después el agua del aire de ADENTRO y la de AFUERA como dos columnas en la misma escala (0-25 g/m³); entre
+  las dos, el ventilador y la compuerta. A la derecha, la regla del rocío. Arriba, el veredicto en una palabra
+  y la regla del firmware en 3 pasos, cada uno con su escala (puntero en lo rayado = sí).
+  Todo lo normal va en tinta sobre papel; el color aparece solo con la compuerta abierta (bagazo) o una
+  alarma (rojo), y cada estado lleva además forma y texto propios.
+
+  MODO DEMO (solo para capturas y ensayo, no se conecta a nada; tocar Conectar sale del demo):
+    tablero.html?demo=estable | ventilando | bloqueado | puerta | manual | sonda | prueba | desconectado
+  &captura=1 apaga las animaciones (Edge headless saca la foto a mitad de una transición).
+  🆕 04/12 (rediseño): MODO OSCURO por defecto (paleta del deck). El interruptor Oscuro/Claro de arriba o la tecla P pasa
+  al claro de papel y tinta; se recuerda en este navegador ('silo-tema'). ?tema=claro|oscuro (o ?proy=0|1) lo fuerza sin guardarlo.
+  🆕 04/12 (v2): panel «Prueba de salidas» (LED verde, LED rojo, Pitido, Terminar) con las órdenes nuevas del firmware
+  {"cmd":"led","color":"verde"|"rojo","on":1|0} · {"cmd":"pitido","ms":300} · {"cmd":"fin_prueba"}, y la franja
+  MODO PRUEBA con cuenta regresiva cuando el JSON trae prueba=1. El dibujo ahora llena el lugar que queda (sin hueco).
+  Supuesto: la sonda 1 es la de más abajo del cable (así las ordena el servidor falso). Confirmar en el cableado.
+  🆕 04/12 (piezas extra): tarjeta «Piezas extra» (fila entera, sobre el registro) que aparece sola si el JSON trae
+  "perilla" (0-100), "compuerta" (ángulo del servo) o "af11" (1 = afuera es DHT11), o con el botón «Piezas extra».
+  Manda {"cmd":"rgb","r","g","b"} (5 colores + apagar) y {"cmd":"servo","ang":0-180} (botón abrir/cerrar = 90°/0° y
+  deslizador). El dibujo gira la compuerta al ángulo real si viene. Navidad: casilla «La placa canta» (apagada por
+  defecto, 'silo-nav-canta') que manda {"cmd":"tono","hz","ms"} por nota, sin pasar de 8 mensajes en ningún segundo.
+  Demo: ?demo=1&extras=1 (o ?demo=ventilando&extras=1 para ver la compuerta abierta a 90°).
+-->
+<script>
+/* 🆕 04/12: el tema se decide antes de pintar (sin destello). Oscuro por defecto; «claro» se recuerda en este navegador.
+   ?tema=claro|oscuro (o el viejo ?proy=0|1) lo fuerza para esa carga sin guardarlo. */
+(function(){var t=null,q=new URLSearchParams(location.search);try{t=localStorage.getItem('silo-tema');}catch(e){}
+  if(q.get('tema')==='claro'||q.get('proy')==='0')t='claro';else if(q.get('tema')==='oscuro'||q.get('proy')==='1')t='oscuro';
+  if(t!=='claro')document.documentElement.classList.add('proy');})();
+</script>
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url(../../decks/silo-pitch/fonts/Inter-Regular.woff2) format('woff2'),url(../../../decks/silo-pitch/fonts/Inter-Regular.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url(../../decks/silo-pitch/fonts/Inter-SemiBold.woff2) format('woff2'),url(../../../decks/silo-pitch/fonts/Inter-SemiBold.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url(../../decks/silo-pitch/fonts/Inter-Bold.woff2) format('woff2'),url(../../../decks/silo-pitch/fonts/Inter-Bold.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:900;font-display:swap;src:url(../../decks/silo-pitch/fonts/Inter-Black.woff2) format('woff2'),url(../../../decks/silo-pitch/fonts/Inter-Black.woff2) format('woff2')}
+
+:root{
+  --paper:#F4F1EA; --paper2:#EAE5D9; --ink:#1B1B1B; --gray:#57534C; --line:#D9D3C7; --line2:#B0A897;
+  --water:#2F6FB2; --waterFill:#C9D9EB;
+  --accent:#C8892B; --accentText:#7A4E0E; --accentTint:#F1E2C6;
+  --alarm:#B3261E; --alarmTint:#F4DCD8; --grain:#E3DCCB; --grainDot:#C4B99F;
+  --ledG:#1F8A4C; /* solo la lamparita del LED verde: es el color de la pieza, no un estado */
+  --estado:var(--ink);
+  --ease:cubic-bezier(.3,.7,.2,1);
+  /* 🆕 04/12 (rediseño): tarjetas, verde de estado y el azul del deck */
+  --card:#FBFAF6; --ok:#1E7A46; --brand:#1D5FA8; --onBrand:#FFFFFF;
+  --sombra:0 1px 2px rgba(60,50,30,.07),0 4px 14px rgba(60,50,30,.05);
+  --radio:14px;
+  color-scheme:light;
+}
+/* 🆕 04/12 (rediseño): MODO OSCURO, el de siempre. La clase sigue llamándose .proy (la usa el JS).
+   Paleta del deck silo-pitch: noche petróleo, cian, verde #45e08e, rojo #ff5a6a, oro #ffc94d.
+   Contraste medido sobre la tarjeta #0B1F2B: texto 17:1, gris 8,8:1, verde 9,9:1, rojo 5,6:1, oro 11:1, bordes 3,6:1 */
+:root.proy{
+  --paper:#06141D; --paper2:#123040; --card:#0B1F2B; --ink:#EEF7FB; --gray:#9FC0CE; --line:#18394A; --line2:#4F7A8C;
+  --water:#5BB4FF; --waterFill:#14385A;
+  --accent:#FFC94D; --accentText:#FFD36E; --accentTint:#3A2F0F;
+  --alarm:#FF5A6A; --alarmTint:#3E121B; --grain:#0F2A37; --grainDot:#2A5266;
+  --ledG:#45E08E; --ok:#45E08E; --brand:#4DE1FF; --onBrand:#02101A;
+  --sombra:0 1px 0 rgba(255,255,255,.04) inset,0 10px 28px rgba(0,0,0,.38);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:16px/1.4 Inter,system-ui,'Segoe UI',Arial,sans-serif;font-feature-settings:'tnum' 1;
+  padding:0 24px 16px;min-width:960px;transition:background .3s,color .3s;
+  display:flex;flex-direction:column;min-height:100vh}
+.num{font-variant-numeric:tabular-nums}
+.lbl{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gray)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- barra superior ---------- */
+header{display:flex;align-items:center;gap:16px;height:60px;border-bottom:1px solid var(--line);flex:none}
+.marca{display:flex;align-items:center;gap:10px;margin-right:auto;white-space:nowrap}
+.marca svg{width:26px;height:26px}
+.marca b{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.marca span{color:var(--gray);font-size:14px}
+.marca .demo{font-size:12px;font-weight:700;letter-spacing:.12em;border:1.5px solid var(--ink);padding:2px 7px;border-radius:3px;color:var(--ink)}
+.conn{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+.conn svg{width:14px;height:14px;flex:none}
+.ctl{display:flex;align-items:center;gap:8px}
+input[type=text],input[type=number]{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1.5px solid var(--line2);
+  border-radius:6px;height:38px;padding:0 10px;transition:border-color .15s}
+input[type=text]{width:190px}
+input:hover{border-color:var(--ink)}
+button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:transparent;border:1.5px solid var(--line2);
+  border-radius:6px;height:38px;padding:0 14px;cursor:pointer;white-space:nowrap;
+  transition:background .15s,border-color .15s,transform .08s,color .15s}
+button:hover{border-color:var(--ink);background:var(--paper2)}
+button:active{transform:translateY(1px)}
+button:disabled{cursor:default}
+button.prim{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.prim:hover{background:var(--ink);opacity:.88}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.aviso{border-color:var(--alarm);color:var(--alarm);background:transparent}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+
+/* ---------- veredicto ---------- */
+.ver{display:grid;grid-template-columns:minmax(0,1fr) 590px;gap:32px;align-items:center;padding:22px 0 14px;flex:none;position:relative}
+.ver-izq{display:flex;align-items:center;gap:22px;min-width:0}
+.ver-ico{width:80px;height:80px;flex:none;overflow:visible}
+.ver-txt{min-width:0}
+#palabra{font-size:76px;line-height:.92;font-weight:900;letter-spacing:-.035em;margin:0;white-space:nowrap;color:var(--estado)}
+#explica{font-size:21px;margin-top:10px;color:var(--ink);font-weight:600}
+#explica small{display:block;font-size:16px;font-weight:400;color:var(--gray);margin-top:3px;max-width:720px}
+.e-ventilando{--estado:var(--accentText)}
+.e-puerta,.e-sonda{--estado:var(--alarm)}
+.e-off{--estado:var(--gray)}
+.anim-in{animation:entra .3s var(--ease)}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* barrido bajo el veredicto: una sola pasada cada vez que cambia el estado */
+.ver::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--estado);transform:scaleX(0);transform-origin:left;opacity:0}
+.ver.barre::after{animation:barre 1.1s var(--ease)}
+@keyframes barre{0%{transform:scaleX(0);opacity:1}60%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+
+/* cadena de decisión: la misma regla del firmware, con escala por paso */
+.der{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cadena{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--line2);border-radius:8px;overflow:hidden;position:relative}
+.paso{padding:11px 13px 12px;border-right:1px solid var(--line);transition:box-shadow .3s}
+.paso:last-child{border-right:0}
+.paso .q{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;letter-spacing:.03em}
+.paso .q svg{width:19px;height:19px;flex:none}
+.paso .r{font-size:15px;color:var(--gray);margin-top:4px;line-height:1.3;min-height:39px}
+.paso.no{box-shadow:inset 0 5px 0 var(--alarm)}
+.paso.no .r{color:var(--ink);font-weight:600}
+.paso.na .esc{opacity:.35}
+.esc{position:relative;height:10px;margin:12px 2px 2px;border:1.5px solid var(--line2);border-radius:2px;background:var(--paper)}
+.esc .zona{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(135deg,var(--line2) 0 2px,transparent 2px 6px)}
+.esc .umb{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--gray)}
+.esc .ptr{position:absolute;top:-7px;width:4px;height:21px;margin-left:-2px;background:var(--ink);border-radius:1px;transition:left .6s var(--ease)}
+.paso.no .esc .ptr{background:var(--alarm)}
+.cadena .manda{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:12px;
+  background:var(--paper);font-size:17px;font-weight:600;padding:0 20px;text-align:center}
+.cadena.tapada .manda{display:flex}
+.desde{display:flex;justify-content:flex-end;align-items:baseline;gap:8px;font-size:15px;color:var(--gray);white-space:nowrap}
+.desde b{font-size:22px;color:var(--ink);font-weight:700}
+
+#palabra{transition:color .4s}
+.ver-ico.ico-in:not(.pulso){animation:icoIn .45s var(--ease)}
+@keyframes icoIn{from{opacity:0;transform:scale(.8) rotate(-12deg)}to{opacity:1;transform:none}}
+/* sin datos: el círculo punteado camina, para que se vea que está esperando y no colgado */
+.e-off .ver-ico [stroke-dasharray]{animation:hormiga 1.4s linear infinite}
+@keyframes hormiga{to{stroke-dashoffset:-32}}
+
+/* ---------- franja del modo prueba: aparece entre el veredicto y el dibujo solo con prueba=1 ---------- */
+.franja{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s var(--ease),opacity .3s;flex:none}
+.franja>div{overflow:hidden;min-height:0}
+.en-prueba .franja{grid-template-rows:1fr;opacity:1}
+.pf{display:flex;align-items:center;gap:16px;margin:2px 0 6px;height:50px;padding:0 18px 0 0;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.pf-sello{align-self:stretch;display:flex;align-items:center;gap:10px;padding:0 18px;background:var(--ink);color:var(--paper);
+  font-size:17px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
+.pf-sello svg{width:22px;height:22px}
+.pf-txt{font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pf-txt b{font-size:24px;font-weight:800;margin-left:4px}
+.pf .barra2{max-width:none;flex:1;min-width:80px;height:6px;border-radius:3px;
+  background:repeating-linear-gradient(135deg,var(--line2) 0 2px,transparent 2px 6px)}
+.pf .barra2 i{background:var(--ink)}
+
+/* ---------- escena ---------- */
+/* el dibujo llena el lugar que queda (sin max-height a ojo): pegado arriba, sin hueco bajo el veredicto */
+.escena{position:relative;flex:1 1 0;min-height:240px}
+#svg{position:absolute;left:0;top:4px;width:100%;height:calc(100% - 10px)}
+#svg text{font-family:Inter,system-ui,'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;fill:var(--ink)}
+#svg .t-lbl{font-size:13px;font-weight:600;letter-spacing:.1em;fill:var(--gray)}
+#svg .t-big{font-size:27px;font-weight:700}
+#svg .t-mid{font-size:18px;font-weight:600}
+#svg .t-sm{font-size:15px;fill:var(--gray)}
+#svg .t-xl{font-size:36px;font-weight:700}
+.trazo{fill:none;stroke:var(--ink);stroke-width:2}
+.fino{fill:none;stroke:var(--line2);stroke-width:1.5}
+#capa-datos,#nodos,#silo-txt,#pie,#rocio{transition:opacity .4s}
+.off #capa-datos,.off #nodos,.off #silo-txt,.off #pie,.off #rocio,
+.espera #capa-datos,.espera #nodos,.espera #silo-txt,.espera #pie,.espera #rocio{opacity:.38}
+#flujo path.f{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:10 14;stroke-linecap:round}
+#flujo .chev{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#flujo{transition:opacity .35s}
+#compuerta{transition:transform .5s cubic-bezier(.34,1.4,.64,1),stroke .3s;transform-origin:880px 316px}
+.abierta #compuerta{transform:rotate(-70deg)}
+#candado,#gota,#puerta-ab,#capaAr,#capaAb{transition:opacity .3s}
+.pulso{animation:pulso 1s ease-in-out 3}
+@keyframes pulso{50%{opacity:.2}}
+
+/* ---------- franja inferior ---------- */
+.abajo{display:grid;grid-template-columns:450px 300px minmax(0,1fr);border-top:1px solid var(--line);flex:none}
+#bloquePrueba{border-right:0;padding-right:0}
+/* el registro es una sola línea a todo el ancho, debajo de los controles: hora y estado en fila */
+.bloque.reg{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:7px 0 0;margin-top:10px;border-top:1px solid var(--line);border-right:0}
+.reg .reg-cab{display:contents}
+.reg #bCsv{order:3;height:32px;font-size:14px;padding:0 12px}
+.reg #tl{order:2;flex:1;margin:0;padding:2px 0;min-width:0}
+.reg #tl li{flex-direction:row;align-items:center;gap:8px;min-width:0;padding:0 16px}
+.reg #tl li:first-child{padding-left:0}
+
+#slider{max-width:150px}
+/* microinteracción: el botón "suelta" un anillo cuando la orden salió de verdad */
+button.hecho{animation:hecho .55s var(--ease)}
+@keyframes hecho{0%{box-shadow:0 0 0 0 var(--line2)}100%{box-shadow:0 0 0 9px transparent}}
+button:disabled:not(.aviso){opacity:.4}
+button:disabled:not(.aviso):hover{background:transparent;border-color:var(--line2)}
+/* prueba de salidas: la lamparita es el estado del LED (llena = prendido, punteada = sin dato) */
+.fila.salidas{gap:8px}
+.fila.salidas button{padding:0 12px;display:inline-flex;align-items:center;gap:8px}
+.lamp{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;flex:none;transition:background .2s,box-shadow .2s,border-color .2s}
+#bLedV{--ledc:var(--ledG)} #bLedR{--ledc:var(--alarm)}
+.led.on .lamp{background:var(--ledc);border-color:var(--ledc);box-shadow:0 0 0 3px color-mix(in srgb,var(--ledc) 35%,transparent),0 0 10px var(--ledc)}
+.led.nose .lamp{border-style:dashed;opacity:.6}
+.led[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#bPit svg{width:17px;height:17px;flex:none;overflow:visible}
+#bPit .onda{opacity:0}
+#bPit.suena .onda{animation:onda .5s ease-out infinite}
+#bPit.suena .onda+.onda{animation-delay:.12s}
+@keyframes onda{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+#pruebaMsg{display:flex;align-items:center;gap:10px}
+.bloque{padding:14px 20px 2px;border-right:1px solid var(--line);min-width:0}
+.bloque:first-child{padding-left:0}
+.bloque:last-child{border-right:0;padding-right:0}
+.fila{display:flex;align-items:center;gap:10px;margin-top:10px}
+#sv{font-size:22px;font-weight:700;min-width:62px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:28px;background:transparent;cursor:pointer;min-width:100px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--ink) var(--p,60%),var(--line2) var(--p,60%));border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;
+  background:var(--ink);border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--ink);transition:transform .12s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]::-moz-range-track{height:4px;background:var(--line2);border-radius:2px}
+input[type=range]::-moz-range-progress{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--paper)}
+.reloj{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--gray);margin-top:8px;min-height:20px}
+.barra2{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden;max-width:160px}
+.barra2 i{display:block;height:100%;background:var(--ink);width:0;transition:width 1s linear}
+#lim{width:80px}
+#lim.err{border-color:var(--alarm);animation:tiembla .35s}
+@keyframes tiembla{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{font-size:14px;color:var(--gray);margin-top:8px;min-height:20px}
+.msg.err{color:var(--alarm);font-weight:600}
+.msg.ok{color:var(--ink);font-weight:600}
+.reg-cab{display:flex;align-items:center;gap:12px}
+.reg-cab .lbl{margin-right:auto}
+#tl{list-style:none;margin:10px 0 0;padding:0 0 6px;display:flex;overflow-x:auto;scrollbar-width:thin}
+#tl li{flex:none;display:flex;flex-direction:column;gap:2px;padding:0 16px 0 12px;border-left:1.5px solid var(--line2);min-width:112px}
+#tl li:first-child{border-left-color:transparent;padding-left:0}
+#tl li .h{font-size:13px;color:var(--gray)}
+#tl li .e{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600}
+#tl li .e svg{width:15px;height:15px;flex:none;overflow:visible}
+#tl li.nuevo{animation:entra .3s var(--ease)}
+#tl .vacio{color:var(--gray);font-size:14px;border:0;padding:0}
+
+/* ---------- proyector y pantallas ---------- */
+:root.proy #palabra{font-size:84px}
+@media (min-width:1700px){
+  body{font-size:18px}
+  #palabra{font-size:96px}:root.proy #palabra{font-size:100px}
+  #explica{font-size:25px}#explica small{font-size:18px}
+  .ver{grid-template-columns:minmax(0,1fr) 680px}
+  .paso .q{font-size:16px}.paso .r{font-size:17px;min-height:44px}
+  .lbl{font-size:14px}.desde{font-size:17px}.desde b{font-size:26px}
+  .abajo{grid-template-columns:540px 340px minmax(0,1fr)}
+  .reg #bCsv{height:36px;font-size:16px}
+  #slider{max-width:190px}.pf{height:58px}.pf-sello{font-size:20px}.pf-txt{font-size:22px}.pf-txt b{font-size:28px}
+  header{height:68px}.marca b{font-size:22px}.conn{font-size:16px}
+  button,input[type=text],input[type=number]{font-size:17px;height:44px}input[type=text]{width:230px}
+  #sv{font-size:26px;min-width:72px}.reloj,.msg{font-size:16px}
+  #tl li .h{font-size:15px}#tl li .e{font-size:17px}#tl li .e svg{width:17px;height:17px}
+  .cadena .manda{font-size:20px}
+}
+@media (max-width:1360px){
+  .ver{grid-template-columns:minmax(0,1fr) 520px;gap:24px}
+  #palabra{font-size:64px}:root.proy #palabra{font-size:66px}
+  #explica{font-size:19px}#explica small{font-size:15px}
+  .paso{padding:9px 10px 10px}.paso .q{font-size:13px;letter-spacing:0;gap:5px}.paso .r{font-size:14px}
+  .abajo{grid-template-columns:420px 262px minmax(0,1fr)}
+  .bloque{padding-left:16px;padding-right:16px}
+  .fila.salidas{gap:6px}.fila.salidas button{padding:0 10px}
+  #slider{max-width:120px}
+  .marca span:not(.demo){display:none}
+}
+@media (max-height:800px){
+  header{height:52px}
+  .ver{padding:12px 0 8px}
+  .ver-ico{width:64px;height:64px}
+  #explica{margin-top:6px}
+  .paso .r{min-height:36px}
+  .esc{margin-top:8px}
+  .bloque{padding-top:8px}
+  .bloque.reg{padding-top:4px;margin-top:6px}
+  .fila{margin-top:6px}
+  .reloj,.msg{margin-top:4px}
+  .escena{min-height:220px}
+  .pf{height:44px}.pf-txt{font-size:17px}.pf-txt b{font-size:21px}
+  .desde b{font-size:19px}
+  #tl li .h{font-size:12px}
+}
+@media (max-width:1100px){
+  .ver{grid-template-columns:1fr}
+  .abajo{grid-template-columns:1fr 1fr}
+  .bloque:nth-child(2){border-right:0;padding-right:0}
+  .bloque:nth-child(3){grid-column:1/-1;padding-left:0;border-top:1px solid var(--line);margin-top:8px}
+  #slider{max-width:none}
+}
+/* ---------- 🆕 04/12 (rediseño): tarjetas, estados con color propio, botones y el interruptor de tema ----------
+   Va después de las media queries de arriba a propósito: acá se fija el formato de tarjeta y abajo se ajusta por pantalla. */
+body{background:var(--paper)}
+:root.proy body{background:radial-gradient(1200px 600px at 18% -10%,#0C2A3A 0%,transparent 60%),var(--paper)}
+.e-estable{--estado:var(--ok)}
+.e-manual{--estado:var(--brand)}
+header{border-bottom-color:var(--line)}
+.marca svg{color:var(--brand)}
+.marca .demo{border-color:var(--brand);color:var(--brand)}
+/* veredicto en tarjeta, con una franja del color del estado a la izquierda */
+.ver{margin-top:12px;padding:12px 22px 12px 26px;background:var(--card);border:1px solid var(--line);border-radius:var(--radio);
+  box-shadow:inset 6px 0 0 var(--estado),var(--sombra);overflow:hidden;transition:box-shadow .4s}
+.ver::after{left:6px}
+.ver-txt{flex:1 1 auto;container-type:inline-size}
+/* la palabra nunca se sale de su columna: «PUERTA ABIERTA» y «SIN CONEXIÓN» se achican solas (cqi = ancho del texto) */
+:root{--fsPal:76px}
+:root .ver #palabra{font-size:min(var(--fsPal),14.5cqi)}
+:root .ver.e-puerta #palabra{font-size:min(var(--fsPal),12cqi)}
+.cadena{background:var(--paper);border-color:var(--line2);border-radius:10px}
+.paso{border-right-color:var(--line)}
+.paso .q svg{overflow:visible}
+.desde b{font-variant-numeric:tabular-nums}
+/* el dibujo, en su propia tarjeta. Adentro --paper = la tarjeta: los «recortes» del SVG (puerta, ventilador, candado) quedan del mismo tono */
+.escena{--paper:var(--card);margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radio);box-shadow:var(--sombra)}
+#svg{left:10px;width:calc(100% - 20px);top:8px;height:calc(100% - 14px)}
+/* franja inferior: tres tarjetas y el registro debajo */
+.abajo{gap:10px;border-top:0;margin-top:10px}
+.abajo .bloque,.abajo .bloque:first-child,.abajo .bloque:last-child{background:var(--card);border:1px solid var(--line);border-radius:var(--radio);
+  box-shadow:var(--sombra);padding:10px 16px 10px}
+.abajo .bloque.reg{margin-top:0;padding:6px 10px 6px 16px;border:1px solid var(--line)}
+.fila{margin-top:8px}
+/* botones: superficie propia, borde que se ve (3,6:1), primario en el azul del deck */
+button{background:var(--paper2);border-color:var(--line2)}
+button:hover{background:color-mix(in srgb,var(--paper2) 70%,var(--ink) 12%);border-color:var(--ink)}
+button.prim,button.prim:hover{background:var(--brand);color:var(--onBrand);border-color:var(--brand)}
+button.prim:hover{opacity:1;filter:brightness(1.08)}
+button[aria-pressed=true]{background:var(--brand);color:var(--onBrand);border-color:var(--brand)}
+.led[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+input[type=text],input[type=number]{background:var(--paper);border-color:var(--line2)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button:disabled:not(.aviso):hover{background:var(--paper2)}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--brand) var(--p,60%),var(--line2) var(--p,60%))}
+input[type=range]::-webkit-slider-thumb{background:var(--brand);border-color:var(--card);box-shadow:0 0 0 1.5px var(--brand)}
+input[type=range]::-moz-range-progress{background:var(--brand)}
+input[type=range]::-moz-range-thumb{background:var(--brand);border-color:var(--card)}
+.barra2 i,.pf .barra2 i{background:var(--brand)}
+.pf{border-color:var(--brand);background:var(--card)}
+.pf-sello{background:var(--brand);color:var(--onBrand)}
+#tl li .e svg{overflow:visible}
+/* interruptor claro / oscuro: el botón no se invierte, lo dice la perilla */
+#bProy{display:inline-flex;align-items:center;gap:9px}
+#bProy[aria-pressed]{background:var(--paper2);color:var(--ink);border-color:var(--line2)}
+#bProy:hover{border-color:var(--ink)}
+.tema-sw{position:relative;width:34px;height:18px;border-radius:9px;border:1.5px solid currentColor;flex:none}
+.tema-sw i{position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:currentColor;transition:transform .2s var(--ease)}
+#bProy[aria-pressed=true] .tema-sw{background:var(--brand);border-color:var(--brand)}
+#bProy[aria-pressed=true] .tema-sw i{transform:translateX(16px);background:var(--onBrand)}
+#bProy svg{width:16px;height:16px;flex:none}
+#bProy .sol{display:none}
+:root:not(.proy) #bProy .luna{display:none}
+:root:not(.proy) #bProy .sol{display:block}
+/* juego: los dos botones con el verde y el rojo de la placa, texto blanco ≥ 6:1 */
+#juego{border-color:var(--line2);background:var(--paper)}
+#jV{background:#1F7A45}#jR{background:#B3261E}
+.abajo #bloquePrueba{padding-right:16px}
+@media (min-width:1700px){
+  :root{--fsPal:100px}
+  .ver{margin-top:18px;padding:22px 28px 22px 32px}
+  .escena,.abajo{margin-top:16px}.abajo{gap:16px}
+  .abajo .bloque,.abajo .bloque:first-child,.abajo .bloque:last-child{padding:16px 20px}
+}
+@media (max-width:1360px){:root{--fsPal:66px}}
+@media (max-height:800px){
+  .ver{margin-top:10px;padding:10px 18px 10px 22px}
+  .escena,.abajo{margin-top:8px}.abajo{gap:8px}
+  .abajo .bloque,.abajo .bloque:first-child,.abajo .bloque:last-child{padding:8px 14px}
+}
+@media (max-width:1100px){
+  .abajo .bloque:nth-child(3){margin-top:0;padding-left:16px}
+}
+/* celular: todo en una columna; el dibujo se corre de costado en vez de achicarse hasta no leerse */
+@media (max-width:720px){
+  body{min-width:0;padding:0 12px 12px}
+  header{height:auto;flex-wrap:wrap;gap:8px 12px;padding:10px 0}
+  .marca span:not(.demo){display:none}
+  .ctl{flex-wrap:wrap;width:100%}
+  .ctl input[type=text]{flex:1 1 100%;min-width:0;width:auto}
+  .ctl button{flex:1 1 auto;justify-content:center}
+  .ver{grid-template-columns:1fr;gap:14px;padding:14px 14px 14px 20px}
+  .ver-izq{gap:14px}.ver-ico{width:52px;height:52px}
+  :root{--fsPal:44px}
+  :root .ver #palabra,:root .ver.e-puerta #palabra{font-size:44px;white-space:normal}
+  #explica{font-size:17px}#explica small{font-size:14px}
+  .cadena{grid-template-columns:1fr}
+  .paso{border-right:0;border-bottom:1px solid var(--line)}.paso:last-child{border-bottom:0}
+  /* en una columna el aviso que tapa los pasos no hereda el alto de los tres: los pasos se esconden y el aviso ocupa su lugar */
+  .cadena.tapada .paso{display:none}
+  .cadena.tapada .manda{position:static;padding:16px 14px}
+  .paso .r{min-height:0}
+  .desde{justify-content:flex-start;white-space:normal;flex-wrap:wrap}
+  .escena{flex:none;height:330px;overflow-x:auto;overflow-y:hidden}
+  #svg{width:1000px}
+  .abajo{grid-template-columns:1fr}
+  .abajo .bloque:nth-child(n){grid-column:auto;border-top:1px solid var(--line)}
+  .fila{flex-wrap:wrap}
+  .bloque.reg{flex-wrap:wrap;gap:8px 12px}
+  .reg #tl{order:3;flex:1 1 100%}
+  .reg #bCsv{order:2;margin-left:auto}
+  .pf-txt{font-size:15px}.pf-txt b{font-size:18px}
+}
+.captura *,.captura *::before,.captura *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* 🆕 04/12: Navidad y juego de reflejos */
+.fila.extra button{display:inline-flex;align-items:center;gap:8px}
+#bNav.activo{background:#a32d2d;color:#fff;border-color:#a32d2d}
+#juego{margin-top:10px;padding:12px;border:1px dashed currentColor;border-radius:10px}
+#juego[hidden]{display:none}
+#juego .jbot{display:flex;gap:10px;margin-top:8px}
+#juego .jbot button{flex:1;height:56px;font-size:18px;font-weight:600;border-radius:10px;color:#fff;border:0;cursor:pointer}
+#jV{background:#3b6d11}#jR{background:#a32d2d}
+#jMsg{font-size:18px;font-weight:600}
+#nieve{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50;display:none}
+body.navidad #nieve{display:block}
+#nieve i{position:absolute;top:-12px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08);animation:cae linear infinite}
+@keyframes cae{to{transform:translate3d(30px,105vh,0)}}
+@media (prefers-reduced-motion:reduce){#nieve{display:none!important}}
+/* 🆕 04/12 (noche): Navidad épica, a pantalla completa. No ataja clics: el botón de cortar queda a mano */
+#navFx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;color:#F4F1EA;opacity:0;transition:opacity .5s;
+  background:radial-gradient(ellipse at 50% 40%,rgba(24,38,58,.93),rgba(9,13,21,.97))}
+#navFx[hidden]{display:none}
+#navFx.ve{opacity:1;pointer-events:auto}   /* 🔧 04/12: ataja los clics mientras se ve: abajo quedan Manual, Fijar límite… invisibles. Se corta con «Cortar» o Esc */
+.nv-nieve i{position:absolute;top:-14px;border-radius:50%;background:#fff;animation:cae linear infinite}
+.nv-guir{position:absolute;left:0;top:0;width:100%;height:80px}
+.nv-centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:84px 16px 96px}
+.nv-tit{font:700 clamp(40px,7vw,88px)/1.05 Georgia,'Times New Roman',serif;margin:0;text-align:center;text-shadow:0 0 22px rgba(242,193,78,.5)}
+.nv-tit span{display:inline-block;animation:nvLetra .7s cubic-bezier(.2,1.6,.4,1) both,nvFlota 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*60ms),calc(var(--i)*60ms + .7s)}
+@keyframes nvLetra{from{transform:translateY(-46px) scale(.3);opacity:0}}
+@keyframes nvFlota{50%{transform:translateY(-7px)}}
+.nv-arbol{width:auto;height:min(300px,36vh);overflow:visible}
+#navFx .b{fill:#34383d;transition:fill .06s}
+#navFx.on-v .b.v{fill:#5BD35B;filter:drop-shadow(0 0 7px #5BD35B)}
+#navFx.on-r .b.r{fill:#FF4D4D;filter:drop-shadow(0 0 7px #FF4D4D)}
+.nv-estrella{fill:#F2C14E;transform-box:fill-box;transform-origin:center}
+#navFx.final .nv-estrella{filter:drop-shadow(0 0 16px #F2C14E);animation:nvEstrella .8s ease-in-out infinite}
+@keyframes nvEstrella{50%{transform:scale(1.35) rotate(18deg)}}
+.nv-letra{font:600 clamp(20px,2.8vw,30px)/1.3 system-ui,sans-serif;min-height:1.4em;text-align:center;color:rgba(244,241,234,.5)}
+.nv-letra .ya{color:#F2C14E}
+.nv-letra .ahora{color:#fff;text-shadow:0 0 12px rgba(242,193,78,.9)}
+.nv-barra{width:min(420px,70vw);height:4px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden}
+.nv-barra i{display:block;height:100%;width:0;background:#F2C14E}
+.nv-ctl{position:absolute;right:16px;bottom:16px;display:flex;gap:14px;align-items:center;pointer-events:auto;background:rgba(0,0,0,.5);padding:10px 12px;border-radius:10px;font:14px system-ui,sans-serif}
+.nv-ctl label{display:flex;gap:8px;align-items:center}
+.nv-ctl input{width:110px;accent-color:#F2C14E}
+.nv-ctl button{font:600 17px system-ui,sans-serif;padding:10px 18px;border-radius:8px;border:2px solid #fff;background:#a32d2d;color:#fff;cursor:pointer}
+.nv-ctl button:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}
+.nv-boom{position:absolute;left:50%;top:46%}
+.nv-boom i{position:absolute;background:var(--c);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);animation:nvBoom 1.9s cubic-bezier(.1,.8,.3,1) both}
+@keyframes nvBoom{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(240deg);opacity:0}}
+#navFx.flash::after{content:'';position:absolute;inset:0;background:#fff;pointer-events:none;animation:nvFlash .6s ease-out forwards}
+@keyframes nvFlash{from{opacity:.5}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.nv-nieve,.nv-boom,#navFx.flash::after{display:none}#navFx .b{transition:none}}
+/* 🆕 04/12 (piezas extra): LED RGB, servo de la compuerta, perilla y DHT11 de afuera.
+   La tarjeta ocupa una fila entera y solo aparece si el JSON trae perilla/compuerta/af11 o con el botón «Piezas extra». */
+.abajo #extras{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding-top:7px;padding-bottom:7px}
+.pr-cab{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#bExtras{height:28px;font-size:13px;padding:0 10px;margin:-5px 0}
+#extras[hidden]{display:none!important}
+.ex-g{display:flex;align-items:center;gap:7px;min-width:0}
+.ex-t{font-size:14px;font-weight:600;color:var(--gray);white-space:nowrap}
+button.sw{width:30px;height:30px;padding:0;border-radius:50%;background:var(--c);border:2px solid color-mix(in srgb,var(--c) 60%,var(--ink) 40%)}
+button.sw:hover{background:var(--c);filter:brightness(1.12)}
+button.sw[aria-pressed=true]{background:var(--c);border-color:var(--ink);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink),0 0 14px var(--c)}
+button.sw.apaga{width:auto;padding:0 10px;border-radius:15px;background:var(--paper2);border-color:var(--line2);font-size:14px}
+button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+#servo{max-width:110px;min-width:80px}
+#servoV,#perV{font-size:18px;font-weight:700;min-width:46px}
+.perilla{position:relative;width:110px;height:12px;border:1.5px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--paper)}
+.perilla i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brand);transition:width .25s var(--ease)}
+.perilla.nose i{width:0!important}
+#af11Tag{font-size:13px;font-weight:600;color:var(--accentText);border:1.5px solid var(--accent);border-radius:12px;padding:2px 9px;white-space:nowrap}
+#af11Tag[hidden]{display:none}
+.canta{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.canta input{width:17px;height:17px;accent-color:var(--brand);margin:0}
+#bExtras[aria-pressed=true]{background:var(--brand);color:var(--onBrand)}
+</style>
+</head>
+<body class="espera">
+<header>
+  <div class="marca">
+    <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 9 13 3l10 6v14H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 16h20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M17 9v12" stroke="currentColor" stroke-width="1.5"/></svg>
+    <b>Silo Seguro</b><span>Cuaderno del operador</span>
+    <span class="demo" id="demoTag" hidden>DEMO</span>
+  </div>
+  <div class="conn" id="conn" role="status"></div>
+  <div class="ctl">
+    <input id="url" type="text" value="ws://localhost:8081" list="urls" aria-label="Dirección del silo (WebSocket)" spellcheck="false">
+    <datalist id="urls"><option value="ws://localhost:8081">servidor falso (esta laptop)</option><option value="ws://192.168.4.1:81">ESP32 (WiFi SiloSeguro)</option></datalist>
+    <button id="bEsp" title="Usar la dirección del ESP32 y conectar">ESP32</button>
+    <button id="bConn" class="prim">Conectar</button>
+    <button id="bProy" aria-pressed="true" aria-label="Modo oscuro" title="Modo oscuro prendido: tocá para pasar a claro (tecla P)"><svg class="luna" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="tema-sw" aria-hidden="true"><i></i></span><span class="tema-txt">Oscuro</span></button>
+  </div>
+</header>
+
+<div class="sr" id="anuncio" aria-live="assertive"></div>
+
+<section class="ver e-off" id="ver">
+  <div class="ver-izq">
+    <svg class="ver-ico" id="verIco" viewBox="0 0 72 72" aria-hidden="true"></svg>
+    <div class="ver-txt" id="verTxt">
+      <h1 id="palabra">SIN DATOS</h1>
+      <div id="explica">Esperando la primera lectura del silo…</div>
+    </div>
+  </div>
+  <div class="der">
+    <div class="cadena" id="cadena" role="group" aria-label="Cómo decide el silo: ventila solo si los tres pasos dicen sí">
+      <div class="paso na" id="p1"><div class="q"><svg viewBox="0 0 18 18" aria-hidden="true"></svg>1 · ¿HACE FALTA?</div><div class="r">—</div><div class="esc" aria-hidden="true"><i class="zona"></i><i class="umb"></i><i class="ptr"></i></div></div>
+      <div class="paso na" id="p2"><div class="q"><svg viewBox="0 0 18 18" aria-hidden="true"></svg>2 · ¿AFUERA SECA?</div><div class="r">—</div><div class="esc" aria-hidden="true"><i class="zona"></i><i class="umb"></i><i class="ptr"></i></div></div>
+      <div class="paso na" id="p3"><div class="q"><svg viewBox="0 0 18 18" aria-hidden="true"></svg>3 · ¿SIN ROCÍO?</div><div class="r">—</div><div class="esc" aria-hidden="true"><i class="zona"></i><i class="umb"></i><i class="ptr"></i></div></div>
+      <div class="manda" id="manda"></div>
+    </div>
+    <div class="desde num" id="desde">puntero en lo rayado = sí</div>
+  </div>
+</section>
+
+<div class="franja" id="franja"><div>
+  <div class="pf">
+    <span class="pf-sello"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11 6v5.5l3.5 2.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>MODO PRUEBA</span>
+    <span class="pf-txt">los LEDs los manda la prueba · vuelve solo en<b class="num" id="pfCuenta">0:30</b></span>
+    <span class="barra2"><i id="pfBarra"></i></span>
+  </div>
+</div></div>
+
+<section class="escena" id="escena">
+<svg id="svg" viewBox="-24 24 1416 442" preserveAspectRatio="xMidYMin meet" role="img" aria-labelledby="svgT">
+  <title id="svgT">Corte del depósito: el silo, el agua del aire de adentro y de afuera, el ventilador con su compuerta y la regla del rocío</title>
+  <defs>
+    <pattern id="pGrano" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="var(--grain)"/><circle cx="3" cy="3" r="1.3" fill="var(--grainDot)"/><circle cx="9" cy="9" r="1.3" fill="var(--grainDot)"/></pattern>
+    <pattern id="pRocio" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="8" fill="var(--alarm)" opacity=".4"/></pattern>
+    <clipPath id="cA"><rect x="472" y="62" width="126" height="266" rx="10"/></clipPath>
+    <clipPath id="cB"><rect x="952" y="62" width="126" height="266" rx="10"/></clipPath>
+  </defs>
+
+  <path d="M-24 360H1392" class="fino"/>
+
+  <!-- ===== SILO ===== -->
+  <g id="silo">
+    <rect x="31" y="190" width="358" height="170" fill="url(#pGrano)"/>
+    <rect id="capaAr" x="33.5" y="192.5" width="353" height="80" fill="var(--alarmTint)" stroke="var(--alarm)" stroke-width="3" opacity="0"/>
+    <rect id="capaAb" x="33.5" y="277.5" width="353" height="80" fill="var(--alarmTint)" stroke="var(--alarm)" stroke-width="3" opacity="0"/>
+    <path d="M31 275H389" stroke="var(--grainDot)" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <path d="M30 360V100H390V360" class="trazo"/>
+    <path d="M18 100 210 38 402 100Z" class="trazo" stroke-linejoin="round"/>
+    <path d="M196 42.5V30H224V42.5" class="trazo"/>
+    <g id="puertaCerr"><path d="M30 300V356" stroke="var(--ink)" stroke-width="5"/></g>
+    <g id="puerta-ab" opacity="0">
+      <rect x="27" y="300" width="6" height="58" fill="var(--paper)"/>
+      <path d="M30 300 -14 320" stroke="var(--alarm)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-16 296H34V358" fill="none" stroke="var(--alarm)" stroke-width="1.5" stroke-dasharray="4 4"/>
+    </g>
+    <g id="silo-txt">
+      <text class="t-lbl" x="48" y="214">ARRIBA</text>
+      <text class="t-mid" x="48" y="240" id="tArr1">—</text>
+      <text class="t-sm" x="48" y="261" id="tArr2"></text>
+      <text class="t-lbl" x="48" y="298">ABAJO</text>
+      <text class="t-mid" x="48" y="324" id="tAba1">—</text>
+      <text class="t-sm" x="48" y="345" id="tAba2"></text>
+    </g>
+    <g id="gota" opacity="0">
+      <path d="M54 128c0 0-14 17-14 26a14 14 0 0 0 28 0c0-9-14-26-14-26z" fill="var(--waterFill)" stroke="var(--water)" stroke-width="2"/>
+      <text class="t-mid" x="76" y="152" style="fill:var(--alarm)">Riesgo de rocío</text>
+      <text class="t-sm" x="76" y="172">si entra este aire</text>
+    </g>
+    <path d="M300 70V352" stroke="var(--ink)" stroke-width="2"/>
+    <text x="310" y="124" class="t-lbl" style="font-size:11px">SONDAS</text>
+    <g id="nodos"></g>
+  </g>
+
+  <!-- ===== caño, ventilador y compuerta ===== -->
+  <g class="fino" style="stroke:var(--ink);stroke-width:2">
+    <path d="M390 316H472M390 340H472"/>
+    <path d="M598 316H745M598 340H745"/>
+    <path d="M805 316H952M805 340H952"/>
+    <path d="M1078 316H1122M1078 340H1122"/>
+    <path d="M1122 306 1140 300V356L1122 350" stroke-linejoin="round"/>
+  </g>
+  <g id="flujo" opacity="0">
+    <path class="f" d="M1138 328H1082M948 328H809M741 328H602M468 328H392"/>
+    <path class="f" d="M388 352H262V118"/>
+    <path class="f" d="M262 352H234V150"/>
+    <path class="chev" d="M1108 322 1102 328 1108 334M860 322 854 328 860 334M680 322 674 328 680 334M440 322 434 328 440 334M256 140 262 134 268 140M228 172 234 166 240 172"/>
+  </g>
+  <g id="vent">
+    <circle cx="775" cy="328" r="30" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+    <g id="aspas" style="transform-origin:775px 328px">
+      <path d="M775 328c-4-10-2-20 8-22 4 8 0 16-8 22zM775 328c10-2 18 4 16 14-9 1-14-6-16-14zM775 328c-6 8-16 12-22 4 4-8 13-8 22-4z" fill="var(--ink)" id="aspasF"/>
+    </g>
+    <circle cx="775" cy="328" r="3.5" fill="var(--paper)"/>
+  </g>
+  <path id="compuerta" d="M880 316V340" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="880" cy="316" r="3.5" fill="var(--ink)"/>
+  <g id="candado" opacity="0">
+    <path d="M871 291v-6a9 9 0 0 1 18 0v6" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+    <rect x="866" y="290" width="28" height="20" rx="3" fill="var(--ink)"/>
+    <circle cx="880" cy="299" r="2.6" fill="var(--paper)"/><path d="M880 300v5" stroke="var(--paper)" stroke-width="2"/>
+  </g>
+
+  <!-- ===== columnas de agua ===== -->
+  <g id="capa-datos">
+    <g id="escalaA" class="t-sm"></g>
+    <g clip-path="url(#cA)">
+      <rect id="aguaA" x="472" y="328" width="126" height="0" fill="var(--waterFill)"/>
+      <path id="olaA" d="" fill="none" stroke="var(--water)" stroke-width="3"/>
+    </g>
+    <g clip-path="url(#cB)">
+      <rect id="aguaB" x="952" y="328" width="126" height="0" fill="var(--waterFill)"/>
+      <path id="olaB" d="" fill="none" stroke="var(--water)" stroke-width="3"/>
+    </g>
+    <rect x="470" y="60" width="130" height="270" rx="12" class="trazo"/>
+    <rect x="950" y="60" width="130" height="270" rx="12" class="trazo"/>
+    <text id="gA" class="t-xl" x="535" y="0" text-anchor="middle" visibility="hidden">—</text>
+    <text id="gB" class="t-xl" x="1015" y="0" text-anchor="middle" visibility="hidden">—</text>
+    <path id="nivA" d="" stroke="var(--water)" stroke-width="1.5" stroke-dasharray="4 5" fill="none"/>
+    <path id="nivB" d="" stroke="var(--water)" stroke-width="1.5" stroke-dasharray="4 5" fill="none"/>
+    <path id="cota" d="" stroke="var(--ink)" stroke-width="2" fill="none"/>
+    <text id="cotaV" class="t-xl" x="0" y="0" visibility="hidden"><tspan id="cotaN">—</tspan><tspan class="t-sm" dx="6">g/m³</tspan></text>
+    <text id="cotaT" class="t-sm" x="0" y="0" visibility="hidden"></text>
+  </g>
+
+  <!-- ===== regla del rocío ===== -->
+  <g id="rocio">
+    <rect id="zonaRocio" x="1236" y="70" width="28" height="0" fill="url(#pRocio)"/>
+    <path d="M1250 70V330" stroke="var(--ink)" stroke-width="2"/>
+    <g id="ticksR"></g>
+    <path id="mGrano" d="" stroke="var(--ink)" stroke-width="3"/>
+    <text id="tGrano" class="t-mid" x="1226" y="0" text-anchor="end" visibility="hidden"></text>
+    <g id="mRocio" visibility="hidden"><path d="M0-11c0 0-8 9-8 14a8 8 0 0 0 16 0c0-5-8-14-8-14z" fill="var(--waterFill)" stroke="var(--water)" stroke-width="2"/></g>
+    <text id="tRocio" class="t-mid" x="1270" y="0" visibility="hidden"></text>
+    <text id="tRocio2" class="t-sm" x="1270" y="0" visibility="hidden">rocío de afuera</text>
+    <text id="tGrano2" class="t-sm" x="1226" y="0" text-anchor="end" visibility="hidden">grano abajo</text>
+    <text id="zonaT" class="t-sm" x="1270" y="90" visibility="hidden" style="fill:var(--alarm);font-size:13px">zona de rocío</text>
+  </g>
+
+  <!-- ===== lecturas al pie ===== -->
+  <g id="pie">
+    <text class="t-lbl" x="30" y="388">SILO</text>
+    <text class="t-mid" x="30" y="416" id="tPuerta">—</text>
+    <text class="t-sm" x="30" y="440" id="tLim"></text>
+
+    <text class="t-lbl" x="470" y="388">AIRE DE ADENTRO · ABAJO</text>
+    <text class="t-big" x="470" y="420" id="tAd1">—</text>
+    <text class="t-sm" x="470" y="444" id="tAd2"></text>
+
+    <text class="t-lbl" x="775" y="388" text-anchor="middle">VENTILADOR</text>
+    <text class="t-big" x="775" y="420" text-anchor="middle" id="tDuty">—</text>
+    <text class="t-sm" x="775" y="444" text-anchor="middle" id="tComp"></text>
+
+    <text class="t-lbl" x="950" y="388">AIRE DE AFUERA</text>
+    <text id="tAf11" x="1098" y="388" visibility="hidden" style="font-size:12px;font-weight:700;letter-spacing:.06em;fill:var(--accentText)">DHT11<title>Afuera mide un DHT11: menos preciso (±2 °C, ±5 %)</title></text>
+    <text class="t-big" x="950" y="420" id="tAf1">—</text>
+    <text class="t-sm" x="950" y="444" id="tAf2"></text>
+
+    <text class="t-lbl" x="1250" y="388" text-anchor="middle">MARGEN</text>
+    <text class="t-big" x="1250" y="420" text-anchor="middle" id="tMarg">—</text>
+    <text class="t-sm" x="1250" y="444" text-anchor="middle">hace falta más de 2 °C</text>
+  </g>
+  <text class="t-lbl" x="1250" y="50" text-anchor="middle">¿CONDENSA?</text>
+  <text class="t-lbl" x="535" y="50" text-anchor="middle">AGUA ADENTRO</text>
+  <text class="t-lbl" x="1015" y="50" text-anchor="middle">AGUA AFUERA</text>
+</svg>
+</section>
+
+<section class="abajo">
+  <div class="bloque">
+    <div class="lbl">Control manual supervisado</div>
+    <div class="fila">
+      <input id="slider" type="range" min="0" max="100" step="5" value="60" aria-label="Velocidad manual del ventilador, en por ciento">
+      <b id="sv" class="num">60 %</b>
+      <button id="bMan" title="Manda el ventilador al porcentaje elegido">Manual</button>
+      <button id="bAuto">Automático</button>
+    </div>
+    <div class="reloj" id="reloj"></div>
+  </div>
+  <div class="bloque">
+    <div class="lbl">Límite de las sondas <span style="text-transform:none;letter-spacing:0">(demo)</span></div>
+    <div class="fila">
+      <input id="lim" type="number" step="0.5" min="0.5" value="40" aria-label="Límite de las sondas en grados" aria-describedby="limMsg" class="num"><span>°C</span>
+      <button id="bLim">Fijar límite</button>
+    </div>
+    <div class="msg" id="limMsg" role="status">El silo usa: —</div>
+  </div>
+  <div class="bloque" id="bloquePrueba">
+    <div class="pr-cab"><span class="lbl">Prueba de salidas</span><button id="bExtras" aria-pressed="false" title="Muestra u oculta la tarjeta de piezas extra (LED RGB, compuerta, perilla)">＋ Piezas extra</button></div>
+    <div class="fila salidas" role="group" aria-label="Prueba de las salidas del ESP32">
+      <button id="bLedV" class="led nose" aria-pressed="false" aria-label="LED verde"><i class="lamp" aria-hidden="true"></i>Verde</button>
+      <button id="bLedR" class="led nose" aria-pressed="false" aria-label="LED rojo"><i class="lamp" aria-hidden="true"></i>Rojo</button>
+      <button id="bPit" title="Hace sonar el buzzer 0,3 s"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7h3l4-3.5v11L5 11H2z" fill="currentColor"/><path class="onda" d="M11.5 6.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="onda" d="M13.8 4.3a6.6 6.6 0 0 1 0 9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Pitido</button>
+      <button id="bFin" disabled aria-label="Terminar prueba" title="Terminar prueba: los LEDs vuelven a la regla ya">Terminar</button>
+    </div>
+    <div class="msg" id="pruebaMsg" role="status">Sin datos: conectá el silo para probar.</div>
+    <div class="fila salidas extra" role="group" aria-label="Para jugar">
+      <button id="bNav" title="Jingle Bells entero: suena acá y la placa lo sigue con los LEDs y el buzzer (≈25 s)">🎄 Navidad</button>
+      <button id="bJuego" title="Se prende un LED al azar: tocá el botón de ese color lo más rápido que puedas">⚡ Juego de reflejos</button>
+      <label class="canta" title="Con la casilla, la Navidad manda cada nota al buzzer pasivo de la placa (pin 14). Prioriza la melodía: los LEDs cambian menos"><input type="checkbox" id="nvCanta">La placa canta</label>
+    </div>
+    <div id="juego" hidden>
+      <div id="jMsg" role="status" aria-live="assertive">Mirá la placa…</div>
+      <div class="msg" id="jInfo">5 rondas. Teclas: V verde · R rojo.</div>
+      <div class="jbot"><button id="jV">VERDE</button><button id="jR">ROJO</button></div>
+    </div>
+  </div>
+  <div class="bloque" id="extras" hidden role="group" aria-label="Piezas extra">
+    <span class="lbl">Piezas extra</span>
+    <div class="ex-g" role="group" aria-label="Color del LED RGB (modo prueba 30 s)">
+      <span class="ex-t">LED RGB</span>
+      <button class="sw" data-rgb="255,0,0" style="--c:#FF3B3B" aria-pressed="false" aria-label="RGB rojo" title="LED RGB en rojo"></button>
+      <button class="sw" data-rgb="0,255,0" style="--c:#2EE06E" aria-pressed="false" aria-label="RGB verde" title="LED RGB en verde"></button>
+      <button class="sw" data-rgb="0,0,255" style="--c:#3D7BFF" aria-pressed="false" aria-label="RGB azul" title="LED RGB en azul"></button>
+      <button class="sw" data-rgb="255,140,0" style="--c:#FFB020" aria-pressed="false" aria-label="RGB amarillo" title="LED RGB en amarillo"></button>
+      <button class="sw" data-rgb="255,0,255" style="--c:#D04DFF" aria-pressed="false" aria-label="RGB violeta" title="LED RGB en violeta"></button>
+      <button class="sw apaga" data-rgb="0,0,0" aria-pressed="false" title="Apaga el LED RGB">Apagar</button>
+    </div>
+    <div class="ex-g" role="group" aria-label="Compuerta (servo)">
+      <button id="bComp" title="Mueve el servo de la compuerta: 90° abierta, 0° cerrada (modo prueba 30 s)">Abrir compuerta</button>
+      <input id="servo" type="range" min="0" max="180" step="5" value="0" aria-label="Ángulo del servo de la compuerta, en grados">
+      <b id="servoV" class="num">0°</b>
+    </div>
+    <div class="ex-g">
+      <span class="ex-t">Perilla</span>
+      <span class="perilla nose" id="perilla" role="meter" aria-label="Perilla (potenciómetro)" aria-valuemin="0" aria-valuemax="100"><i id="perBar"></i></span>
+      <b id="perV" class="num">—</b>
+    </div>
+    <span id="af11Tag" hidden title="El sensor de afuera es un DHT11: ±2 °C y ±5 % de humedad, menos preciso que el DHT22">afuera: DHT11 (menos preciso)</span>
+    <span class="msg" id="exMsg" role="status" style="margin:0"></span>
+  </div>
+  <div class="bloque reg">
+    <div class="reg-cab"><span class="lbl">Registro de cambios</span><button id="bCsv">Descargar CSV</button></div>
+    <ol id="tl" aria-label="Cambios de estado con hora"><li class="vacio">Todavía no hubo cambios.</li></ol>
+  </div>
+</section>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+/* ---------- física: la misma fórmula que el firmware y el tablero anterior ---------- */
+const es=T=>6.112*Math.exp(17.67*T/(T+243.5)),AH=(T,H)=>es(T)*H/100*100/(461.5*(T+273.15))*1000;
+const rocio=(T,H)=>{const g=Math.log(Math.max(H,1)/100)+17.67*T/(243.5+T);return 243.5*g/(17.67-g);};
+const fin=x=>typeof x==='number'&&isFinite(x);
+const f1=x=>fin(x)?(Math.round(x*10)/10).toFixed(1).replace('.',',').replace(/^-/,'−'):'—';
+const r0=x=>fin(x)?String(Math.round(x)):'—';
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const hora=t=>new Date(t).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+
+const TXT={estable:'Grano estable: no hace falta ventilar',ventilando:'Ventilando: el aire de afuera seca el grano',
+  bloqueado:'No ventila: el aire de afuera mojaría el grano',puerta:'Puerta abierta: ventilador cortado por cable',manual:'Control manual desde el visor',sonda:'Alarma: una sonda pasó el límite'};
+const PALABRA={estable:'ESTABLE',ventilando:'VENTILA',bloqueado:'NO VENTILA',puerta:'PUERTA ABIERTA',manual:'MANUAL',sonda:'ALARMA'};
+const CORTO={estable:'Estable',ventilando:'Ventila',bloqueado:'No ventila',puerta:'Puerta',manual:'Manual',sonda:'Sonda'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const quieto=()=>reduce.matches||document.documentElement.classList.contains('captura');
+
+/* ---------- íconos: cada estado tiene forma propia, no solo color ---------- */
+function icono(est){
+  const P=(d,extra)=>`<path d="${d}" ${extra}/>`;
+  switch(est){
+    case 'estable': return `<circle cx="36" cy="36" r="27" fill="none" stroke="var(--ok)" stroke-width="5"/>${P('M24 37l8 8 16-17','fill="none" stroke="var(--ok)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"')}`;
+    case 'ventilando': return `<circle cx="36" cy="36" r="31" fill="var(--accentTint)" stroke="var(--accent)" stroke-width="4"/><g class="giro" style="transform-origin:36px 36px">${P('M36 36c-6-15-3-27 10-29 5 11 0 22-10 29zM36 36c14-3 25 5 22 18-12 1-19-7-22-18zM36 36c-8 11-21 15-29 5 5-10 17-11 29-5z','fill="var(--accentText)"')}</g>`;
+    case 'bloqueado': return `${P('M24 32v-8a12 12 0 0 1 24 0v8','fill="none" stroke="var(--ink)" stroke-width="5"')}<rect x="16" y="31" width="40" height="30" rx="4" fill="var(--ink)"/><circle cx="36" cy="44" r="4" fill="var(--paper)"/>${P('M36 46v7','stroke="var(--paper)" stroke-width="4"')}`;
+    case 'puerta': return `<rect x="6" y="6" width="60" height="60" rx="3" fill="var(--alarm)"/>${P('M24 54V18h18v36','fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"')}${P('M42 18l10 6v32l-10-2','fill="#fff"')}`;
+    case 'manual': return `<circle cx="36" cy="36" r="28" fill="none" stroke="var(--brand)" stroke-width="5"/>${P('M36 18v18l12 8','fill="none" stroke="var(--brand)" stroke-width="5" stroke-linecap="round"')}`;
+    case 'sonda': return `${P('M36 3 69 36 36 69 3 36Z','fill="var(--alarm)"')}${P('M36 20v22','stroke="#fff" stroke-width="7" stroke-linecap="round"')}<circle cx="36" cy="53" r="4.5" fill="#fff"/>`;
+    default: return `<circle cx="36" cy="36" r="27" fill="none" stroke="var(--gray)" stroke-width="5" stroke-dasharray="8 8"/>`;
+  }
+}
+const OK='<circle cx="9" cy="9" r="8" fill="var(--ok)"/><path d="M5 9.5 8 12.5 13 6" fill="none" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+const NO=c=>`<rect x="1" y="1" width="16" height="16" rx="2" fill="none" stroke="${c}" stroke-width="2"/><path d="M5.5 5.5 12.5 12.5M12.5 5.5 5.5 12.5" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`; // rojo solo si ese paso frena
+const NA='<circle cx="9" cy="9" r="7.5" fill="none" stroke="var(--gray)" stroke-width="1.5" stroke-dasharray="3 3"/>';
+
+/* ---------- conexión: WebSocket con reintento cada 3 s ---------- */
+let ws=null,reintento=null,cuenta=0,ultimoMsg=0,conectado=false,demo=new URLSearchParams(location.search).get('demo');
+function pintaConn(tipo,texto){
+  const ic={on:'<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--ok)"/></svg>',
+    wait:'<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--gray)" stroke-width="2" stroke-dasharray="3 2.5"/></svg>',
+    off:'<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" fill="var(--alarm)"/><path d="M4 4l6 6M10 4l-6 6" stroke="#fff" stroke-width="1.8"/></svg>'}[tipo];
+  const c=$('conn'),h=ic+'<span>'+texto+'</span>';
+  if(c.innerHTML!==h)c.innerHTML=h;
+  c.style.color=tipo==='off'?'var(--alarm)':tipo==='on'?'var(--ink)':'var(--gray)';
+}
+function soltar(){if(ws){ws.onopen=ws.onclose=ws.onerror=ws.onmessage=null;try{ws.close();}catch(e){}}ws=null;}
+function conectar(){
+  if(demo){demo=null;$('demoTag').hidden=true;}
+  clearInterval(reintento);reintento=null;soltar();
+  pintaConn('wait','Conectando…');
+  if(!ultimo&&verActual.indexOf('SIN CONEXI')<0)ponerVeredicto('off','SIN DATOS','Esperando la primera lectura del silo…','Conectando a '+$('url').value.trim()+'. '+pista());
+  try{ws=new WebSocket($('url').value.trim());}catch(e){caida();return;}
+  ws.onopen=()=>{conectado=true;pintaConn('on','En línea');if(ultimo)sinConexion(false);};
+  ws.onclose=caida;
+  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data);}catch(err){console.warn('dato raro',err);return;}try{mostrar(d);}catch(err){console.error(err);}};
+}
+function caida(){
+  soltar();conectado=false;sinConexion(true);
+  cuenta=3;pintaConn('off','Sin conexión · reintento en '+cuenta+' s');
+  clearInterval(reintento);
+  reintento=setInterval(()=>{cuenta--;if(cuenta<=0){clearInterval(reintento);reintento=null;conectar();}
+    else pintaConn('off','Sin conexión · reintento en '+cuenta+' s');},1000);
+}
+/* qué revisar si no llega nada, según a dónde se conecta */
+function pista(){return /192\.168\.4\.1/.test($('url').value)?'Si tarda, revisá que esta compu esté en la WiFi SiloSeguro (clave silo2026).':'Si tarda, revisá que esté corriendo servidor_falso.py, o tocá ESP32.';}
+function mandar(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true;}return false;}
+function avisoSinConexion(b){if(b.disabled)return;const t=b.textContent;b.textContent='Sin conexión';b.classList.add('aviso');b.disabled=true;
+  setTimeout(()=>{b.textContent=t;b.classList.remove('aviso');b.disabled=false;},1400);}
+
+/* ---------- sin conexión: el silo sigue decidiendo solo; los últimos datos quedan en gris ---------- */
+let ultimo=null;
+function sinConexion(si){
+  document.body.classList.toggle('off',si);
+  if(si){
+    ponerVeredicto('off','SIN CONEXIÓN','El silo sigue decidiendo solo, sin el tablero.',
+      ultimo?'Lo que queda en gris es el último dato que llegó. Reintento automático cada 3 s.':'Todavía no llegó ningún dato. '+pista()+' Reintento cada 3 s.');
+    $('cadena').classList.add('tapada');$('manda').textContent='Sin datos en vivo';
+    flujoVisible(false,0);$('gota').setAttribute('opacity',0);$('candado').setAttribute('opacity',0); // son juicios en vivo: sin datos no se muestran
+  }else if(ultimo){mostrar(ultimo,true);}
+  tic();pintaPrueba();
+}
+
+/* ---------- veredicto ---------- */
+let verActual='';
+function ponerVeredicto(est,palabra,txt,sub){
+  const clave=est+'|'+palabra,v=$('ver');
+  v.classList.remove('e-estable','e-ventilando','e-bloqueado','e-puerta','e-manual','e-sonda','e-off');v.classList.add('e-'+est);
+  const ex=$('explica');ex.textContent=txt;
+  if(sub){const s=document.createElement('small');s.textContent=sub;ex.append(s);}
+  if(clave!==verActual){
+    verActual=clave;$('palabra').textContent=palabra;
+    const vi=$('verIco');vi.innerHTML=icono(est);vi.classList.remove('ico-in');void vi.offsetWidth;vi.classList.add('ico-in');
+    $('anuncio').textContent=palabra.charAt(0)+palabra.slice(1).toLowerCase()+'. '+txt;
+    const t=$('verTxt');t.classList.remove('anim-in');void t.offsetWidth;t.classList.add('anim-in');
+    v.classList.remove('barre');void v.offsetWidth;v.classList.add('barre');
+    if(est==='puerta'||est==='sonda'){const i=$('verIco');i.classList.remove('pulso');void i.offsetWidth;i.classList.add('pulso');}
+  }
+}
+
+/* ---------- escena ---------- */
+const COL_BOT=328,COL_TOP=62,ESC=25,PX=(COL_BOT-COL_TOP)/ESC;
+const yAgua=g=>COL_BOT-Math.max(0,Math.min(ESC,fin(g)?g:0))*PX;
+(function escala(){let h='';for(let g=0;g<=25;g+=5){const y=yAgua(g);
+  h+=`<path d="M458 ${y}H468" stroke="var(--line2)" stroke-width="1.5"/><text x="452" y="${y+5}" text-anchor="end" class="t-sm" style="font-size:13px">${g}</text>`;}
+  h+=`<text x="452" y="${COL_TOP-10}" text-anchor="end" class="t-sm" style="font-size:12px">g/m³</text>`;
+  $('escalaA').innerHTML=h;})();
+const nivel={A:{cur:0,obj:0},B:{cur:0,obj:0}};let cambioNivel=0,fase=0,angulo=0,dutyVis=0;
+
+function dibujaNiveles(){
+  const yA=yAgua(nivel.A.cur),yB=yAgua(nivel.B.cur);
+  $('aguaA').setAttribute('y',yA);$('aguaA').setAttribute('height',COL_BOT-yA+2);
+  $('aguaB').setAttribute('y',yB);$('aguaB').setAttribute('height',COL_BOT-yB+2);
+  const amp=(!quieto()&&Date.now()-cambioNivel<10000)?2:0;
+  const ola=(x0,y)=>{let d='';for(let x=0;x<=126;x+=6){d+=(x?'L':'M')+(x0+x)+' '+(y+amp*Math.sin(x/14+fase)).toFixed(1);}return d;};
+  $('olaA').setAttribute('d',ola(472,yA));$('olaB').setAttribute('d',ola(952,yB));
+  const ty=y=>y-14<COL_TOP+34?y+40:y-14;
+  $('gA').setAttribute('y',ty(yA));$('gB').setAttribute('y',ty(yB));
+  $('nivA').setAttribute('d',`M600 ${yA}H720`);$('nivB').setAttribute('d',`M700 ${yB}H950`);
+  $('cota').setAttribute('d',Math.abs(yA-yB)<2?'':`M710 ${yA}V${yB}M704 ${yA}H716M704 ${yB}H716`);
+  const my=Math.min(Math.max(yA,yB)+36,262);
+  $('cotaV').setAttribute('x',726);$('cotaV').setAttribute('y',my);
+  $('cotaT').setAttribute('x',728);$('cotaT').setAttribute('y',my+22);
+}
+function flujoVisible(si,duty){
+  $('flujo').setAttribute('opacity',si?1:0);
+  $('svg').classList.toggle('abierta',si);
+  dutyVis=si?duty:0;
+  $('compuerta').style.stroke=si?'var(--accent)':'var(--ink)';
+  $('aspasF').style.fill=si?'var(--accentText)':'var(--ink)';
+}
+/* tendencia de cada sonda: comparada con hace ~30 s (no con el dato anterior, que oscila) */
+const histDs=[[],[],[],[]];
+function tendencia(i,v,ahora,guardar){
+  const h=histDs[i];
+  if(guardar){h.push([ahora,v]);while(h.length&&ahora-h[0][0]>30000)h.shift();}
+  if(h.length<2)return '';const dv=v-h[0][1];return dv>.3?' ▲':dv<-.3?' ▼':'';
+}
+function nodos(d,ahora,guardar){
+  const lim=d.lim,ys=[340,300,256,214];let h='',alarmaAb=false,alarmaAr=false;
+  for(let i=0;i<4;i++){
+    const y=ys[i],v=d.ds[i];
+    if(v==null)continue;
+    const desc=!fin(v)||v<=-100,alta=d.sonda===i||(lim!=null&&!desc&&v>lim);
+    if(alta){if(i<2)alarmaAb=true;else alarmaAr=true;}
+    if(desc){h+=`<circle cx="300" cy="${y}" r="7" fill="var(--paper)" stroke="var(--gray)" stroke-width="2"/><path d="M295 ${y+5}l10-10" stroke="var(--gray)" stroke-width="2"/><text x="314" y="${y+5}" class="t-sm" style="font-size:13px">s${i+1} sin dato</text>`;continue;}
+    const tend=tendencia(i,v,ahora,guardar);
+    if(alta){
+      h+=`<rect x="312" y="${y-13}" width="76" height="26" rx="3" fill="var(--paper)" stroke="var(--alarm)" stroke-width="1.5"/><path d="M300 ${y-11}l11 11-11 11-11-11z" fill="var(--alarm)" class="${nuevaAlarma?'pulso':''}"/><text x="317" y="${y+6}" style="fill:var(--alarm);font-size:16px;font-weight:700">${f1(v)}°${tend}</text>`;
+    }else{
+      h+=`<circle cx="300" cy="${y}" r="6.5" fill="var(--ink)"/><text x="314" y="${y+5}" style="font-size:15px;font-weight:600">${f1(v)}°<tspan style="fill:var(--gray);font-size:12px">${tend}</tspan></text>`;
+    }
+  }
+  $('nodos').innerHTML=h;
+  $('capaAb').setAttribute('opacity',alarmaAb?1:0);$('capaAr').setAttribute('opacity',alarmaAr?1:0);
+}
+function reglaRocio(Tg,dew){
+  const vis=fin(Tg)&&fin(dew);
+  for(const id of ['tGrano','tGrano2','tRocio','tRocio2','mRocio','zonaT'])$(id).setAttribute('visibility',vis?'visible':'hidden');
+  if(!vis){$('tMarg').textContent='—';return;}
+  // escala centrada en la temperatura del grano: ±10 °C en 240 px
+  const Y=t=>Math.max(72,Math.min(328,200-(t-Tg)*12));
+  const zTop=72,zBot=Y(Tg-2);
+  $('zonaRocio').setAttribute('y',zTop);$('zonaRocio').setAttribute('height',Math.max(0,zBot-zTop));
+  let tk='';for(let t=Math.ceil((Tg-10)/5)*5;t<=Tg+10;t+=5){const y=Y(t);tk+=`<path d="M1244 ${y}H1256" stroke="var(--line2)" stroke-width="1.5"/>`;}
+  $('ticksR').innerHTML=tk;
+  const yg=Y(Tg),yr=Y(dew);
+  $('mGrano').setAttribute('d',`M1232 ${yg}H1262`);
+  let lg=yg,lr=yr;if(Math.abs(lg-lr)<34){const m=(lg+lr)/2;if(yr<=yg){lr=m-17;lg=m+17;}else{lr=m+17;lg=m-17;}}
+  $('tGrano').textContent=f1(Tg)+' °C';$('tGrano').setAttribute('y',lg+6);$('tGrano2').setAttribute('y',lg+24);
+  $('tRocio').textContent=f1(dew)+' °C';$('tRocio').setAttribute('y',lr+6);$('tRocio2').setAttribute('y',lr+24);
+  $('mRocio').setAttribute('transform',`translate(1250 ${yr})`);
+  const m=Tg-dew;$('tMarg').textContent=f1(m)+' °C';
+  $('tMarg').style.fill=m<=2?'var(--alarm)':'var(--ink)';
+}
+/* escala chica de cada paso: puntero en lo rayado = sí */
+function escala(id,v,min,max,umbral){
+  const e=$(id).querySelector('.esc'),pc=x=>Math.min(100,Math.max(0,(x-min)/(max-min)*100));
+  e.querySelector('.zona').style.left=pc(umbral)+'%';e.querySelector('.umb').style.left=pc(umbral)+'%';
+  e.querySelector('.ptr').style.left=(fin(v)?pc(v):0)+'%';
+}
+
+/* ---------- datos: se limpian antes de pintar, así un campo que falta no rompe nada ---------- */
+const num=(x,d)=>fin(x)?x:d;
+function limpio(d){
+  const A=a=>({T:num(a&&a.T,NaN),HR:num(a&&a.HR,NaN)});
+  return {abajo:A(d.abajo),arriba:A(d.arriba||d.abajo),afuera:A(d.afuera),ds:Array.isArray(d.ds)?d.ds.slice(0,4):[],
+    duty:num(d.duty,0),puerta:(d.puerta===1||d.puerta===true)?1:0,estado:String(d.estado||'estable'),
+    modo:d.modo==='manual'?'manual':'auto',lim:fin(d.lim)?d.lim:null,sonda:num(d.sonda,-1)};
+}
+
+/* ---------- registro y CSV (mismas columnas que el tablero anterior) ---------- */
+let filas=[],ultimoEstado='',nuevaAlarma=false,desde=0,manualDesde=0,manualPedido=0,limPedido=null,limFijo=0;
+function anotarCambio(est,t,txt,d){
+  const ol=$('tl'),v=ol.querySelector('.vacio');if(v)v.remove();
+  const li=document.createElement('li');li.className='nuevo';
+  li.title=txt+(d?' · abajo '+f1(d.abajo.T)+' °C '+r0(d.abajo.HR)+' % · afuera '+f1(d.afuera.T)+' °C '+r0(d.afuera.HR)+' % · ventilador '+d.duty+' %':'');
+  li.innerHTML=`<span class="h num">${hora(t)}</span><span class="e"><svg viewBox="0 0 72 72" aria-hidden="true">${icono(est)}</svg>${CORTO[est]||est}</span>`;
+  ol.append(li);while(ol.children.length>60)ol.firstElementChild.remove();
+  ol.scrollLeft=ol.scrollWidth;
+}
+
+/* ---------- pintar una lectura ---------- */
+function mostrar(dato,repintar){
+  if(!dato||typeof dato!=='object')return;
+  const ahora=Date.now(),d=limpio(dato);
+  if(!repintar){ultimoMsg=ahora;ultimo=dato;document.body.classList.remove('off','espera');}
+  const vivo=conectado||!!demo;
+  const ab=d.abajo,ar=d.arriba,af=d.afuera,est=d.estado;
+  const ahAb=AH(ab.T,ab.HR),ahAr=AH(ar.T,ar.HR),ahAf=AH(af.T,af.HR),dew=rocio(af.T,af.HR);
+  nuevaAlarma=!repintar&&est==='sonda'&&ultimoEstado!=='sonda';
+  if(!repintar&&est!==ultimoEstado)desde=ahora;
+
+  // la regla del firmware, con su histéresis (67 % si ya estaba ventilando)
+  const umb=est==='ventilando'?67:70,dT=ar.T-ab.T;
+  const necesita=ab.HR>umb||dT>4,mA=ahAb-ahAf,seca=mA>1,mR=ab.T-dew,sinRocio=mR>2;
+
+  // veredicto
+  let txt=TXT[est]||est,sub='';
+  if(est==='sonda'&&d.sonda>=0)
+    txt='Alarma: la sonda '+(d.sonda+1)+' marca '+f1(d.ds[d.sonda])+' °C (límite '+(d.lim!=null?f1(d.lim):'—')+' °C)';
+  if(est==='bloqueado'){
+    const p=[];if(!seca)p.push('el aire de afuera trae '+f1(ahAf)+' g/m³ y el grano tiene '+f1(ahAb));
+    if(!sinRocio)p.push('el rocío de afuera queda a '+f1(mR)+' °C del grano');
+    sub='No es una falla, es una decisión'+(p.length?': '+p.join(' y '):'')+'.';
+  }else if(est==='ventilando')sub='El aire de afuera tiene '+f1(mA)+' g/m³ menos de agua que el del grano.';
+  else if(est==='estable')sub='El aire del grano está seco (humedad abajo '+r0(ab.HR)+' %).';
+  else if(est==='puerta')sub='Cerrá la puerta y el silo vuelve a decidir solo.';
+  else if(est==='manual')sub='Ventilador al '+d.duty+' %. Vuelve solo a automático a los 2 min.';
+  else if(est==='sonda')sub='Ventilador apagado y alarma sonando hasta que baje 1 °C del límite.';
+  if(d.modo==='manual'&&!manualDesde)manualDesde=manualPedido&&ahora-manualPedido<10000?manualPedido:ahora;
+  if(d.modo!=='manual')manualDesde=0;
+  if(vivo)ponerVeredicto(PALABRA[est]?est:'estable',PALABRA[est]||est.toUpperCase(),txt,sub);
+
+  // cadena de decisión
+  const paso=(id,ok,r,marca)=>{const p=$(id);p.querySelector('svg').innerHTML=ok===null?NA:ok?OK:NO(marca?'var(--alarm)':'var(--ink)');p.querySelector('.r').textContent=r;
+    p.classList.toggle('no',!!marca);p.classList.toggle('na',ok===null);};
+  paso('p1',necesita,dT>4?'Arriba '+f1(dT)+' °C más caliente (más de 4)':'Humedad abajo '+r0(ab.HR)+' % '+(necesita?'(pasa de '+umb+')':'('+umb+' o menos)'),false);
+  paso('p2',necesita?seca:null,necesita?'Trae '+f1(Math.abs(mA))+' g/m³ '+(mA>0?'menos':'más')+(seca?'':' (hace falta 1 menos)'):'No se mira: el grano no lo pide',necesita&&!seca);
+  paso('p3',necesita?sinRocio:null,necesita?'Margen '+f1(mR)+' °C '+(sinRocio?'(más de 2)':'(hace falta más de 2)'):'No se mira: el grano no lo pide',necesita&&!sinRocio);
+  escala('p1',ab.HR,40,100,umb);escala('p2',mA,-6,10,1);escala('p3',mR,-6,18,2);
+  const tapa={puerta:'Manda la puerta: abierta, el ventilador queda cortado.',
+    sonda:'Manda la alarma de la sonda: el ventilador queda apagado.',manual:'Manda el operador: control manual por 2 min.'}[est];
+  $('cadena').classList.toggle('tapada',!!tapa&&vivo);
+  if(tapa&&vivo){$('manda').innerHTML=`<svg width="26" height="26" viewBox="0 0 72 72" aria-hidden="true">${icono(est)}</svg><span></span>`;$('manda').lastChild.textContent=tapa;}
+
+  // silo
+  $('tArr1').textContent=f1(ar.T)+' °C · '+r0(ar.HR)+' %';$('tArr2').textContent=f1(ahAr)+' g/m³ de agua';
+  $('tAba1').textContent=f1(ab.T)+' °C · '+r0(ab.HR)+' %';$('tAba2').textContent=f1(ahAb)+' g/m³ de agua';
+  nodos(d,ahora,!repintar);
+  const abierta=d.puerta===1;
+  $('puerta-ab').setAttribute('opacity',abierta?1:0);$('puertaCerr').setAttribute('opacity',abierta?0:1);
+  $('tPuerta').textContent=abierta?'Puerta abierta':'Puerta cerrada';
+  $('tPuerta').style.fill=abierta?'var(--alarm)':'var(--ink)';
+  const vals=d.ds.filter(v=>fin(v)&&v>-100),mx=vals.length?Math.max(...vals):NaN;
+  const desc=d.ds.map((v,i)=>fin(v)&&v>-100?'':'s'+(i+1)).filter(Boolean);
+  $('tLim').textContent=(d.lim==null?'Límite de sondas: no informa':'Límite '+f1(d.lim)+' °C'+(fin(mx)?(mx>d.lim?' · pasado':' · faltan '+f1(d.lim-mx)+' °C'):''))+(desc.length?' · '+desc.join(', ')+' desconectada'+(desc.length>1?'s':''):'');
+  $('gota').setAttribute('opacity',necesita&&!sinRocio&&vivo?1:0);
+
+  // columnas
+  if(Math.abs(nivel.A.obj-ahAb)>0.05||Math.abs(nivel.B.obj-ahAf)>0.05)cambioNivel=ahora;
+  nivel.A.obj=fin(ahAb)?ahAb:0;nivel.B.obj=fin(ahAf)?ahAf:0;
+  if(quieto()||(!nivel.A.cur&&!nivel.B.cur)){nivel.A.cur=nivel.A.obj;nivel.B.cur=nivel.B.obj;}
+  $('gA').textContent=f1(ahAb);$('gB').textContent=f1(ahAf);
+  const dif=ahAf-ahAb;$('cotaN').textContent=(dif>0?'+':'')+f1(dif);
+  $('cotaT').textContent=dif<0?'afuera tiene menos agua':'afuera tiene más agua';
+  for(const id of ['cotaV','cotaT','gA','gB'])$(id).setAttribute('visibility','visible');
+  dibujaNiveles();
+  $('tAd1').textContent=f1(ab.T)+' °C · '+r0(ab.HR)+' %';$('tAd2').textContent=f1(ahAb)+' g/m³ · rocío '+f1(rocio(ab.T,ab.HR))+' °C';
+  $('tAf1').textContent=f1(af.T)+' °C · '+r0(af.HR)+' %';$('tAf2').textContent=f1(ahAf)+' g/m³ · rocío '+f1(dew)+' °C';
+
+  // ventilador y compuerta
+  const corre=d.duty>0&&!abierta;
+  flujoVisible(corre&&vivo,d.duty);
+  $('tDuty').textContent=d.duty+' %';
+  $('tComp').textContent=(corre?'compuerta abierta':'compuerta cerrada')+' · '+(d.modo==='manual'?'manual':'automático');
+  $('candado').setAttribute('opacity',est==='bloqueado'?1:0);
+  if(quieto())$('aspas').style.transform='none';
+  pintaExtras(dato,corre);   // 🆕 piezas extra: no hace nada si el JSON no trae perilla/compuerta/af11
+  reglaRocio(ab.T,dew);
+
+  // límite: se confirma cuando el silo devuelve el mismo valor
+  if(d.lim!=null&&document.activeElement!==$('lim')&&limPedido==null)$('lim').value=d.lim;
+  if(limPedido!=null&&d.lim!=null&&Math.abs(d.lim-limPedido)<.05){limPedido=null;limMsg('✓ El silo confirmó '+f1(d.lim)+' °C.','ok');}
+  else if(limPedido==null&&Date.now()>limFijo)limMsg('El silo usa: '+(d.lim!=null?f1(d.lim)+' °C':'— (no informa su límite)'));
+
+  if(repintar)return;
+  const s4=[0,1,2,3].map(i=>fin(d.ds[i])&&d.ds[i]>-100?d.ds[i]:'');
+  const o=k=>dato[k]&&typeof dato[k]==='object'?dato[k]:{},c=x=>x==null?'':x;
+  filas.push([new Date(ahora).toISOString(),est,c(o('abajo').T),c(o('abajo').HR),c(o('arriba').T),c(o('arriba').HR),c(o('afuera').T),c(o('afuera').HR),d.duty,d.puerta,...s4,dato.lim??'']);
+  if(est!==ultimoEstado){ultimoEstado=est;anotarCambio(est,ahora,txt,d);}
+  pruebaLlega(dato.prueba===1||dato.prueba===true,est);
+  tic();
+}
+
+/* ---------- reloj: cuánto lleva el estado, la cuenta del manual o cuánto hace del último dato ---------- */
+const RELOJ0='Elegí el % y tocá Manual. Vuelve solo en 2 min.';
+function tic(){
+  const ahora=Date.now(),off=document.body.classList.contains('off'),r=$('reloj');
+  if(off)$('desde').innerHTML=ultimoMsg?`último dato hace <b>${mmss((ahora-ultimoMsg)/1000)}</b> · ${hora(ultimoMsg)}`:'todavía no llegó ningún dato';
+  else if(ultimo&&desde)$('desde').innerHTML=`en este estado hace <b>${mmss((ahora-desde)/1000)}</b> · desde ${hora(desde)}`;
+  if(manualDesde&&!off){const s=Math.max(0,120-(ahora-manualDesde)/1000);
+    r.innerHTML=`<span class="barra2"><i style="width:${s/120*100}%"></i></span><span class="num">Vuelve a automático en ${mmss(s)}${manualPedido===manualDesde?'':' (aprox.)'}</span>`;}
+  else if(r.textContent!==RELOJ0)r.textContent=RELOJ0;
+  pintaPrueba();
+  if(!demo&&conectado&&ultimoMsg){const s=Math.round((ahora-ultimoMsg)/1000);pintaConn(s>6?'wait':'on',s>6?'En línea · sin datos hace '+s+' s':'En línea');}
+}
+setInterval(tic,1000);
+
+/* ---------- animación: un solo bucle (quieto con reduced-motion) ---------- */
+let tPrev=performance.now();
+function bucle(t){
+  const dt=Math.min(.1,(t-tPrev)/1000);tPrev=t;
+  if(!quieto()){
+    const k=1-Math.exp(-dt/.22);let mov=false;
+    for(const n of [nivel.A,nivel.B]){const df=n.obj-n.cur;if(Math.abs(df)>.005){n.cur+=df*k;mov=true;}else n.cur=n.obj;}
+    fase+=dt*Math.PI*2/4;
+    if(mov||Date.now()-cambioNivel<10000)dibujaNiveles();
+    if(dutyVis>0){
+      // aspas: 80 % = una vuelta cada 0,8 s; el aire avanza en la misma proporción
+      angulo=(angulo+dt*360*dutyVis/64)%360;
+      $('aspas').style.transform=`rotate(${angulo}deg)`;
+      const g=document.querySelector('#verIco .giro');if(g)g.style.transform=`rotate(${angulo}deg)`;
+      const off=((t/1000)*24*dutyVis/96).toFixed(1);
+      document.querySelectorAll('#flujo .f').forEach(p=>p.style.strokeDashoffset=-off);
+    }
+  }
+  requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+
+/* ---------- prueba de salidas (firmware 04/12) ----------
+   El JSON solo trae prueba=0/1, no el estado de cada LED. Fuera de la prueba los LEDs los manda la regla
+   (verde con estable/ventila/manual, rojo con lo demás); dentro, el firmware arranca de lo que mostraba la regla
+   y cambia solo el LED pedido. El tablero lleva esa cuenta. Si la prueba la empezó el visor, la cuenta es aprox. */
+const PRUEBA_MS=30000,GRACIA_MS=2500;
+const led={verde:null,rojo:null};
+let pruebaVivo=false,pruebaHasta=0,pruebaAprox=false,graciaHasta=0,graciaEspera=0,pruebaAviso='',pruebaAvisoHasta=0;
+const reglaVerde=est=>est==='ventilando'||est==='estable'||est==='manual';
+function pruebaLlega(p,est){
+  const ahora=Date.now();
+  // justo después de una orden puede llegar un dato que salió antes: no se le cree por 2,5 s
+  if(ahora<graciaHasta&&(p?1:0)!==graciaEspera)p=!!graciaEspera;else graciaHasta=0;
+  if(p&&!pruebaVivo){
+    pruebaVivo=true;
+    if(!(pruebaHasta>ahora)){pruebaHasta=ahora+PRUEBA_MS;pruebaAprox=true;}
+    $('anuncio').textContent='Modo prueba: los LEDs los manda la prueba. Vuelve solo en 30 segundos.';
+  }else if(!p&&pruebaVivo){
+    pruebaVivo=false;pruebaHasta=0;pruebaAprox=false;
+    $('anuncio').textContent='Fin de la prueba: los LEDs vuelven a la regla.';
+    rgbActual=null;pintaRgb();   // 🆕 el color que pidió el tablero ya no es seguro
+  }
+  if(!pruebaVivo){const v=reglaVerde(est);led.verde=v;led.rojo=!v;}
+  pintaPrueba();
+}
+function pintaPrueba(){
+  const sinDatos=!ultimo||document.body.classList.contains('off'),ahora=Date.now();
+  const vivo=pruebaVivo&&!sinDatos;
+  document.body.classList.toggle('en-prueba',vivo);
+  for(const [id,c] of [['bLedV','verde'],['bLedR','rojo']]){
+    const b=$(id);if(b.classList.contains('aviso'))continue;
+    const on=sinDatos?null:led[c];
+    b.classList.toggle('on',on===true);b.classList.toggle('nose',on===null);
+    b.setAttribute('aria-pressed',String(on===true));
+    b.title=on===null?'Sin datos del LED '+c:'LED '+c+' '+(on?'prendido: tocá para apagarlo':'apagado: tocá para prenderlo');
+  }
+  const bf=$('bFin');if(!bf.classList.contains('aviso'))bf.disabled=!vivo;
+  const s=vivo?Math.max(0,(pruebaHasta-ahora)/1000):0,cuenta=s>0?mmss(s)+(pruebaAprox?' aprox.':''):'unos segundos';
+  if(vivo){$('pfCuenta').textContent=cuenta;$('pfBarra').style.width=(s/30*100)+'%';}
+  const m=$('pruebaMsg');let h;
+  if(ahora<pruebaAvisoHasta)h=pruebaAviso;
+  else if(sinDatos)h='Sin datos: conectá el silo para probar.';
+  else if(vivo)h=`<span class="barra2"><i style="width:${s/30*100}%"></i></span><span class="num">Vuelve a la regla en ${cuenta}</span>`;
+  else h='Ahora los manda la regla. Tocá un LED para probarlo.';
+  if(m.innerHTML!==h)m.innerHTML=h;
+}
+function avisoPrueba(t){pruebaAviso=t;pruebaAvisoHasta=Date.now()+2200;pintaPrueba();}
+function hecho(b){b.classList.remove('hecho');void b.offsetWidth;b.classList.add('hecho');}
+/* como avisoSinConexion, pero guarda el HTML (estos botones llevan ícono) */
+function avisoBoton(b){if(b.classList.contains('aviso'))return;const h=b.innerHTML,dis=b.disabled;b.textContent='Sin conexión';b.classList.add('aviso');b.disabled=true;
+  setTimeout(()=>{b.innerHTML=h;b.classList.remove('aviso');b.disabled=dis;pintaPrueba();},1400);}
+function ordenLed(color,b){
+  if(nv)nvParar(false);   // 🔧 04/12: un botón de prueba corta la Navidad antes de hacer lo suyo
+  const on=led[color]===true?0:1;   // sin dato: prender
+  if(!mandar({cmd:'led',color:color,on:on})){avisoBoton(b);return;}
+  if(!pruebaVivo&&ultimo){const v=reglaVerde(limpio(ultimo).estado);led.verde=v;led.rojo=!v;}  // el firmware arranca de la regla
+  led[color]=!!on;pruebaVivo=true;pruebaHasta=Date.now()+PRUEBA_MS;pruebaAprox=false;
+  graciaHasta=Date.now()+GRACIA_MS;graciaEspera=1;
+  hecho(b);pintaPrueba();
+}
+let pitidoT=0;
+function ordenPitido(){
+  const b=$('bPit');if(nv)nvParar(false);
+  if(!mandar({cmd:'pitido',ms:300})){avisoBoton(b);return;}
+  hecho(b);b.classList.add('suena');clearTimeout(pitidoT);pitidoT=setTimeout(()=>b.classList.remove('suena'),600);
+  avisoPrueba('Pitido enviado: 0,3 s. Si no suena, revisá el buzzer (pin 22).');
+}
+function ordenFin(){
+  const b=$('bFin');
+  if(nv){nvParar(false);hecho(b);return;}   // 🔧 04/12: Terminar corta la Navidad (nvParar ya manda fin_prueba)
+  if(!mandar({cmd:'fin_prueba'})){avisoBoton(b);return;}
+  pruebaVivo=false;pruebaHasta=0;pruebaAprox=false;graciaHasta=Date.now()+GRACIA_MS;graciaEspera=0;
+  if(ultimo){const v=reglaVerde(limpio(ultimo).estado);led.verde=v;led.rojo=!v;}
+  $('anuncio').textContent='Fin de la prueba: los LEDs vuelven a la regla.';
+  rgbActual=null;pintaRgb();
+  hecho(b);pintaPrueba();
+}
+$('bLedV').onclick=()=>ordenLed('verde',$('bLedV'));
+$('bLedR').onclick=()=>ordenLed('rojo',$('bLedR'));
+$('bPit').onclick=ordenPitido;
+$('bFin').onclick=ordenFin;
+
+/* ---------- 🆕 04/12: Navidad y juego de reflejos (usan las mismas órdenes de prueba) ---------- */
+const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+function luces(v,r){mandar({cmd:'led',color:'verde',on:v?1:0});mandar({cmd:'led',color:'rojo',on:r?1:0});
+  led.verde=!!v;led.rojo=!!r;pruebaVivo=true;pruebaHasta=Date.now()+PRUEBA_MS;pruebaAprox=false;graciaHasta=Date.now()+GRACIA_MS;graciaEspera=1;pintaPrueba();}
+function terminarJuego(){mandar({cmd:'fin_prueba'});pruebaVivo=false;pruebaHasta=0;graciaHasta=Date.now()+GRACIA_MS;graciaEspera=0;
+  if(ultimo){const v=reglaVerde(limpio(ultimo).estado);led.verde=v;led.rojo=!v;}rgbActual=null;pintaRgb();pintaPrueba();}
+/* ---------- 🆕 04/12 (noche): NAVIDAD ÉPICA ----------
+   El estribillo entero de Jingle Bells sintetizado acá (WebAudio: campanita + bajo + cascabeles),
+   y la placa sigue la música: cada nota cambia UN LED (verde y rojo se turnan, así cada nota es
+   un solo mensaje) y el buzzer pita corto solo en el primer tiempo de cada compás. Tope: 8 mensajes/s.
+   Cortar (botón, 🎄 de nuevo o Esc) siempre termina con fin_prueba. Sin placa: solo sonido y pantalla. */
+const NV_BPM=176,NV_B=60/NV_BPM;
+const NV_F={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99,C6:1046.5};
+const NV_MEL=(()=>{ // [nota, pulsos, sílaba] · «~» = la sílaba sigue pegada
+  const a=[['E',1,'Jin~'],['E',1,'gle'],['E',2,'bells,'],['E',1,'jin~'],['E',1,'gle'],['E',2,'bells,'],['E',1,'jin~'],['G',1,'gle'],['C',1.5,'all'],['D',.5,'the'],['E',4,'way!']];
+  const b=[['F',1,'Oh'],['F',1,'what'],['F',1.5,'fun'],['F',.5,'it'],['F',1,'is'],['E',1,'to'],['E',1,'ride'],['E',.5,'in'],['E',.5,'a']];
+  const c1=[['E',1,'one-'],['D',1,'horse'],['D',1,'o~'],['E',1,'pen'],['D',2,'sleigh,'],['G',2,'hey!']];
+  const c2=[['G',1,'one-'],['G',1,'horse'],['F',1,'o~'],['D',1,'pen'],['C',4,'sleigh!']];
+  return [...a,...b,...c1,...a,...b,...c2];   // 64 pulsos = 16 compases
+})();
+const NV_ACORDE=['C','C','C','C','F','C','D','G','C','C','C','C','F','C','G','C'];
+const NV_BAJO={C:[130.81,98],F:[87.31,130.81],D:[146.83,110],G:[98,146.83]};
+const NV_FINAL=66*NV_B;               // el acorde final (después del arpegio)
+const NV_TOTAL=NV_FINAL+2.7;          // ≈ 25 s
+function nvPlan(){
+  const ev=[],frases=[[],[],[],[]];let t=0,k=0;
+  for(const [n,d,s] of NV_MEL){const fr=Math.floor(t/16);ev.push({t:t*NV_B,tipo:'nota',f:NV_F[n],dur:d*NV_B,k,fr});frases[fr].push({s,k});t+=d;k++;}
+  for(let c=0;c<16;c++){const [r,q]=NV_BAJO[NV_ACORDE[c]];
+    ev.push({t:c*4*NV_B,tipo:'bajo',f:r},{t:(c*4+2)*NV_B,tipo:'bajo',f:q},{t:c*4*NV_B,tipo:'pit',ms:60});}
+  ev.push({t:30*NV_B,tipo:'pit',ms:150});                                   // «hey!»
+  for(let e=0;e<128;e++)ev.push({t:e*NV_B/2,tipo:'cas',v:e%2?.07:.15});
+  // final apoteósico: arpegio que sube, acorde, las dos luces, pitido largo y estallido
+  ['C','E','G','C6'].forEach((n,i)=>ev.push({t:(64+i/2)*NV_B,tipo:'nota',f:NV_F[n],dur:NV_B/2,k:k++,fr:-1}));
+  ev.push({t:64*NV_B,tipo:'letra',txt:'¡Jo, jo, jo!'});
+  ev.push({t:NV_FINAL,tipo:'acorde'},{t:NV_FINAL,tipo:'luz',v:1,r:1},{t:NV_FINAL,tipo:'pit',ms:600},{t:NV_FINAL,tipo:'boom'});
+  [[0,0],[1,1],[0,0],[1,1]].forEach(([v,r],i)=>ev.push({t:NV_FINAL+.9+i*.3,tipo:'luz',v,r}));
+  ev.push({t:NV_TOTAL,tipo:'fin'});
+  ev.sort((a,b)=>a.t-b.t);
+  return {ev,frases};
+}
+/* --- sonido --- */
+function nvVol(){const v=+localStorage.getItem('silo-nav-vol');return isFinite(v)&&localStorage.getItem('silo-nav-vol')!==null?v:60;}
+function nvAudio(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  let ctx;try{ctx=new AC();}catch(e){return null;}
+  const master=ctx.createGain();master.gain.value=nvVol()/100*.55;
+  const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+  const eco=ctx.createDelay(1);eco.delayTime.value=NV_B*.75;const fb=ctx.createGain();fb.gain.value=.22;const wet=ctx.createGain();wet.gain.value=.22;
+  eco.connect(fb);fb.connect(eco);eco.connect(wet);wet.connect(master);
+  const n=ctx.sampleRate*.25|0,ruido=ctx.createBuffer(1,n,ctx.sampleRate),d=ruido.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  return {ctx,master,eco,ruido};
+}
+function nvCampana(A,t,f,dur,vol){   // campanita: ataque corto, cola que se apaga sola
+  const c=A.ctx,g=c.createGain(),fin=t+Math.min(Math.max(dur*1.6,.35),2.4);g.connect(A.master);g.connect(A.eco);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(vol*.35,t+.13);g.gain.exponentialRampToValueAtTime(.0001,fin);
+  for(const [m,a] of [[1,1],[2,.28],[3.01,.12],[4.2,.05]]){const o=c.createOscillator(),og=c.createGain();o.frequency.value=f*m;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(fin+.05);}
+}
+function nvBajo(A,t,f,largo){
+  const c=A.ctx,o=c.createOscillator(),g=c.createGain(),fin=t+(largo||.5);o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(A.master);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.34,t+.01);g.gain.exponentialRampToValueAtTime(.0001,fin);o.start(t);o.stop(fin+.05);
+}
+function nvCascabel(A,t,vol){
+  const c=A.ctx,s=c.createBufferSource(),hp=c.createBiquadFilter(),g=c.createGain();s.buffer=A.ruido;hp.type='highpass';hp.frequency.value=6500;
+  s.connect(hp);hp.connect(g);g.connect(A.master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.11);
+  s.start(t,Math.random()*.1,.13);
+}
+function nvSonar(A,ev,T0,desde){
+  for(const e of ev){if(e.t<desde)continue;const at=T0+(e.t-desde);
+    if(e.tipo==='nota')nvCampana(A,at,e.f,e.dur,e.fr<0?.2:.24);
+    else if(e.tipo==='bajo')nvBajo(A,at,e.f);
+    else if(e.tipo==='cas')nvCascabel(A,at+(Math.random()-.5)*.012,e.v);
+    else if(e.tipo==='acorde'){['C','E','G','C6'].forEach((n,i)=>nvCampana(A,at+i*.012,NV_F[n],2.2,.17));nvBajo(A,at,65.41,2.4);nvBajo(A,at,130.81,2);
+      for(let i=0;i<18;i++)nvCascabel(A,at+i*.085,.16-i*.007);}
+  }
+}
+/* --- pantalla --- */
+let nv=null,nvArrancando=false;
+function nvArmarEscena(){
+  const fx=$('navFx');if(fx.dataset.listo)return;fx.dataset.listo='1';
+  // título letra por letra
+  $('nvTit').innerHTML=[...'¡Feliz Navidad!'].map((ch,i)=>ch===' '?' ':`<span style="--i:${i}">${ch}</span>`).join('');
+  // guirnalda arriba: una curva y focos que se turnan verde/rojo
+  let p='M0 18';for(let x=0;x<1000;x+=100)p+=` Q${x+50} 62 ${x+100} 18`;
+  let g=`<path d="${p}" fill="none" stroke="#2c4a33" stroke-width="3"/>`;
+  for(let i=0;i<20;i++){const x=25+i*50,s=(x%100)/100,y=18+88*s*(1-s);
+    g+=`<rect x="${x-2}" y="${y-2}" width="4" height="6" fill="#666"/><ellipse class="b ${i%2?'r':'v'}" cx="${x}" cy="${y+11}" rx="7" ry="10"/>`;}
+  $('nvGuir').innerHTML=g;
+  // árbol: focos repartidos en los tres pisos
+  const F=[[100,52,'v'],[82,90,'r'],[118,92,'v'],[100,100,'r'],[62,140,'v'],[96,132,'r'],[136,140,'v'],[80,158,'r'],[120,160,'v'],
+    [44,206,'r'],[78,190,'v'],[112,200,'r'],[150,196,'v'],[60,222,'v'],[100,224,'r'],[142,222,'r'],[170,218,'v'],[30,224,'v']];
+  $('nvFocos').innerHTML=F.map(([x,y,c])=>`<circle class="b ${c}" cx="${x}" cy="${y}" r="6.5"/>`).join('');
+  // nieve densa
+  const nieve=$('nvNieve');for(let k=0;k<110;k++){const i=document.createElement('i'),t=3+Math.random()*7;
+    i.style.cssText=`left:${Math.random()*100}vw;width:${t}px;height:${t}px;opacity:${.35+Math.random()*.6};animation-duration:${3.5+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;nieve.appendChild(i);}
+  $('nvVol').value=nvVol();
+  $('nvVol').addEventListener('input',e=>{const v=+e.target.value;try{localStorage.setItem('silo-nav-vol',v);}catch(err){}
+    if(nv&&nv.A){const g=nv.A.master.gain,t=nv.A.ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(v/100*.55,t,.03);}});
+  $('nvCortar').onclick=()=>nvParar(false);
+}
+function nvLetra(n,e){
+  if(e.fr!==n.fr){n.fr=e.fr;$('nvLetra').innerHTML=n.frases[e.fr].map(({s,k})=>`<span data-k="${k}">${s.replace('~','')}</span>${/[~-]$/.test(s)?'':' '}`).join('');}
+  for(const sp of $('nvLetra').children){const k=+sp.dataset.k;sp.className=k<e.k?'ya':k===e.k?'ahora':'';}
+}
+function nvBoom(){
+  const fx=$('navFx');fx.classList.add('final','flash');setTimeout(()=>fx.classList.remove('flash'),700);
+  if(quieto())return;
+  const b=$('nvBoom'),C=['#F2C14E','#5BD35B','#FF4D4D','#FFFFFF','#F2C14E'];b.innerHTML='';
+  for(let i=0;i<80;i++){const a=Math.random()*Math.PI*2,r=180+Math.random()*Math.max(innerWidth,innerHeight)*.45,s=6+Math.random()*14,el=document.createElement('i');
+    el.style.cssText=`--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;--c:${C[i%5]};width:${s}px;height:${s}px;margin:${-s/2}px;animation-delay:${Math.random()*.25}s`;b.appendChild(el);}
+}
+function nvPintaLuces(n){const fx=$('navFx');fx.classList.toggle('on-v',!!n.placa.quiero.verde);fx.classList.toggle('on-r',!!n.placa.quiero.rojo);}
+/* --- placa: a lo sumo 8 mensajes por segundo (balde de 2 fichas que se llena a 8/s) --- */
+function nvMarcaLed(c,on){led[c]=!!on;pruebaVivo=true;pruebaHasta=Date.now()+PRUEBA_MS;pruebaAprox=false;graciaHasta=Date.now()+GRACIA_MS;graciaEspera=1;}
+function nvPlaca(n){
+  const q=n.placa,t=performance.now();q.tok=Math.min(2,q.tok+(t-q.tl)/125);q.tl=t;
+  if(!ws||ws.readyState!==1)return;
+  let cambio=false;
+  // 🆕 «La placa canta»: además del balde, ventana deslizante de 1 s (nunca más de 8 en cualquier segundo).
+  //    Una nota vieja (>250 ms tarde) no se manda: sonaría fuera de tiempo. Orden: nota, LEDs, pitido.
+  if(n.canta){while(q.log.length&&t-q.log[0]>=1000)q.log.shift();if(q.tono&&nvAhora(n)-q.tono.t>.25)q.tono=null;}
+  while(q.tok>=1&&(!n.canta||q.log.length<8)){
+    let m=null;
+    if(n.canta&&q.tono)m={cmd:'tono',hz:q.tono.hz,ms:q.tono.ms};
+    for(const c of ['verde','rojo'])if(!m&&q.quiero[c]!==q.mandado[c])m={cmd:'led',color:c,on:q.quiero[c]?1:0};
+    if(!m&&q.pit)m={cmd:'pitido',ms:Math.max(50,Math.min(2000,q.pit))};
+    if(!m||!mandar(m))break;
+    q.tok--;n.usoPlaca=true;if(n.canta)q.log.push(t);
+    if(m.cmd==='led'){q.mandado[m.color]=q.quiero[m.color];nvMarcaLed(m.color,m.on);cambio=true;}else if(m.cmd==='tono')q.tono=null;else q.pit=0;
+  }
+  if(cambio)pintaPrueba();
+}
+/* --- reloj: el del audio si anda; si no (sin sonido o navegador sin audio), el de la página --- */
+function nvAhora(n){
+  if(n.reloj==='audio'){const c=n.A.ctx;return n.desde+(c.currentTime-n.T0)-(c.outputLatency||c.baseLatency||0);}
+  return n.desde+(performance.now()-n.p0)/1000;
+}
+function nvEvento(n,e){
+  const q=n.placa.quiero;
+  if(e.tipo==='nota'){if(e.fr>=0)nvLetra(n,e);const c=e.k%2?'rojo':'verde';q[c]=!q[c];nvPintaLuces(n);   // un solo LED por nota
+    if(n.canta)n.placa.tono={hz:Math.round(e.f),ms:Math.max(20,Math.min(2000,Math.round(e.dur*1000*.85))),t:e.t};}   // 🆕 la nota, al buzzer pasivo
+  else if(e.tipo==='pit'){if(!n.canta)n.placa.pit=e.ms;}   // 🆕 cantando, el buzzer activo calla (pisaría la melodía)
+  else if(e.tipo==='acorde'){if(n.canta)n.placa.tono={hz:Math.round(NV_F.C),ms:1500,t:e.t};}
+  else if(e.tipo==='luz'){q.verde=!!e.v;q.rojo=!!e.r;nvPintaLuces(n);}
+  else if(e.tipo==='letra'){$('nvLetra').innerHTML=`<span class="ahora">${e.txt}</span>`;}
+  else if(e.tipo==='boom')nvBoom();
+  else if(e.tipo==='fin')nvParar(true);
+}
+function nvTick(){
+  const n=nv;if(!n)return;
+  if(n.reloj==='audio'&&!n.visto&&performance.now()-n.q0>700){n.visto=true;
+    if(n.A.ctx.currentTime-n.c0<.35){n.reloj='perf';}}            // el reloj del audio no avanza: seguimos con el de la página
+  const ahora=nvAhora(n);
+  while(nv===n&&n.i<n.ev.length&&n.ev[n.i].t<=ahora+.04)nvEvento(n,n.ev[n.i++]);   // 40 ms antes: lo que tarda en llegar a la placa
+  if(nv!==n)return;
+  nvPlaca(n);
+  $('nvBarra').style.width=Math.min(100,Math.max(0,ahora/NV_TOTAL*100))+'%';
+}
+async function navidad(desde){
+  desde=Math.max(0,Math.min(+desde||0,NV_TOTAL-1));
+  if(nv||nvArrancando)return;
+  if(jg){avisoBoton($('bNav'));return;}
+  nvArrancando=true;
+  let A=nvAudio(),reloj='perf';
+  if(A){if(A.ctx.state!=='running'){try{await Promise.race([A.ctx.resume(),esperar(400)]);}catch(e){}}
+    if(A.ctx.state==='running')reloj='audio';else{try{A.ctx.close();}catch(e){}A=null;}}
+  nvArrancando=false;
+  nvArmarEscena();
+  const {ev,frases}=nvPlan(),conPlaca=!!(ws&&ws.readyState===1);
+  const fx=$('navFx'),b=$('bNav');
+  const n={A,reloj,ev,frases,desde,fr:null,i:ev.findIndex(e=>e.t>=desde),usoPlaca:false,visto:false,
+    canta:conPlaca&&$('nvCanta').checked,   // 🆕 «La placa canta» (apagada por defecto)
+    placa:{quiero:{verde:false,rojo:false},mandado:{verde:null,rojo:null},pit:0,tono:null,log:[],tok:2,tl:performance.now()}};
+  if(n.i<0)n.i=ev.length;
+  n.q0=performance.now();
+  if(A){n.c0=A.ctx.currentTime;n.T0=n.c0+.25;nvSonar(A,ev,n.T0,desde);n.p0=n.q0+250;}else n.p0=n.q0+250;
+  nv=n;
+  fx.classList.remove('final','on-v','on-r','sale');$('nvLetra').innerHTML='';$('nvBoom').innerHTML='';$('nvBarra').style.width='0';
+  $('nvPlacaTxt').textContent=(conPlaca?'Con la placa':'Sin placa: solo acá')+(n.canta?' · la placa canta':'')+(A?'':' · sin sonido');
+  fx.hidden=false;void fx.offsetWidth;fx.classList.add('ve');
+  b.classList.add('activo');b.textContent='✕ Cortar Navidad';
+  $('anuncio').textContent='¡Feliz Navidad! Sonando Jingle Bells. Esc o «Cortar» para parar.';
+  n.timer=setInterval(nvTick,20);nvTick();
+}
+function nvParar(completo){
+  const n=nv;if(!n)return;nv=null;clearInterval(n.timer);
+  if(n.A){const c=n.A.ctx;try{const g=n.A.master.gain,t=c.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+(completo?.6:.2));}catch(e){}
+    setTimeout(()=>{try{c.close();}catch(e){}},completo?800:400);}
+  if(n.usoPlaca||(ws&&ws.readyState===1))terminarJuego();   // siempre vuelve a la regla con fin_prueba
+  const fx=$('navFx'),b=$('bNav');fx.classList.remove('ve');fx.classList.add('sale');
+  setTimeout(()=>{if(!nv){fx.hidden=true;fx.classList.remove('sale','final','on-v','on-r');$('nvBoom').innerHTML='';}},600);
+  b.classList.remove('activo');b.textContent='🎄 Navidad';
+  $('anuncio').textContent=completo?'¡Feliz Navidad! Los LEDs vuelven a la regla.':'Navidad cortada. Los LEDs vuelven a la regla.';
+}
+document.addEventListener('keydown',e=>{if(nv&&e.key==='Escape')nvParar(false);});
+let jg=null;
+async function juego(){
+  if(jg){jg.cortar=true;return;}
+  if(!ws||ws.readyState!==1){avisoBoton($('bJuego'));return;}
+  if(nv)nvParar(false);   // 🔧 04/12: antes arrancaban los dos a la vez y se pisaban los LEDs
+  const caja=$('juego'),msg=$('jMsg'),info=$('jInfo');caja.hidden=false;$('bJuego').textContent='✕ Cortar juego';
+  jg={cortar:false,tiempos:[],errores:0,ronda:0,esperado:null,t0:0,temprano:false};
+  luces(0,0);
+  for(jg.ronda=1;jg.ronda<=5&&!jg.cortar;jg.ronda++){
+    jg.esperado=null;jg.temprano=false;msg.textContent='Ronda '+jg.ronda+' de 5 · esperá la luz…';
+    await esperar(1200+Math.random()*2300);if(jg.cortar)break;
+    if(jg.temprano){jg.ronda--;continue;}
+    const c=Math.random()<.5?'verde':'rojo';jg.esperado=c;jg.t0=performance.now();luces(c==='verde',c==='rojo');
+    msg.textContent='¡YA!';
+    const r=await new Promise(res=>{jg.resolver=res;setTimeout(()=>res(null),2500);});
+    luces(0,0);
+    if(r===null){jg.errores++;mandar({cmd:'pitido',ms:600});msg.textContent='Muy lento 🐢';}
+    else if(r.color!==c){jg.errores++;mandar({cmd:'pitido',ms:600});msg.textContent='Ese no era: era '+c.toUpperCase();}
+    else{jg.tiempos.push(r.ms);mandar({cmd:'pitido',ms:80});msg.textContent=Math.round(r.ms)+' ms ✓';}
+    await esperar(900);
+  }
+  const t=jg.tiempos,prom=t.length?Math.round(t.reduce((a,b)=>a+b,0)/t.length):null;
+  if(!jg.cortar){
+    const rec=+localStorage.getItem('silo-reflejos')||0,nuevo=prom&&(!rec||prom<rec);
+    if(nuevo)localStorage.setItem('silo-reflejos',prom);
+    msg.textContent=prom?('Promedio: '+prom+' ms · '+t.length+' de 5'+(nuevo?' · ¡RÉCORD!':'')):'Ni una 😅 Otra vez';
+    info.textContent='Récord: '+((nuevo?prom:rec)||'—')+' ms. Tocá «Juego de reflejos» para jugar de nuevo.';
+    if(nuevo){for(let k=0;k<6;k++){luces(k%2===0,k%2===1);mandar({cmd:'pitido',ms:70});await esperar(160);}}
+  }else{msg.textContent='Juego cortado.';}
+  terminarJuego();jg=null;$('bJuego').textContent='⚡ Juego de reflejos';
+}
+function responder(color){
+  if(!jg)return;
+  if(!jg.esperado){jg.temprano=true;$('jMsg').textContent='¡Antes de tiempo! Esperá la luz';mandar({cmd:'pitido',ms:200});return;}
+  const ms=performance.now()-jg.t0,res=jg.resolver;jg.esperado=null;jg.resolver=null;if(res)res({color,ms});
+}
+$('bNav').onclick=()=>{if(nv)nvParar(false);else navidad();};
+$('bJuego').onclick=juego;
+$('jV').onclick=()=>responder('verde');$('jR').onclick=()=>responder('rojo');
+document.addEventListener('keydown',e=>{if(!jg||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='v')responder('verde');if(k==='r')responder('rojo');});
+
+/* ---------- 🆕 04/12: PIEZAS EXTRA (LED RGB · servo de la compuerta · perilla · DHT11 afuera) ----------
+   Todo opcional. El firmware nuevo puede mandar "perilla" (0-100), "compuerta" (ángulo del servo) y "af11" (1 = afuera es DHT11).
+   Si no viene ninguno, la tarjeta no aparece y el dibujo queda como siempre. Órdenes: {"cmd":"rgb","r","g","b"} y
+   {"cmd":"servo","ang"} (las dos entran en modo prueba 30 s, como los LEDs). Supuesto: 0° = cerrada, 90° = abierta. */
+let extrasVisto=false,extrasPedido=false,rgbActual=null,servoPedido=0,servoUlt=0,servoT=0;
+const COMP_ABIERTA=90;
+const angOk=a=>Math.max(0,Math.min(180,Math.round(a)));
+function pintaExtrasVis(){
+  const ver=extrasVisto||extrasPedido;$('extras').hidden=!ver;
+  $('bExtras').setAttribute('aria-pressed',String(ver));
+  $('bExtras').title=extrasVisto?'La placa manda piezas extra: la tarjeta queda a la vista':(ver?'Ocultar la tarjeta de piezas extra':'Muestra la tarjeta de piezas extra (LED RGB, compuerta, perilla)');
+}
+function pintaRgb(){
+  for(const b of document.querySelectorAll('#extras .sw'))b.setAttribute('aria-pressed',String(b.dataset.rgb===rgbActual));
+}
+function pintaServo(a){$('servo').value=a;$('servoV').textContent=a+'°';$('servo').style.setProperty('--p',(a/180*100)+'%');
+  $('bComp').textContent=a>=COMP_ABIERTA/2?'Cerrar compuerta':'Abrir compuerta';}
+function pintaExtras(dato,corre){
+  const per=fin(dato.perilla)&&dato.hayPerilla!==0&&dato.hayPerilla!==false?Math.max(0,Math.min(100,dato.perilla)):null;   // 🔧 hayPerilla:0 = D34 suelto (lectura basura): se muestra «—»
+  const comp=fin(dato.compuerta)?angOk(dato.compuerta):null;
+  const af11=dato.af11===1||dato.af11===true;
+  if(per!=null||comp!=null||af11){if(!extrasVisto){extrasVisto=true;pintaExtrasVis();}}
+  // perilla: barra en vivo
+  const pb=$('perilla');pb.classList.toggle('nose',per==null);
+  $('perBar').style.width=(per??0)+'%';$('perV').textContent=per==null?'—':Math.round(per)+' %';
+  if(per==null)pb.removeAttribute('aria-valuenow');else pb.setAttribute('aria-valuenow',Math.round(per));
+  // compuerta: el dibujo muestra el ángulo real del servo (si no viene, la de siempre: abierta con el ventilador)
+  const c=$('compuerta');
+  if(comp!=null){
+    c.style.transform=`rotate(${-Math.min(COMP_ABIERTA,comp)/COMP_ABIERTA*70}deg)`;
+    const ab=comp>=COMP_ABIERTA/2;
+    c.style.stroke=ab?'var(--accent)':'var(--ink)';
+    $('tComp').textContent='compuerta '+comp+'° · '+(limpio(dato).modo==='manual'?'manual':'automático');
+    if(document.activeElement!==$('servo')&&Date.now()-servoPedido>3000)pintaServo(comp);
+  }else c.style.transform='';
+  // afuera con DHT11
+  $('af11Tag').hidden=!af11;$('tAf11').setAttribute('visibility',af11?'visible':'hidden');
+}
+function marcaPruebaExtra(){   // como ordenLed: el firmware entra en modo prueba 30 s
+  if(!pruebaVivo&&ultimo){const v=reglaVerde(limpio(ultimo).estado);led.verde=v;led.rojo=!v;}
+  pruebaVivo=true;pruebaHasta=Date.now()+PRUEBA_MS;pruebaAprox=false;graciaHasta=Date.now()+GRACIA_MS;graciaEspera=1;pintaPrueba();
+}
+function exMsg(t){const m=$('exMsg');m.textContent=t;clearTimeout(exMsg.t);exMsg.t=setTimeout(()=>{m.textContent='';},2600);}
+function ordenRgb(b){
+  if(nv)nvParar(false);
+  const [r,g,bl]=b.dataset.rgb.split(',').map(Number);
+  if(!mandar({cmd:'rgb',r,g,b:bl})){avisoBoton(b);return;}
+  rgbActual=b.dataset.rgb;pintaRgb();marcaPruebaExtra();hecho(b);
+  exMsg(r||g||bl?'Color enviado. Si no prende, revisá R=25, G=26, B=27 y la pata larga a GND.':'LED RGB apagado.');
+}
+function ordenServo(a,b){
+  if(nv)nvParar(false);
+  a=angOk(a);
+  if(!mandar({cmd:'servo',ang:a})){if(b)avisoBoton(b);else exMsg('Sin conexión: no se mandó.');return false;}
+  servoPedido=Date.now();pintaServo(a);marcaPruebaExtra();if(b)hecho(b);return true;
+}
+for(const b of document.querySelectorAll('#extras .sw'))b.onclick=()=>ordenRgb(b);
+$('bComp').onclick=()=>{const a=+$('servo').value>=COMP_ABIERTA/2?0:COMP_ABIERTA;
+  if(ordenServo(a,$('bComp')))exMsg(a?'Abriendo la compuerta (90°). Si no se mueve, revisá la señal en D13 (j3) y el rojo a VIN (columna 44).':'Cerrando la compuerta (0°).');};
+// deslizador: muestra al mover y manda a lo sumo cada 150 ms; al soltar, el valor final
+$('servo').addEventListener('input',e=>{const a=+e.target.value;$('servoV').textContent=a+'°';e.target.style.setProperty('--p',(a/180*100)+'%');
+  const t=Date.now();clearTimeout(servoT);
+  if(t-servoUlt>=150){servoUlt=t;ordenServo(a);}else servoT=setTimeout(()=>{servoUlt=Date.now();ordenServo(+$('servo').value);},150-(t-servoUlt));});
+$('servo').addEventListener('change',e=>{clearTimeout(servoT);servoUlt=Date.now();ordenServo(+e.target.value);});
+$('bExtras').onclick=()=>{if(extrasVisto){exMsg('La placa manda piezas extra: la tarjeta queda a la vista.');$('extras').hidden=false;return;}extrasPedido=!extrasPedido;pintaExtrasVis();};
+// «La placa canta»: apagada por defecto, se recuerda en este navegador
+try{$('nvCanta').checked=localStorage.getItem('silo-nav-canta')==='1';}catch(e){}
+$('nvCanta').addEventListener('change',e=>{try{localStorage.setItem('silo-nav-canta',e.target.checked?'1':'0');}catch(err){}});
+pintaServo(0);
+
+/* ---------- controles ---------- */
+function limMsg(t,clase){const m=$('limMsg');m.textContent=t;m.className='msg'+(clase?' '+clase:'');if(clase)limFijo=Date.now()+5000;}
+function pintarSlider(){const v=$('slider').value;$('sv').textContent=v+' %';$('slider').style.setProperty('--p',v+'%');}
+$('slider').addEventListener('input',pintarSlider);pintarSlider();
+$('bConn').onclick=conectar;
+$('bEsp').onclick=()=>{$('url').value='ws://192.168.4.1:81';conectar();};
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter')conectar();});
+$('bMan').onclick=()=>{if(mandar({cmd:'manual',duty:+$('slider').value})){manualPedido=Date.now();manualDesde=0;hecho($('bMan'));}else avisoSinConexion($('bMan'));};
+$('bAuto').onclick=()=>{if(!mandar({cmd:'auto'}))avisoSinConexion($('bAuto'));else hecho($('bAuto'));};
+$('bLim').onclick=()=>{
+  const i=$('lim'),v=parseFloat(String(i.value).replace(',','.'));
+  i.classList.remove('err');
+  if(!(isFinite(v)&&v>0)){void i.offsetWidth;i.classList.add('err');limMsg('Tiene que ser un número mayor que 0. No se mandó nada.','err');return;}
+  if(mandar({cmd:'limite',max:v})){limPedido=v;hecho($('bLim'));limMsg('Enviado '+f1(v)+' °C · esperando que el silo lo confirme…');
+    setTimeout(()=>{if(limPedido===v){limPedido=null;limMsg('El silo no confirmó '+f1(v)+' °C todavía. Probá de nuevo.','err');}},8000);}
+  else limMsg('Sin conexión: no se mandó.','err');
+};
+$('lim').addEventListener('keydown',e=>{if(e.key==='Enter')$('bLim').click();});
+$('lim').addEventListener('input',()=>$('lim').classList.remove('err'));
+$('bCsv').onclick=()=>{const cab='hora,estado,abajo_T,abajo_HR,arriba_T,arriba_HR,afuera_T,afuera_HR,ventilador,puerta,sonda1,sonda2,sonda3,sonda4,limite\n';
+  const b=new Blob([cab+filas.map(f=>f.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='silo-registro.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+/* 🆕 04/12: interruptor claro/oscuro (la clase .proy = oscuro). Oscuro por defecto; se guarda en 'silo-tema' */
+function pintaTema(){const o=document.documentElement.classList.contains('proy'),b=$('bProy');b.setAttribute('aria-pressed',String(o));
+  b.querySelector('.tema-txt').textContent=o?'Oscuro':'Claro';
+  b.title=o?'Modo oscuro prendido: tocá para pasar a claro (tecla P)':'Modo claro: tocá para volver a oscuro (tecla P)';}
+function proyector(si){document.documentElement.classList.toggle('proy',si);pintaTema();try{localStorage.setItem('silo-tema',si?'oscuro':'claro');}catch(e){}}
+$('bProy').onclick=()=>proyector(!document.documentElement.classList.contains('proy'));
+document.addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$('bProy').click();});
+const Q=new URLSearchParams(location.search);
+pintaTema();   // el tema ya lo puso el script del <head>
+tic();
+
+/* ---------- arranque: en vivo, o demo fija para capturas y ensayo ---------- */
+const DEMO={
+  estable:   {abajo:{T:22,HR:66},arriba:{T:23,HR:64},afuera:{T:26,HR:77},ds:[22,22.35,22.7,23.05],duty:0,puerta:0,estado:'estable',modo:'auto',lim:40,sonda:-1},
+  ventilando:{abajo:{T:22,HR:84},arriba:{T:23,HR:82},afuera:{T:22,HR:50},ds:[22,22.35,22.7,23.05],duty:80,puerta:0,estado:'ventilando',modo:'auto',lim:40,sonda:-1},
+  bloqueado: {abajo:{T:22,HR:90},arriba:{T:23,HR:88},afuera:{T:26,HR:77},ds:[24.5,24.85,22.7,23.05],duty:0,puerta:0,estado:'bloqueado',modo:'auto',lim:40,sonda:-1},
+  puerta:    {abajo:{T:22,HR:78},arriba:{T:23,HR:76},afuera:{T:22,HR:50},ds:[22,22.35,22.7,23.05],duty:0,puerta:1,estado:'puerta',modo:'auto',lim:40,sonda:-1},
+  manual:    {abajo:{T:22,HR:72},arriba:{T:23,HR:70},afuera:{T:26,HR:77},ds:[22,22.35,22.7,23.05],duty:60,puerta:0,estado:'manual',modo:'manual',lim:40,sonda:-1},
+  sonda:     {abajo:{T:22,HR:72},arriba:{T:23,HR:70},afuera:{T:22,HR:50},ds:[22,42.6,22.7,-127],duty:0,puerta:0,estado:'sonda',modo:'auto',lim:40,sonda:1}
+};
+DEMO.prueba=Object.assign(JSON.parse(JSON.stringify(DEMO.ventilando)),{prueba:1});
+if(demo&&!DEMO[demo]&&demo!=='desconectado')demo='estable';   // 🆕 04/12: ?demo=1 es demo, no conecta a la placa
+// 🆕 04/12: ?demo=…&extras=1 agrega valores falsos de las piezas extra (perilla, compuerta del servo, DHT11 afuera) para verlas
+if(demo&&Q.get('extras')&&Q.get('extras')!=='0'){
+  for(const k in DEMO)Object.assign(DEMO[k],{perilla:42,compuerta:DEMO[k].duty>0&&!DEMO[k].puerta?90:0,af11:1});
+  if(!Q.has('captura'))setInterval(()=>{if(demo&&ultimo)pintaExtras(Object.assign({},ultimo,{perilla:Math.round(50+42*Math.sin(Date.now()/1400))}));},400);
+}
+if(demo&&(DEMO[demo]||demo==='desconectado')){
+  $('demoTag').hidden=false;
+  if(Q.has('captura'))document.documentElement.classList.add('captura');
+  const finE=demo==='desconectado'?'ventilando':demo,base=Date.now();
+  // historial de ejemplo, solo en demo, para que el registro no salga vacío
+  const prev=['estable','bloqueado','ventilando','estable'].filter(e=>e!==finE);
+  prev.forEach((e,i)=>anotarCambio(e,base-(prev.length-i)*95000,TXT[e],limpio(DEMO[e])));
+  ultimoEstado=prev[prev.length-1];
+  const d0=JSON.parse(JSON.stringify(DEMO[finE])),sube={bloqueado:[0,1],sonda:[1]}[finE]||[];
+  d0.ds=d0.ds.map((v,i)=>v>-100&&sube.includes(i)?v-1.5:v);
+  mostrar(d0);histDs.forEach(h=>h.forEach(p=>p[0]-=25000));
+  mostrar(DEMO[finE]);desde=base-37000;
+  if(finE==='manual'){manualDesde=manualPedido=base-18000;}
+  if(finE==='prueba'){pruebaHasta=base+24000;pruebaAprox=false;led.verde=false;led.rojo=true;pintaPrueba();}
+  if(demo==='desconectado'){ultimoMsg=base-17000;sinConexion(true);pintaConn('off','Sin conexión · reintento en 3 s');}
+  else pintaConn('on','En línea (demo)');
+  tic();
+}else{demo=null;conectar();}
+// 🆕 04/12: ?navidad=1 arranca la Navidad sola (solo en demo: nunca le manda órdenes a la placa). ?navidad=20 arranca en el segundo 20
+if(demo&&Q.has('navidad'))setTimeout(()=>navidad(+Q.get('navidad')>1?+Q.get('navidad'):0),300);
+</script>
+<div id="navFx" hidden>
+  <div class="nv-nieve" id="nvNieve" aria-hidden="true"></div>
+  <svg class="nv-guir" id="nvGuir" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="nv-centro">
+    <h2 class="nv-tit" id="nvTit" aria-label="¡Feliz Navidad!">¡Feliz Navidad!</h2>
+    <svg class="nv-arbol" viewBox="0 0 200 250" aria-hidden="true">
+      <polygon points="100,34 46,112 154,112" fill="#1f5c2e"/><polygon points="100,72 28,172 172,172" fill="#1b5229"/><polygon points="100,122 12,234 188,234" fill="#174824"/>
+      <rect x="88" y="232" width="24" height="18" fill="#6b4a2b"/>
+      <g id="nvFocos"></g>
+      <polygon class="nv-estrella" points="100,4 107,22 126,22 111,33 117,51 100,40 83,51 89,33 74,22 93,22"/>
+    </svg>
+    <div class="nv-letra" id="nvLetra" aria-hidden="true"></div>
+    <div class="nv-barra" aria-hidden="true"><i id="nvBarra"></i></div>
+  </div>
+  <div class="nv-boom" id="nvBoom" aria-hidden="true"></div>
+  <div class="nv-ctl"><span id="nvPlacaTxt"></span><label>Volumen <input id="nvVol" type="range" min="0" max="100" value="60"></label><button id="nvCortar">✕ Cortar</button></div>
+</div>
+<div id="nieve" aria-hidden="true"></div>
+</body>
+</html>
