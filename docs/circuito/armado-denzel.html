@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silo Seguro · armado para Denzel</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--tx:#17201c;--mu:#5a6660;--li:#d9dfdb;--ac:#0f766e;--ok:#15803d;--rojo:#b91c1c;--rojobg:#fdecec;--ama:#92400e;--amabg:#fff6e0;--th:#eef2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1412;--card:#18201d;--tx:#e7ece9;--mu:#9aa8a1;--li:#2c3833;--ac:#2dd4bf;--ok:#4ade80;--rojo:#fca5a5;--rojobg:#3a1517;--ama:#fcd34d;--amabg:#33280f;--th:#212b27}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:12px 14px 60px}
+h1{font-size:1.45rem;margin:6px 0 2px}
+h2{font-size:1.2rem;margin:0 0 6px}
+.sub{color:var(--mu);margin:0 0 12px}
+.barra{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--li);margin-bottom:12px}
+.barra .txt{display:flex;justify-content:space-between;font-weight:700}
+.pista{height:14px;border-radius:7px;background:var(--li);overflow:hidden;margin-top:6px}
+.pista i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.meta{background:var(--card);border:1px solid var(--li);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.reglas{background:var(--rojobg);border:2px solid var(--rojo);border-radius:12px;padding:10px 12px;margin-bottom:16px}
+.reglas h2{color:var(--rojo)}
+.reglas ol{margin:0;padding-left:1.3em}
+.reglas li{margin:4px 0}
+.etapa{background:var(--card);border:1px solid var(--li);border-radius:14px;padding:12px;margin-bottom:14px}
+.etapa.hecha{border-color:var(--ok);border-width:2px}
+.etapa.hecha h2::after{content:" ✓";color:var(--ok)}
+.tag{display:inline-block;font-size:.85rem;font-weight:700;padding:1px 8px;border-radius:20px;background:var(--th);color:var(--mu);margin-bottom:4px}
+.piezas{margin:6px 0 8px;padding-left:1.2em}
+table{width:100%;border-collapse:collapse;margin:6px 0 8px;font-size:16px}
+th,td{border:1px solid var(--li);padding:6px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--th);font-size:.9rem}
+td b{color:var(--ac)}
+.prueba{background:var(--th);border-radius:10px;padding:8px 10px;margin:8px 0}
+.ojo{background:var(--amabg);color:var(--ama);border-radius:10px;padding:8px 10px;margin:8px 0}
+.conf{display:inline-block;background:var(--amabg);color:var(--ama);border:1px solid var(--ama);border-radius:6px;padding:0 6px;font-size:.85rem;font-weight:700}
+.marca{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:8px;padding:10px 14px;border:2px solid var(--ac);border-radius:12px;background:transparent;color:var(--tx);font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.marca .cx{flex:0 0 30px;height:30px;border:2px solid var(--ac);border-radius:8px;display:grid;place-items:center;font-size:20px}
+.hecha .marca{border-color:var(--ok);background:var(--ok);color:#fff}
+.hecha .marca .cx{border-color:#fff}
+.commit{margin:8px 0 0;font-weight:700;color:var(--ac)}
+.extra{border-style:dashed}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.95em}
+.reset{margin-top:10px;min-height:48px;padding:8px 14px;border:1px solid var(--li);border-radius:10px;background:var(--card);color:var(--mu);font:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>Silo Seguro · armado del hardware</h1>
+<p class="sub">Para Denzel · IEEE UPB 4.0 · sábado 05/12. Una etapa por vez: armás, probás, marcás ✓, y recién ahí la siguiente.</p>
+
+<div class="barra"><div class="txt"><span id="nTxt">0 de 5 etapas</span><span id="pTxt">0 %</span></div><div class="pista"><i id="pBar"></i></div></div>
+
+<div class="meta"><b>Meta: 11:30.</b> La placa manda datos reales al tablero y al Quest. Para eso alcanza la etapa 1; la 2 hace posible el «se niega» de verdad.</div>
+
+<div class="reglas">
+<h2>4 reglas de seguridad</h2>
+<ol>
+<li><b>Desenchufá el USB y la fuente de 12 V</b> antes de mover un cable.</li>
+<li><b>Los DHT22 van a 3V3. Nunca a 5V ni a VIN.</b></li>
+<li><b>Nunca 5 V ni 12 V directo a un pin D.</b> Los 12 V solo llegan al D23 a través del divisor 33k/10k.</li>
+<li><b>Nada de 220 V.</b> Los 12 V del ventilador salen de su fuente aparte, con la GND unida a la GND del ESP32.</li>
+</ol>
+</div>
+
+<p class="sub">Placa: <b>ESP32 DevKit V1 de 38 pines</b>. Es ancha: va entre dos protoboards o al borde de una, para que queden libres las dos filas de pines. Los nombres de pin de las tablas son los que están impresos en la placa.</p>
+
+<!-- ETAPA 1 -->
+<section class="etapa" data-e="1">
+<span class="tag">Etapa 1 · sí o sí</span>
+<h2>DHT22 abajo → el tablero lo muestra</h2>
+<ul class="piezas"><li>1 DHT22 en módulo (3 patitas: +, out, −)</li><li>3 cables macho-hembra</li></ul>
+<table><tr><th>Patita del DHT22</th><th>Va al pin</th></tr>
+<tr><td>+ (VCC)</td><td><b>3V3</b></td></tr>
+<tr><td>out (DATA)</td><td><b>D4</b></td></tr>
+<tr><td>− (GND)</td><td><b>GND</b></td></tr></table>
+<div class="ojo">Si es el sensor suelto de 4 patas (sin plaquita): agregale una resistencia de 10 kΩ entre DATA y 3V3. El módulo ya la trae.</div>
+<div class="prueba"><b>Prueba:</b> enchufá el USB, abrí el tablero y soplá el sensor: «abajo» sube la humedad en menos de 10 s. Si se queda clavado en 22,0 y 72, no lee: revisá que DATA esté en D4.</div>
+<button class="marca" type="button"><span class="cx"></span><span>Etapa 1 lista</span></button>
+<p class="commit">Avisale a Daniel: commit.</p>
+</section>
+
+<!-- ETAPA 2 -->
+<section class="etapa" data-e="2">
+<span class="tag">Etapa 2 · sí o sí</span>
+<h2>DHT22 arriba y afuera</h2>
+<ul class="piezas"><li>2 DHT22 en módulo</li><li>6 cables macho-hembra (largos para el de afuera)</li></ul>
+<table><tr><th>Sensor</th><th>+</th><th>out</th><th>−</th></tr>
+<tr><td>Arriba</td><td><b>3V3</b></td><td><b>RX2</b> (GPIO 16)</td><td><b>GND</b></td></tr>
+<tr><td>Afuera</td><td><b>3V3</b></td><td><b>TX2</b> (GPIO 17)</td><td><b>GND</b></td></tr></table>
+<div class="ojo">Los tres + van juntos a 3V3 por la línea + de la protoboard, y los tres − a la línea −. Si conseguiste uno solo más, va <b>afuera</b> (TX2): es el que hace el «se niega».</div>
+<div class="prueba"><b>Prueba:</b> soplá cada uno por separado: en el tablero cambia solo el que soplaste. Si «afuera» sigue en 26,0 y 77, no lee.</div>
+<button class="marca" type="button"><span class="cx"></span><span>Etapa 2 lista</span></button>
+<p class="commit">Avisale a Daniel: commit.</p>
+</section>
+
+<!-- ETAPA 3 -->
+<section class="etapa" data-e="3">
+<span class="tag">Etapa 3</span>
+<h2>Ventilador de 12 V</h2>
+<ul class="piezas"><li>Ventilador de 12 V (2 cables: rojo +, negro −)</li><li>MOSFET de nivel lógico, p. ej. IRLZ44N, o un módulo MOSFET <span class="conf">modelo a confirmar con Claude</span></li><li>Resistencia de 220 Ω y de 10 kΩ</li><li>Diodo 1N4007</li><li>Fuente de 12 V aparte</li></ul>
+<table><tr><th>Desde</th><th>Hasta</th></tr>
+<tr><td><b>D5</b></td><td>220 Ω → G (compuerta) del MOSFET</td></tr>
+<tr><td>G del MOSFET</td><td>10 kΩ → GND (lo deja apagado al arrancar)</td></tr>
+<tr><td>S (fuente) del MOSFET</td><td><b>GND</b></td></tr>
+<tr><td>D (drenador) del MOSFET</td><td>− del ventilador (negro)</td></tr>
+<tr><td>+ de la fuente 12 V</td><td>+ del ventilador (rojo). En la etapa 4 pasa por la puerta</td></tr>
+<tr><td>− de la fuente 12 V</td><td><b>GND del ESP32</b> (GND común)</td></tr>
+<tr><td>Diodo 1N4007</td><td>raya al + del ventilador, la otra pata al − del ventilador</td></tr></table>
+<div class="ojo">IRLZ44N de frente (letras hacia vos, patas abajo): G · D · S, de izquierda a derecha. Si es un módulo: SIG/PWM a D5, VCC 3V3, GND, y el ventilador en sus bornes de salida.<br>El firmware deja el ventilador en 0 % si la puerta está «abierta». Hasta la etapa 4, dejá puesto el puente de la puerta de ayer (D23 a 3V3), o no gira.</div>
+<div class="prueba"><b>Prueba:</b> desde el tablero, modo manual al 60 %: gira. Volvé a automático.</div>
+<button class="marca" type="button"><span class="cx"></span><span>Etapa 3 lista</span></button>
+<p class="commit">Avisale a Daniel: commit.</p>
+</section>
+
+<!-- ETAPA 4 -->
+<section class="etapa" data-e="4">
+<span class="tag">Etapa 4</span>
+<h2>La puerta que corta el ventilador por cable</h2>
+<p>El interruptor de la puerta va <b>en serie con el + de 12 V</b> del ventilador: si abrís la puerta, el motor se queda sin corriente aunque el ESP32 falle. Además, un divisor le avisa al ESP32 por D23. Es el diseño del firmware (<code>PIN_PUERTA 23</code>).</p>
+<ul class="piezas"><li>Interruptor de puerta: microswitch o fin de carrera (cerrado = puerta cerrada) <span class="conf">el pulsador chiquito de la protoboard aguanta poca corriente: a confirmar con Claude si se usa ese</span></li><li>Resistencias de 33 kΩ y 10 kΩ</li></ul>
+<table><tr><th>Desde</th><th>Hasta</th></tr>
+<tr><td>+ de la fuente 12 V</td><td>una pata del interruptor</td></tr>
+<tr><td>otra pata del interruptor (punto «12 V después de la puerta»)</td><td>+ del ventilador (rojo) y raya del diodo</td></tr>
+<tr><td>12 V después de la puerta</td><td>33 kΩ → un punto libre (el «medio»)</td></tr>
+<tr><td>el medio</td><td><b>D23</b></td></tr>
+<tr><td>el medio</td><td>10 kΩ → <b>GND</b></td></tr></table>
+<div class="ojo">Primero sacá lo de ayer en D23: el pulsador o el puente a 3V3 y su 10 kΩ. D23 queda solo con el divisor.<br>Poné la 10 kΩ a GND <b>antes</b> de enchufar los 12 V. Con la 10 kΩ suelta, el D23 recibe 12 V por la 33 kΩ.<br>Medí con tester antes de conectar D23: el medio tiene que dar unos 2,8 V con la puerta cerrada y 0 V abierta.</div>
+<div class="prueba"><b>Prueba:</b> ventilador girando → abrí la puerta: se para en el acto, tablero «Puerta», LED rojo y pitido. Cerrala: vuelve a decidir solo.</div>
+<button class="marca" type="button"><span class="cx"></span><span>Etapa 4 lista</span></button>
+<p class="commit">Avisale a Daniel: commit.</p>
+</section>
+
+<!-- ETAPA 5 -->
+<section class="etapa extra" data-e="5">
+<span class="tag">Etapa 5 · extra, solo si sobra tiempo</span>
+<h2>Pantalla LCD 16x2 I2C</h2>
+<ul class="piezas"><li>LCD 16x2 con el módulo I2C atrás (4 pines)</li><li>4 cables macho-hembra</li></ul>
+<table><tr><th>Pin del módulo</th><th>Va al pin</th></tr>
+<tr><td>GND</td><td><b>GND</b></td></tr>
+<tr><td>VCC</td><td><b>VIN</b> (5 V del USB)</td></tr>
+<tr><td>SDA</td><td><b>D32</b></td></tr>
+<tr><td>SCL</td><td><b>D33</b></td></tr></table>
+<div class="ojo">Es la única pieza a 5 V. El módulo sube SDA y SCL a 5 V por dentro; en general anda directo, pero si hay dudas se pone un conversor de nivel <span class="conf">a confirmar con Claude</span>.</div>
+<div class="prueba"><b>Prueba:</b> reiniciá la placa: la pantalla muestra temperatura y estado. Si se ve la luz sin letras, girá el tornillo azul de contraste de atrás.</div>
+<button class="marca" type="button"><span class="cx"></span><span>Etapa 5 lista</span></button>
+<p class="commit">Avisale a Daniel: commit.</p>
+</section>
+
+<button class="reset" type="button" id="reset">Borrar las marcas</button>
+</main>
+<script>
+(function(){
+  var K="silo-armado-denzel";
+  var est={};
+  try{est=JSON.parse(localStorage.getItem(K)||"{}")||{};}catch(e){est={};}
+  var secs=document.querySelectorAll(".etapa");
+  function guardar(){try{localStorage.setItem(K,JSON.stringify(est));}catch(e){}}
+  function pintar(){
+    var n=0;
+    for(var i=0;i<secs.length;i++){
+      var s=secs[i],e=s.getAttribute("data-e"),h=!!est[e];
+      s.classList.toggle("hecha",h);
+      s.querySelector(".cx").textContent=h?"✓":"";
+      if(h)n++;
+    }
+    var p=Math.round(n/secs.length*100);
+    document.getElementById("nTxt").textContent=n+" de "+secs.length+" etapas";
+    document.getElementById("pTxt").textContent=p+" %";
+    document.getElementById("pBar").style.width=p+"%";
+  }
+  for(var i=0;i<secs.length;i++){
+    (function(s){
+      s.querySelector(".marca").addEventListener("click",function(){
+        var e=s.getAttribute("data-e");est[e]=!est[e];guardar();pintar();
+      });
+    })(secs[i]);
+  }
+  document.getElementById("reset").addEventListener("click",function(){
+    if(confirm("¿Borrar todas las marcas?")){est={};guardar();pintar();}
+  });
+  pintar();
+})();
+</script>
+</body>
+</html>
