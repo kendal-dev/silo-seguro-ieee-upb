@@ -1,0 +1,101 @@
+# IA chica SIN internet: rectas (regresión lineal) sobre los últimos N minutos del CSV.
+# (a) punto caliente: abajo se calienta solo y el aire de afuera no lo explica.
+# (b) cuándo la HR de abajo pasaría el 70 % si sigue la tendencia.
+# Uso: python sensores.py [--minutos 10] [--umbral 1.0]
+import csv, datetime, glob, json, os, sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+DATOS = os.path.join(AQUI, "datos")
+
+# Umbral del punto caliente, en °C por hora.
+# Un silo lleno tiene mucha inercia térmica: el grano sano sigue al aire de afuera con retraso,
+# así que su temperatura cambia décimas por hora. Si abajo sube 1 °C/h o más y afuera NO sube
+# parecido, el calor no viene del clima: viene de adentro (hongos, insectos o grano húmedo).
+# Es un criterio de diseño para avisar temprano, no un valor medido en un silo real.
+# Para la demo se puede bajar con --umbral.
+UMBRAL_CALIENTE = 1.0
+MINUTOS = 10
+HR_LIMITE = 70.0      # la misma del firmware: necesita ventilar si HR abajo > 70 %
+
+def leer_serie():
+    rutas = sorted(glob.glob(os.path.join(DATOS, "serie-*.csv")))
+    if not rutas:
+        return []
+    with open(rutas[-1], encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+def recta(xs, ys):
+    """Mínimos cuadrados: devuelve (pendiente, ordenada). Pendiente 0 si no hay datos."""
+    n = len(xs)
+    if n < 2:
+        return 0.0, (ys[0] if ys else 0.0)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs)
+    if sxx == 0:
+        return 0.0, my
+    m = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    return m, my - m * mx
+
+def ventana(filas, minutos):
+    """Filas de los últimos N minutos (contados desde la última fila), con tiempo en horas."""
+    puntos = []
+    for r in filas:
+        try:
+            t = datetime.datetime.fromisoformat(r["hora"])
+            puntos.append((t, {k: float(r[k]) for k in ("abajo_T", "abajo_HR", "afuera_T", "afuera_HR")}))
+        except (ValueError, KeyError, TypeError):
+            continue
+    if not puntos:
+        return []
+    fin = puntos[-1][0]
+    desde = fin - datetime.timedelta(minutes=minutos)
+    return [((t - fin).total_seconds() / 3600, v) for t, v in puntos if t >= desde]
+
+def analizar(minutos=MINUTOS, umbral=UMBRAL_CALIENTE, filas=None):
+    filas = leer_serie() if filas is None else filas
+    v = ventana(filas, minutos)
+    if len(v) < 3:
+        return {"hay_datos": False, "motivo": "menos de 3 lecturas en la ventana: corré registrar.py"}
+    xs = [x for x, _ in v]
+    pend = {}
+    ajuste = {}
+    for k in ("abajo_T", "abajo_HR", "afuera_T", "afuera_HR"):
+        m, b = recta(xs, [p[k] for _, p in v])
+        pend[k], ajuste[k] = m, b          # b = valor de la recta en la última lectura (x = 0)
+
+    sube_abajo = pend["abajo_T"]
+    sube_afuera = pend["afuera_T"]
+    # «El aire no lo explica»: abajo sube más que el umbral Y sube al menos el umbral más que afuera.
+    caliente = sube_abajo > umbral and (sube_abajo - sube_afuera) > umbral
+
+    hr_ahora, hr_pend = ajuste["abajo_HR"], pend["abajo_HR"]
+    if hr_ahora > HR_LIMITE:
+        hr70 = {"estado": "ya pasó", "horas": 0}
+    elif hr_pend <= 0.05:              # menos de 0,05 %/h: la tendencia es plana o baja
+        hr70 = {"estado": "no sube", "horas": None}
+    else:
+        horas = (HR_LIMITE - hr_ahora) / hr_pend
+        hr70 = {"estado": "sube", "horas": round(horas, 1)}
+
+    medio = lambda k: sum(p[k] for _, p in v) / len(v)
+    return {
+        "hay_datos": True,
+        "ventana_min": minutos, "lecturas": len(v),
+        "pendiente_abajo_T_c_h": round(sube_abajo, 2),
+        "pendiente_afuera_T_c_h": round(sube_afuera, 2),
+        "pendiente_abajo_HR_pct_h": round(hr_pend, 2),
+        "punto_caliente": {"alerta": caliente, "umbral_c_h": umbral,
+                           "sube_abajo_c_h": round(sube_abajo, 2), "sube_afuera_c_h": round(sube_afuera, 2)},
+        "hr_70": hr70,
+        "grano_ahora": {"T": round(ajuste["abajo_T"], 2), "HR": round(hr_ahora, 2)},
+        "afuera_medio": {"T": round(medio("afuera_T"), 2), "HR": round(medio("afuera_HR"), 2)},
+    }
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    minutos = float(a[a.index("--minutos") + 1]) if "--minutos" in a else MINUTOS
+    umbral = float(a[a.index("--umbral") + 1]) if "--umbral" in a else UMBRAL_CALIENTE
+    print(json.dumps(analizar(minutos, umbral), ensure_ascii=False, indent=2))
