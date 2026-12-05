@@ -1,0 +1,97 @@
+// Se conecta al silo (el servidor falso hoy, el ESP32 después) y reparte cada lectura.
+// Usa la copia de NativeWebSocket que ya trae el SDK de voz de Meta (Meta.Net.NativeWebSocket).
+// Instalar el paquete aparte chocaba con esa copia (mismos GUID) y no compilaba.
+// Esa copia no tiene DispatchMessageQueue: los mensajes pueden llegar desde otro hilo,
+// así que se guardan en una cola y se procesan en Update (hilo principal de Unity).
+using System;
+using System.Collections.Concurrent;
+using UnityEngine;
+using Meta.Net.NativeWebSocket;
+
+[Serializable] public class Aire { public float T; public float HR; }
+[Serializable] public class LecturaSilo {
+    public Aire abajo; public Aire arriba; public Aire afuera;
+    public float[] ds; public int duty; public int puerta; public string estado; public string modo;
+    public float lim; public int sonda = -1;   // 🆕 04/12: alarma por sonda
+    public int prueba;                         // 🆕 04/12: 1 = los LEDs los manda la prueba del visor (30 s)
+}
+
+public class SiloWebSocket : MonoBehaviour
+{
+    [Tooltip("Editor: ws://localhost:8081 · Quest: ws://IP-DE-LA-LAPTOP:8081 (servidor falso)")]
+    public string url = "ws://localhost:8081";
+    [Tooltip("La red propia del ESP32 (WiFi «SiloSeguro»): dirección fija. Vacío = no la intenta")]
+    public string urlEsp32 = "ws://192.168.4.1:81";
+    public static event Action<LecturaSilo> AlLlegar;
+    public LecturaSilo ultima;
+    public bool conectado;
+    public string urlActual;
+
+    WebSocket ws;
+    readonly ConcurrentQueue<string> cola = new ConcurrentQueue<string>();
+    volatile bool seCerro;
+    float proximoIntento, inicioIntento;
+    int intento;
+
+    void Start() { Conectar(); }
+
+    // Prueba una dirección y después la otra: la misma app sirve con el servidor falso y con el ESP32, sin recompilar.
+    async void Conectar()
+    {
+        seCerro = false;
+        urlActual = (!string.IsNullOrEmpty(urlEsp32) && intento++ % 2 == 1) ? urlEsp32 : url;
+        inicioIntento = Time.time;
+        var esta = new WebSocket(urlActual);
+        ws = esta;
+        esta.OnOpen += () => { if (esta == ws) { conectado = true; Debug.Log("Silo: conectado a " + urlActual); } };
+        esta.OnClose += (c) => { if (esta == ws) { conectado = false; seCerro = true; } };
+        esta.OnError += (e) => { if (esta == ws) seCerro = true; };
+        esta.OnMessage += (data, offset, length) => { if (esta == ws) cola.Enqueue(System.Text.Encoding.UTF8.GetString(data, offset, length)); };
+        try { await esta.Connect(); } catch (Exception e) { if (esta == ws) { Debug.LogWarning("Silo: no conecta a " + urlActual + " · " + e.Message); seCerro = true; } }
+    }
+
+    void Update()
+    {
+        while (cola.TryDequeue(out var json))
+        {
+            try { ultima = JsonUtility.FromJson<LecturaSilo>(json); AlLlegar?.Invoke(ultima); }
+            catch (Exception e) { Debug.LogWarning("Silo: JSON raro " + e.Message); }
+        }
+        // Si una dirección no responde en 5 s (red equivocada), se abandona y se prueba la otra.
+        if (!conectado && !seCerro && Time.time - inicioIntento > 5f)
+        {
+            var vieja = ws; ws = null; seCerro = true;
+            try { _ = vieja?.Close(); } catch { }
+        }
+        if (seCerro && Time.time > proximoIntento)          // reconecta solo, cada 2 s, alternando direcciones
+        {
+            proximoIntento = Time.time + 2f;
+            Conectar();
+        }
+    }
+
+    // Lo llama el slider del visor (0 a 100) y el botón «automático».
+    public async void Manual(float duty) { if (conectado && ws != null) await ws.SendText("{\"cmd\":\"manual\",\"duty\":" + Mathf.RoundToInt(duty) + "}"); }
+    public async void Automatico() { if (conectado && ws != null) await ws.SendText("{\"cmd\":\"auto\"}"); }
+
+    // 🆕 04/12: prueba de LEDs y buzzer desde los controles (ControlesPrueba). Devuelven false si no hay conexión.
+    // El ESP32 entra en «modo prueba» 30 s: los LEDs los manda la prueba; el ventilador y la puerta siguen su regla.
+    public bool Led(string color, bool on) => Mandar("{\"cmd\":\"led\",\"color\":\"" + color + "\",\"on\":" + (on ? 1 : 0) + "}");
+    public bool Pitido(int ms) => Mandar("{\"cmd\":\"pitido\",\"ms\":" + Mathf.Clamp(ms, 50, 2000) + "}");
+    public bool FinPrueba() => Mandar("{\"cmd\":\"fin_prueba\"}");
+
+    bool Mandar(string json)
+    {
+        if (!conectado || ws == null) return false;
+        Enviar(ws, json);
+        return true;
+    }
+
+    static async void Enviar(WebSocket destino, string json)
+    {
+        try { await destino.SendText(json); }
+        catch (Exception e) { Debug.LogWarning("Silo: no se pudo mandar " + json + " · " + e.Message); }
+    }
+
+    async void OnApplicationQuit() { if (ws != null) { seCerro = false; await ws.Close(); } }
+}

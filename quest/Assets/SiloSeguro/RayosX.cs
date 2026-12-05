@@ -1,0 +1,81 @@
+// Los «rayos X» del silo: N capas apiladas que se pintan por zona de color según lo que mide el silo.
+// Verde = seguro · amarillo = atención · rojo = riesgo. Se pone como hijo del ancla (QR o colocado a mano).
+using UnityEngine;
+
+public class RayosX : MonoBehaviour
+{
+    [Tooltip("Un material TRANSPARENTE creado en el editor (URP/Unlit, Surface Type: Transparent)")]
+    public Material materialCapa;
+    public int capas = 6;
+    public float radio = 0.12f;      // en metros: medí tu balde (radio interior)
+    public float alto = 0.30f;       // alto del grano dentro del balde
+    public float alfa = 0.45f;
+    public TextMesh etiqueta;        // opcional: un TextMesh arriba para el estado
+
+    Renderer[] rs; MaterialPropertyBlock mpb;
+    float limite;                    // 🆕 04/12: límite de las sondas que manda el ESP32 (0 = no vino)
+    bool enAlarma;                   // en alarma, la capa sigue roja hasta 1 °C por debajo (igual que el ESP32)
+    static readonly int ColorId = Shader.PropertyToID("_BaseColor");
+
+    void Awake()
+    {
+        mpb = new MaterialPropertyBlock();
+        rs = new Renderer[capas];
+        float h = alto / capas;
+        for (int i = 0; i < capas; i++)
+        {
+            var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Destroy(c.GetComponent<Collider>());
+            c.name = "Capa " + (i + 1);
+            c.transform.SetParent(transform, false);
+            // El cilindro de Unity mide 2 de alto: escala Y = h/2 · se deja una rayita entre capas
+            c.transform.localScale = new Vector3(radio * 2f, h * 0.45f, radio * 2f);
+            c.transform.localPosition = new Vector3(0f, h * (i + 0.5f), 0f);
+            var r = c.GetComponent<Renderer>(); r.sharedMaterial = materialCapa; rs[i] = r;
+        }
+        Pintar(22, 72, 23, 70, null, "Esperando datos…");
+    }
+
+    void OnEnable() { SiloWebSocket.AlLlegar += AlLlegar; }
+    void OnDisable() { SiloWebSocket.AlLlegar -= AlLlegar; }
+
+    void AlLlegar(LecturaSilo l)
+    {
+        string txt = l.estado == "bloqueado" ? "No ventila: el aire de afuera mojaría el grano"
+                   : l.estado == "ventilando" ? "Ventilando: el aire de afuera seca"
+                   : l.estado == "puerta" ? "Puerta abierta: ventilador cortado"
+                   : l.estado == "manual" ? "Manual " + l.duty + " %"
+                   : l.estado == "sonda" ? "Alarma: sonda " + (l.sonda + 1) + " pasó " + l.lim.ToString("0") + " °C"
+                   : "Grano estable";
+        limite = l.lim; enAlarma = l.estado == "sonda";
+        Pintar(l.abajo.T, l.abajo.HR, l.arriba.T, l.arriba.HR, l.ds, txt);
+    }
+
+    void Pintar(float tAb, float hrAb, float tAr, float hrAr, float[] ds, string txt)
+    {
+        for (int i = 0; i < capas; i++)
+        {
+            float k = capas == 1 ? 0 : i / (float)(capas - 1);   // 0 = abajo, 1 = arriba
+            float t = Mathf.Lerp(tAb, tAr, k);
+            bool sondaValida = false;
+            if (ds != null && ds.Length > 0)
+            {
+                float v = ds[Mathf.Clamp(Mathf.RoundToInt(k * (ds.Length - 1)), 0, ds.Length - 1)];
+                if (v > -100f) { t = v; sondaValida = true; }   // -127 = sonda desconectada
+            }
+            float hr = Mathf.Lerp(hrAb, hrAr, k);
+            Color c = (sondaValida && limite > 0f && (t > limite || (enAlarma && t > limite - 1f))) ? new Color(1f, 0.35f, 0.42f) : Riesgo(t, hr);   // 🆕 capa en alarma = rojo
+            c.a = alfa;
+            mpb.SetColor(ColorId, c); rs[i].SetPropertyBlock(mpb);
+        }
+        if (etiqueta) etiqueta.text = txt;
+    }
+
+    // Mismo criterio que el deck: humedad pesa 75 %, temperatura 25 %
+    public static Color Riesgo(float t, float hr)
+    {
+        float r = Mathf.Clamp01((hr - 60f) / 30f) * 0.75f + Mathf.Clamp01((t - 24f) / 10f) * 0.25f;
+        Color verde = new Color(0.27f, 0.88f, 0.56f), oro = new Color(1f, 0.79f, 0.30f), rojo = new Color(1f, 0.35f, 0.42f);
+        return r < 0.5f ? Color.Lerp(verde, oro, r * 2f) : Color.Lerp(oro, rojo, (r - 0.5f) * 2f);
+    }
+}
