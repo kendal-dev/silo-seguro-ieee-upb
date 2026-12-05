@@ -15,6 +15,8 @@ PUERTO = 8082
 SILO = "ws://localhost:8081"
 clientes = set()
 ultimo = "{}"
+ultima_af = None                                # 🆕 último afFuente visto en vivo (para cuando cae el 8081)
+historial = decisiones.Historial().cargar()     # 🆕 los cambios de estado de hoy (ia/datos/_log-decisiones-*.jsonl)
 
 async def leer_vivo():
     """Una lectura del 8081, o None si no responde en 3 s."""
@@ -29,10 +31,21 @@ async def leer_vivo():
 def recalcular(vivo=None):
     global ultimo
     try:
-        p = plan.construir_plan()
+        global ultima_af
+        if vivo and vivo.get("afFuente"):
+            ultima_af = vivo["afFuente"]
+        vivo = vivo or decisiones.vivo_del_csv()
+        if vivo and not vivo.get("afFuente") and ultima_af:
+            vivo["afFuente"] = ultima_af        # el CSV no guarda afFuente: el último visto en vivo
+        af = decisiones.fuente_afuera(vivo)      # 🆕 "afFuente" del 8081 (sin la clave: "sensor")
+        p = plan.construir_plan(af)
         plan.guardar(p)
         try:
-            p["decisiones"] = decisiones.construir(p, vivo or decisiones.vivo_del_csv())
+            try:
+                historial.anotar(vivo, af)
+            except Exception:
+                pass                            # el historial roto no tumba las decisiones
+            p["decisiones"] = decisiones.construir(p, vivo, historial=historial)
         except Exception as e:                  # decisiones roto no tumba el plan
             p["decisiones"] = {"error": str(e)}
         ultimo = json.dumps(p, ensure_ascii=False)

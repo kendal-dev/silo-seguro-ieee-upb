@@ -13,7 +13,11 @@ if hasattr(sys.stdout, "reconfigure"):
 
 SALIDA = os.path.join(clima.DATOS, "plan-24h.json")
 
-def construir_plan():
+def construir_plan(af_fuente="sensor"):
+    """af_fuente = "afFuente" del 8081: "sensor" | "clima" | "viejo" | "ninguno" (si no viene: "sensor").
+    Solo con "sensor" se calcula el sesgo: con "clima" el dato de afuera ES el pronóstico,
+    y con "viejo"/"ninguno" no hay dato fresco que comparar."""
+    af_fuente = af_fuente or "sensor"
     s = sensores.analizar()
     if s["hay_datos"]:
         grano_T, grano_HR = s["grano_ahora"]["T"], s["grano_ahora"]["HR"]
@@ -22,7 +26,7 @@ def construir_plan():
     d, nombre = clima.ultimo_pronostico()
     horas = clima.proximas_24h(d, grano_T, grano_HR)
 
-    if s["hay_datos"] and horas:
+    if s["hay_datos"] and horas and af_fuente == "sensor":
         sesgo_T = s["afuera_medio"]["T"] - horas[0]["afuera_T"]
         sesgo_HR = s["afuera_medio"]["HR"] - horas[0]["afuera_HR"]
     else:
@@ -47,6 +51,7 @@ def construir_plan():
         "generado": datetime.datetime.now().isoformat(timespec="seconds"),
         "regla": "El plan no prende nada: solo informa. La IA solo puede frenar.",
         "pronostico": nombre,
+        "afuera_fuente": af_fuente,
         "grano": {"T": grano_T, "HR": grano_HR},
         "sesgo_sensor_afuera": None if sesgo_T is None else {"T": round(sesgo_T, 1), "HR": round(sesgo_HR, 1)},
         "horas": entradas,

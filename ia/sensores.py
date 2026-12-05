@@ -95,6 +95,23 @@ def analizar(minutos=MINUTOS, umbral=UMBRAL_CALIENTE, filas=None):
         "afuera_medio": {"T": round(medio("afuera_T"), 2), "HR": round(medio("afuera_HR"), 2)},
     }
 
+def arriba_real(filas=None, minutos=30):
+    """True si el sensor de arriba VARIÓ en la última media hora del CSV.
+    Sin sensor el firmware manda un relleno fijo (23.0 / 70.0): un valor que no cambia no es una medición."""
+    filas = leer_serie() if filas is None else filas
+    vistos, fin = set(), None
+    for r in reversed(filas):
+        try:
+            t = datetime.datetime.fromisoformat(r["hora"])
+            v = (float(r["arriba_T"]), float(r["arriba_HR"]))
+        except (ValueError, KeyError, TypeError):
+            continue
+        fin = fin or t
+        if fin - t > datetime.timedelta(minutes=minutos):
+            break
+        vistos.add(v)
+    return len(vistos) > 1
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     minutos = float(a[a.index("--minutos") + 1]) if "--minutos" in a else MINUTOS

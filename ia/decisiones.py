@@ -4,7 +4,7 @@
 # Sale: riesgo, ventanas, recomendación, energía, ahorro contra un temporizador, punto caliente,
 #       por qué el silo hace lo que hace y una explicación corta (Ollama validado, o plantilla).
 # Uso: python decisiones.py            (arma el bloque con lo que haya y lo imprime)
-import datetime, json, re, sys, urllib.request
+import datetime, json, os, re, sys, urllib.request
 from magnus import humedad_absoluta
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -20,6 +20,20 @@ SUP_ENERGIA = (f"Ventilador de aireación de ~7,5 HP = {POTENCIA_W} W. "
                "Horas útiles = horas de las próximas 24 h en que el aire de afuera seca el grano.")
 SUP_AHORRO = ("Contra un temporizador a ciegas que ventila 8 h fijas de noche (22:00-06:00), "
               "práctica común sin sensores. La regla ventila como máximo en las horas en que el aire seca.")
+
+FUENTES_AFUERA = ("sensor", "clima", "viejo", "ninguno")
+SIN_AFUERA = ("viejo", "ninguno")
+MOTIVO_SIN_AFUERA = "Sin dato de afuera: la regla no ventila sola."
+ETIQ_AFUERA = {"sensor": "afuera", "clima": "afuera (clima de Santa Cruz)"}
+
+def fuente_afuera(vivo):
+    """«afFuente» del 8081. Si no viene (firmware viejo, CSV), se asume "sensor" por compatibilidad."""
+    f = str((vivo or {}).get("afFuente") or "sensor")
+    return f if f in FUENTES_AFUERA else "sensor"
+
+def sensores_reales(af, arriba_vario):
+    """Qué sensores miden de verdad: abajo siempre; afuera solo si es sensor; arriba si varió (no es relleno)."""
+    return ["abajo"] + (["afuera"] if af == "sensor" else []) + (["arriba"] if arriba_vario else [])
 
 def _hora(e):
     return datetime.datetime.fromisoformat(e["hora"])
@@ -59,7 +73,16 @@ def horas_hasta_70(hr70):
         return 0
     return hr70.get("horas") if hr70.get("estado") == "sube" else None
 
-def riesgo(hr_abajo, h70, caliente):
+def riesgo(hr_abajo, h70, caliente, af="sensor"):
+    r = _riesgo(hr_abajo, h70, caliente)
+    if af in SIN_AFUERA:
+        # sin aire de afuera fresco la regla del firmware no ventila sola: al menos amarillo
+        extra = "" if r["nivel"] == "verde" else " " + r["motivo"]
+        r["nivel"] = "rojo" if r["nivel"] == "rojo" else "amarillo"
+        r["motivo"] = MOTIVO_SIN_AFUERA + extra
+    return r
+
+def _riesgo(hr_abajo, h70, caliente):
     if caliente:
         return {"nivel": "rojo", "motivo": "Abajo se calienta solo: posible punto caliente.",
                 "hr_abajo": hr_abajo, "horas_hasta_70": h70}
@@ -100,7 +123,7 @@ def punto_caliente(pc):
     return {"alerta": alerta,
             "accion": "Revisá la capa de abajo en el visor, no entres al silo." if alerta else "Nada que hacer."}
 
-def por_que(vivo):
+def por_que(vivo, afs="sensor", reales=("abajo", "afuera", "arriba")):
     """Por qué el silo hace lo que hace ahora, desde el estado del ESP32."""
     if not vivo:
         return "No llega la lectura del silo: no se puede decir qué está haciendo."
@@ -108,14 +131,17 @@ def por_que(vivo):
     if fuente.startswith("csv"):
         # Sin el 8081 el dato viene de la última fila del CSV: decirlo, no presentarlo como en vivo
         hora = fuente[4:].split("T")[-1][:5]
-        return f"Sin lectura en vivo de la placa. Último dato ({hora}): " + por_que({k: v for k, v in vivo.items() if k != "_fuente"})
+        return f"Sin lectura en vivo de la placa. Último dato ({hora}): " + por_que({k: v for k, v in vivo.items() if k != "_fuente"}, afs, reales)
     e = vivo.get("estado") or "?"
     ab, af, ar = vivo.get("abajo") or {}, vivo.get("afuera") or {}, vivo.get("arriba") or {}
     T, HR = _num(ab.get("T")), _num(ab.get("HR"))
     aT, aHR = _num(af.get("T")), _num(af.get("HR"))
     duty = vivo.get("duty", 0)
     g = f"abajo {T:.1f} °C y {HR:.0f} %" if T is not None and HR is not None else "abajo sin dato"
-    a = f"afuera {aT:.1f} °C y {aHR:.0f} %" if aT is not None and aHR is not None else "afuera sin dato"
+    if afs in SIN_AFUERA:
+        a = "afuera sin dato reciente"
+    else:
+        a = f"{ETIQ_AFUERA[afs]} {aT:.1f} °C y {aHR:.0f} %" if aT is not None and aHR is not None else "afuera sin dato"
     if e == "puerta":
         return f"Ventilador apagado: la puerta está abierta (seguridad). {g}."
     if e == "sonda":
@@ -125,22 +151,101 @@ def por_que(vivo):
     if e == "ventilando":
         return f"Ventila al {duty} %: el grano está húmedo ({g}) y el aire de afuera lo seca ({a})."
     if e == "bloqueado":
+        if afs in SIN_AFUERA:
+            return f"Quiere ventilar ({g}) pero no hay dato de afuera: la regla no ventila sola."
         return f"Quiere ventilar ({g}) pero el aire de afuera mojaría el grano ({a}): se frena."
     if e == "estable":
-        arT = _num(ar.get("T"))
+        arT = _num(ar.get("T")) if "arriba" in reales else None     # arriba de relleno: no se afirma nada
         dif = f", arriba {arT - T:+.1f} °C" if arT is not None and T is not None else ""
         return f"No hace falta ventilar: {g}{dif}, todo bajo el límite."
     return f"Estado del ESP32: {e}. {g}."
 
-def recomendacion(r, vs, pc):
+def recomendacion(r, vs, pc, af="sensor"):
     if pc["alerta"]:
         return "Revisá la capa de abajo en el visor antes de cualquier otra cosa; no entres al silo."
+    if af in SIN_AFUERA:
+        return "Revisá que siga abierta la ventana AFUERA = CLIMA (afuera_clima.py) o el sensor de afuera: sin ese dato la regla no ventila sola."
     v = next((x for x in vs if x["acuerdo"] == "fuerte"), vs[0] if vs else None)
     if r["nivel"] == "verde":
         return "El grano está bien: no hace falta ventilar hoy, solo mirá el tablero."
     if v:
         return f"Dejá que la regla ventile entre {v['desde']} y {v['hasta']}: es cuando el aire de afuera seca."
     return "Hoy el aire de afuera no seca: no fuerces el ventilador en manual y vigilá la humedad de abajo."
+
+# ---------- historial: cada CAMBIO de estado del ESP32, con su motivo ----------
+
+def motivo_estado(vivo, af="sensor"):
+    """Una frase con los números: qué hizo el ESP32 y por qué. Ej.:
+    «bloqueó: el grano está húmedo (69 %) pero el aire de afuera (71 %) lo mojaría»."""
+    e = vivo.get("estado") or "?"
+    HR = _num((vivo.get("abajo") or {}).get("HR"))
+    aHR = _num((vivo.get("afuera") or {}).get("HR"))
+    g = f"{HR:.0f} %" if HR is not None else "sin dato"
+    if af in SIN_AFUERA or aHR is None:
+        a = "sin dato"
+    else:
+        a = f"{aHR:.0f} %" + (", clima" if af == "clima" else "")
+    duty = vivo.get("duty", 0)
+    if e == "ventilando":
+        return f"ventila al {duty} %: el grano está húmedo ({g}) y el aire de afuera ({a}) lo seca"
+    if e == "bloqueado":
+        if af in SIN_AFUERA:
+            return f"bloqueó: el grano está húmedo ({g}) y no hay dato de afuera"
+        return f"bloqueó: el grano está húmedo ({g}) pero el aire de afuera ({a}) lo mojaría"
+    if e == "estable":
+        return f"quieto: el grano está seco ({g}), no hace falta ventilar"
+    if e == "puerta":
+        return "cortó: la puerta está abierta (seguridad)"
+    if e == "sonda":
+        return f"cortó: una sonda pasó el límite de {vivo.get('lim', '?')} °C"
+    if e == "manual":
+        return f"manual: el operador fijó el ventilador al {duty} %"
+    return f"estado {e}"
+
+class Historial:
+    """Memoria + archivo diario ia/datos/_log-decisiones-AAAA-MM-DD.jsonl (git lo ignora)."""
+    def __init__(self, carpeta=None, maximo=8):
+        self.carpeta = carpeta or os.path.join(os.path.dirname(os.path.abspath(__file__)), "datos")
+        self.maximo, self.items = maximo, []
+
+    def ruta(self, dia=None):
+        dia = dia or datetime.date.today()
+        return os.path.join(self.carpeta, f"_log-decisiones-{dia.isoformat()}.jsonl")
+
+    def cargar(self, dia=None):
+        """Al arrancar: recarga los de hoy. Una línea rota no tumba nada."""
+        self.items = []
+        try:
+            with open(self.ruta(dia), encoding="utf-8") as f:
+                for l in f:
+                    try:
+                        self.items.append(json.loads(l))
+                    except ValueError:
+                        pass
+        except OSError:
+            pass
+        return self
+
+    def anotar(self, vivo, af="sensor", ahora=None):
+        """Si el estado cambió, lo anota y devuelve la entrada; si no, None.
+        Solo lecturas en vivo del 8081: una fila vieja del CSV no es una decisión nueva."""
+        if not vivo or vivo.get("_fuente") != "8081" or not vivo.get("estado"):
+            return None
+        if self.items and self.items[-1].get("estado") == vivo["estado"]:
+            return None
+        ahora = ahora or datetime.datetime.now()
+        e = {"hora": ahora.strftime("%H:%M"), "estado": vivo["estado"], "motivo": motivo_estado(vivo, af)}
+        self.items.append(e)
+        try:
+            os.makedirs(self.carpeta, exist_ok=True)
+            with open(self.ruta(ahora.date()), "a", encoding="utf-8") as f:
+                f.write(json.dumps(e, ensure_ascii=False) + "\n")
+        except OSError:
+            pass                                   # sin disco sigue en memoria
+        return e
+
+    def ultimos(self, n=None):
+        return list(reversed(self.items[-(n or self.maximo):]))     # el más nuevo primero
 
 # ---------- explicación: Ollama validado, o plantilla ----------
 
@@ -203,13 +308,14 @@ def explicacion(d, usar_ollama=True):
     # La clave lleva todo lo que la explicación puede citar: si cambia un número, se vuelve a pedir
     clave = (d["riesgo"]["nivel"], d["riesgo"]["motivo"], d["riesgo"]["hr_abajo"], d.get("_estado"),
              json.dumps(d["ventanas"]), d["recomendacion"], d["ahorro"]["horas_ahorradas"],
-             d["punto_caliente"]["alerta"])
+             d["punto_caliente"]["alerta"], d.get("afuera_fuente"))
     if _cache["clave"] == clave:
         return _cache["texto"], _cache["fuente"]
     datos = {"riesgo_en_palabras": {"verde": "bajo", "amarillo": "medio", "rojo": "alto"}[d["riesgo"]["nivel"]],
              "riesgo": d["riesgo"],"ventanas": d["ventanas"], "recomendacion": d["recomendacion"],
              "por_que": d["por_que"], "ahorro_horas": d["ahorro"]["horas_ahorradas"],
-             "kwh_ahorrados": d["ahorro"]["kwh_ahorrados"], "punto_caliente": d["punto_caliente"]["alerta"]}
+             "kwh_ahorrados": d["ahorro"]["kwh_ahorrados"], "punto_caliente": d["punto_caliente"]["alerta"],
+             "afuera": {"sensor": "sensor", "clima": "clima de Santa Cruz"}.get(d.get("afuera_fuente"), "sin dato")}
     texto, fuente = None, "plantilla"
     if usar_ollama:
         try:
@@ -226,8 +332,17 @@ def explicacion(d, usar_ollama=True):
 
 # ---------- armado ----------
 
-def construir(plan, vivo=None, potencia_w=POTENCIA_W, usar_ollama=True):
-    """plan = salida de plan.construir_plan(); vivo = último JSON del 8081 (o None)."""
+def construir(plan, vivo=None, potencia_w=POTENCIA_W, usar_ollama=True, historial=None, arriba_vario=None):
+    """plan = salida de plan.construir_plan(); vivo = último JSON del 8081 (o None);
+    historial = Historial (o None); arriba_vario = None → se mira en el CSV."""
+    af = fuente_afuera(vivo)
+    if arriba_vario is None:
+        try:
+            import sensores
+            arriba_vario = sensores.arriba_real()
+        except Exception:
+            arriba_vario = False
+    reales = sensores_reales(af, arriba_vario)
     horas = plan.get("horas") or []
     hr_vivo = _num(((vivo or {}).get("abajo") or {}).get("HR"))
     hr_abajo = hr_vivo if hr_vivo is not None else _num((plan.get("grano") or {}).get("HR"))
@@ -237,16 +352,19 @@ def construir(plan, vivo=None, potencia_w=POTENCIA_W, usar_ollama=True):
         gT, gHR = _num(vivo["abajo"]["T"]), hr_vivo
     h70 = horas_hasta_70(plan.get("hr_70"))
     pc = punto_caliente(plan.get("punto_caliente"))
-    d = {"riesgo": riesgo(None if hr_abajo is None else round(hr_abajo, 1), h70, pc["alerta"]),
+    d = {"riesgo": riesgo(None if hr_abajo is None else round(hr_abajo, 1), h70, pc["alerta"], af),
          "ventanas": ventanas(horas)}
-    d["recomendacion"] = recomendacion(d["riesgo"], d["ventanas"], pc)
+    d["afuera_fuente"] = af
+    d["sensores_reales"] = reales
+    d["recomendacion"] = recomendacion(d["riesgo"], d["ventanas"], pc, af)
     d["energia"] = energia(horas, potencia_w)
     d["ahorro"] = ahorro(horas, gT, gHR, potencia_w)
     d["punto_caliente"] = pc
-    d["por_que"] = por_que(vivo)
+    d["por_que"] = por_que(vivo, af, reales)
     d["_estado"] = (vivo or {}).get("estado")
     d["explicacion"], d["explicacion_fuente"] = explicacion(d, usar_ollama)
     d.pop("_estado")
+    d["historial"] = historial.ultimos() if historial else []
     d["generado"] = datetime.datetime.now().isoformat(timespec="seconds")
     return d
 
@@ -262,7 +380,10 @@ def vivo_del_csv():
             "afuera": {"T": _num(f.get("afuera_T")), "HR": _num(f.get("afuera_HR"))},
             "duty": f.get("duty"), "puerta": f.get("puerta"), "estado": f.get("estado"),
             "modo": f.get("modo"), "_fuente": "csv " + f.get("hora", "")}
+            # el CSV no guarda afFuente (sus columnas no se tocan): se asume "sensor"
 
 if __name__ == "__main__":
     import plan as _plan
-    print(json.dumps(construir(_plan.construir_plan(), vivo_del_csv()), ensure_ascii=False, indent=1))
+    _v = vivo_del_csv()
+    print(json.dumps(construir(_plan.construir_plan(fuente_afuera(_v)), _v, historial=Historial().cargar()),
+                     ensure_ascii=False, indent=1))
