@@ -86,6 +86,10 @@ const char* CLAVE = "";
 #define FAN_PWM     1
 #endif
 #define PIN_PERILLA 34   // ADC1: sirve con la WiFi prendida
+// 🆕 05/12 17:10 · a pedido de Daniel: servo y ventilador SEPARADOS. 0 = el servo solo se mueve con {"cmd":"servo"}
+//    (pestaña Pruebas); el ventilador ya no lo abre. 1 = como antes: ventilador andando → compuerta a 90°.
+//    La puerta abierta sigue cerrando la compuerta en los dos casos.
+#define COMPUERTA_CON_VENTILADOR 0
 #define PIN_SERVO   13   // la consigna decía D18, pero D18 es PIN_DS (OneWire): se cruzaban
 #define PIN_SDA     32
 #define PIN_SCL     33
@@ -303,7 +307,7 @@ void servoEscribir(int ang) { escribirPWM(PIN_SERVO, CH_SERVO, (uint32_t)((544 +
 void servoTick() {
   if (!prueba) servoOrdenAng = -1;
   if (millis() < 3000) return;                                          // arranque suave: después de la WiFi
-  int obj = servoOrdenAng >= 0 ? servoOrdenAng : (duty > 0 ? 90 : 0);
+  int obj = servoOrdenAng >= 0 ? servoOrdenAng : ((COMPUERTA_CON_VENTILADOR && duty > 0) ? 90 : 0);
   if (puerta) obj = 0;                                                  // puerta abierta: compuerta cerrada, siempre
   if (!servoArranco) { servoArranco = true; compAng = 0; servoEscribir(0); servoPulsos = true; servoQuieto = millis(); }
   if (compAng != obj) {
