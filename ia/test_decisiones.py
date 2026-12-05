@@ -37,6 +37,13 @@ assert D.numeros_validos("La humedad está en 69 % y pasa el 70 % en 6,7 h. Vent
 assert not D.numeros_validos("Ahorrás un 40 % de energía.", datos)
 assert not D.numeros_validos("Ahorrás 120 kWh.", datos)
 
+# 3b) validador de lugares: no pegar la temperatura de abajo a «afuera» (ni al revés)
+L = {"abajo": {"T": 21.1, "HR": 69.7}, "afuera": {"T": 26.0, "HR": 77.0}}
+assert D.lugares_validos("Abajo el grano está a 21,1 °C y 69,7 %; afuera hace 26 °C con 77 %.", L)
+assert not D.lugares_validos("Afuera hace 21,1 °C.", L)
+assert not D.lugares_validos("El grano está a 26 °C y 77 %.", L)
+assert D.lugares_validos("Ventilá de 02:00 a 05:00.", L)
+
 # 4) afFuente: sin la clave → "sensor"; clima → plan sin sesgo y por_que lo dice
 import datetime, tempfile, plan as PL, sensores as S
 assert D.fuente_afuera({"estado": "estable"}) == "sensor"

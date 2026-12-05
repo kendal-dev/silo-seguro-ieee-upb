@@ -87,7 +87,7 @@ def _riesgo(hr_abajo, h70, caliente):
         return {"nivel": "rojo", "motivo": "Abajo se calienta solo: posible punto caliente.",
                 "hr_abajo": hr_abajo, "horas_hasta_70": h70}
     if hr_abajo is not None and hr_abajo > 70:
-        return {"nivel": "rojo", "motivo": f"La humedad de abajo está en {hr_abajo:.0f} %, arriba del 70 %.",
+        return {"nivel": "rojo", "motivo": f"La humedad de abajo está en {hr_abajo:.1f} %, arriba del 70 %.",
                 "hr_abajo": hr_abajo, "horas_hasta_70": h70}
     if h70 is not None and h70 < 12:
         m = ("La humedad de abajo está al borde del 70 %." if h70 < 1
@@ -280,6 +280,29 @@ def numeros_validos(texto, datos, tol=0.51):
             return False
     return True
 
+LUGAR = {"afuera": r"afuera|exterior", "abajo": r"abajo|grano"}
+
+def lugares_validos(texto, vals, tol=0.51):
+    """False si la explicación pega un número de abajo a «afuera» (o al revés).
+    vals = {"abajo": {"T":..,"HR":..}, "afuera": {...}}. Para cada «N °C» o «N %» busca la última
+    palabra de lugar antes del número, en la misma frase; si el número es del OTRO lugar y no del
+    nombrado, rechaza. Sin lugar nombrado o sin valores, no opina."""
+    for frase in re.split(r"(?<=[.;!?])\s+", texto):
+        for m in re.finditer(r"(\d+(?:[.,]\d+)?)\s*(°\s*C|%)", frase):
+            n, k = float(m.group(1).replace(",", ".")), "T" if "C" in m.group(2) else "HR"
+            antes = frase[:m.start()].lower()
+            pos = {l: max((x.end() for x in re.finditer(p, antes)), default=-1) for l, p in LUGAR.items()}
+            nombrado = max(pos, key=pos.get)
+            if pos[nombrado] < 0:
+                continue
+            otro = "abajo" if nombrado == "afuera" else "afuera"
+            v_nom, v_otro = (vals.get(nombrado) or {}).get(k), (vals.get(otro) or {}).get(k)
+            if v_otro is None or v_nom is None:
+                continue
+            if abs(n - v_otro) <= tol and abs(n - v_nom) > tol:
+                return False
+    return True
+
 def plantilla(d):
     r = d["riesgo"]
     return f"Riesgo {r['nivel']}: {r['motivo']} {d['por_que']} {d['recomendacion']}"
@@ -320,7 +343,7 @@ def explicacion(d, usar_ollama=True):
     if usar_ollama:
         try:
             r = pedir_ollama(datos)
-            if r and numeros_validos(r, datos):
+            if r and numeros_validos(r, datos) and lugares_validos(r, d.get("_lugares") or {}):
                 texto, fuente = r, "ollama"
         except Exception:
             pass                                  # caído, lento o raro: queda la plantilla
@@ -362,8 +385,11 @@ def construir(plan, vivo=None, potencia_w=POTENCIA_W, usar_ollama=True, historia
     d["punto_caliente"] = pc
     d["por_que"] = por_que(vivo, af, reales)
     d["_estado"] = (vivo or {}).get("estado")
+    d["_lugares"] = {l: {"T": _num(((vivo or {}).get(l) or {}).get("T")), "HR": _num(((vivo or {}).get(l) or {}).get("HR"))}
+                     for l in ("abajo", "afuera")}
     d["explicacion"], d["explicacion_fuente"] = explicacion(d, usar_ollama)
     d.pop("_estado")
+    d.pop("_lugares")
     d["historial"] = historial.ultimos() if historial else []
     d["generado"] = datetime.datetime.now().isoformat(timespec="seconds")
     return d
