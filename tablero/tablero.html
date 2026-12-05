@@ -494,6 +494,106 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
 .canta{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
 .canta input{width:17px;height:17px;accent-color:var(--brand);margin:0}
 #bExtras[aria-pressed=true]{background:var(--brand);color:var(--onBrand)}
+
+/* 🆕 05/12 (IEEE, mentores): PANEL «DECISIONES + AHORRO». Comparte la fila del medio con el dibujo; lee la IA del 8082 aparte.
+   Si el contenido no entra en el alto, el cuerpo del panel se desplaza adentro; el pie queda fijo. */
+.medio{display:flex;gap:10px;flex:1 1 0;min-height:240px;margin-top:10px}
+.m-izq{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.m-izq>.escena{flex:1 1 0;min-height:180px;margin-top:0}
+.deci{--sv:var(--ok);--sa:var(--accent);--sr:var(--alarm);--nivel:var(--gray);
+  flex:0 0 440px;min-width:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radio);
+  box-shadow:var(--sombra);overflow:hidden}
+.dc-cab{display:flex;align-items:center;gap:10px;padding:6px 14px 5px;border-bottom:1px solid var(--line);flex:none}
+.dc-cab h2{margin:0;margin-right:auto;color:var(--ink)}
+.dc-conn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--gray);white-space:nowrap}
+.dc-conn i{width:10px;height:10px;border-radius:50%;border:2px dashed var(--gray)}
+.dc-conn.on{color:var(--ink)}.dc-conn.on i{border:0;background:var(--ok)}
+.dc-conn.off{color:var(--alarm)}.dc-conn.off i{border:0;border-radius:2px;background:var(--alarm)}
+.dc-cuerpo{flex:1 1 auto;min-height:0;overflow-y:auto;padding:7px 10px;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin}
+.deci.sin-ia .dc-cuerpo>*:not(.dc-alerta){opacity:.5}
+.dc-t{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);min-width:0}
+.dc-l{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dc-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* 1 · semáforo: tres luces, la del nivel prendida; además de color, el nivel va escrito */
+.dc-riesgo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px;align-items:center;box-shadow:inset 4px 0 0 var(--nivel);padding-left:12px}
+.dc-semaf{display:flex;flex-direction:column;gap:3px;padding:4px;border-radius:9px;background:var(--paper2);border:1px solid var(--line2)}
+.dc-semaf i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);opacity:.45}
+.n-rojo .s-r{background:var(--sr);border-color:var(--sr);opacity:1;box-shadow:0 0 12px var(--sr)}
+.n-amarillo .s-a{background:var(--sa);border-color:var(--sa);opacity:1;box-shadow:0 0 12px var(--sa)}
+.n-verde .s-v{background:var(--sv);border-color:var(--sv);opacity:1;box-shadow:0 0 12px var(--sv)}
+.n-rojo{--nivel:var(--sr)}.n-amarillo{--nivel:var(--sa)}.n-verde{--nivel:var(--sv)}
+.dc-nivel{font-size:24px;line-height:1;font-weight:900;letter-spacing:-.02em;color:var(--nivel);margin:2px 0}
+.n-amarillo .dc-nivel{color:var(--accentText)}
+.dc-mot{font-size:13px;line-height:1.25;font-weight:600}
+.dc-70{grid-column:1/-1;font-size:12.5px;color:var(--gray);line-height:1.3}
+.dc-70 b{color:var(--ink);font-size:14px}
+/* 3 · ahorro: el número del eje 04 */
+.dc-eje{font-size:11px;letter-spacing:.06em;padding:1px 6px;border-radius:8px;border:1.5px solid var(--ok);color:var(--ok)}
+.dc-big{display:flex;align-items:center;gap:8px;margin:2px 0 3px}
+.dc-big b{font-size:38px;line-height:.95;font-weight:900;color:var(--ok);letter-spacing:-.03em}
+.dc-big span{font-size:12.5px;line-height:1.2;font-weight:600}
+.dc-lin{font-size:13px;line-height:1.35}
+.dc-lin b{font-size:16px}
+.dc-lin span{color:var(--gray)}
+.dc-sup{font-size:11.5px;line-height:1.3;color:var(--gray);margin-top:3px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* 2 · ventanas sobre una línea de 24 h que arranca en la hora actual */
+.dc-sub{font-weight:600;letter-spacing:0;text-transform:none;color:var(--gray);font-size:12.5px}
+.linea24{position:relative;height:18px;margin:6px 0 2px;border-radius:5px;background:var(--paper2);border:1px solid var(--line2);overflow:hidden}
+.linea24 .v{position:absolute;top:2px;bottom:2px;border-radius:3px;background:var(--ok)}
+.linea24 .v.p{background:repeating-linear-gradient(135deg,var(--ok) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.linea24 .ahora{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ink);z-index:1}
+.ticks24{position:relative;height:15px;font-size:11.5px;color:var(--gray)}
+.ticks24 span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.ticks24 span:first-child{transform:none;font-weight:700;color:var(--ink)}
+.ticks24 span:last-child{transform:translateX(-100%)}
+.dc-leyenda{display:flex;gap:10px;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--gray);margin-left:auto}
+.dc-leyenda span{display:inline-flex;align-items:center;gap:5px}
+.dc-leyenda i{width:16px;height:9px;border-radius:2px;background:var(--ok)}
+.dc-leyenda i.lp{background:repeating-linear-gradient(135deg,var(--ok) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.dc-rec{font-size:14px;font-weight:700;line-height:1.3;margin-top:3px}
+/* 4 · punto caliente: rojo, solo con alerta=true */
+.dc-alerta{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:10px;background:var(--alarmTint);border:2px solid var(--alarm);color:var(--alarm)}
+.dc-alerta[hidden]{display:none}
+.dc-alerta svg{width:26px;height:26px;flex:none}
+.dc-alerta b{display:block;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.dc-alerta span{display:block;font-size:14px;font-weight:600;color:var(--ink);line-height:1.3}
+/* 5 · por qué */
+.dc-pq{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:7px 14px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radio);box-shadow:var(--sombra)}
+.dc-pq .dc-l{flex-direction:column;align-items:flex-start;gap:4px;padding-top:1px}
+.dc-pq.sin-ia>div:last-child{opacity:.5}
+.dc-pq p{margin:0;font-size:14px;line-height:1.3}
+.dc-pq p+p{margin-top:2px}
+.dc-pq #dcPorque{font-weight:600}
+.dc-expl{color:var(--gray)}
+.dc-tag{font-size:11px;letter-spacing:.04em;text-transform:none;padding:1px 7px;border-radius:8px;border:1.5px solid var(--brand);color:var(--brand)}
+.dc-tag.regla{border-color:var(--line2);color:var(--gray)}
+.dc-pie{flex:none;display:flex;align-items:center;gap:7px;padding:5px 14px;border-top:1px solid var(--line);font-size:13px;font-weight:700;background:var(--paper2)}
+.dc-pie svg{width:15px;height:15px;flex:none;color:var(--ok)}
+@media (min-width:1700px){
+  .medio{margin-top:16px;gap:16px}
+  .deci{flex-basis:600px}
+  .dc-l{font-size:13px}.dc-nivel{font-size:38px}.dc-mot{font-size:16px}.dc-70{font-size:15px}.dc-70 b{font-size:17px}
+  .dc-big b{font-size:58px}.dc-big span{font-size:15px}.dc-lin{font-size:15px}.dc-lin b{font-size:18px}.dc-sup{font-size:13px}
+  .dc-semaf i{width:22px;height:22px}.linea24{height:28px}.ticks24{font-size:13px;height:18px}.dc-leyenda{font-size:13px}
+  .dc-rec{font-size:17px}.dc-pq p{font-size:17px}.dc-pq{padding:10px 18px}.dc-pie{font-size:15px}.dc-conn{font-size:15px}
+  .dc-cuerpo{padding:10px 14px;gap:10px}.dc-t{padding:10px 12px}
+}
+@media (max-width:1360px){.deci{flex-basis:430px}}
+@media (max-height:800px){.medio{margin-top:8px;gap:8px}}
+/* angosto: el panel baja debajo del dibujo, a lo ancho */
+@media (max-width:1100px){
+  .medio{flex-direction:column;flex:none}
+  .m-izq>.escena{flex:none;height:300px}
+  .deci{flex:none}
+  .dc-cuerpo{overflow:visible}
+}
+@media (max-width:720px){
+  .m-izq>.escena{height:330px}
+  .dc-pq{grid-template-columns:1fr}
+  .dc-pq .dc-l{flex-direction:row}
+  .dc-g{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body class="espera">
@@ -542,6 +642,10 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
   </div>
 </div></div>
 
+<!-- 🆕 05/12 (IEEE, mentores): el dibujo y el panel «Decisiones» comparten la fila del medio. El panel lee la IA del 8082
+     APARTE del silo; la IA solo aconseja, la física (firmware) controla el ventilador. -->
+<div class="medio" id="medio">
+<div class="m-izq">
 <section class="escena" id="escena">
 <svg id="svg" viewBox="-24 24 1416 442" preserveAspectRatio="xMidYMin meet" role="img" aria-labelledby="svgT">
   <title id="svgT">Corte del depósito: el silo, el agua del aire de adentro y de afuera, el ventilador con su compuerta y la regla del rocío</title>
@@ -680,6 +784,46 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
   <text class="t-lbl" x="1015" y="50" text-anchor="middle">AGUA AFUERA</text>
 </svg>
 </section>
+<div class="dc-pq sin-ia" id="dcPq">
+  <div class="dc-l">¿Por qué? <span class="dc-tag" id="dcFuente" hidden></span></div>
+  <div><p id="dcPorque">Esperando a la IA…</p><p id="dcExpl" class="dc-expl"></p></div>
+</div>
+</div>
+<aside class="deci sin-ia" id="deci" aria-labelledby="deciT">
+  <div class="dc-cab"><h2 class="lbl" id="deciT">Decisiones</h2><span class="dc-conn" id="iaConn" role="status"><i aria-hidden="true"></i><span>IA: sin conexión</span></span></div>
+  <div class="dc-cuerpo">
+    <div class="dc-alerta" id="dcAlerta" role="alert" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1z" fill="currentColor"/><path d="M12 9v5" stroke="var(--card)" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.4" fill="var(--card)"/></svg>
+      <div><b>Punto caliente</b><span id="dcAlertaTxt"></span></div>
+    </div>
+    <div class="dc-g">
+      <div class="dc-t dc-riesgo" id="dcRiesgo">
+        <div class="dc-semaf" aria-hidden="true"><i class="s-r"></i><i class="s-a"></i><i class="s-v"></i></div>
+        <div class="dc-rtxt">
+          <div class="dc-l">Riesgo del grano</div>
+          <div class="dc-nivel" id="dcNivel">—</div>
+          <div class="dc-mot" id="dcMot">Esperando a la IA…</div>
+        </div>
+        <div class="dc-70" id="dc70"></div>
+      </div>
+      <div class="dc-t dc-ahorro">
+        <div class="dc-l">Ahorro <span class="dc-eje">eje 04</span></div>
+        <div class="dc-big"><b class="num" id="dcHoras">—</b><span>h de ventilador ahorradas hoy</span></div>
+        <div class="dc-lin"><b class="num" id="dcKwh">—</b> kWh menos</div>
+        <div class="dc-lin"><b class="num" id="dcHum">—</b> h con aire húmedo evitadas</div>
+        <div class="dc-sup" id="dcSupA"></div>
+      </div>
+    </div>
+    <div class="dc-t dc-vent">
+      <div class="dc-l">¿Cuándo ventilar? <span class="dc-leyenda" aria-hidden="true"><span><i class="lf"></i>seguro</span><span><i class="lp"></i>dudoso</span></span></div>
+      <div class="linea24" id="linea24" role="img" aria-label="Ventanas para ventilar en las próximas 24 horas"><i class="ahora" title="ahora"></i></div>
+      <div class="ticks24 num" id="ticks24" aria-hidden="true"></div>
+      <div class="dc-rec" id="dcRec"></div>
+    </div>
+  </div>
+  <div class="dc-pie"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 14 3.5V8c0 3.4-2.6 6-6 7-3.4-1-6-3.6-6-7V3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>La física controla el ventilador. La IA solo aconseja.</div>
+</aside>
+</div>
 
 <section class="abajo">
   <div class="bloque">
@@ -1536,6 +1680,90 @@ if(demo&&(DEMO[demo]||demo==='desconectado')){
 }else{demo=null;conectar();}
 // 🆕 04/12: ?navidad=1 arranca la Navidad sola (solo en demo: nunca le manda órdenes a la placa). ?navidad=20 arranca en el segundo 20
 if(demo&&Q.has('navidad'))setTimeout(()=>navidad(+Q.get('navidad')>1?+Q.get('navidad'):0),300);
+</script>
+<script>
+/* 🆕 05/12 (IEEE): PANEL «DECISIONES + AHORRO». Conexión APARTE a la IA (ws://<mismo host>:8082, reintento cada 5 s).
+   ?ia=ws://host:puerto apunta a otro servidor (p. ej. el de prueba). Lee solo la clave "decisiones" del JSON.
+   La IA nunca manda órdenes: este bloque no escribe nada en el socket. En ?demo=… muestra un ejemplo fijo y no se conecta. */
+(function(){
+'use strict';
+const g=id=>document.getElementById(id),P=new URLSearchParams(location.search);
+const URL_IA=P.get('ia')||('ws://'+(location.hostname||'localhost')+':8082');
+let ia=null,iaT=null,iaCuenta=0;
+const num=(x,d)=>typeof x==='number'&&isFinite(x)?x.toLocaleString('es-BO',{maximumFractionDigits:d==null?1:d,minimumFractionDigits:0}):'—';
+const txt=(id,s)=>{const e=g(id);e.textContent=s==null?'':String(s);};
+function estado(tipo,s){const c=g('iaConn');c.className='dc-conn '+tipo;c.lastChild.textContent=s;
+  const sin=tipo!=='on'&&tipo!=='demo';g('deci').classList.toggle('sin-ia',sin);g('dcPq').classList.toggle('sin-ia',sin);}
+function min(hhmm){const m=/^(\d{1,2}):(\d{2})/.exec(hhmm||'');return m?(+m[1])*60+(+m[2]):null;}
+function linea(ventanas,ref){
+  const L=g('linea24');L.querySelectorAll('.v').forEach(e=>e.remove());
+  const ini=ref.getHours()*60; // la línea arranca en la hora en punto actual y cubre 24 h
+  const t=g('ticks24');t.textContent='';
+  for(let k=0;k<=24;k+=6){const s=document.createElement('span');s.style.left=(k/24*100)+'%';
+    s.textContent=k===0?'ahora':String((ref.getHours()+k)%24).padStart(2,'0')+'h';t.append(s);}
+  g('linea24').querySelector('.ahora').style.left=Math.min(99.5,(ref.getMinutes()/1440*100))+'%';
+  const desc=[];
+  (ventanas||[]).forEach(w=>{let a=min(w.desde),b=min(w.hasta);if(a==null||b==null)return;
+    a=((a-ini)%1440+1440)%1440;b=((b-ini)%1440+1440)%1440;if(b<=a)b+=1440;
+    const tramo=(x,y)=>{if(y<=x)return;const e=document.createElement('i');e.className='v'+(w.acuerdo==='punteado'?' p':'');
+      e.style.left=(x/1440*100)+'%';e.style.width=Math.max(.6,(y-x)/1440*100)+'%';
+      e.title=w.desde+' a '+w.hasta+(w.acuerdo==='punteado'?' (dudoso)':' (las fuentes coinciden)');L.append(e);};
+    tramo(a,Math.min(b,1440));
+    desc.push(w.desde+' a '+w.hasta+(w.acuerdo==='punteado'?' (dudoso)':''));});
+  L.setAttribute('aria-label',desc.length?'Ventanas para ventilar: '+desc.join(', '):'Sin ventanas para ventilar en las próximas 24 horas');
+}
+function pinta(d){
+  if(!d||typeof d!=='object')return;
+  const r=d.riesgo||{},niv=['verde','amarillo','rojo'].includes(r.nivel)?r.nivel:'';
+  const R=g('dcRiesgo');R.classList.remove('n-verde','n-amarillo','n-rojo');if(niv)R.classList.add('n-'+niv);
+  txt('dcNivel',niv?niv.toUpperCase():'—');txt('dcMot',r.motivo||'');
+  const s70=g('dc70');s70.textContent='';
+  if(typeof r.horas_hasta_70==='number'&&r.horas_hasta_70<=0.05)s70.textContent='La HR de abajo ('+num(r.hr_abajo,0)+' %) ya está en el borde del 70 %.';
+  else if(typeof r.horas_hasta_70==='number'){s70.append('La HR de abajo ('+num(r.hr_abajo,0)+' %) llega al 70 % en ');
+    const b=document.createElement('b');b.textContent=num(r.horas_hasta_70)+' h';s70.append(b);}
+  else if(typeof r.hr_abajo==='number')s70.textContent='HR de abajo: '+num(r.hr_abajo,0)+' %. No llega al 70 % en 24 h.';
+  linea(d.ventanas,d.generado&&!isNaN(Date.parse(d.generado))?new Date(d.generado):new Date());
+  txt('dcRec',d.recomendacion||'');
+  const en=d.energia||{};
+  const a=d.ahorro||{};
+  txt('dcHoras',num(a.horas_ahorradas,0));txt('dcKwh',num(a.kwh_ahorrados,2));txt('dcHum',num(a.horas_aire_humedo_evitadas,0));
+  const vs=typeof a.horas_temporizador==='number'&&typeof a.horas_regla==='number'?'Temporizador '+a.horas_temporizador+' h → regla '+a.horas_regla+' h'+(typeof en.kwh==='number'?' ('+num(en.kwh,2)+' kWh en 24 h)':'')+'.':'';
+  txt('dcSupA',[vs,a.supuesto,en.supuesto].filter(Boolean).join(' · '));g('dcSupA').title=g('dcSupA').textContent;
+  const pc=d.punto_caliente||{};g('dcAlerta').hidden=pc.alerta!==true;txt('dcAlertaTxt',pc.accion||'Revisá la sonda más caliente.');
+  txt('dcPorque',d.por_que||'');txt('dcExpl',d.explicacion||'');
+  const f=g('dcFuente');f.hidden=!d.explicacion_fuente;
+  f.textContent=d.explicacion_fuente==='ollama'?'explicado por IA local':'explicado por regla';
+  f.classList.toggle('regla',d.explicacion_fuente!=='ollama');
+}
+function caeIA(){
+  if(ia){ia.onopen=ia.onclose=ia.onerror=ia.onmessage=null;try{ia.close();}catch(e){}}ia=null;
+  iaCuenta=5;estado('off','IA: sin conexión · reintento en 5 s');clearInterval(iaT);
+  iaT=setInterval(()=>{iaCuenta--;if(iaCuenta<=0){clearInterval(iaT);iaT=null;conectaIA();}
+    else estado('off','IA: sin conexión · reintento en '+iaCuenta+' s');},1000);
+}
+function conectaIA(){
+  estado('wait','IA: conectando…');
+  try{ia=new WebSocket(URL_IA);}catch(e){caeIA();return;}
+  ia.onopen=()=>estado('on','IA: conectada');
+  ia.onclose=caeIA;
+  ia.onmessage=e=>{let j;try{j=JSON.parse(e.data);}catch(err){return;}
+    try{if(j&&j.decisiones)pinta(j.decisiones);}catch(err){console.error('decisiones',err);}};
+}
+g('iaConn').title='Servidor de la IA: '+URL_IA;
+if(P.get('demo')&&!P.get('ia')){
+  /* ejemplo fijo para capturas: el mismo contrato que manda el 8082 */
+  estado('demo','IA: demo');
+  const h=new Date();h.setMinutes(0,0,0);const hh=k=>String((h.getHours()+k)%24).padStart(2,'0')+':00';
+  pinta({riesgo:{nivel:'amarillo',motivo:'La humedad de abajo sube despacio.',hr_abajo:68,horas_hasta_70:9.5},
+    ventanas:[{desde:hh(3),hasta:hh(6),horas:3,acuerdo:'fuerte'},{desde:hh(13),hasta:hh(15),horas:2,acuerdo:'punteado'}],
+    recomendacion:'Ventilar de '+hh(3)+' a '+hh(6)+', cuando el aire de afuera está más seco.',
+    energia:{potencia_w:30,horas_utiles_24h:5,kwh:0.15,supuesto:'ventilador de 30 W'},
+    ahorro:{horas_temporizador:12,horas_regla:5,horas_ahorradas:7,horas_aire_humedo_evitadas:6,kwh_ahorrados:0.21,supuesto:'contra un temporizador de 12 h por día'},
+    punto_caliente:{alerta:P.get('demo')==='sonda',accion:'Revisá la sonda 3: subió 4 °C en una hora.'},
+    por_que:'Está quieto: afuera hay más agua en el aire que adentro.',
+    explicacion:'Si ventilamos ahora metemos humedad al grano. Conviene esperar a la madrugada.',explicacion_fuente:'plantilla',generado:new Date().toISOString()});
+}else conectaIA();
+})();
 </script>
 <div id="navFx" hidden>
   <div class="nv-nieve" id="nvNieve" aria-hidden="true"></div>
