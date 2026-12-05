@@ -165,20 +165,38 @@ bool lecturaValida(float t, float h) { return !isnan(t) && !isnan(h) && h >= 0 &
 //    p. ej. 26 °C/77 % → 1,4 °C/3,2 %). Con un cable flojo en el DHT22, el repuesto lo tomaba como DHT11 y la regla
 //    veía aire de afuera seco → ventilaba mal. Un DHT11 real mide 20-90 % y, en la mesa, más de 5 °C.
 bool valida11(float t, float h) { return lecturaValida(t, h) && h >= 20 && t >= 5; }
+// 🆕 05/12: AFUERA CON EL CLIMA REAL. Si no hay sensor de afuera, la laptop manda la temperatura y la humedad de
+//    Santa Cruz (Open-Meteo) con {"cmd":"afuera","T":31.2,"HR":48} cada minuto (herramientas/afuera_clima.py).
+//    Orden de prioridad: sensor (leído en los últimos 30 s) → clima (llegado hace < 15 min) → nada.
+//    Sin sensor ni clima la regla NO ventila sola (no sabe si el aire seca): antes usaba un relleno fijo de 26 °C/77 %.
+//    En el JSON: "afFuente":"sensor"|"clima"|"viejo"|"ninguno".
+unsigned long afSensorMs = 0, climaMs = 0; bool afSensorAlguna = false, climaAlguna = false;
+float climaT = NAN, climaHR = NAN;
+const char* afFuente = "ninguno";
+void leerAfueraSensor();
 void leerAfuera() {
+  leerAfueraSensor();
+  unsigned long t = millis();
+  if (afSensorAlguna && t - afSensorMs < 30000UL)      afFuente = "sensor";
+  else if (climaAlguna && t - climaMs < 900000UL)      { af.T = climaT; af.HR = climaHR; afFuente = "clima"; }
+  else if (climaAlguna)                                afFuente = "viejo";
+  else                                                 afFuente = "ninguno";
+}
+bool afueraConfiable() { return !strcmp(afFuente, "sensor") || !strcmp(afFuente, "clima"); }
+void leerAfueraSensor() {
   if (!af11) {
     if (afFallas >= 3 && afFallas % 3 == 0) {                 // tras 3 fallas, ESTA vuelta prueba solo como DHT11 (~20 ms)
       float t2 = dAf11.readTemperature(), h2 = dAf11.readHumidity();   // (vuelta aparte: el sensor descansa 2 s entre lecturas)
-      if (valida11(t2, h2)) { af.T = t2; af.HR = h2; af11 = true; afFallas = 0; Serial.println("Afuera: leyendo como DHT11"); }
+      if (valida11(t2, h2)) { af.T = t2; af.HR = h2; af11 = true; afFallas = 0; afSensorMs = millis(); afSensorAlguna = true; Serial.println("Afuera: leyendo como DHT11"); }
       else afFallas++;
       return;
     }
     float t = dAf.readTemperature(), h = dAf.readHumidity();
-    if (lecturaValida(t, h)) { af.T = t; af.HR = h; afFallas = 0; return; }
+    if (lecturaValida(t, h)) { af.T = t; af.HR = h; afFallas = 0; afSensorMs = millis(); afSensorAlguna = true; return; }
     afFallas++;
   } else {
     float t = dAf11.readTemperature(), h = dAf11.readHumidity();
-    if (valida11(t, h)) { af.T = t; af.HR = h; afFallas = 0; }
+    if (valida11(t, h)) { af.T = t; af.HR = h; afFallas = 0; afSensorMs = millis(); afSensorAlguna = true; }
     else if (++afFallas >= 3) { af11 = false; afFallas = 0; Serial.println("Afuera: vuelve a probar DHT22"); }
   }
 }
@@ -340,7 +358,7 @@ void leer() {
 void decidir() {
   bool ventilaba = strcmp(estado, "ventilando") == 0;
   bool necesita = ab.HR > (ventilaba ? 67 : 70) || (ar.T - ab.T) > 4;   // histéresis de 3 puntos
-  bool sirve = AH(af.T, af.HR) < AH(ab.T, ab.HR) - 1 && ab.T > rocio(af.T, af.HR) + 2;
+  bool sirve = afueraConfiable() && AH(af.T, af.HR) < AH(ab.T, ab.HR) - 1 && ab.T > rocio(af.T, af.HR) + 2;   // 🆕 05/12: sin dato de afuera, no
   if (manual && millis() > manualHasta) manual = false;                 // el manual vuelve solo a automático
   // alarma por sonda, con histéresis de 1 °C
   int antes = sondaAlta; sondaAlta = -1; float peor = -1000;
@@ -371,9 +389,9 @@ void enviar() {
   snprintf(j, sizeof j,
     "{\"abajo\":{\"T\":%.1f,\"HR\":%.1f},\"arriba\":{\"T\":%.1f,\"HR\":%.1f},\"afuera\":{\"T\":%.1f,\"HR\":%.1f},"
     "\"ds\":[%s],\"duty\":%d,\"puerta\":%d,\"estado\":\"%s\",\"modo\":\"%s\",\"lim\":%.1f,\"sonda\":%d,\"prueba\":%d,"
-    "\"perilla\":%d,\"hayPerilla\":%d,\"compuerta\":%d,\"af11\":%d,\"rgb\":[%d,%d,%d],\"lcd\":%d}",   // 🆕 campos al final
+    "\"perilla\":%d,\"hayPerilla\":%d,\"compuerta\":%d,\"af11\":%d,\"rgb\":[%d,%d,%d],\"lcd\":%d,\"afFuente\":\"%s\"}",   // 🆕 campos al final
     ab.T, ab.HR, ar.T, ar.HR, af.T, af.HR, ds4, duty, puerta ? 1 : 0, estado, manual ? "manual" : "auto", limSonda, sondaAlta, prueba ? 1 : 0,
-    perillaPct, hayPerilla ? 1 : 0, compAng, af11 ? 1 : 0, rgbAhora[0], rgbAhora[1], rgbAhora[2], lcdDir ? 1 : 0);
+    perillaPct, hayPerilla ? 1 : 0, compAng, af11 ? 1 : 0, rgbAhora[0], rgbAhora[1], rgbAhora[2], lcdDir ? 1 : 0, afFuente);
   Serial.println(j);
   ws.broadcastTXT(j);
 }
@@ -387,6 +405,14 @@ void alRecibir(uint8_t n, WStype_t tipo, uint8_t* datos, size_t largo) {
 
 // 🆕 04/12: las mismas órdenes llegan por WebSocket o por el cable USB (una línea JSON por orden)
 void procesarOrden(const String& m) {
+  if (m.indexOf("\"afuera\"") >= 0) {                                   // 🆕 05/12: {"cmd":"afuera","T":31.2,"HR":48} · en silencio
+    int pt = m.indexOf("\"T\""), ph = m.indexOf("\"HR\"");
+    if (pt >= 0 && ph >= 0) {
+      float T = m.substring(m.indexOf(':', pt) + 1).toFloat(), HR = m.substring(m.indexOf(':', ph) + 1).toFloat();
+      if (lecturaValida(T, HR) && HR >= 1) { climaT = T; climaHR = HR; climaMs = millis(); climaAlguna = true; }
+    }
+    return;                                                             // sin destello ni chirrido: llega cada minuto
+  }
   if (m.indexOf("\"led\"") >= 0) {                                      // 🆕 04/12: prueba de LEDs
     bool on = m.indexOf("\"on\":1") >= 0 || m.indexOf("\"on\": 1") >= 0 || m.indexOf("\"on\":true") >= 0;
     if (!prueba) { pruebaV = digitalRead(PIN_LED_V); pruebaR = digitalRead(PIN_LED_R); }
