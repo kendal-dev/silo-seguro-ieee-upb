@@ -12,14 +12,19 @@ declarándolos. ⬜ *Completar: quién lo confirmó en la acreditación y a qué
   de datos falso y con un DHT22.
 - La compra de las piezas.
 
-Ese ensayo vive en otro repositorio, privado. **No se copia acá como si fuera nuevo.** Si reusamos alguna parte,
-entra en un solo commit con el título «avance previo declarado» y se anota abajo.
+Ese ensayo vive en otro repositorio, privado. **No se copia acá como si fuera nuevo:** lo que reusamos entró en
+commits marcados `[previo declarado]` y se anota abajo.
 
 ### Partes reusadas del ensayo
 
 | Hora | Qué | Commit |
 |---|---|---|
-| — | ⬜ ninguna por ahora | — |
+| sáb 08:27 | Firmware del ESP32 (`firmware/`) | `1e9e651` |
+| sáb 08:27 | Puente USB, servidor falso y chequeo (`herramientas/`) | `7ea561e` |
+| sáb 08:27 | Tablero web (`tablero/`) | `8c4e26d` |
+| sáb 08:27 | Escena y scripts del Meta Quest 3 (`quest/`) | `fed7b7a` |
+
+Los cuatro commits llevan `[previo declarado]` en el título. Todo commit sin esa marca es trabajo del evento.
 
 ## En el evento (desde el sábado 05/12, 08:00)
 

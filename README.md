@@ -20,6 +20,7 @@ sensores (DHT22 abajo, arriba y afuera) → ESP32 (decide cada 2 s, mueve el ven
 |---|---|
 | `firmware/` | El ESP32 |
 | `tablero/` | El tablero web |
+| `herramientas/` | Puente USB (el ESP32 por cable en `ws://localhost:8081`) y servidor de datos falso |
 | `quest/` | La escena del Meta Quest 3 (Unity) |
 | `ia/` | La serie de los sensores, el modelo y el pronóstico del clima |
 | `docs/` | Pitch, fotos y videos |
