@@ -1,6 +1,8 @@
 # Genera docs/circuito/esquema-proceso.html: esquema eléctrico al estilo de un plano (líneas negras, etiquetas de
 # red, bloques numerados) + diagrama del proceso + análisis dinámico + gases + XR para la ronda.
-import sys, html
+import sys, html, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pid import pid_svg
 OUT = sys.argv[1]
 
 S = []  # piezas del SVG del esquema
@@ -53,9 +55,23 @@ def block(x, y, w, h, num, title, tag=None, dash=False):
 W, H = 1500, 1080
 # ───────── marco y rótulo ─────────
 rect(8, 8, W - 16, H - 16, sw=2)
+for i in range(8):
+    gx = 8 + (W - 16) * i / 8
+    if i: line(gx, 8, gx, 20, 1); line(gx, H - 20, gx, H - 8, 1)
+    txt(gx + (W - 16) / 16, 18, str(i + 1), 9, "middle"); txt(gx + (W - 16) / 16, H - 11, str(i + 1), 9, "middle")
+for i, L in enumerate("ABCDE"):
+    gy = 8 + (H - 16) * i / 5
+    if i: line(8, gy, 20, gy, 1); line(W - 20, gy, W - 8, gy, 1)
+    txt(14, gy + (H - 16) / 10, L, 9, "middle"); txt(W - 14, gy + (H - 16) / 10, L, 9, "middle")
+# tabla de revisiones
+rect(W - 430, H - 160, 422, 78, sw=1.2)
+txt(W - 420, H - 144, "REV.  FECHA      HORA   CAMBIO", 10, bold=True)
+txt(W - 420, H - 128, "A     05/12/26   18:45  primera emisión (pines del firmware)", 9.5)
+txt(W - 420, H - 113, "B     05/12/26   19:55  varilla, nivel, CO/CO₂ (mentor de silos)", 9.5)
+txt(W - 420, H - 98, "Dibujó: Claude · Revisa: Denzel (electrónica)", 9.5, italic=True)
 rect(W - 430, H - 78, 422, 70, sw=1.5)
 txt(W - 420, H - 55, "SILO SEGURO · esquema eléctrico de la maqueta", 13, bold=True)
-txt(W - 420, H - 37, "SekaiXR Labs · IEEE UPB 4.0 · 05/12/2026 · hoja 1/1", 11)
+txt(W - 420, H - 37, "SekaiXR Labs · IEEE UPB 4.0 · 05/12/2026 · hoja 1", 11)
 txt(W - 420, H - 19, "Pines tomados del firmware (silo_seguro.ino), no del dibujo", 10.5, italic=True)
 
 # ───────── U1 · ESP32 en el centro ─────────
@@ -275,6 +291,6 @@ PROCESO = (f'<svg viewBox="0 0 {PW} 610" xmlns="http://www.w3.org/2000/svg" font
            '<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
            '<path d="M0 0 L10 5 L0 10 z" fill="#0f172a"/></marker></defs>' + "".join(P) + "</svg>")
 
-page = open(sys.argv[2], encoding="utf-8").read().replace("{{ESQUEMA}}", ESQUEMA).replace("{{PROCESO}}", PROCESO)
+page = open(sys.argv[2], encoding="utf-8").read().replace("{{ESQUEMA}}", ESQUEMA).replace("{{PROCESO}}", PROCESO).replace("{{PID}}", pid_svg())
 open(OUT, "w", encoding="utf-8", newline="\n").write(page)
 print("ok", len(page))

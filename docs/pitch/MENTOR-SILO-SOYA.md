@@ -40,6 +40,15 @@ Si sobra tiempo: ¿el aire de afuera en Santa Cruz seca o moja la mayoría de la
 5. Ver si se puede detectar la **degradación biológica con gases**.
 6. Con el XR: mostrar **cómo le sirve al operario** y qué gana. **Los operarios hacen rondas 24/7 y ahí toman las medidas.**
 
+Segunda tanda (~19:50):
+
+7. Más detallado y profesional.
+8. Ver el tema de **incendios**.
+9. Ver **el proceso completo**, con el **secado**.
+10. ¿Se puede poner un **sensor de nivel**, y saber si el grano está **por encima** (de cada sensor)?
+11. Usar la aireación **para evitar el secado**: el secado también cuesta plata.
+12. Que sea **adaptable a otros granos**.
+
 → Lo que se hizo con esto: `docs/circuito/esquema-proceso.html` (esquema eléctrico, proceso, análisis dinámico,
 gases y XR para la ronda).
 

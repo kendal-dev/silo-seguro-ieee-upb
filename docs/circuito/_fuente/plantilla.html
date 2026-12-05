@@ -54,7 +54,7 @@
 <nav>
   <a href="#mentor">0 · Lo que dijo</a><a href="#esquema">1 · Esquema eléctrico</a><a href="#proceso">2 · Proceso</a>
   <a href="#dinamico">3 · Análisis dinámico</a><a href="#gases">4 · Gases</a><a href="#ronda">5 · XR en la ronda</a>
-  <a href="#mostrar">6 · Qué mostrar</a>
+  <a href="#mostrar">6 · Qué mostrar</a><a href="#poscosecha">7 · Proceso completo</a><a href="#secado">8 · Aireación vs secado</a><a href="#nivel">9 · Nivel</a><a href="#incendios">10 · Incendios</a><a href="#granos">11 · Otros granos</a>
 </nav>
 <main>
 
@@ -69,6 +69,12 @@
     <tr><td>4</td><td><b>Análisis dinámico</b>, más allá de la humedad.</td><td>§3: tendencias, diferencias entre capas, la decisión con humedad absoluta y punto de rocío.</td></tr>
     <tr><td>5</td><td>Ver la <b>degradación biológica con gases</b>.</td><td>§4: CO₂ por el mismo bus de la pantalla. <span class="etq prop">propuesta</span></td></tr>
     <tr><td>6</td><td>XR: <b>cómo le sirve al operario</b>; los operarios hacen <b>rondas 24/7</b> y ahí toman las medidas.</td><td>§5: la ronda con el visor o el celular.</td></tr>
+    <tr><td>7</td><td>Más detallado y profesional.</td><td>Plano con grilla, tabla de revisiones y códigos ISA-5.1 (§1 y §7).</td></tr>
+    <tr><td>8</td><td>El tema de <b>incendios</b>.</td><td>§10: autocalentamiento, polvo y la regla «con humo no se ventila».</td></tr>
+    <tr><td>9</td><td><b>El proceso completo</b>, con el secado.</td><td>§7: de la llegada del camión al despacho, con cada instrumento.</td></tr>
+    <tr><td>10</td><td><b>Sensor de nivel</b>: saber si el grano está por encima.</td><td>§9: nivel + qué sensores de la varilla quedan tapados.</td></tr>
+    <tr><td>11</td><td>Usar la aireación para <b>evitar el secado</b>, que cuesta plata.</td><td>§8: by-pass de la secadora y secado con aire de afuera.</td></tr>
+    <tr><td>12</td><td>Que sea <b>adaptable a otros granos</b>.</td><td>§11: perfil por grano, sin cambiar el código.</td></tr>
   </table>
 </section>
 
@@ -191,6 +197,135 @@
     <tr><td><b>Dueño del acopio</b></td><td>Cuánto grano está en riesgo y cuánta luz se gastó</td><td>Resumen semanal</td><td>Lo técnico</td></tr>
     <tr><td><b>El jurado, hoy</b></td><td>El ventilador decide con el aire de afuera, y la puerta lo frena por cable</td><td>El silo por dentro en el Quest</td><td>—</td></tr>
   </table>
+</section>
+
+<section id="poscosecha" class="salto">
+  <h2>7 · El proceso completo de poscosecha, con instrumentos</h2>
+  <p class="sub">De la llegada del camión al despacho. Silo Seguro es lo que está dentro de la línea celeste: el silo, su aire y su controlador. Recepción y secadora son del acopio; las mostramos porque lo que pasa ahí decide cuánto trabajo le queda al silo.</p>
+  <div class="plano hoja">{{PID}}</div>
+  <h3>Lista de instrumentos</h3>
+  <table>
+    <tr><th>Tag</th><th>Qué mide o hace</th><th>Dónde</th><th>En la maqueta</th><th>Estado</th></tr>
+    <tr><td>MT-001</td><td>Humedad e impurezas del grano que llega (calado)</td><td>Recepción</td><td>—</td><td><span class="etq">del acopio</span></td></tr>
+    <tr><td>TT-010 · MT-011</td><td>Aire caliente y humedad de salida de la secadora</td><td>Secadora</td><td>—</td><td><span class="etq">del acopio</span></td></tr>
+    <tr><td>TT-101…104</td><td>Temperatura del grano por altura</td><td>Varilla en el silo</td><td>DS18B20 ×4 en D18</td><td><span class="etq prop">firmware listo, sin armar</span></td></tr>
+    <tr><td>MT-102 · MT-103</td><td>Temperatura y humedad del aire entre granos, abajo y arriba</td><td>Silo</td><td>DHT22 D4 · D16</td><td><span class="etq hay">montado</span></td></tr>
+    <tr><td>MT-201</td><td>Aire de afuera</td><td>Exterior</td><td>DHT22 D17 (o pronóstico)</td><td><span class="etq hay">montado</span></td></tr>
+    <tr><td>LT-101</td><td>Nivel del grano</td><td>Techo del silo</td><td>ToF VL53L1X por I2C</td><td><span class="etq prop">propuesto</span></td></tr>
+    <tr><td>AT-101</td><td>CO₂: actividad biológica</td><td>Venteo</td><td>SCD40 por I2C</td><td><span class="etq prop">propuesto</span></td></tr>
+    <tr><td>AT-102</td><td>CO: combustión lenta (principio de incendio)</td><td>Venteo</td><td>sensor electroquímico de CO</td><td><span class="etq prop">propuesto</span></td></tr>
+    <tr><td>M-101 · SC-101</td><td>Ventilador de aireación y su velocidad</td><td>Plenum</td><td>ventilador 12 V + TIP31C en D5</td><td><span class="etq falta">la señal sale; el ventilador no gira aún</span></td></tr>
+    <tr><td>FV-101</td><td>Compuerta de venteo</td><td>Techo</td><td>servo SG90 en D13</td><td><span class="etq hay">montado</span></td></tr>
+    <tr><td>ZS-101</td><td>Puerta de inspección cerrada</td><td>Lateral</td><td>fin de carrera en D23</td><td><span class="etq hay">montado</span></td></tr>
+    <tr><td>YIC-100</td><td>Controlador: decide, protege y publica</td><td>Tablero</td><td>ESP32</td><td><span class="etq hay">montado</span></td></tr>
+  </table>
+</section>
+
+<section id="secado">
+  <h2>8 · Aireación que evita secado</h2>
+  <div class="cita">El secado también cuesta plata. — el mentor</div>
+  <div class="dos">
+    <div class="caja">
+      <h4>La idea</h4>
+      <ul>
+        <li>La secadora quema combustible para sacar agua rápido. Es necesaria cuando el grano llega muy húmedo.</li>
+        <li>Cuando el grano llega <b>apenas por encima</b> de su humedad de guarda, se puede mandar directo al silo (<b>by-pass</b>, línea verde del plano) y terminar de secarlo con <b>aire de afuera</b>, en las horas en que ese aire de verdad seca.</li>
+        <li>Eso es exactamente lo que ya decide la placa: ventila solo si el aire de afuera tiene <b>menos agua</b> que el aire del grano y no va a condensar (§3).</li>
+        <li>El costo pasa de combustible de secadora a <b>luz del ventilador</b>, y solo en las horas útiles.</li>
+      </ul>
+    </div>
+    <div class="caja">
+      <h4>Cómo se decide cada lote</h4>
+      <ul>
+        <li><b>Entrada:</b> la humedad del calado (MT-001), que el acopio ya mide.</li>
+        <li><b>Si está muy por encima</b> de la guarda → secadora, como hoy.</li>
+        <li><b>Si está apenas por encima</b> → silo con aireación controlada, y el sistema muestra cada día si la humedad abajo baja o no.</li>
+        <li><b>Si a los días no baja</b> → aviso para sacarlo a secadora antes de que se caliente.</li>
+        <li>Dónde poner el corte entre «muy» y «apenas» lo define el acopio con su experiencia; el piloto mide si funciona.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Lo que hay que medir para decir cuánto se ahorra</h3>
+  <table>
+    <tr><th>Dato</th><th>De dónde sale</th></tr>
+    <tr><td>Combustible por tonelada secada y su precio</td><td>El acopio (registro de la secadora)</td></tr>
+    <tr><td>Horas útiles de aire seco por noche en la zona</td><td><code>ia/ahorro_serie.py</code> sobre la serie del sensor de afuera (y el pronóstico)</td></tr>
+    <tr><td>Potencia del ventilador real y precio de la luz</td><td>Placa del motor y factura del acopio</td></tr>
+    <tr><td>Cuántos puntos de humedad baja el grano por semana con aireación</td><td>El piloto de 4 semanas</td></tr>
+  </table>
+  <p class="sub" style="margin-top:8px">No damos un número de ahorro todavía: no lo medimos. Con estos cuatro datos sale la cuenta.</p>
+</section>
+
+<section id="nivel">
+  <h2>9 · Sensor de nivel: ¿el grano está por encima?</h2>
+  <div class="dos">
+    <div class="caja">
+      <h4>Para qué sirve</h4>
+      <ul>
+        <li><b>Saber cuánto grano hay</b> en cada silo, sin subir.</li>
+        <li><b>Saber qué sensores de la varilla están tapados.</b> Un sensor que queda por encima del grano mide el aire del techo, no el grano: se calienta con el sol del día y daría una falsa alarma. Con el nivel, la placa <b>descarta</b> esos sensores (TT-104 en el plano).</li>
+        <li>No ventilar un silo vacío o casi vacío: es luz tirada.</li>
+        <li>El ventilador empuja menos aire cuanto más alto es el grano: el nivel ayuda a estimar cuánto tarda en pasar el frente de aire.</li>
+      </ul>
+    </div>
+    <div class="caja">
+      <h4>Cómo se mide</h4>
+      <table>
+        <tr><th>Opción</th><th>Dónde va</th><th>Para</th></tr>
+        <tr><td>Radar (sin contacto)</td><td>Techo del silo real</td><td>Silo de planta: no le afecta el polvo</td></tr>
+        <tr><td>Paletas rotativas (punto)</td><td>Pared, a una altura fija</td><td>Avisar «lleno» o «vacío» en un punto</td></tr>
+        <tr><td>Ultrasonido HC-SR04</td><td>Tapa del balde</td><td>Maqueta: dos pines, barato</td></tr>
+        <tr><td>Láser ToF VL53L1X</td><td>Tapa del balde</td><td>Maqueta: por el mismo I2C de la pantalla</td></tr>
+      </table>
+      <p class="sub">En la maqueta: <span class="etq prop">propuesto</span>. No tenemos ninguno de los dos todavía.</p>
+    </div>
+  </div>
+  <div class="formula">sensor i tapado  ⇔  altura del sensor i  &lt;  altura del grano − 5 cm   (margen para que no quede justo en la superficie)</div>
+</section>
+
+<section id="incendios" class="salto">
+  <h2>10 · Incendios en la cadena del grano</h2>
+  <table>
+    <tr><th>Riesgo</th><th>Dónde</th><th>Cómo empieza</th><th>Qué puede hacer Silo Seguro</th><th>Qué NO puede hacer</th></tr>
+    <tr><td><b>Autocalentamiento</b></td><td>Dentro del silo</td><td>Grano húmedo + hongos e insectos → calor que no sale → el foco crece; en el peor caso, combustión lenta.</td><td>Verlo temprano: tendencia de la varilla (§3), CO₂ que sube (AT-101), CO si ya hay combustión (AT-102). Avisar al operario y al jefe.</td><td>Apagarlo.</td></tr>
+    <tr><td><b>Explosión de polvo</b></td><td>Noria, prelimpieza, secadora</td><td>Polvo fino en suspensión + chispa (correa que patina, rodamiento caliente, estática).</td><td>Nada en la maqueta. En planta se usan sensores de temperatura de rodamiento y de desalineación de correa en la noria.</td><td>Reemplazar las normas de polvo ni los equipos certificados para atmósferas explosivas.</td></tr>
+    <tr><td><b>Incendio de secadora</b></td><td>Secadora</td><td>Granza y polvo acumulados que se encienden con el aire caliente.</td><td>Mostrar en la misma pantalla la temperatura de la secadora si el acopio ya la mide (TT-010).</td><td>Controlar el quemador.</td></tr>
+  </table>
+  <h3>La regla que agregamos: con indicio de fuego, NO se ventila</h3>
+  <div class="dos">
+    <div class="caja">
+      <h4>Por qué</h4>
+      <ul>
+        <li>Si hay combustión lenta dentro del grano, meter aire le da <b>oxígeno</b> y puede avivarla.</li>
+        <li>Hoy la regla del ventilador mira humedad y temperatura: un foco caliente <b>pediría</b> ventilar. Hay que cortarlo.</li>
+      </ul>
+    </div>
+    <div class="caja">
+      <h4>Cómo queda la decisión</h4>
+      <div class="formula">indicio_fuego = CO sube sobre el aire de afuera  ó  una sonda sube muy rápido (°C/h)<br>si indicio_fuego → ventilador 0 %, compuerta cerrada, alarma roja, aviso al jefe</div>
+      <p class="sub">Va en el bloque de seguridad, junto a la puerta: le gana a todo, también a la IA. Los umbrales los fija el piloto. <span class="etq prop">propuesta: falta el sensor de CO</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="granos">
+  <h2>11 · Adaptable a otros granos</h2>
+  <p class="sub">El código no cambia de grano a grano: cambia un <b>perfil</b> que se carga por la misma conexión que hoy manda las órdenes. Hoy los umbrales están fijos en el firmware (para la demo).</p>
+  <table>
+    <tr><th>Campo del perfil</th><th>Qué controla</th><th>Hoy en el firmware</th></tr>
+    <tr><td><code>grano</code></td><td>Nombre: soya, maíz, trigo, arroz, sorgo, girasol…</td><td>—</td></tr>
+    <tr><td><code>hr_ventilar</code> · <code>hr_salir</code></td><td>Desde qué humedad del aire entre granos ventila, y cuándo deja (histéresis)</td><td>70 % · 67 %</td></tr>
+    <tr><td><code>dT_capas</code></td><td>Diferencia entre capas que pide ventilar</td><td>4 °C</td></tr>
+    <tr><td><code>t_alarma_sonda</code></td><td>Temperatura de alarma de la varilla</td><td>40 °C (ya se cambia por orden: <code>"max"</code>)</td></tr>
+    <tr><td><code>margen_rocio</code> · <code>margen_HA</code></td><td>Cuánto más seco tiene que estar el aire de afuera</td><td>2 °C · 1 g/m³</td></tr>
+    <tr><td><code>pendiente_alarma</code></td><td>Subida por hora que avisa (§3)</td><td>— (propuesta)</td></tr>
+  </table>
+  <h3>Por qué la humedad del aire sirve para cualquier grano</h3>
+  <ul>
+    <li>Cada grano, quieto en el silo, deja el aire de alrededor en una humedad que depende de <b>su propia humedad y la temperatura</b> (la humedad de equilibrio).</li>
+    <li>Esa relación es <b>distinta para cada grano</b>: la soya, por su aceite, no se comporta como el maíz o el trigo. Por eso el umbral va en el perfil y no en el código.</li>
+    <li>Los valores de cada grano salen de las tablas de humedad de equilibrio publicadas y de la práctica del acopio. <b>No los inventamos acá</b>: se cargan y se validan en el piloto.</li>
+  </ul>
 </section>
 
 </main>
