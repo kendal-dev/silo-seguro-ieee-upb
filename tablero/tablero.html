@@ -626,6 +626,34 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
   .dc-pq .dc-l{flex-direction:row}
   .dc-g{grid-template-columns:1fr}
 }
+
+/* ===== 🆕 05/12 16:40 · VISTAS: Silo (lo que ve el jurado) · Pruebas (salidas una por una) · Navidad (los juguetes).
+   Nada se borró: cada bloque lleva data-vista con las pestañas donde aparece. Se recuerda en 'silo-vista'. ===== */
+.vistas{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.vistas button{height:34px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--gray);font:600 15px/1 inherit;cursor:pointer}
+.vistas button[aria-selected=true]{background:var(--brand);color:var(--onBrand)}
+body[data-v=silo] [data-vista]:not([data-vista~=silo]),body[data-v=pruebas] [data-vista]:not([data-vista~=pruebas]),
+body[data-v=navidad] [data-vista]:not([data-vista~=navidad]){display:none!important}
+body[data-v=pruebas] .abajo,body[data-v=navidad] .abajo{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))!important;align-items:start}
+body[data-v=pruebas] #extras[hidden]{display:flex!important}
+body[data-v=pruebas] #bloqueTest{grid-column:span 2}
+body[data-v=pruebas] .abajo .bloque,body[data-v=navidad] .abajo .bloque{padding:14px 18px}
+/* sensores: los tres aires en grande, con de dónde sale cada número */
+.sens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.sens .s{background:var(--card);border:1px solid var(--line);border-radius:var(--radio);padding:10px 16px;display:flex;align-items:center;gap:16px;min-width:0}
+.sens .s .n{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);min-width:64px}
+.sens .s .v{font-size:30px;font-weight:700;line-height:1;white-space:nowrap}
+.sens .s .v small{font-size:16px;font-weight:600;color:var(--gray);margin-left:2px}
+.sens .s .f{margin-left:auto;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--gray);white-space:nowrap}
+.sens .s .f.ok{border-color:var(--ok);color:var(--ok)}
+.sens .s .f.clima{border-color:var(--brand);color:var(--brand)}
+.sens .s .f.mal{border-color:var(--alarm);color:var(--alarm)}
+.sens .s.gris .v{color:var(--line2)}
+/* pruebas nuevas */
+.pt-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.pt-fila input[type=text]{flex:1;min-width:150px;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;text-transform:uppercase}
+.pt-nota{font-size:13px;color:var(--gray);margin-top:6px}
+@media (max-width:900px){.sens{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="espera">
@@ -635,6 +663,11 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
     <b>Silo Seguro</b><span>Cuaderno del operador</span>
     <span class="demo" id="demoTag" hidden>DEMO</span>
   </div>
+  <nav class="vistas" role="tablist" aria-label="Vistas del tablero">
+    <button role="tab" data-ir="silo" aria-selected="true" title="Lo que ve el jurado: decisión, sensores, IA y registro (tecla 1)">Silo</button>
+    <button role="tab" data-ir="pruebas" aria-selected="false" title="Probar cada salida por separado: LEDs, RGB, servo, pantalla, ventilador (tecla 2)">Pruebas</button>
+    <button role="tab" data-ir="navidad" aria-selected="false" title="Jingle Bells y el juego de reflejos (tecla 3)">🎄 Navidad</button>
+  </nav>
   <div class="conn" id="conn" role="status"></div>
   <div class="ctl">
     <input id="url" type="text" value="ws://localhost:8081" list="urls" aria-label="Dirección del silo (WebSocket)" spellcheck="false">
@@ -647,7 +680,7 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
 
 <div class="sr" id="anuncio" aria-live="assertive"></div>
 
-<section class="ver e-off" id="ver">
+<section class="ver e-off" id="ver" data-vista="silo">
   <div class="ver-izq">
     <svg class="ver-ico" id="verIco" viewBox="0 0 72 72" aria-hidden="true"></svg>
     <div class="ver-txt" id="verTxt">
@@ -666,6 +699,13 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
   </div>
 </section>
 
+<!-- 🆕 05/12 16:40: los tres aires, en grande y con su origen (sensor · clima · sin dato) -->
+<div class="sens" id="sens" data-vista="silo pruebas" role="group" aria-label="Lecturas de los sensores">
+  <div class="s" id="sAb"><span class="n">Abajo</span><span class="v">—</span><span class="f">—</span></div>
+  <div class="s" id="sAr"><span class="n">Arriba</span><span class="v">—</span><span class="f">—</span></div>
+  <div class="s" id="sAf"><span class="n">Afuera</span><span class="v">—</span><span class="f">—</span></div>
+</div>
+
 <div class="franja" id="franja"><div>
   <div class="pf">
     <span class="pf-sello"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11 6v5.5l3.5 2.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>MODO PRUEBA</span>
@@ -676,7 +716,7 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
 
 <!-- 🆕 05/12 (IEEE, mentores): el dibujo y el panel «Decisiones» comparten la fila del medio. El panel lee la IA del 8082
      APARTE del silo; la IA solo aconseja, la física (firmware) controla el ventilador. -->
-<div class="medio" id="medio">
+<div class="medio" id="medio" data-vista="silo">
 <div class="m-izq">
 <section class="escena" id="escena">
 <svg id="svg" viewBox="-24 24 1416 442" preserveAspectRatio="xMidYMin meet" role="img" aria-labelledby="svgT">
@@ -868,7 +908,7 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
 </div>
 
 <section class="abajo">
-  <div class="bloque">
+  <div class="bloque" data-vista="silo pruebas">
     <div class="lbl">Control manual supervisado</div>
     <div class="fila">
       <input id="slider" type="range" min="0" max="100" step="5" value="60" aria-label="Velocidad manual del ventilador, en por ciento">
@@ -878,7 +918,7 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
     </div>
     <div class="reloj" id="reloj"></div>
   </div>
-  <div class="bloque">
+  <div class="bloque" data-vista="pruebas">
     <div class="lbl">Límite de las sondas <span style="text-transform:none;letter-spacing:0">(demo)</span></div>
     <div class="fila">
       <input id="lim" type="number" step="0.5" min="0.5" value="40" aria-label="Límite de las sondas en grados" aria-describedby="limMsg" class="num"><span>°C</span>
@@ -886,7 +926,7 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
     </div>
     <div class="msg" id="limMsg" role="status">El silo usa: —</div>
   </div>
-  <div class="bloque" id="bloquePrueba">
+  <div class="bloque" id="bloquePrueba" data-vista="pruebas">
     <div class="pr-cab"><span class="lbl">Prueba de salidas</span><button id="bExtras" aria-pressed="false" title="Muestra u oculta la tarjeta de piezas extra (LED RGB, compuerta, perilla)">＋ Piezas extra</button></div>
     <div class="fila salidas" role="group" aria-label="Prueba de las salidas del ESP32">
       <button id="bLedV" class="led nose" aria-pressed="false" aria-label="LED verde"><i class="lamp" aria-hidden="true"></i>Verde</button>
@@ -906,7 +946,7 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
       <div class="jbot"><button id="jV">VERDE</button><button id="jR">ROJO</button></div>
     </div>
   </div>
-  <div class="bloque" id="extras" hidden role="group" aria-label="Piezas extra">
+  <div class="bloque" id="extras" hidden role="group" aria-label="Piezas extra" data-vista="pruebas">
     <span class="lbl">Piezas extra</span>
     <div class="ex-g" role="group" aria-label="Color del LED RGB (modo prueba 30 s)">
       <span class="ex-t">LED RGB</span>
@@ -930,7 +970,19 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
     <span id="af11Tag" hidden title="El sensor de afuera es un DHT11: ±2 °C y ±5 % de humedad, menos preciso que el DHT22">afuera: DHT11 (menos preciso)</span>
     <span class="msg" id="exMsg" role="status" style="margin:0"></span>
   </div>
-  <div class="bloque reg">
+  <!-- 🆕 05/12 16:40: pruebas que faltaban: pantalla, ventilador de a pasos y un tono -->
+  <div class="bloque" id="bloqueTest" data-vista="pruebas">
+    <span class="lbl">Pantalla · ventilador · sonido</span>
+    <div class="pt-fila"><input id="ptLcd" type="text" maxlength="16" value="HOLA IEEE UPB" aria-label="Texto para la pantalla (16 letras, sin tildes)"><button id="ptLcdB" title="La fila 2 de la pantalla muestra el texto 6 s">Mostrar en pantalla</button></div>
+    <div class="pt-fila"><span class="ex-t">Ventilador</span><button data-pt-fan="0">0 %</button><button data-pt-fan="60">60 %</button><button data-pt-fan="100">100 %</button><button data-pt-fan="auto">Automático</button></div>
+    <div class="pt-fila"><span class="ex-t">Sonido</span><button id="ptTono" title="do-mi-sol-do en el buzzer pasivo (D14)">Melodía corta</button><button id="ptTurnos" title="Luces → servo → ventilador, uno por vez (≈ 25 s)">Probar todo por turnos</button></div>
+    <div class="msg" id="ptMsg" role="status">El manual dura 2 min y vuelve solo a automático. Con la puerta abierta el ventilador y la compuerta no se mueven: es la seguridad.</div>
+  </div>
+  <div class="bloque" id="bloqueNav" data-vista="navidad">
+    <span class="lbl">Navidad · para jugar</span>
+    <div class="pt-nota">Jingle Bells con los LEDs y el buzzer, y el juego de reflejos. No es parte de la demo.</div>
+  </div>
+  <div class="bloque reg" data-vista="silo">
     <div class="reg-cab"><span class="lbl">Registro de cambios</span><button id="bCsv">Descargar CSV</button></div>
     <ol id="tl" aria-label="Cambios de estado con hora"><li class="vacio">Todavía no hubo cambios.</li></ol>
   </div>
@@ -1887,5 +1939,78 @@ conecta();
   <div class="nv-ctl"><span id="nvPlacaTxt"></span><label>Volumen <input id="nvVol" type="range" min="0" max="100" value="60"></label><button id="nvCortar">✕ Cortar</button></div>
 </div>
 <div id="nieve" aria-hidden="true"></div>
+<script>
+/* 🆕 05/12 16:40 · VISTAS, SENSORES Y PRUEBAS NUEVAS. Usa lo del script principal (mandar, ultimo, ultimoMsg, f1, r0,
+   extrasPedido, pintaExtrasVis): no duplica nada. Navidad y el juego se MUDAN a su pestaña (mismos botones, mismos ids). */
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  // mudanza: la fila de Navidad + el juego de reflejos → pestaña Navidad
+  const nav=$('bloqueNav'),filaNav=document.querySelector('#bloquePrueba .fila.salidas.extra');
+  if(nav&&filaNav){nav.appendChild(filaNav);nav.appendChild($('juego'));}
+  // pestañas
+  const tabs=[...document.querySelectorAll('.vistas [data-ir]')];
+  function ir(v){
+    if(!['silo','pruebas','navidad'].includes(v))v='silo';
+    document.body.dataset.v=v;
+    tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ir===v)));
+    try{localStorage.setItem('silo-vista',v);}catch(e){}
+    if(v==='pruebas'&&typeof pintaExtrasVis==='function'){extrasPedido=true;pintaExtrasVis();}
+    window.dispatchEvent(new Event('resize'));          // el dibujo del silo se reacomoda al volver
+  }
+  tabs.forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+  document.addEventListener('keydown',e=>{
+    if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+    const v={'1':'silo','2':'pruebas','3':'navidad'}[e.key];if(v)ir(v);
+  });
+  let guardada=null;try{guardada=localStorage.getItem('silo-vista');}catch(e){}
+  ir(new URLSearchParams(location.search).get('vista')||guardada||'silo');
+
+  // sensores en grande
+  function pinta(id,a,fuente,clase,gris){
+    const el=$(id);if(!el)return;
+    const v=el.querySelector('.v'),f=el.querySelector('.f');
+    const T=a&&a.T,H=a&&a.HR;
+    v.innerHTML=(!gris&&typeof T==='number')?`${f1(T)}<small>°C</small>&nbsp; ${r0(H)}<small>%</small>`:'—';
+    f.textContent=fuente;f.className='f '+(clase||'');el.classList.toggle('gris',!!gris);
+  }
+  function sensores(){
+    const d=(typeof ultimo!=='undefined')?ultimo:null;
+    const viejo=!d||Date.now()-(typeof ultimoMsg==='number'?ultimoMsg:0)>10000;
+    if(viejo&&!(typeof demo!=='undefined'&&demo)){['sAb','sAr','sAf'].forEach(id=>pinta(id,null,'sin conexión','mal',true));return;}
+    pinta('sAb',d.abajo,d.abOk===0?'sin dato':'sensor',d.abOk===0?'mal':'ok',d.abOk===0);
+    pinta('sAr',d.arriba,d.arOk===0?'sin dato':'sensor',d.arOk===0?'mal':'ok',d.arOk===0);
+    const af=d.afFuente;
+    const txt=af==='clima'?'clima de Santa Cruz':af==='viejo'?'clima viejo':af==='ninguno'?'sin dato':(d.af11?'sensor DHT11':'sensor');
+    const cl=af==='clima'?'clima':(af==='viejo'||af==='ninguno')?'mal':'ok';
+    pinta('sAf',d.afuera,txt,cl,af==='ninguno');
+  }
+  setInterval(sensores,1000);sensores();
+
+  // pruebas nuevas
+  const msg=t=>{const m=$('ptMsg');if(m)m.textContent=t;};
+  const envia=(o,ok)=>{if(typeof mandar==='function'&&mandar(o)){msg(ok);return true;}msg('Sin conexión con el silo: tocá Conectar.');return false;};
+  $('ptLcdB').onclick=()=>{const t=($('ptLcd').value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').slice(0,16);
+    envia({cmd:'lcd',txt:t},'Pantalla: «'+t.toUpperCase()+'» durante 6 s (fila de abajo).');};
+  $('ptLcd').addEventListener('keydown',e=>{if(e.key==='Enter')$('ptLcdB').click();});
+  document.querySelectorAll('[data-pt-fan]').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.ptFan;
+    if(v==='auto')envia({cmd:'auto'},'Ventilador en automático: decide la regla.');
+    else envia({cmd:'manual',duty:+v},'Ventilador en manual al '+v+' % (2 min). Si no gira con la puerta cerrada: armado-por-etapas, etapa 17.');
+  });
+  const pasos=(lista)=>{let t=0;lista.forEach(([ms,o])=>{t+=ms;setTimeout(()=>mandar(o),t);});return t;};
+  $('ptTono').onclick=()=>{if(!envia({cmd:'tono',hz:523,ms:180},'Melodía: do-mi-sol-do.'))return;
+    pasos([[250,{cmd:'tono',hz:659,ms:180}],[250,{cmd:'tono',hz:784,ms:180}],[250,{cmd:'tono',hz:1047,ms:300}]]);};
+  $('ptTurnos').onclick=()=>{
+    if(!envia({cmd:'rgb',r:255,g:0,b:0},'Turno 1 · luces y sonido…'))return;
+    const fin=pasos([[700,{cmd:'rgb',r:0,g:255,b:0}],[700,{cmd:'rgb',r:0,g:0,b:255}],[700,{cmd:'tono',hz:784,ms:200}],
+      [1500,{cmd:'servo',ang:90}],[2500,{cmd:'servo',ang:0}],
+      [2500,{cmd:'manual',duty:60}],[4000,{cmd:'manual',duty:100}],[4000,{cmd:'auto'}],[800,{cmd:'fin_prueba'}]]);
+    setTimeout(()=>msg('Turno 2 · servo: abre a 90° y cierra.'),2100);
+    setTimeout(()=>msg('Turno 3 · ventilador al 60 % y al 100 %.'),6600);
+    setTimeout(()=>msg('Listo: todo volvió a la regla. ¿Giró el servo? ¿Giró el ventilador?'),fin+300);
+  };
+})();
+</script>
 </body>
 </html>
