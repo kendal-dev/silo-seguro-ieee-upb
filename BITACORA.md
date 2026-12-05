@@ -15,3 +15,5 @@ Un renglón por paso que funciona o que falla, con la hora real. Se escribe en e
 | sáb 05/12 | 09:22 | Daniel + Claude | Arranque de un clic con la IA incluida | ✅ probado: 8081 + 8082 andando |
 | sáb 05/12 | 09:23 | Daniel + Claude | Quest: perilla del ventilador con el joystick derecho | ✅ compila · ⬜ sin ver en el visor |
 | sáb 05/12 | 10:43 | Denzel + Daniel + Claude | Placa armada hasta la etapa 13 (sin los 5 V) · firmware cargado en COM7 · DHT22 abajo real: 20,3 °C · 69,7 % | ✅ · arriba y afuera todavía con valores de relleno · LCD sin detectar (le faltan los 5 V) |
+| sáb 05/12 | 11:30 | Daniel | XR funcionando con la placa (dicho por Daniel) | ✅ |
+| sáb 05/12 | 11:40 | Daniel + Claude | IA de apoyo a decisiones en el 8082 + panel «Decisiones + Ahorro» en el tablero · puente USB que se reconecta solo | ✅ tests OK, probado en el navegador · ⬜ ahorro sin sensor real de afuera (relleno) |
