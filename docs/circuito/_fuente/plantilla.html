@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silo Seguro · esquema y proceso</title>
+<style>
+  :root { --tinta:#0f172a; --gris:#475569; --borde:#cbd5e1; --ambar:#b45309; --verde:#047857; --rojo:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--tinta); background: #f1f5f9; line-height: 1.45; }
+  header { background: #0b2530; color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: #a5c4cf; font-size: 13px; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 28px; background: #fff; border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 2; }
+  nav a { font-size: 13px; color: var(--tinta); text-decoration: none; padding: 5px 10px; border: 1px solid var(--borde); border-radius: 6px; }
+  nav a:hover { background: #e2e8f0; }
+  main { max-width: 1560px; margin: 0 auto; padding: 18px 28px 40px; }
+  section { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 18px 22px; margin-bottom: 18px; }
+  h2 { margin: 0 0 6px; font-size: 19px; }
+  h3 { margin: 16px 0 6px; font-size: 15px; }
+  .sub { color: var(--gris); font-size: 13px; margin: 0 0 12px; }
+  .plano { background: #fff; border: 1px solid #94a3b8; overflow: auto; }
+  .plano svg { width: 100%; min-width: 1100px; height: auto; display: block; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid var(--borde); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  .etq { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; border: 1px solid; white-space: nowrap; }
+  .hay { color: var(--verde); border-color: var(--verde); background: #ecfdf5; }
+  .prop { color: var(--ambar); border-color: var(--ambar); background: #fffbeb; }
+  .falta { color: var(--rojo); border-color: var(--rojo); background: #fef2f2; }
+  .cita { border-left: 4px solid #0e7490; background: #ecfeff; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .caja { border: 1px solid var(--borde); border-radius: 8px; padding: 12px 14px; }
+  .caja h4 { margin: 0 0 6px; font-size: 14px; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin: 3px 0; font-size: 14px; }
+  code { background: #f1f5f9; padding: 0 4px; border-radius: 4px; font-size: 12.5px; }
+  .formula { font-family: Consolas, monospace; background: #f8fafc; border: 1px solid var(--borde); border-radius: 6px; padding: 8px 12px; font-size: 13px; margin: 6px 0; }
+  @media (max-width: 900px) { .dos { grid-template-columns: 1fr; } }
+  @media print {
+    body { background: #fff; } nav { display: none; } header { padding: 10px 0; }
+    main { padding: 0; max-width: none; } section { border: none; padding: 0; margin: 0 0 10px; break-inside: avoid; }
+    .plano { border: none; overflow: visible; } .plano svg { min-width: 0; width: auto; max-width: 100%; max-height: 250mm; margin: 0 auto; }
+    .salto { break-before: page; } #esquema, #proceso { break-inside: auto; } .hoja { break-before: page; }
+    @page { size: A3 landscape; margin: 10mm; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Silo Seguro · esquema eléctrico, proceso y lo que pidió el mentor</h1>
+  <p>SekaiXR Labs · IEEE UPB Hackathon 4.0 · sábado 05/12/2026 · nace de la charla con el mentor de silos de soya (~18:30)</p>
+</header>
+<nav>
+  <a href="#mentor">0 · Lo que dijo</a><a href="#esquema">1 · Esquema eléctrico</a><a href="#proceso">2 · Proceso</a>
+  <a href="#dinamico">3 · Análisis dinámico</a><a href="#gases">4 · Gases</a><a href="#ronda">5 · XR en la ronda</a>
+  <a href="#mostrar">6 · Qué mostrar</a>
+</nav>
+<main>
+
+<section id="mentor">
+  <h2>0 · Lo que dijo el mentor</h2>
+  <p class="sub">Notas de Daniel, sin el nombre del mentor. Lo que sigue en la página responde a cada punto.</p>
+  <table>
+    <tr><th>#</th><th>Lo que dijo</th><th>Respuesta</th></tr>
+    <tr><td>1</td><td>Los silos de acá usan <b>sensores de varilla</b>; vigilan grano por grano.</td><td>El firmware <b>ya lee una varilla de 4 DS18B20 en un solo cable</b> (D18) y avisa si una pasa de 40 °C. Falta armar la varilla física. <span class="etq prop">bloque B3</span></td></tr>
+    <tr><td>2</td><td>Ver cómo <b>sincronizar</b> y <b>qué datos mostrar</b>.</td><td>Un solo JSON cada 2 s, con todo, para todos (tablero, Quest, registro). Qué mostrar a quién: §6.</td></tr>
+    <tr><td>3</td><td><b>Esquema de conexiones profesional</b> de la maqueta.</td><td>§1: plano por bloques, con etiquetas de red y numeración de piezas (como el de referencia).</td></tr>
+    <tr><td>4</td><td><b>Análisis dinámico</b>, más allá de la humedad.</td><td>§3: tendencias, diferencias entre capas, la decisión con humedad absoluta y punto de rocío.</td></tr>
+    <tr><td>5</td><td>Ver la <b>degradación biológica con gases</b>.</td><td>§4: CO₂ por el mismo bus de la pantalla. <span class="etq prop">propuesta</span></td></tr>
+    <tr><td>6</td><td>XR: <b>cómo le sirve al operario</b>; los operarios hacen <b>rondas 24/7</b> y ahí toman las medidas.</td><td>§5: la ronda con el visor o el celular.</td></tr>
+  </table>
+</section>
+
+<section id="esquema">
+  <h2>1 · Esquema eléctrico de la maqueta</h2>
+  <p class="sub">Cada bloque se lee solo: las etiquetas con punta (<b>DHT_AB</b>, <b>FAN_PWM</b>…) se unen con la etiqueta del mismo nombre en el ESP32, igual que en un plano industrial. Línea punteada = propuesto, todavía no montado.</p>
+  <div class="plano hoja">{{ESQUEMA}}</div>
+  <h3>Lista de piezas</h3>
+  <table>
+    <tr><th>Ref.</th><th>Pieza</th><th>Va a</th><th>Estado</th></tr>
+    <tr><td>U1</td><td>ESP32 DevKit</td><td>USB de la laptop (COM7)</td><td><span class="etq hay">montado</span></td></tr>
+    <tr><td>S1 · S2 · S3</td><td>DHT22 abajo · arriba · afuera</td><td>D4 · D16 · D17, 3V3, GND</td><td><span class="etq hay">los 3 leen</span></td></tr>
+    <tr><td>T1…T4 · R4</td><td>DS18B20 en varilla + 4k7</td><td>D18 (un solo cable)</td><td><span class="etq prop">firmware listo, varilla sin armar</span></td></tr>
+    <tr><td>SW1 · R5</td><td>Fin de carrera + 10k a GND</td><td>3V3 → D23</td><td><span class="etq hay">probado</span></td></tr>
+    <tr><td>Q1 · R6 · R7 · D1</td><td>TIP31C, 220 Ω, 10k, 1N4007</td><td>D5 → ventilador al +9V</td><td><span class="etq falta">el ventilador todavía no gira</span></td></tr>
+    <tr><td>M2 · BAT2</td><td>Servo SG90 con su pila de 6 V</td><td>D13</td><td><span class="etq hay">probado, aparte del ventilador</span></td></tr>
+    <tr><td>LCD</td><td>16×2 con PCF8574 (0x27)</td><td>SDA D32 · SCL D33 · VCC 5 V</td><td><span class="etq hay">probado</span></td></tr>
+    <tr><td>SCD40</td><td>Sensor de CO₂ NDIR (0x62)</td><td>el mismo bus I2C</td><td><span class="etq prop">propuesta: no lo tenemos</span></td></tr>
+    <tr><td>R8…R12</td><td>LEDs, RGB, buzzers</td><td>D19 · D21 · D25-27 · D22 · D14</td><td><span class="etq hay">montado</span></td></tr>
+  </table>
+</section>
+
+<section id="proceso" class="salto">
+  <h2>2 · El proceso, de punta a punta</h2>
+  <p class="sub">Lo que hace la placa cada 2 segundos. Los umbrales son los que están escritos hoy en el firmware.</p>
+  <div class="plano">{{PROCESO}}</div>
+</section>
+
+<section id="dinamico">
+  <h2>3 · Análisis dinámico: más allá de la humedad</h2>
+  <p class="sub">El mentor pidió mirar cómo se mueven los sensores, no una foto. Esto es lo que se calcula hoy y lo que agrega el registro de la noche.</p>
+  <table>
+    <tr><th>Qué se mira</th><th>Cómo</th><th>Para qué</th><th>Estado</th></tr>
+    <tr><td><b>Humedad absoluta</b> adentro y afuera</td><td><div class="formula">HA = es(T) · HR/100 · 100 / (461,5 · (T + 273,15)) · 1000  [g/m³]</div></td><td>La HR sola engaña: el aire frío con 80 % puede tener menos agua que el grano. Ventilar solo si el aire de afuera tiene menos agua.</td><td><span class="etq hay">en el firmware</span></td></tr>
+    <tr><td><b>Punto de rocío</b> del aire de afuera</td><td>Magnus: <code>rocío(T, HR)</code></td><td>Si el grano está más frío que el rocío del aire que entra, el aire se condensa adentro y moja. Margen de 2 °C.</td><td><span class="etq hay">en el firmware</span></td></tr>
+    <tr><td><b>Diferencia entre capas</b></td><td><code>T arriba − T abajo &gt; 4 °C</code></td><td>Una capa que se calienta más que otra es la primera señal de un foco, aunque la humedad no cambie.</td><td><span class="etq hay">en el firmware</span></td></tr>
+    <tr><td><b>Sonda más caliente</b> de la varilla</td><td>máximo de T1…T4, alarma a 40 °C con 1 °C de histéresis</td><td>Dónde está el foco: en qué altura de la varilla.</td><td><span class="etq prop">firmware listo, falta la varilla</span></td></tr>
+    <tr><td><b>Tendencia</b> por sonda</td><td><div class="formula">pendiente = Δ T / Δ t  [°C por hora], ventana de 1 h, del registro CSV</div></td><td>Un grano a 30 °C que sube no es lo mismo que uno a 30 °C que baja. La subida sostenida avisa antes que el límite fijo.</td><td><span class="etq prop">propuesta · el umbral lo fija el piloto</span></td></tr>
+    <tr><td><b>Respuesta a la ventilación</b></td><td>cuánto baja HA abajo por hora con el ventilador prendido</td><td>Si se ventila y no baja, el aire no está secando o hay un bloqueo: avisar en vez de seguir gastando luz.</td><td><span class="etq prop">propuesta</span></td></tr>
+    <tr><td><b>Horas útiles</b> de la noche</td><td><code>ia/ahorro_serie.py</code> sobre la serie</td><td>Cuántas horas el aire de afuera sí secaba, contra ventilar por reloj.</td><td><span class="etq hay">script listo · corre el domingo 7:00</span></td></tr>
+  </table>
+  <p class="sub" style="margin-top:10px">No ponemos números de pérdidas ni de ahorro que no midamos: eso es lo que mide el piloto de 4 semanas.</p>
+</section>
+
+<section id="gases">
+  <h2>4 · Degradación biológica con gases</h2>
+  <div class="dos">
+    <div class="caja">
+      <h4>Por qué el CO₂</h4>
+      <ul>
+        <li>El grano húmedo, los hongos y los insectos <b>respiran</b>: consumen oxígeno y largan CO₂ y calor.</li>
+        <li>El calor tarda en llegar a la varilla más cercana; <b>el gas se mueve con el aire</b> del silo.</li>
+        <li>Por eso el CO₂ puede avisar de un foco <b>que todavía no tocó un termómetro</b>. Cuánto antes, en un silo de soya de acá, no lo sabemos: lo mide el piloto.</li>
+        <li>El mismo sensor sirve para la seguridad de quien entra al silo: un silo cerrado puede acumular CO₂.</li>
+      </ul>
+    </div>
+    <div class="caja">
+      <h4>Cómo entra en nuestra placa</h4>
+      <ul>
+        <li><b>SCD40</b> (CO₂ por infrarrojo, NDIR) por <b>I2C</b>, en los mismos dos cables de la pantalla (D32/D33, dirección 0x62). <b>No gasta pines.</b></li>
+        <li>Se pone en la parte de arriba, donde sale el aire.</li>
+        <li>Lo que se mira no es el valor solo, es la <b>subida contra el aire de afuera</b> y contra la noche anterior (§3).</li>
+        <li>Con el ventilador prendido el CO₂ baja por dilución: la regla compara con ventilador apagado.</li>
+        <li><span class="etq prop">propuesta</span> No lo tenemos en la mano: no hay lectura todavía.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="ronda" class="salto">
+  <h2>5 · XR para el operario en la ronda</h2>
+  <div class="cita">«Los operarios hacen rondas 24/7 y ahí toman las medidas.» — el mentor</div>
+  <div class="dos">
+    <div class="caja">
+      <h4>Hoy, en la ronda</h4>
+      <ul>
+        <li>Va silo por silo, lee la varilla y anota.</li>
+        <li>Ve una foto del momento: no ve si subió o bajó desde la ronda anterior.</li>
+        <li>No sabe si el ventilador anduvo de noche ni por qué.</li>
+        <li>Lo anotado hay que pasarlo después: se puede perder o copiar mal.</li>
+      </ul>
+    </div>
+    <div class="caja">
+      <h4>Con Silo Seguro, en la ronda</h4>
+      <ul>
+        <li>Se para frente al silo y <b>lo ve por dentro</b>: las capas con color por temperatura y la sonda más caliente marcada a su altura.</li>
+        <li>Al lado, la <b>flecha de tendencia</b> desde la ronda anterior.</li>
+        <li><b>Qué hizo el sistema</b> desde que pasó: «ventiló 3 h, el aire de afuera secaba».</li>
+        <li>La ronda queda <b>registrada sola</b>: qué silo, a qué hora, qué vio. Nada que pasar a mano.</li>
+        <li>Con los botones de la mano puede <b>frenar o prender en manual</b> el ventilador y la compuerta; la puerta abierta sigue mandando.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Lo que gana el operario</h3>
+  <table>
+    <tr><th>Gana</th><th>Por qué</th></tr>
+    <tr><td>Ve el foco antes</td><td>Tendencia y diferencia de capas, no solo el número del momento.</td></tr>
+    <tr><td>Ronda más corta</td><td>No transcribe: la ronda se guarda sola.</td></tr>
+    <tr><td>Menos subidas y entradas al silo</td><td>Lo ve por dentro sin abrirlo; si hay que entrar, el sistema frena todo con la puerta.</td></tr>
+    <tr><td>Entiende al sistema</td><td>Ve por qué ventiló o no: confía, o lo corrige.</td></tr>
+  </table>
+  <h3>Dónde estamos y la crítica honesta</h3>
+  <table>
+    <tr><th>Pieza</th><th>Estado</th></tr>
+    <tr><td>Silo con rayos X sobre la maqueta (Quest 3)</td><td><span class="etq hay">anda</span></td></tr>
+    <tr><td>Botones de mano: luces, buzzer, compuerta, ventilador, Navidad</td><td><span class="etq hay">compilando hoy</span></td></tr>
+    <tr><td>Tendencia desde la ronda anterior y registro de la ronda</td><td><span class="etq prop">propuesta</span></td></tr>
+    <tr><td>Varios silos: cada uno con su varilla y su placa</td><td><span class="etq prop">propuesta</span></td></tr>
+  </table>
+  <p class="sub" style="margin-top:8px"><b>Crítica:</b> un visor puesto 24/7 en una planta no es realista. Para la ronda de todos los días va el <b>celular</b> con la misma vista (realidad aumentada); el <b>Quest</b> sirve para el jefe de planta, la inspección de un foco y la capacitación de operarios nuevos.</p>
+</section>
+
+<section id="mostrar">
+  <h2>6 · Qué dato ve cada uno</h2>
+  <p class="sub">Responde a «qué datos mostrar». Todos leen el mismo JSON; cambia qué se pone adelante.</p>
+  <table>
+    <tr><th>Quién</th><th>Lo primero que ve</th><th>Lo segundo</th><th>Lo que no necesita ver</th></tr>
+    <tr><td><b>Operario en ronda</b></td><td>¿Este silo está bien? (verde / ámbar / rojo) y dónde está lo más caliente</td><td>Tendencia desde la ronda anterior · qué hizo el ventilador</td><td>Humedad absoluta, punto de rocío</td></tr>
+    <tr><td><b>Jefe de planta</b></td><td>Todos los silos en una pantalla, el peor arriba</td><td>Horas de ventilación y si el aire secaba</td><td>Cada lectura de 2 s</td></tr>
+    <tr><td><b>Dueño del acopio</b></td><td>Cuánto grano está en riesgo y cuánta luz se gastó</td><td>Resumen semanal</td><td>Lo técnico</td></tr>
+    <tr><td><b>El jurado, hoy</b></td><td>El ventilador decide con el aire de afuera, y la puerta lo frena por cable</td><td>El silo por dentro en el Quest</td><td>—</td></tr>
+  </table>
+</section>
+
+</main>
+</body>
+</html>

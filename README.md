@@ -25,6 +25,7 @@ sensores (DHT22 abajo, arriba y afuera) → ESP32 (decide cada 2 s, mueve el ven
 | **Miguel** (backend y tablero) | [`docs/TAREA-MIGUEL-NOCHE.md`](docs/TAREA-MIGUEL-NOCHE.md) y [`tablero/LEEME-tablero.md`](tablero/LEEME-tablero.md) |
 | **Daniel** (XR) | [`docs/TRASPASO-1440.md`](docs/TRASPASO-1440.md) §Quest y [`docs/VUELTA-1430.md`](docs/VUELTA-1430.md) §3 |
 | La mentora de finanzas | [`docs/finanzas/finanzas.html`](docs/finanzas/finanzas.html) |
+| El mentor de silos de soya | [`docs/circuito/esquema-proceso.html`](docs/circuito/esquema-proceso.html) (esquema eléctrico, proceso, análisis dinámico, gases, XR en la ronda) y [`docs/pitch/MENTOR-SILO-SOYA.md`](docs/pitch/MENTOR-SILO-SOYA.md) |
 | El pitch y el video | [`docs/pitch/`](docs/pitch/): guion, preguntas del jurado, video de la demo |
 
 Levantar todo de una: `herramientas\arrancar.ps1`. Ver qué falta: `python -I herramientas\diagnostico.py`.

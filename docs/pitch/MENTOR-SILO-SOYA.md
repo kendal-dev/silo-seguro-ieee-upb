@@ -30,6 +30,19 @@ Mostrar: la maqueta, el tablero web (pestaña Silo) y el Quest.
 
 Si sobra tiempo: ¿el aire de afuera en Santa Cruz seca o moja la mayoría de las noches? ¿Usan pronóstico?
 
+## 2-bis. Lo que dijo (notas de Daniel, ~18:30) · nombre del mentor: sin anotar
+
+1. **Los silos de acá usan sensores de varilla** (cables con varios termómetros a distintas alturas). Vigilan grano por grano.
+2. Hay que ver bien **cómo sincronizar** los datos y **qué datos mostrar**.
+3. La maqueta tiene que tener un **esquema de conexiones profesional** (pasó de ejemplo un esquema de 8 entradas
+   multiplexadas con MAX4051 + TL084 + 74LS122: así se lee una varilla de muchos puntos).
+4. Un **análisis dinámico** de los sensores, más allá de la humedad.
+5. Ver si se puede detectar la **degradación biológica con gases**.
+6. Con el XR: mostrar **cómo le sirve al operario** y qué gana. **Los operarios hacen rondas 24/7 y ahí toman las medidas.**
+
+→ Lo que se hizo con esto: `docs/circuito/esquema-proceso.html` (esquema eléctrico, proceso, análisis dinámico,
+gases y XR para la ronda).
+
 ## 3. Después de la charla (5 min)
 
 - Lo que sirva va a `docs/finanzas/finanzas.html`, al guion (`GUION-3MIN.md`) y a las respuestas al jurado
