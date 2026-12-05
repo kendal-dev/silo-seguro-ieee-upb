@@ -2,7 +2,8 @@
 # Uso: python clima.py                      (grano = último dato del CSV de hoy)
 #      python clima.py 24 75                (grano a 24 °C y 75 %)
 #      python clima.py --bajar              (baja el pronóstico de nuevo; necesita internet)
-import datetime, glob, json, math, os, sys, urllib.request
+import datetime, glob, json, math, os, sys, urllib.parse, urllib.request
+import config
 from magnus import aire_sirve, rocio
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -10,13 +11,20 @@ if hasattr(sys.stdout, "reconfigure"):
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DATOS = os.path.join(AQUI, "datos")
-LAT, LON = -17.78, -63.18            # Santa Cruz de la Sierra
-URL = ("https://api.open-meteo.com/v1/forecast?latitude=-17.78&longitude=-63.18"
-       "&hourly=temperature_2m,relative_humidity_2m,dew_point_2m"
-       "&timezone=America%2FLa_Paz&forecast_days=3")
+LAT, LON = config.get("ubicacion.lat"), config.get("ubicacion.lon")   # alias (Santa Cruz de la Sierra); vive en config.json
+
+def url():
+    """URL de Open-Meteo con la ubicación de config.json (por defecto, idéntica a la de antes)."""
+    return ("https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s"
+            "&hourly=temperature_2m,relative_humidity_2m,dew_point_2m"
+            "&timezone=%s&forecast_days=3"
+            % (config.get("ubicacion.lat"), config.get("ubicacion.lon"),
+               urllib.parse.quote(config.get("ubicacion.zona"), safe="")))
+
+URL = url()
 
 def bajar():
-    with urllib.request.urlopen(URL, timeout=20) as r:
+    with urllib.request.urlopen(url(), timeout=20) as r:
         d = json.loads(r.read().decode("utf-8"))
     hoy = datetime.date.today().isoformat()
     ruta = os.path.join(DATOS, f"clima-{hoy}.json")
@@ -45,9 +53,9 @@ def elevacion_sol(fecha_local, offset_h):
             + 0.000907 * math.sin(2 * g) - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g))
     eq = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g)
                    - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
-    t_solar = h * 60 + eq + 4 * LON - 60 * offset_h          # minutos
+    t_solar = h * 60 + eq + 4 * config.get("ubicacion.lon") - 60 * offset_h          # minutos
     ang_h = math.radians(t_solar / 4 - 180)
-    lat = math.radians(LAT)
+    lat = math.radians(config.get("ubicacion.lat"))
     sen = math.sin(lat) * math.sin(decl) + math.cos(lat) * math.cos(decl) * math.cos(ang_h)
     return math.degrees(math.asin(max(-1, min(1, sen))))
 

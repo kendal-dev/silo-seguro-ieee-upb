@@ -1,6 +1,8 @@
 # La regla del aire, COPIADA del firmware (firmware/silo_seguro/silo_seguro.ino, es/AH/rocio/decidir).
 # Si cambia el firmware, cambia acá. Mismos números: Magnus 6.112 · 17.67 · 243.5.
 import math
+import config      # 🆕 05/12: los umbrales de la regla salen de config.json (regla_firmware). EL FIRMWARE MANDA:
+                   # los valores por defecto son los del firmware; si config.json los cambia, este espejo deja de coincidir.
 
 def es(T):
     """Presión de vapor de saturación en hPa."""
@@ -17,9 +19,11 @@ def rocio(T, HR):
 
 def necesita_ventilar(abajo_HR, abajo_T, arriba_T, ventilaba=False):
     """HR abajo > 70 % (67 % si ya ventilaba) o arriba más de 4 °C sobre abajo."""
-    return abajo_HR > (67 if ventilaba else 70) or (arriba_T - abajo_T) > 4
+    rf = config.get("regla_firmware")
+    return abajo_HR > (rf["hr_apaga"] if ventilaba else rf["hr_prende"]) or (arriba_T - abajo_T) > rf["delta_arriba_c"]
 
 def aire_sirve(grano_T, grano_HR, afuera_T, afuera_HR):
     """El aire de afuera seca: AH afuera < AH grano − 1 g/m³ y T grano > rocío afuera + 2 °C."""
-    return (humedad_absoluta(afuera_T, afuera_HR) < humedad_absoluta(grano_T, grano_HR) - 1
-            and grano_T > rocio(afuera_T, afuera_HR) + 2)
+    rf = config.get("regla_firmware")
+    return (humedad_absoluta(afuera_T, afuera_HR) < humedad_absoluta(grano_T, grano_HR) - rf["ah_margen_gm3"]
+            and grano_T > rocio(afuera_T, afuera_HR) + rf["rocio_margen_c"])

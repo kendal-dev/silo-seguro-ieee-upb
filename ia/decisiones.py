@@ -6,20 +6,30 @@
 # Uso: python decisiones.py            (arma el bloque con lo que haya y lo imprime)
 import datetime, json, os, re, sys, urllib.request
 from magnus import humedad_absoluta
+import config      # 🆕 05/12: los parámetros viven en config.json (ver LEEME §11)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-POTENCIA_W = 5500           # un ventilador de aireación de ~7,5 HP (configurable)
-HORAS_TIMER = [22, 23, 0, 1, 2, 3, 4, 5]     # temporizador a ciegas: 22:00-06:00, 8 h fijas
-OLLAMA_URL = "http://localhost:11434/api/generate"
-OLLAMA_MODELO = "qwen2.5:3b"
-OLLAMA_TIMEOUT = 8
+# Alias de compatibilidad (valor al importar). El código lee config.get() en cada llamada:
+# así la recarga en caliente de servidor_ia se aplica sin reiniciar.
+POTENCIA_W = config.get("ventilador.potencia_w")       # un ventilador de aireación de ~7,5 HP (supuesto)
+HORAS_TIMER = config.horas_timer()                     # temporizador a ciegas: 22:00-06:00, 8 h fijas
+OLLAMA_URL = config.get("ollama.url")
+OLLAMA_MODELO = config.get("ollama.modelo_texto")
+OLLAMA_TIMEOUT = config.get("ollama.timeout_s")
 
-SUP_ENERGIA = (f"Ventilador de aireación de ~7,5 HP = {POTENCIA_W} W. "
-               "Horas útiles = horas de las próximas 24 h en que el aire de afuera seca el grano.")
-SUP_AHORRO = ("Contra un temporizador a ciegas que ventila 8 h fijas de noche (22:00-06:00), "
-              "práctica común sin sensores. La regla ventila como máximo en las horas en que el aire seca.")
+def sup_energia(w):
+    return (f"{config.texto_ventilador(w)}. "
+            "Horas útiles = horas de las próximas 24 h en que el aire de afuera seca el grano.")
+
+def sup_ahorro():
+    return (f"Contra un temporizador a ciegas que ventila {len(config.horas_timer())} h fijas de noche "
+            f"({config.texto_timer()}), "
+            "práctica común sin sensores. La regla ventila como máximo en las horas en que el aire seca.")
+
+SUP_ENERGIA = sup_energia(POTENCIA_W)
+SUP_AHORRO = sup_ahorro()
 
 FUENTES_AFUERA = ("sensor", "clima", "viejo", "ninguno")
 SIN_AFUERA = ("viejo", "ninguno")
@@ -86,37 +96,42 @@ def _riesgo(hr_abajo, h70, caliente):
     if caliente:
         return {"nivel": "rojo", "motivo": "Abajo se calienta solo: posible punto caliente.",
                 "hr_abajo": hr_abajo, "horas_hasta_70": h70}
-    if hr_abajo is not None and hr_abajo > 70:
-        return {"nivel": "rojo", "motivo": f"La humedad de abajo está en {hr_abajo:.1f} %, arriba del 70 %.",
+    lim = config.get("regla_firmware.hr_prende")
+    L = f"{lim:g}"                                   # 70.0 → «70», como antes
+    if hr_abajo is not None and hr_abajo > lim:
+        return {"nivel": "rojo", "motivo": f"La humedad de abajo está en {hr_abajo:.1f} %, arriba del {L} %.",
                 "hr_abajo": hr_abajo, "horas_hasta_70": h70}
-    if h70 is not None and h70 < 12:
-        m = ("La humedad de abajo está al borde del 70 %." if h70 < 1
-             else f"A este ritmo la humedad de abajo pasa el 70 % en {h70:.0f} h.")
+    if h70 is not None and h70 < config.get("riesgo.horas_aviso_70"):
+        m = (f"La humedad de abajo está al borde del {L} %." if h70 < 1
+             else f"A este ritmo la humedad de abajo pasa el {L} % en {h70:.0f} h.")
         return {"nivel": "amarillo", "motivo": m,
                 "hr_abajo": hr_abajo, "horas_hasta_70": h70}
-    if hr_abajo is not None and hr_abajo > 65:
-        return {"nivel": "amarillo", "motivo": f"La humedad de abajo está en {hr_abajo:.0f} %, cerca del 70 %.",
+    if hr_abajo is not None and hr_abajo > config.get("riesgo.hr_amarillo"):
+        return {"nivel": "amarillo", "motivo": f"La humedad de abajo está en {hr_abajo:.0f} %, cerca del {L} %.",
                 "hr_abajo": hr_abajo, "horas_hasta_70": h70}
     return {"nivel": "verde", "motivo": "El grano está seco y estable.", "hr_abajo": hr_abajo, "horas_hasta_70": h70}
 
-def energia(horas, potencia_w=POTENCIA_W):
+def energia(horas, potencia_w=None):
+    potencia_w = config.get("ventilador.potencia_w") if potencia_w is None else potencia_w
     utiles = sum(1 for e in horas if e.get("acuerdo") in ("fuerte", "punteado"))
     return {"potencia_w": potencia_w, "horas_utiles_24h": utiles,
-            "kwh": round(potencia_w * utiles / 1000, 1), "supuesto": SUP_ENERGIA}
+            "kwh": round(potencia_w * utiles / 1000, 1), "supuesto": sup_energia(potencia_w)}
 
-def ahorro(horas, grano_T, grano_HR, potencia_w=POTENCIA_W):
+def ahorro(horas, grano_T, grano_HR, potencia_w=None):
     """Regla vs temporizador a ciegas de 8 h nocturnas."""
+    potencia_w = config.get("ventilador.potencia_w") if potencia_w is None else potencia_w
+    horas_timer = config.horas_timer()
     regla = sum(1 for e in horas if e.get("acuerdo") in ("fuerte", "punteado"))
-    noche = [e for e in horas if _hora(e).hour in HORAS_TIMER]
+    noche = [e for e in horas if _hora(e).hour in horas_timer]
     ah_grano = humedad_absoluta(grano_T, grano_HR)
     # «mojaría»: el aire de afuera trae más agua por m³ que el aire del grano
     humedas = sum(1 for e in noche
                   if e.get("afuera_T") is not None
                   and humedad_absoluta(e["afuera_T"], e["afuera_HR"]) > ah_grano)
-    ahorradas = max(0, len(HORAS_TIMER) - regla)
-    return {"horas_temporizador": len(HORAS_TIMER), "horas_regla": regla,
+    ahorradas = max(0, len(horas_timer) - regla)
+    return {"horas_temporizador": len(horas_timer), "horas_regla": regla,
             "horas_ahorradas": ahorradas, "horas_aire_humedo_evitadas": humedas,
-            "kwh_ahorrados": round(potencia_w * ahorradas / 1000, 1), "supuesto": SUP_AHORRO}
+            "kwh_ahorrados": round(potencia_w * ahorradas / 1000, 1), "supuesto": sup_ahorro()}
 
 def punto_caliente(pc):
     alerta = bool((pc or {}).get("alerta"))
@@ -204,7 +219,7 @@ def motivo_estado(vivo, af="sensor"):
 
 class Historial:
     """Memoria + archivo diario ia/datos/_log-decisiones-AAAA-MM-DD.jsonl (git lo ignora)."""
-    def __init__(self, carpeta=None, maximo=8):
+    def __init__(self, carpeta=None, maximo=None):
         self.carpeta = carpeta or os.path.join(os.path.dirname(os.path.abspath(__file__)), "datos")
         self.maximo, self.items = maximo, []
 
@@ -245,7 +260,7 @@ class Historial:
         return e
 
     def ultimos(self, n=None):
-        return list(reversed(self.items[-(n or self.maximo):]))     # el más nuevo primero
+        return list(reversed(self.items[-(n or self.maximo or config.get("historial.maximo")):]))     # el más nuevo primero
 
 # ---------- explicación: Ollama validado, o plantilla ----------
 
@@ -314,10 +329,14 @@ def pedir_ollama(datos):
               "Usá SOLO estos datos, no agregues ningún número que no esté acá. "
               "El ventilador lo controla la regla del aparato; vos solo explicás.\n"
               + json.dumps(datos, ensure_ascii=False))
-    cuerpo = json.dumps({"model": OLLAMA_MODELO, "prompt": prompt, "stream": False,
-                         "options": {"temperature": 0.1, "num_predict": 140}}).encode("utf-8")
-    req = urllib.request.Request(OLLAMA_URL, data=cuerpo, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=OLLAMA_TIMEOUT) as resp:
+    o = config.get("ollama")
+    pedido = {"model": o["modelo_texto"], "prompt": prompt, "stream": False,
+              "options": {"temperature": o["temperatura"], "num_predict": o["num_predict"]}}
+    if o["keep_alive"] is not None:
+        pedido["keep_alive"] = o["keep_alive"]      # null = no se manda (lo de antes)
+    cuerpo = json.dumps(pedido).encode("utf-8")
+    req = urllib.request.Request(o["url"], data=cuerpo, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=o["timeout_s"]) as resp:
         return limpiar(json.loads(resp.read().decode("utf-8")).get("response", ""))
 
 def limpiar(t):
@@ -355,7 +374,7 @@ def explicacion(d, usar_ollama=True):
 
 # ---------- armado ----------
 
-def construir(plan, vivo=None, potencia_w=POTENCIA_W, usar_ollama=True, historial=None, arriba_vario=None):
+def construir(plan, vivo=None, potencia_w=None, usar_ollama=True, historial=None, arriba_vario=None):
     """plan = salida de plan.construir_plan(); vivo = último JSON del 8081 (o None);
     historial = Historial (o None); arriba_vario = None → se mira en el CSV."""
     af = fuente_afuera(vivo)
@@ -391,6 +410,9 @@ def construir(plan, vivo=None, potencia_w=POTENCIA_W, usar_ollama=True, historia
     d.pop("_estado")
     d.pop("_lugares")
     d["historial"] = historial.ultimos() if historial else []
+    d["config"] = config.resumen()               # 🆕 con qué supuestos se calculó (agregado, LEEME §11)
+    if potencia_w is not None:
+        d["config"]["potencia_w"] = potencia_w
     d["generado"] = datetime.datetime.now().isoformat(timespec="seconds")
     return d
 

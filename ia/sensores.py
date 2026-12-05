@@ -4,6 +4,7 @@
 # (b) cuándo la HR de abajo pasaría el 70 % si sigue la tendencia.
 # Uso: python sensores.py [--minutos 10] [--umbral 1.0]
 import csv, datetime, glob, json, os, sys
+import config
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -17,14 +18,16 @@ DATOS = os.path.join(AQUI, "datos")
 # parecido, el calor no viene del clima: viene de adentro (hongos, insectos o grano húmedo).
 # Es un criterio de diseño para avisar temprano, no un valor medido en un silo real.
 # Para la demo se puede bajar con --umbral.
-UMBRAL_CALIENTE = 1.0
-MINUTOS = 10
+UMBRAL_CALIENTE = config.get("punto_caliente.umbral_c_h")     # 🆕 alias: el valor vive en config.json
+MINUTOS = config.get("punto_caliente.ventana_min")
 # 🆕 05/12: además de la pendiente, abajo tiene que haber SUBIDO de verdad en la ventana.
 # El DHT22 da pasos de 0,1 °C: con la recta sola, 20,9 → 21,1 °C en 10 min daba ROJO (falso).
 # 0,5 °C = cinco pasos del sensor, bastante por encima de su ruido. Una mano o el aliento
 # sobre el sensor sube varios °C en 1-2 min y lo pasa enseguida. Criterio de diseño, no medido.
-SUBIDA_MIN = 0.5
-HR_LIMITE = 70.0      # la misma del firmware: necesita ventilar si HR abajo > 70 %
+SUBIDA_MIN = config.get("punto_caliente.subida_min_c")
+HR_LIMITE = config.get("regla_firmware.hr_prende")   # la misma del firmware: necesita ventilar si HR abajo > 70 %
+# 🆕 05/12: los alias de arriba quedan por compatibilidad; las funciones leen config.get() en cada llamada
+# (así la recarga en caliente de servidor_ia se aplica sin reiniciar).
 
 def leer_serie():
     # "-falso" = datos del servidor falso apartados a mano: no se mezclan con la placa real
@@ -70,8 +73,11 @@ def subida_total(v, k):
     ult = [p[k] for _, p in v[-max(1, len(v) // 10):]]
     return med(ult) - med(prim)
 
-def analizar(minutos=MINUTOS, umbral=UMBRAL_CALIENTE, filas=None, subida_min=None):
-    subida_min = SUBIDA_MIN if subida_min is None else subida_min
+def analizar(minutos=None, umbral=None, filas=None, subida_min=None):
+    minutos = config.get("punto_caliente.ventana_min") if minutos is None else minutos
+    umbral = config.get("punto_caliente.umbral_c_h") if umbral is None else umbral
+    subida_min = config.get("punto_caliente.subida_min_c") if subida_min is None else subida_min
+    hr_limite = config.get("regla_firmware.hr_prende")
     filas = leer_serie() if filas is None else filas
     v = ventana(filas, minutos)
     if len(v) < 3:
@@ -96,12 +102,12 @@ def analizar(minutos=MINUTOS, umbral=UMBRAL_CALIENTE, filas=None, subida_min=Non
                 and d_abajo >= subida_min and (d_abajo - d_afuera) >= subida_min)
 
     hr_ahora, hr_pend = ajuste["abajo_HR"], pend["abajo_HR"]
-    if hr_ahora > HR_LIMITE:
+    if hr_ahora > hr_limite:
         hr70 = {"estado": "ya pasó", "horas": 0}
     elif hr_pend <= 0.05:              # menos de 0,05 %/h: la tendencia es plana o baja
         hr70 = {"estado": "no sube", "horas": None}
     else:
-        horas = (HR_LIMITE - hr_ahora) / hr_pend
+        horas = (hr_limite - hr_ahora) / hr_pend
         hr70 = {"estado": "sube", "horas": round(horas, 1)}
 
     medio = lambda k: sum(p[k] for _, p in v) / len(v)
@@ -120,10 +126,11 @@ def analizar(minutos=MINUTOS, umbral=UMBRAL_CALIENTE, filas=None, subida_min=Non
         "afuera_medio": {"T": round(medio("afuera_T"), 2), "HR": round(medio("afuera_HR"), 2)},
     }
 
-def arriba_real(filas=None, minutos=30):
+def arriba_real(filas=None, minutos=None):
     """True si el sensor de arriba VARIÓ en la última media hora del CSV.
     Sin sensor el firmware manda un relleno fijo (23.0 / 70.0): un valor que no cambia no es una medición."""
     filas = leer_serie() if filas is None else filas
+    minutos = config.get("punto_caliente.arriba_real_min") if minutos is None else minutos
     vistos, fin = set(), None
     for r in reversed(filas):
         try:
@@ -139,6 +146,6 @@ def arriba_real(filas=None, minutos=30):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    minutos = float(a[a.index("--minutos") + 1]) if "--minutos" in a else MINUTOS
-    umbral = float(a[a.index("--umbral") + 1]) if "--umbral" in a else UMBRAL_CALIENTE
+    minutos = float(a[a.index("--minutos") + 1]) if "--minutos" in a else None
+    umbral = float(a[a.index("--umbral") + 1]) if "--umbral" in a else None
     print(json.dumps(analizar(minutos, umbral), ensure_ascii=False, indent=2))
