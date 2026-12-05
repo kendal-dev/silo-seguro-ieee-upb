@@ -66,19 +66,20 @@ nav button.extra{border-style:dashed;border-color:#ba7517}
   <h1>Armado por etapas</h1>
   <p>Una pieza por vez. Probamos, y recién ahí la siguiente.</p>
 </header>
-<p class="aviso"><strong>Siempre:</strong> desenchufá el USB antes de mover cables. Las dos patas de una pieza <em>nunca</em> van en la misma columna (número). Lo nuevo de cada etapa titila en el dibujo.</p>
+<p class="aviso"><strong>Siempre:</strong> desenchufá el USB (y, desde la etapa 9, el cargador del ventilador) antes de mover cables. Las dos patas de una pieza <em>nunca</em> van en la misma columna (número). Lo nuevo de cada etapa titila en el dibujo.</p>
 <section class="mapa" aria-label="Mapa de etapas hasta la demo">
   <div class="hecho"><h3>Hecho (04/12)</h3>Etapas <a href="#1">1</a>–<a href="#5">5</a>: los dos LEDs, el buzzer y la puerta, probados por el cable USB.</div>
   <div class="clave"><h3>Antes de la final · sí o sí</h3><a href="#6">6</a> DHT22 <strong>abajo</strong> (D4) · el tablero por el puente USB · el Quest en el WiFi SiloSeguro · el video de respaldo grabado.</div>
-  <div><h3>Deseable, en este orden</h3><a href="#7">7</a> DHT22 <strong>afuera</strong>: sin él, el «se niega» no se puede mostrar de verdad · <a href="#8">8</a> DHT22 arriba · <a href="#9">9</a> LED del ventilador. Ventilador de 12 V: <strong>no para el IEEE</strong>.</div>
-  <div class="demo"><h3>Lo que ve el jurado · <a href="#10">10</a></h3>Verde estable → paño al de abajo → <strong>se niega</strong> (rojo) → aire seco afuera → <strong>ventila</strong> (verde) → puerta: rojo + pitido → sin tablero sigue decidiendo → el visor y sus botones de la mano.</div>
+  <div><h3>Deseable, en este orden</h3><a href="#7">7</a> DHT22 <strong>afuera</strong>: sin él, el «se niega» no se puede mostrar de verdad · <a href="#8">8</a> DHT22 arriba · <a href="#9">9</a> ventilador de 12 V (TIP31C y cargador, en una protoboard chica): si a las 21:00 no anda, se desenchufa.</div>
+  <div class="demo"><h3>Lo que ve el jurado · <a href="#10">10</a></h3>Verde estable → paño al de abajo → <strong>se niega</strong> (rojo) → aire seco afuera → <strong>ventila</strong> (verde, gira el ventilador) → puerta: rojo + pitido, el ventilador se para → sin tablero sigue decidiendo → el visor y sus botones de la mano.</div>
   <div class="extra ancho"><h3>Extra · solo si todo lo de arriba anda antes de las 21:00</h3>Una pieza por etapa, en este orden: <a href="#11">11</a> LED RGB · <a href="#12">12</a> servo = compuerta · <a href="#13">13</a> pantalla LCD · <a href="#14">14</a> buzzer pasivo · <a href="#15">15</a> perilla · <a href="#16">16</a> DHT11 (solo si no conseguiste el segundo DHT22). <strong>Si a las 21:00 no anda, no se muestra:</strong> se desenchufa y la demo es la de la 10. Todas son opcionales: sin ellas la placa hace exactamente lo mismo. Nada de 220 V.</div>
-  <div class="compras ancho"><h3>Compras de hoy · menos de 20 Bs</h3><ul>
+  <div class="compras ancho"><h3>Compras de hoy · menos de 35 Bs</h3><ul>
    <li><strong>LED RGB de cátodo común</strong> (≈ 2-4 Bs): 4 patas, una más larga. Pedilo así, «cátodo común»; si es lechoso (difuso), mejor: se ve de lejos.</li>
    <li><strong>Buzzer pasivo</strong> (≈ 3-5 Bs): dalo vuelta: <strong>sin sello negro abajo, se ve la placa verde</strong>. El activo (el que ya tenés) tiene el fondo tapado. Con una pila el pasivo no suena (a lo sumo un clic).</li>
    <li><strong>Potenciómetro de 10 kΩ</strong> (≈ 3-5 Bs): 3 patas y un eje que gira; dice <strong>103</strong> o <strong>B10K</strong>.</li>
    <li><strong>3 resistencias de 220 Ω</strong> (≈ 0,5 Bs c/u): rojo-rojo-marrón. Una por color del RGB.</li>
-  </ul>Total ≈ 10-16 Bs (precios aproximados). El servo, la pantalla y el DHT11 los presta tu amigo.</div>
+   <li><strong>Para el ventilador (etapa 9)</strong>: <strong>jack DC hembra con bornera</strong> (≈ 3-6 Bs; llevá el cargador para que te den el que le entra), <strong>diodo 1N4007</strong> (≈ 0,5-1 Bs) y una <strong>protoboard chica</strong> (≈ 5-10 Bs). El TIP31C ya lo tenés y el relé no hace falta. La 220 Ω de la base es la del LED que sacás; si no armaste ese LED, sumá una 220 Ω.</li>
+  </ul>Total ≈ 19-33 Bs (precios aproximados). El servo, la pantalla y el DHT11 los presta tu amigo.</div>
   <p class="cuantos">¿Cuántos DHT22 conseguiste? <strong>1</strong> → solo la 6 · <strong>2</strong> → la 6 y la 7 · <strong>3</strong> → la 6, la 7 y la 8. Siempre en ese orden: el primero va abajo.</p>
 </section>
 <nav id="nav" aria-label="Etapas"></nav>
@@ -174,35 +175,45 @@ const ETAPAS = [
    "Etiqueta «ARRIBA»."],
   prueba:"En el tablero, «arriba» deja de decir 23,0 °C y 70 %. Envolvelo con la mano un minuto: la temperatura de arriba sube de 2 a 5 °C. Si llega a estar más de 4 °C más caliente que abajo, hace falta ventilar: en la habitación lo normal es que pase a ROJO, «No ventila», porque afuera y abajo respiran el mismo aire y ventilar no secaría nada. Eso está bien. Lo soltás y en un par de minutos vuelve a verde.",
   falla:"Igual que la etapa 7, en la columna 6: si «arriba» queda en 23,0 y 70, el amarillo está corrido o la placa es WROVER. Si al conectarlo dejan de leer los otros dos, desenchufá: es un cortocircuito entre + y − de este módulo."},
- {t:"Etapa 9 · LED del ventilador (D5)", m:"Opcional. El ventilador real va con el TIP31C (guía de Denzel, etapa 3). Este LED muestra lo que el ESP32 le manda al ventilador: apagado = 0 %, prendido = ventilando o manual. Solo si te sobra un LED (mejor azul o amarillo) y una resistencia de 220 Ω.",
+ // 🆕 05/12: la etapa 9 ya no es un LED: es el ventilador de 12 V de verdad, con un TIP31C en una protoboard chica aparte.
+ //    v:2 = pasos nuevos (los tildes que tenía el LED no cuentan).
+ {t:"Etapa 9 · Ventilador (D5)", v:2, m:"El ventilador de 12 V de verdad, en lugar del LED. El ESP32 no lo puede mover solo (D5 da 3,3 V y muy poca corriente): lo prende un transistor TIP31C, y los 12 V salen de un cargador. Todo lo de 12 V va en una protoboard chica aparte, nunca en la grande: ahí está la línea + de 3,3 V, y 12 V en un pin queman el ESP32. El relé no hace falta.",
   partes:["esp","gnd","v3","verde","rojo","buz","puls","cierre","dhtAb","dhtAf","dhtAr","fan"],nuevo:["fan"],
   pasos:["Desenchufá el USB.",
-   "Cable de <b class='k'>b8</b> (D5) a <b class='k'>b39</b>. Un macho-macho largo: es el que más recorre.",
-   "LED: pata <strong>larga en e39</strong>, pata corta en <b class='k'>e40</b>.",
-   "Resistencia de 220 Ω acostada de <b class='k'>d40</b> a <b class='k'>d43</b>.",
-   "Cable gris de <b class='k'>a43</b> a la línea <b class='k'>−</b>."],
-  prueba:"Con el silo en «Ventilando» (paso 4 de la etapa 7) el LED prende. En «No ventila» o «Puerta» se apaga. El gatillo derecho del Quest (manual 60 %) lo prende un poco más tenue.",
-  falla:"Dalo vuelta. Si brilla siempre igual (o no prende nunca), el cable salió de la columna 8 (D5) o de la 39. En la demo decilo así: «este LED es el ventilador; en planta es un ventilador de 12 V con un transistor»."},
- {t:"Etapa 10 · La demo del IEEE", m:"Todo junto. No se arma nada nuevo: se prepara la mesa y se ensaya el guion. Con un solo DHT22, los pasos 2 y 3 del guion cambian (está escrito en cada uno). Ventilador de 12 V: no para el IEEE.",
+   "Si armaste el LED del ventilador: sacá el LED (e39 · e40), su 220 Ω (d40 a d43) y el cable de a43. <strong>Guardá la 220 Ω</strong>: va en el paso 7. El cable de <b class='k'>b8</b> (D5) a <b class='k'>b39</b> <strong>queda</strong>: es la señal. Si no lo tenías, ponelo: un macho-macho largo.",
+   "Ventilador: un macho-macho en cada agujero de su conector. El <strong>rojo</strong> es + y el <strong>negro</strong> es −. El amarillo (y el azul, si tiene) no van a ningún lado.",
+   "Probá el cargador solo. Su etiqueta tiene que decir <strong>OUTPUT 12V</strong> y DC (⎓). Poné el jack con bornera en su punta, el macho del rojo en el tornillo <b class='k'>+</b> y el del negro en el <b class='k'>−</b>, y apretá. Enchufalo: si gira, el cargador sirve. Desenchufalo y sacá los dos.",
+   "La protoboard chica, abajo de la grande. Se usa solo su mitad de abajo (filas a a e).",
+   "TIP31C de frente, con las letras hacia vos: <b class='k'>e7</b> (B) · <b class='k'>e8</b> (C) · <b class='k'>e9</b> (E).",
+   "Resistencia de <strong>220 Ω</strong> acostada de <b class='k'>d3</b> a <b class='k'>d7</b>. Si no tenés, 330 Ω. <strong>Nunca 1 kΩ</strong> (el ventilador gira lento y el TIP31C se calienta) ni menos de 150 Ω.",
+   "Diodo 1N4007 acostado de <b class='k'>c8</b> a <b class='k'>c12</b>, con <strong>la raya en la 12</strong>. Al revés es un cortocircuito.",
+   "Cable de <b class='k'>a39</b> de la grande (D5) a <b class='k'>a3</b> de la chica.",
+   "Cable de <b class='k'>a9</b> de la chica a un agujero libre de la línea <b class='k'>−</b> de la grande. Sin este cable no anda.",
+   "Ventilador a la chica: <strong>rojo</strong> a <b class='k'>e12</b>, <strong>negro</strong> a <b class='k'>d8</b>.",
+   "Jack: <b class='k'>−</b> a <b class='k'>b9</b> y <b class='k'>+</b> a <b class='k'>a12</b>. La columna 12 de la chica es «12 V»: pegale una etiqueta.",
+   "El cargador va al enchufe de la pared o a un alargador en el piso, lejos de los paños: a la mesa llega solo su cable."],
+  prueba:"Primero, con el USB desenchufado, enchufá el cargador: el ventilador tiene que quedar QUIETO. Después enchufá el USB; al arrancar puede dar un tirón corto (es D5 al encender): normal. Con el silo en «Ventilando» (paso 4 de la etapa 7) gira; en «No ventila» o «Puerta» se para. El gatillo derecho del Quest (manual 60 %) lo hace girar más lento, y puede zumbar: es normal. Al minuto de girar, tocá el TIP31C: tibio está bien.",
+  falla:"Gira con el USB desenchufado: el negro del ventilador está en la columna 9 en vez de la 8, o algo une la 8 con la 9. No gira y algo se calienta: el diodo está al revés (la raya va en la 12); desenchufá el cargador ya. No gira y nada se calienta: el TIP31C está dado vuelta (de frente: B · C · E), o falta el cable de a9 a la línea −, o el de a39 a a3. Para saber si es el cableado o el firmware: con todo desenchufado, pasá la punta del cable de a39 a la línea + de la grande y enchufá: si gira a fondo, el cableado está bien (volvela a a39). El TIP31C quema: la resistencia es de más de 330 Ω, o el ventilador pide más de 0,5 A (mirá su etiqueta). El ESP32 se reinicia cuando arranca el ventilador: el − del jack está en la grande; va en b9 de la chica. En la demo: «este es el ventilador del silo; el ESP32 lo prende con un transistor, y decide solo cuándo»."},
+ {t:"Etapa 10 · La demo del IEEE", m:"Todo junto. No se arma nada nuevo: se prepara la mesa y se ensaya el guion. Con un solo DHT22, los pasos 2 y 3 del guion cambian (está escrito en cada uno). El ventilador (etapa 9) se muestra solo si anduvo antes de las 21:00; si no, se desenchufa su cargador y el guion es el mismo.",
   partes:["esp","gnd","v3","verde","rojo","buz","puls","cierre","dhtAb","dhtAf","dhtAr","fan"],nuevo:[],
   pasos:["<strong>Esta noche:</strong> las 2 pilas AA en los mandos y el Quest al 100 %. Sin pilas igual anda con los botones de la mano (LUZ VERDE · LUZ ROJA · BUZZER · TERMINAR).",
    "<strong>Esta noche:</strong> grabá el video de respaldo: el visor (45 s) y la maqueta haciendo el guion. Guardalo en la laptop y en el celular.",
    "<strong>Esta noche:</strong> el ESP32 de repuesto con el firmware del silo (no la prueba de conexión), en la mochila. Se lo pedís a Claude cuando el puente USB esté cerrado.",
-   "<strong>Bolso:</strong> la protoboard armada, cable USB de datos, laptop y cargador, Quest y su cable, <strong>dos</strong> paños húmedos escurridos (o uno cortado en dos), cada uno en su bolsa cerrada: la bolsa del paño 1 es la del sensor de afuera, una hoja para abanicar, cinta y etiquetas. <strong>Nada de 220 V en la mesa</strong>: tampoco secador de pelo.",
-   "<strong>Mesa, 15 min antes:</strong> ESP32 por USB a la laptop → en la carpeta silo-seguro, <b class='k'>python -I tools/puente_usb.py COM7</b> (si la laptop le da otro número, ese) → web/tablero.html → dirección <b class='k'>ws://localhost:8081</b> → <b class='k'>Conectar</b>.",
+   "<strong>Bolso:</strong> la protoboard armada, cable USB de datos, laptop y cargador, Quest y su cable, <strong>dos</strong> paños húmedos escurridos (o uno cortado en dos), cada uno en su bolsa cerrada: la bolsa del paño 1 es la del sensor de afuera, una hoja para abanicar, cinta y etiquetas, el ventilador con la protoboard chica, el cargador de 12 V y un alargador. <strong>Nada de 220 V en la mesa</strong>: el cargador va a la pared o al alargador en el piso, y a la mesa llega solo su cable. Tampoco secador de pelo.",
+   "<strong>Mesa, 15 min antes:</strong> el cargador del ventilador al enchufe, lejos de los paños → ESP32 por USB a la laptop → en la carpeta silo-seguro, <b class='k'>python -I tools/puente_usb.py COM7</b> (si la laptop le da otro número, ese) → web/tablero.html → dirección <b class='k'>ws://localhost:8081</b> → <b class='k'>Conectar</b>.",
    "<strong>Mesa:</strong> <b class='k'>python -I tools/chequeo_esp32.py ws://localhost:8081 --salidas</b> → tiene que decir TODO PASA.",
    "<strong>Mesa:</strong> en el tablero, los números de abajo (y de afuera) se mueven. Ninguno clavado en 22,0/72 · 23,0/70 · 26,0/77: esos son valores de arranque, no lecturas.",
    "<strong>Mesa:</strong> el Quest en el WiFi <b class='k'>SiloSeguro</b> (clave silo2026) → app siloseguro → arriba del panel dice «Conectado al silo».",
    "<strong>Mesa:</strong> el cable de <b class='k'>a15</b> a la línea <b class='k'>+</b> (el de la etapa 6) está puesto: puerta cerrada sin apretar el pulsador. Abrir la puerta = sacar ese cable.",
    "<strong>Guion 1 · Estable:</strong> «Este es el silo. Verde: el grano está bien». Mientras hablás, el sensor de AFUERA ya está en la bolsa con el paño 1 (desde 3 min antes): es el aire húmedo de diciembre.",
    "<strong>Guion 2 · Se niega:</strong> el paño 2 a 1 cm del sensor de ABAJO, sin apoyarlo → en 5 a 10 s, ROJO: «necesita ventilar, pero el aire de afuera lo mojaría: se niega». <em>Con un solo sensor queda verde, porque afuera es un valor fijo: decilo así y mostrá el «se niega» con la tecla R del deck, en la lámina «Miren el ventilador» (solo anda ahí).</em>",
-   "<strong>Guion 3 · Ventila solo:</strong> el paño 2 sigue al lado del de abajo; sacás el de afuera de la bolsa y lo abanicás → en 30 a 60 s VERDE, «Ventilando» (y el LED del ventilador, si está). <em>Con un solo sensor: saltealo.</em>",
-   "<strong>Guion 4 · Puerta:</strong> sacás el cable de a15 → ROJO + pitido, «Puerta abierta». Lo volvés a poner.",
+   "<strong>Guion 3 · Ventila solo:</strong> el paño 2 sigue al lado del de abajo; sacás el de afuera de la bolsa y lo abanicás → en 30 a 60 s VERDE, «Ventilando», y gira el ventilador. <em>Con un solo sensor: saltealo.</em>",
+   "<strong>Guion 4 · Puerta:</strong> sacás el cable de a15 → ROJO + pitido, «Puerta abierta», y el ventilador se para (si giraba). Lo volvés a poner.",
    "<strong>Guion 5 · Sin tablero:</strong> cerrás el tablero y DESPUÉS provocás un cambio (abrís la puerta otra vez): igual rojo + pitido. Decide solo.",
    "<strong>Guion 6 · Visor:</strong> las capas del silo y la prueba de salidas con la mano: LUZ VERDE, LUZ ROJA, BUZZER, TERMINAR. Para que lo vea el jurado: proyectado por cable (scrcpy) o el video.",
-   "<strong>Ojo con lo que decís:</strong> sin ventilador, «la puerta corta por cable» no se ve en la mesa. Decí: «en la maqueta la puerta lo corta por código; en planta va en serie con el ventilador de 12 V»."],
+   "<strong>Ojo con lo que decís:</strong> en la mesa, al ventilador lo para el código, no la puerta por cable. Decí: «en la maqueta la puerta lo corta por código; en planta, además, va en serie con el ventilador»."],
   prueba:"El ensayo: el guion entero dos veces con cronómetro, sin mirar esta página. Meta: menos de 90 s. Marcá cada paso del guion recién cuando salió en un ensayo.",
-  falla:"Plan B, en este orden. Un sensor clavado o raro: seguí con el que anda y decilo («este sensor se soltó; la regla es esta»). La placa no responde: botón EN y 5 s; si no, el ESP32 de repuesto. El tablero no conecta: cerrá y abrí el puente USB; si no, la laptop al WiFi SiloSeguro y el botón ESP32 del tablero. El Quest no conecta: el video del visor. Todo falla: el deck, tecla R en la lámina «Miren el ventilador» (respaldo animado), y decí «esta es la simulación de respaldo». El tablero con ?demo= es para capturas: nunca lo muestres como si fuera en vivo."},
+  falla:"Plan B, en este orden. El ventilador no gira o hace un ruido raro: desenchufá su cargador y seguí; el tablero muestra igual el %. Un sensor clavado o raro: seguí con el que anda y decilo («este sensor se soltó; la regla es esta»). La placa no responde: botón EN y 5 s; si no, el ESP32 de repuesto. El tablero no conecta: cerrá y abrí el puente USB; si no, la laptop al WiFi SiloSeguro y el botón ESP32 del tablero. El Quest no conecta: el video del visor. Todo falla: el deck, tecla R en la lámina «Miren el ventilador» (respaldo animado), y decí «esta es la simulación de respaldo». El tablero con ?demo= es para capturas: nunca lo muestres como si fuera en vivo."},
  // 🆕 04/12 noche: etapas EXTRA 11-16. Solo si todo lo anterior anda antes de las 21:00. Usan la mitad de ARRIBA
  //    de la protoboard (filas f-j) y el lado de arriba del ESP32 (VIN … EN). Pines según el firmware (servo en D13, no D18).
  {t:"Etapa 11 · LED RGB", m:"Extra. Desde acá se usa la mitad de ARRIBA de la protoboard (filas f a j) y el lado de arriba del ESP32. El RGB es la conexión que se ve: respira en el color del silo y da un destello azul cada vez que el visor o el tablero le mandan algo.",
@@ -351,13 +362,52 @@ const DIB={
  dhtAb(g){dht(g,72.5,5,270,"ABAJO · D4","#e0a800");},
  dhtAr(g){dht(g,177.5,6,278,"ARRIBA · RX2","#c77c02");},
  dhtAf(g){dht(g,297.5,7,264,"AFUERA · TX2","#d4b106");},
+ // 🆕 05/12: el ventilador de 12 V en una protoboard chica (solo filas a-e), con el TIP31C. Reemplaza al LED de la 39.
+ //    En la chica: d3-d7 220 Ω · e7 B · e8 C · e9 E · c8-c12 diodo (raya en 12) · e12 rojo · d8 negro · b9 jack − · a12 jack +.
  fan(g){cable(`M${X(8)} ${R.b} Q${(X(8)+X(39))/2} ${R.b+46} ${X(39)} ${R.b}`,"#378add",g);
-  el("path",{d:`M${X(39)} ${R.e} V${R.e-16} M${X(40)} ${R.e} V${R.e-14}`,stroke:"#888780","stroke-width":1.6},g);
-  el("circle",{cx:(X(39)+X(40))/2,cy:R.e-24,r:9,fill:"#85b7eb",stroke:"#185fa5"},g);txt(X(39)-8,R.e-38,"larga",{},g);
-  txt(X(40)+12,R.e-17,"= ventilador",{fill:"#185fa5","text-anchor":"start"},g);
-  el("path",{d:`M${X(40)} ${R.d} H${X(43)}`,stroke:"#888780","stroke-width":1.6},g);
-  el("rect",{x:X(40)+9,y:R.d-5,width:27,height:10,rx:3,fill:"#fac775",stroke:"#854f0b"},g);
-  cable(`M${X(43)} ${R.a} V${MENOS}`,"#5f5e5a",g);},
+  const MX=c=>402+(c-1)*15, MR={e:400,d:418,c:436,b:454,a:472};
+  el("rect",{x:384,y:388,width:272,height:96,rx:6,fill:"#faf8f3",stroke:"#d9d3c5"},g);
+  for(let c=1;c<=17;c++)for(const r in MR)el("circle",{cx:MX(c),cy:MR[r],r:2.3,fill:"#cfc8b8"},g);
+  for(const r in MR)txt(393,MR[r]+3.5,r,{"font-size":9},g);
+  [3,7,8,9,12].forEach(c=>txt(MX(c),384,c,{"font-size":8.5},g));
+  txt(386,372,"PROTOBOARD CHICA · acá van los 12 V",{"text-anchor":"start",fill:"#1f2a2e","font-size":11,"font-weight":600},g);
+  // D5: de a39 (grande) a a3 (chica) · GND: de la línea − (grande) a a9 (chica). Bajan entre columnas, sin pisar agujeros.
+  cable(`M${X(39)} ${R.a} L${X(39)+7.5} ${R.a+8} V276 H372 V496 H${MX(3)} V${MR.a}`,"#378add",g);
+  punta(g,X(39),R.a,"#378add");punta(g,MX(3),MR.a,"#378add");
+  cable(`M${X(22)} ${MENOS} L${X(22)-7.5} ${MENOS+8} V508 H${MX(9)} V${MR.a}`,"#5f5e5a",g);
+  punta(g,X(22),MENOS,"#3d3d3a");punta(g,MX(9),MR.a,"#3d3d3a");
+  // 220 Ω de d3 a d7
+  el("path",{d:`M${MX(3)} ${MR.d} H${MX(7)}`,stroke:"#888780","stroke-width":1.6},g);
+  el("rect",{x:(MX(3)+MX(7))/2-14,y:MR.d-5,width:28,height:10,rx:3,fill:"#fac775",stroke:"#854f0b"},g);
+  punta(g,MX(3),MR.d,"#854f0b");punta(g,MX(7),MR.d,"#854f0b");
+  // diodo de c8 a c12, raya del lado de la 12
+  const dm=(MX(8)+MX(12))/2;
+  el("path",{d:`M${MX(8)} ${MR.c} H${MX(12)}`,stroke:"#888780","stroke-width":1.6},g);
+  el("rect",{x:dm-14,y:MR.c-4.5,width:28,height:9,rx:2,fill:"#2c2c2a"},g);
+  el("rect",{x:dm+7,y:MR.c-4.5,width:4,height:9,fill:"#d3d1c7"},g);
+  punta(g,MX(8),MR.c,"#3d3d3a");punta(g,MX(12),MR.c,"#3d3d3a");
+  // TIP31C de frente: B · C · E en e7 · e8 · e9
+  el("rect",{x:MX(7)-9,y:MR.e-7,width:MX(9)-MX(7)+18,height:14,rx:2,fill:"#2c2c2a"},g);
+  [["B",7],["C",8],["E",9]].forEach(([t,c])=>txt(MX(c),MR.e+3.5,t,{fill:"#fff","font-size":8.5,"font-weight":700},g));
+  txt(MX(7)-13,MR.e+3.5,"TIP31C",{"text-anchor":"end",fill:"#1f2a2e","font-size":9,"font-weight":600},g);
+  // ventilador: rojo → e12 · negro → d8 (cada uno por su carril entre filas)
+  const fx=664,fy=384;
+  el("rect",{x:fx,y:fy,width:48,height:48,rx:5,fill:"#2c2c2a"},g);
+  el("circle",{cx:fx+24,cy:fy+24,r:20,fill:"#444441"},g);
+  for(let k=0;k<5;k++)el("ellipse",{cx:fx+24,cy:fy+13,rx:5,ry:10,fill:"#888780",transform:`rotate(${k*72} ${fx+24} ${fy+24})`},g);
+  el("circle",{cx:fx+24,cy:fy+24,r:6,fill:"#b4b2a9"},g);
+  txt(fx+24,fy-6,"VENTILADOR",{fill:"#1f2a2e","font-size":9.5,"font-weight":600},g);
+  cable(`M${fx} 409 H${MX(12)+7.5} L${MX(12)} ${MR.e}`,"#e24b4a",g);punta(g,MX(12),MR.e,"#e24b4a");
+  cable(`M${fx} 427 H${MX(8)+7.5} L${MX(8)} ${MR.d}`,"#3d3d3a",g);punta(g,MX(8),MR.d,"#3d3d3a");
+  // jack con bornera: − → b9 · + → a12 · y el cable al cargador
+  const jx=664,jy=438;
+  cable(`M${jx+9} 445 H${MX(9)+7.5} L${MX(9)} ${MR.b}`,"#5f5e5a",g);punta(g,MX(9),MR.b,"#3d3d3a");
+  cable(`M${jx+9} 463 H${MX(12)+7.5} L${MX(12)} ${MR.a}`,"#a32d2d",g);punta(g,MX(12),MR.a,"#a32d2d");
+  el("rect",{x:jx,y:jy,width:48,height:34,rx:4,fill:"#2f7d32"},g);
+  [[445,"−"],[463,"+"]].forEach(([y,t])=>{el("circle",{cx:jx+9,cy:y,r:4,fill:"#d3d1c7",stroke:"#1e5221"},g);txt(jx+20,y+4,t,{fill:"#fff","font-size":12,"font-weight":700},g);});
+  el("rect",{x:jx+28,y:jy+8,width:18,height:18,rx:3,fill:"#2c2c2a"},g);el("circle",{cx:jx+37,cy:jy+17,r:3,fill:"#b4b2a9"},g);
+  cable(`M${jx+37} ${jy+34} V516`,"#2c2c2a",g);
+  txt(712,534,"cargador 12 V DC → al enchufe de la pared, lejos de los paños",{"text-anchor":"end",fill:"#a32d2d","font-size":11,"font-weight":600},g);},
  // 🆕 04/12 noche: piezas de las etapas extra (mitad de arriba, filas f-j)
  rielAr(g){
   cable(`M${X(32)} ${MENOS} C${X(32)-16} ${MENOS-70} ${X(32)-16} ${MENOS_AR+70} ${X(32)} ${MENOS_AR}`,"#5f5e5a",g);
@@ -434,15 +484,18 @@ function arcoJ(g,c1,c2,alto,color){cable(`M${X(c1)} ${R.j} Q${(X(c1)+X(c2))/2} $
 const ABAJO=new Set(["gnd","v3","verde","rojo","buz","puls","cierre","dhtAb","dhtAf","dhtAr","fan"]);
 window.addEventListener("hashchange",()=>{const k=(parseInt(location.hash.slice(1))||1)-1;if(k!==i&&k>=0&&k<ETAPAS.length)ir(k);});
 let i=0; const hechas=new Set(JSON.parse(localStorage.getItem("silo-etapas")||"[]"));
+// 🆕 05/12: una etapa reescrita (v) guarda sus tildes con otra clave; si no están todos, no cuenta como hecha
+const claveDe=k=>"silo-pasos-"+k+(ETAPAS[k].v?"-v"+ETAPAS[k].v:"");
+ETAPAS.forEach((e,k)=>{if(e.v&&JSON.parse(localStorage.getItem(claveDe(k))||"[]").length<e.pasos.length)hechas.delete(k);});
 const nav=document.getElementById("nav");
 ETAPAS.forEach((e,k)=>{const b=document.createElement("button");b.textContent=(k+1)+". "+e.t.split("· ")[1];if(k>=10)b.classList.add("extra");b.onclick=()=>ir(k);nav.appendChild(b);});
 function ir(k){i=k;const e=ETAPAS[k];EXT=k>=10;const fuera=e.partes.some(p=>p==="servo"||p==="lcd"||p==="peri");
- svg.setAttribute("viewBox",!EXT?"8 28 712 352":fuera?"8 -170 712 550":"8 -14 712 394");base();
+ svg.setAttribute("viewBox",!EXT?(e.partes.includes("fan")?"8 28 712 516":"8 28 712 352"):fuera?"8 -170 712 550":"8 -14 712 394");base();
  // 🆕 en las etapas extra, lo de abajo (ya probado) queda más tenue para que se lea la mitad de arriba
  e.partes.forEach(p=>{const g=el("g",e.nuevo.includes(p)?{class:"nuevo"}:{opacity:e.nuevo.length?(EXT&&ABAJO.has(p)?0.3:0.55):1});DIB[p](g);});
  document.getElementById("tit").textContent=e.t;document.getElementById("meta").textContent=e.m;
  const ol=document.getElementById("pasos");ol.innerHTML="";
- const clave="silo-pasos-"+k, marc=new Set(JSON.parse(localStorage.getItem(clave)||"[]"));
+ const clave=claveDe(k), marc=new Set(JSON.parse(localStorage.getItem(clave)||"[]"));
  e.pasos.forEach((p,n)=>{const li=document.createElement("li");li.innerHTML="<span>"+p+"</span>";if(marc.has(n))li.classList.add("ok");
   li.onclick=()=>{li.classList.toggle("ok");li.classList.contains("ok")?marc.add(n):marc.delete(n);localStorage.setItem(clave,JSON.stringify([...marc]));
    if(marc.size===e.pasos.length){hechas.add(k);}else hechas.delete(k);localStorage.setItem("silo-etapas",JSON.stringify([...hechas]));pintarNav();};

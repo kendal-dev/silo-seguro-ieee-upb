@@ -1,4 +1,5 @@
 # Prueba guiada del ventilador de 12 V con el TIP31C (05/12, IEEE UPB 4.0).
+# Cableado: el de Denzel, armado-por-etapas.html etapa 9 (protoboard chica aparte, solo filas a-e).
 # Se conecta al puente (ws://localhost:8081), revisa la puerta, manda 30 % → 60 % → 100 % en manual,
 # te pregunta si gira en cada paso y al final DEVUELVE EL SILO A AUTOMÁTICO (pase lo que pase).
 # Si algo falla, dice qué revisar con el multímetro.
@@ -15,18 +16,19 @@ except Exception:
 URL = "ws://localhost:8081"
 PASOS = [30, 60, 100]
 
-SI_NO_GIRA = """  Revisá, en este orden (con la fuente APAGADA para tocar cables):
-   1. GND del ESP32 unido al GND (−) de los 12 V. Sin eso no gira nunca.
-   2. TIP31C de frente (letras hacia vos): B · C · E de izquierda a derecha.
-      B ← 220 Ω ← D5 · 10 kΩ de B a GND · C → negro del ventilador · E → GND.
-   3. Rojo del ventilador a +12 V DESPUÉS del fin de carrera.
-   4. Con multímetro y el silo al 100 %: entre B y E ≈ 0,7 V (si da 0 V, no llega el D5).
-      Entre C y E menos de 1 V (si da casi 12 V, el transistor no conduce).
-   5. Diodo 1N4007: la raya del lado del +12 V. Al revés hace corto."""
+SI_NO_GIRA = """  Revisá, en este orden (con el CARGADOR DESENCHUFADO para tocar cables). Protoboard chica = la de 12 V:
+   1. ¿Algo se calienta? Desenchufá el cargador YA: el diodo está al revés (c8 a c12, la raya en la 12).
+   2. Cable de a9 (chica) a la línea − de la grande. Sin este cable no gira nunca.
+   3. Cable de a39 (grande, es D5) a a3 (chica).
+   4. TIP31C de frente, letras hacia vos: e7 = B · e8 = C · e9 = E.
+   5. 220 Ω de d3 a d7 · rojo del ventilador en e12 · negro en d8 · jack − en b9 y + en a12.
+   6. Con multímetro y el silo al 100 %: entre e7 (B) y e9 (E) ≈ 0,7 V (si da 0 V, no llega D5).
+      Entre e8 (C) y e9 (E) menos de 1 V (si da casi 12 V, el transistor no conduce)."""
 
 SI_GIRA_FLOJO = """  Gira flojo:
-   · ¿La de la base es de 220 Ω (rojo-rojo-marrón)? Con 1 kΩ gira flojo.
-   · Medí la fuente con el ventilador girando: tiene que dar más de 11 V."""
+   · ¿La de d3 a d7 es de 220 Ω (rojo-rojo-marrón)? Con 1 kΩ gira lento y el TIP31C se calienta.
+   · Al 30 % puede no arrancar o zumbar: es normal con 2 cables. Si al 100 % gira, está bien.
+   · Medí el cargador con el ventilador girando (a12 contra b9): tiene que dar más de 11 V."""
 
 async def leer(ws, segundos=3):
     """Última lectura de la placa en 'segundos'."""
@@ -63,10 +65,9 @@ async def main():
         print(f"Placa OK · estado={d.get('estado')} · modo={d.get('modo')} · duty={d.get('duty')} % · puerta={'ABIERTA' if d.get('puerta') else 'cerrada'}")
         if d.get("puerta"):
             print("""✖ La placa ve la PUERTA ABIERTA: el firmware deja el ventilador en 0 % a propósito.
-  D23 lee los 12 V por el divisor (33 kΩ de «12 V después del fin de carrera» al medio, 10 kΩ del medio a GND).
-   · ¿Está enchufada la fuente de 12 V? Sin 12 V, la puerta se lee «abierta».
-   · ¿El fin de carrera está apretado (puerta cerrada)?
-   · Multímetro entre el medio y GND: ≈ 2,8 V cerrada, 0 V abierta. Más de 3,3 V → cambiá la 33 kΩ por 47 kΩ.""")
+  En el armado de hoy la puerta es el CABLE DE a15 A LA LÍNEA + de la grande (etapa 6): puesto = puerta cerrada.
+   · Poné ese cable (o apretá el pulsador) y corré esto de nuevo.
+   · Si está puesto y sigue «abierta»: que sea la línea + (3V3), no la −, y que el cable entre hasta el fondo.""")
             return 1
         if solo_mirar:
             return 0
