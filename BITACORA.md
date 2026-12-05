@@ -11,3 +11,6 @@ Un renglón por paso que funciona o que falla, con la hora real. Se escribe en e
 | sáb 05/12 | 09:14 | Daniel + Claude | Quest: cartel por sensor a su altura real (°C, %, flecha) | ✅ compila · ⬜ sin ver en el visor |
 | sáb 05/12 | 09:20 | Daniel + Claude | IA: serie en CSV, Magnus con test, horas que secan por clima, punto caliente, plan 24 h en el 8082 | ✅ probado con el servidor falso · ⬜ sin sensores reales |
 | sáb 05/12 | 09:20 | Daniel + Claude | Pitch: deck a PDF y PowerPoint (10 láminas), guion de 3:00 (328 palabras), tomas del video, preguntas del jurado | ✅ · ⬜ PowerPoint sin abrir en PowerPoint |
+| sáb 05/12 | 09:21 | Daniel + Claude | Quest: plan de 24 h en el cielo y punto caliente que late (lee el 8082) | ✅ compila · ⬜ sin ver en el visor |
+| sáb 05/12 | 09:22 | Daniel + Claude | Arranque de un clic con la IA incluida | ✅ probado: 8081 + 8082 andando |
+| sáb 05/12 | 09:23 | Daniel + Claude | Quest: perilla del ventilador con el joystick derecho | ✅ compila · ⬜ sin ver en el visor |
