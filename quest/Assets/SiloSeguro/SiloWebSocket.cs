@@ -16,6 +16,7 @@ using Meta.Net.NativeWebSocket;
     public int prueba;
     public string afFuente;                    // 🆕 05/12: de dónde sale «afuera»: sensor | clima | viejo | ninguno (null = no vino)
     public int compuerta;                      // 🆕 05/12: ángulo del servo de la compuerta que informa el ESP32                         // 🆕 04/12: 1 = los LEDs los manda la prueba del visor (30 s)
+    public int persona;                        // 🆕 05/12: 1 = la cámara (vision_persona.py) vio a alguien dentro; si no viene, 0
 }
 
 public class SiloWebSocket : MonoBehaviour

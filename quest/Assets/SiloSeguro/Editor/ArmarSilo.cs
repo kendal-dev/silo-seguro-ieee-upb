@@ -100,6 +100,9 @@ public static class ArmarSilo
         // 🆕 05/12 (evento): panel «la IA ayuda a decidir» (8082). También arranca solo sin la escena: no se duplica.
         if (UnityEngine.Object.FindAnyObjectByType<PanelDecisiones>() == null)
             new GameObject("Panel decisiones IA").AddComponent<PanelDecisiones>();
+        // 🆕 05/12 (evento): aviso de persona dentro (la cámara le avisa al ESP32). También arranca solo: no se duplica.
+        if (UnityEngine.Object.FindAnyObjectByType<AvisoPersona>() == null)
+            new GameObject("Aviso persona").AddComponent<AvisoPersona>();
 
         AgregarControles();   // 🆕 04/12: prueba de LEDs y buzzer con los controles
         AgregarManos();       // 🆕 04/12 noche: seguimiento de manos (los controles no tienen pilas)
