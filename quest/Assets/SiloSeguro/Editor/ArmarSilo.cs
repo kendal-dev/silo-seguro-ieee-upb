@@ -82,6 +82,7 @@ public static class ArmarSilo
         rayos.materialCapa = mat; rayos.radio = 0.12f; rayos.alto = 0.30f;
         rayosGo.AddComponent<CartelesSensores>();   // 🆕 05/12 (evento): un cartel por sensor a su altura real
         rayosGo.AddComponent<PlanCielo>();          // 🆕 05/12 (evento): plan de 24 h en el cielo + punto caliente (IA, puerto 8082)
+        rayosGo.AddComponent<PerillaVentilador>();  // 🆕 05/12 (evento): perilla con el joystick derecho (manual/auto)
 
         // Etiqueta de estado arriba del cilindro
         var etiqueta = new GameObject("Estado");
