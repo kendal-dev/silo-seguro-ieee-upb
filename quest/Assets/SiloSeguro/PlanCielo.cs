@@ -28,8 +28,10 @@ public class PlanCielo : MonoBehaviour
     string[] acuerdo = new string[24];
     Transform mancha; Renderer rMancha; bool caliente;
     MaterialPropertyBlock mpb; static readonly int ColorId = Shader.PropertyToID("_BaseColor");
-    static readonly Color Verde = new Color(0.27f, 0.88f, 0.56f), Gris = new Color(0.5f, 0.5f, 0.55f),
-                          Sol = new Color(1f, 0.82f, 0.3f), Luna = new Color(0.45f, 0.6f, 1f), Rojo = new Color(1f, 0.25f, 0.3f);
+    // 🆕 05/12 (interfaz): la paleta sale de EstiloSilo (la misma del tablero)
+    static readonly Color Verde = EstiloSilo.Verde, Gris = EstiloSilo.Gris,
+                          Sol = EstiloSilo.Ambar, Luna = EstiloSilo.Agua, Rojo = EstiloSilo.Rojo;
+    PlacaTexto leyenda;
 
     void Start()
     {
@@ -48,6 +50,15 @@ public class PlanCielo : MonoBehaviour
         float alto = rx ? rx.alto : 0.30f, radio = rx ? rx.radio : 0.12f;
         mancha = Esfera("Punto caliente", new Vector3(radio * 0.4f, alto / 12f, 0f), radio * 0.6f, mat, out rMancha);
         mancha.gameObject.SetActive(false);
+
+        // 🆕 05/12 (interfaz): leyenda con placa encima del arco, para que las bolitas se entiendan solas
+        float yLeyenda = alturaArco + radioArco * 0.35f + 0.05f;
+        leyenda = EstiloSilo.TextoConPlaca(transform, "Leyenda plan", new Vector3(0f, yLeyenda, 0.05f), EstiloSilo.AltoDetalle,
+                                           TextAnchor.LowerCenter, TextAlignment.Center);
+        leyenda.Poner("Plan de secado · próximas 24 h\n<size=" + EstiloSilo.Tamano(EstiloSilo.AltoMinimo, EstiloSilo.AltoDetalle) + "><color=" + EstiloSilo.HexGris
+                      + ">izquierda: ahora · derecha: +23 h · <color=" + EstiloSilo.HexVerde + ">verde</color> = seca · gris = no</color></size>");
+        leyenda.ColorBorde(Gris);
+        leyenda.gameObject.AddComponent<MirarCamara>();
         Conectar();
     }
 

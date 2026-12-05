@@ -1,5 +1,5 @@
 // Top 5 · punto 1: un cartel por sensor, a la altura real donde está el DHT22 dentro del balde.
-// Muestra °C, % y una flecha (sube / baja / quieto) comparando con hace ~30 s.
+// Muestra °C, % y la tendencia (sube / baja / estable) comparando con hace ~30 s.
 // Se pone en el MISMO objeto que RayosX: toma de ahí el radio y el alto del balde.
 // Hecho en el evento (sáb 05/12).
 using UnityEngine;
@@ -11,7 +11,8 @@ public class CartelesSensores : MonoBehaviour
     [Range(0f, 1f)] public float alturaArriba = 0.85f;
     [Tooltip("Cuánto sobresale el cartel del borde del balde, en metros")]
     public float separacion = 0.06f;
-    public float tamanoLetra = 0.0045f;
+    [Tooltip("Alto de la línea del valor, en metros (EstiloSilo.AltoValor = 3 cm, legible a ~1 m)")]
+    public float altoValor = EstiloSilo.AltoValor;   // 🆕 05/12: reemplaza a «tamanoLetra» (otra unidad: el valor viejo guardado en la escena ya no se usa)
     [Tooltip("Segundos hacia atrás para decidir la flecha")]
     public float ventanaFlecha = 30f;
     [Tooltip("Cambio mínimo en °C para que la flecha deje de estar quieta")]
@@ -24,24 +25,39 @@ public class CartelesSensores : MonoBehaviour
 
     class Cartel
     {
-        public TextMesh txt;
+        public PlacaTexto placa;
         float tAnterior = float.NaN, tiempoAnterior;
 
+        // 🆕 05/12 (interfaz): valor grande (°C y %), nombre chico arriba, tendencia en palabras
+        // («sube» / «baja» / «estable»: sin depender de que la fuente tenga flechas) y el borde del color
+        // del estado del grano. Los strings se arman solo cuando llega una lectura, nunca por frame.
         public void Poner(string nombre, Aire a, float ventana, float umbral, string fuente = null)
         {
-            if (a == null) { txt.text = nombre + "\n— sin dato —"; txt.color = Color.gray; return; }
-            if (!string.IsNullOrEmpty(fuente)) nombre += "\n" + fuente;   // 🆕 05/12: de dónde sale el dato
-            // flecha: compara con la lectura guardada hace ≥ ventana segundos
-            string flecha = "=";
+            if (a == null) { Gris(nombre, "sin dato"); return; }
+            string tendencia = "estable";
             if (float.IsNaN(tAnterior)) { tAnterior = a.T; tiempoAnterior = Time.time; }
             float d = a.T - tAnterior;
-            if (d > umbral) flecha = "↑"; else if (d < -umbral) flecha = "↓";
+            if (d > umbral) tendencia = "sube"; else if (d < -umbral) tendencia = "baja";
             if (Time.time - tiempoAnterior >= ventana) { tAnterior = a.T; tiempoAnterior = Time.time; }
 
-            txt.text = string.Format("{0}\n{1:0.0} °C {2}\n{3:0} %", nombre, a.T, flecha, a.HR);
-            txt.color = RayosX.Riesgo(a.T, a.HR);
+            Color estado = EstiloSilo.EstadoGrano(a.T, a.HR);
+            string extra = string.IsNullOrEmpty(fuente) ? "" : "\n<size=" + TamChico + "><color=" + EstiloSilo.HexGris + ">" + fuente + "</color></size>";
+            placa.Poner(string.Format("<size={0}><color={1}>{2}</color></size>\n{3:0.0} °C <size={0}><color={1}>{4}</color></size>\n{5:0} %{6}",
+                                      TamChico, EstiloSilo.HexGris, nombre, a.T, tendencia, a.HR, extra));
+            placa.ColorTexto(EstiloSilo.Tinta);
+            placa.ColorBorde(estado);
+        }
+
+        public void Gris(string nombre, string que)
+        {
+            placa.Poner("<size=" + TamChico + ">" + nombre + "</size>\n" + que);
+            placa.ColorTexto(EstiloSilo.Gris);
+            placa.ColorBorde(EstiloSilo.Gris);
         }
     }
+
+    // el nombre y la tendencia, a tamaño «detalle» dentro de un texto de tamaño «valor»
+    static readonly int TamChico = EstiloSilo.Tamano(EstiloSilo.AltoDetalle, EstiloSilo.AltoValor);
 
     void Start()
     {
@@ -52,22 +68,15 @@ public class CartelesSensores : MonoBehaviour
         arriba = Crear("Arriba", new Vector3(x, alto * alturaArriba, 0f));
         // afuera: del otro lado, a media altura y más lejos, porque es el aire exterior
         afuera = Crear("Afuera", new Vector3(-(x + separacion), alto * 0.5f, 0f));
-        abajo.txt.text = arriba.txt.text = afuera.txt.text = "…";
+        abajo.Gris("Abajo", "…"); arriba.Gris("Arriba", "…"); afuera.Gris("Afuera", "…");
     }
 
     Cartel Crear(string nombre, Vector3 pos)
     {
-        var go = new GameObject("Cartel " + nombre);
-        go.transform.SetParent(transform, false);
-        go.transform.localPosition = pos;
-        var t = go.AddComponent<TextMesh>();
-        // sin fuente asignada, un TextMesh creado por código no se ve
-        var fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        t.font = fuente; go.GetComponent<MeshRenderer>().sharedMaterial = fuente.material;
-        t.characterSize = tamanoLetra; t.fontSize = 64;
-        t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center;
-        go.AddComponent<MirarCamara>();
-        return new Cartel { txt = t };
+        // 🆕 05/12 (interfaz): texto nítido (fontSize 128) con placa oscura y borde de estado (EstiloSilo)
+        var p = EstiloSilo.TextoConPlaca(transform, "Cartel " + nombre, pos, altoValor, TextAnchor.MiddleCenter, TextAlignment.Center);
+        p.gameObject.AddComponent<MirarCamara>();
+        return new Cartel { placa = p };
     }
 
     void OnEnable()  { SiloWebSocket.AlLlegar += AlLlegar; }
@@ -94,7 +103,7 @@ public class CartelesSensores : MonoBehaviour
         bool relleno = !string.IsNullOrEmpty(l.afFuente) && l.arriba != null
                        && Mathf.Abs(l.arriba.T - 23f) < 0.001f && Mathf.Abs(l.arriba.HR - 70f) < 0.001f;
         if (!relleno) rellenoDesde = -1f; else if (rellenoDesde < 0f) rellenoDesde = Time.time;
-        if (relleno && Time.time - rellenoDesde > rellenoTras) { arriba.txt.text = "Arriba\nsin sensor"; arriba.txt.color = Color.gray; }
+        if (relleno && Time.time - rellenoDesde > rellenoTras) arriba.Gris("Arriba", "sin sensor");
         else arriba.Poner("Arriba", l.arriba, ventanaFlecha, umbralFlecha);
         afuera.Poner("Afuera", l.afuera, ventanaFlecha, umbralFlecha, Fuente(l.afFuente));
     }

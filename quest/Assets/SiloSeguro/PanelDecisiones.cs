@@ -1,5 +1,7 @@
 // Panel «la IA ayuda a decidir»: lee la clave "decisiones" del 8082 (ia/servidor_ia.py) y la muestra
 // al costado derecho del silo, a la altura de los ojos, girada hacia quien tiene el visor.
+//   🆕 05/12 (interfaz): de arriba abajo — semáforo + VERDE / AMARILLO / ROJO · qué hacer · ahorro · por qué ·
+//   cámara · últimas · pie, con placa oscura y borde del color del riesgo (EstiloSilo). Antes:
 //   · semáforo de riesgo (esfera de color + VERDE / AMARILLO / ROJO)
 //   · la recomendación, el ahorro contra un temporizador a ciegas y el por qué
 //   · las últimas 3 del historial, si el servidor lo manda (puede no venir)
@@ -37,15 +39,15 @@ public class PanelDecisiones : MonoBehaviour
     public float aLaDerecha = 0.55f;
     [Tooltip("Metros por debajo de los ojos")]
     public float bajoLosOjos = 0.02f;
-    public float tamanoLetra = 0.003f;
+    [Tooltip("Ancho del panel, en metros")]
+    public float ancho = 0.44f;
     [Tooltip("Sin mensajes durante esto (s), se muestra «sin conexión»")]
     public float sinDatosTras = 30f;
-    public int anchoLinea = 38;
 
     const string Pie = "La física controla el ventilador. La IA solo aconseja.";
-    static readonly Color Verde = new Color(0.27f, 0.88f, 0.56f), Oro = new Color(1f, 0.79f, 0.30f),
-                          Rojo = new Color(1f, 0.35f, 0.42f), Gris = new Color(0.55f, 0.55f, 0.6f);
-    static readonly int ColorId = Shader.PropertyToID("_BaseColor");
+    // 🆕 05/12 (interfaz): la paleta y los tamaños salen de EstiloSilo (los mismos que el tablero)
+    static readonly Color Verde = EstiloSilo.Verde, Oro = EstiloSilo.Ambar, Rojo = EstiloSilo.Rojo, Gris = EstiloSilo.Gris;
+    static readonly int ColorId = Shader.PropertyToID("_BaseColor"), ColorIdSprite = Shader.PropertyToID("_Color");
 
     readonly ConcurrentQueue<string> cola = new ConcurrentQueue<string>();
     WebSocket ws; float reintento; volatile bool abierto;
@@ -56,11 +58,16 @@ public class PanelDecisiones : MonoBehaviour
     public string urlCamara = "";
     readonly ConcurrentQueue<string> colaCam = new ConcurrentQueue<string>();
     WebSocket wsCam; float reintentoCam; volatile bool abiertoCam;
-    float ultimoCam = -999f; int estadoCam = -2;   // -2 sin conexión · -1 la IA no respondió · 0 nadie · 1 persona
+    float ultimoCam = -999f; int estadoCam = -3;   // 🔧 -3 = todavía nada: así el primer MostrarCamara(-2) escribe «sin conexión»
+      // -2 sin conexión · -1 la IA no respondió · 0 nadie · 1 persona
     TextMesh camara;
 
-    Transform raiz; TextMesh titulo, cuerpo, pie; Renderer luz; Renderer fondo;
-    MaterialPropertyBlock mpb; RayosX rayos;
+    // 🆕 05/12 (interfaz): jerarquía de arriba abajo — semáforo + palabra · qué hacer · ahorro · por qué · cámara · últimas · pie
+    Transform raiz; TextMesh titulo, que, ahorro, porque, ultimas, pie; Renderer luz; Renderer fondo, borde, raya;
+    MaterialPropertyBlock mpb, mpbFondo, mpbBorde, mpbRaya; RayosX rayos;
+    string sQue = "", sAhorro = "", sPorque = "", sUltimas = "", sCamara = "";
+    float X0 => -ancho * 0.5f;
+    const float Arriba = 0.20f, Margen = 0.018f, Hueco = 0.012f;
 
     // Arranca solo, sin tocar la escena. Si la escena ya lo trae (ArmarSilo), no se duplica.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -72,61 +79,53 @@ public class PanelDecisiones : MonoBehaviour
 
     void Start()
     {
-        mpb = new MaterialPropertyBlock();
+        mpb = new MaterialPropertyBlock(); mpbFondo = new MaterialPropertyBlock();
+        mpbBorde = new MaterialPropertyBlock(); mpbRaya = new MaterialPropertyBlock();
         rayos = FindAnyObjectByType<RayosX>();
         raiz = new GameObject("Panel decisiones (visual)").transform;
         raiz.SetParent(transform, false);
 
-        // fondo oscuro: copia del material de los botones de la mano (ya está en el APK); si no hay, sin fondo
-        var botones = FindAnyObjectByType<BotonesMano>();
-        if (botones != null && botones.materialBase != null)
-        {
-            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            Destroy(q.GetComponent<Collider>());
-            q.name = "Fondo"; q.transform.SetParent(raiz, false);
-            q.transform.localPosition = new Vector3(0f, -0.05f, 0.006f);   // detrás del texto (el panel mira lejos de la cámara)
-            q.transform.localScale = new Vector3(0.42f, 0.36f, 1f);
-            fondo = q.GetComponent<Renderer>();
-            fondo.material = new Material(botones.materialBase);
-            fondo.material.SetColor(ColorId, new Color(0.04f, 0.07f, 0.08f, 1f));
-        }
+        // placa: borde del color del riesgo y fondo oscuro semitransparente, con material creado por código
+        // (EstiloSilo). Detrás del texto: +Z (el panel mira lejos de la cámara). Si no hay shader, sin placa.
+        borde = EstiloSilo.Quad(raiz, "Borde", 0.009f, Gris, mpbBorde, EstiloSilo.OrdenBorde);
+        fondo = EstiloSilo.Quad(raiz, "Fondo", 0.006f, EstiloSilo.Placa, mpbFondo, EstiloSilo.OrdenFondo);
+        raya = EstiloSilo.Quad(raiz, "Separador", 0.003f, new Color(Gris.r, Gris.g, Gris.b, 0.45f), mpbRaya, EstiloSilo.OrdenRaya);
 
-        // semáforo: esfera con el material transparente de los rayos X (ya está en el APK)
+        // semáforo: esfera con el material transparente de los rayos X (ya está en el APK); si no, el de las placas
         var s = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         Destroy(s.GetComponent<Collider>());
         s.name = "Semaforo"; s.transform.SetParent(raiz, false);
-        s.transform.localPosition = new Vector3(-0.16f, 0.095f, 0f);
-        s.transform.localScale = Vector3.one * 0.035f;
+        s.transform.localScale = Vector3.one * 0.05f;
         luz = s.GetComponent<Renderer>();
+        luz.sortingOrder = EstiloSilo.OrdenTexto;   // 🔧 si no, el fondo (transparente) la tapaba
         if (rayos != null && rayos.materialCapa != null) luz.sharedMaterial = rayos.materialCapa;
+        else if (EstiloSilo.MaterialPlaca != null) luz.sharedMaterial = EstiloSilo.MaterialPlaca;
 
-        titulo = Texto("Titulo", new Vector3(-0.13f, 0.11f, 0f), tamanoLetra * 1.5f);
-        cuerpo = Texto("Cuerpo", new Vector3(-0.185f, 0.065f, 0f), tamanoLetra);
-        pie = Texto("Pie", new Vector3(-0.185f, -0.205f, 0f), tamanoLetra * 0.85f);
-        pie.text = Partir(Pie, anchoLinea + 6); pie.color = new Color(0.75f, 0.8f, 0.85f);
+        titulo  = Texto("Titulo",  EstiloSilo.AltoTitulo);
+        que     = Texto("Que hacer", EstiloSilo.AltoValor);
+        ahorro  = Texto("Ahorro",  EstiloSilo.AltoValor);
+        porque  = Texto("Por que", EstiloSilo.AltoDetalle);
+        camara  = Texto("Camara",  EstiloSilo.AltoDetalle);
+        ultimas = Texto("Ultimas", EstiloSilo.AltoMinimo);
+        pie     = Texto("Pie",     EstiloSilo.AltoMinimo);
+        pie.text = Partir(Pie, Chars(EstiloSilo.AltoMinimo)); pie.color = Gris;
+        ultimas.color = EstiloSilo.Gris;
 
-        camara = Texto("Camara", new Vector3(-0.185f, 0.175f, 0f), tamanoLetra * 1.2f);
         MostrarCamara(-2);
-
         SinConexion();
         Conectar();
         ConectarCamara();
     }
 
-    TextMesh Texto(string nombre, Vector3 pos, float tam)
+    TextMesh Texto(string nombre, float alto)
     {
-        var go = new GameObject(nombre);
-        go.transform.SetParent(raiz, false);
-        go.transform.localPosition = pos;
-        var t = go.AddComponent<TextMesh>();
-        // sin fuente asignada, un TextMesh creado por código no se ve
-        var fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        t.font = fuente; go.GetComponent<MeshRenderer>().sharedMaterial = fuente.material;
-        t.characterSize = tam; t.fontSize = 64;
-        t.anchor = TextAnchor.UpperLeft; t.alignment = TextAlignment.Left;
-        t.color = Color.white;
+        var t = EstiloSilo.Texto(raiz, nombre, Vector3.zero, alto, TextAnchor.UpperLeft, TextAlignment.Left);
+        t.color = EstiloSilo.Tinta;
         return t;
     }
+
+    // Cuántas letras entran por línea a ese alto (LegacyRuntime: ~0,5 del alto por letra, promedio).
+    int Chars(float alto) => Mathf.Max(12, Mathf.FloorToInt((ancho - 0.01f) / (0.5f * alto)));
 
     // ───────────── conexión (igual que PlanCielo: cola + reintento cada 5 s) ─────────────
 
@@ -180,8 +179,10 @@ public class PanelDecisiones : MonoBehaviour
     {
         if (camara == null || e == estadoCam) return;
         estadoCam = e;
-        camara.text = e == 1 ? "Cámara: PERSONA" : e == 0 ? "Cámara: nadie" : e == -1 ? "Cámara: la IA no respondió" : "Cámara: sin conexión";
+        sCamara = e == 1 ? "Cámara: PERSONA" : e == 0 ? "Cámara: nadie" : e == -1 ? "Cámara: la IA no respondió" : "Cámara: sin conexión";
+        camara.text = sCamara;
         camara.color = e == 1 ? Rojo : e == 0 ? Verde : Gris;
+        Acomodar();
     }
 
     void Update()
@@ -222,60 +223,132 @@ public class PanelDecisiones : MonoBehaviour
     {
         if (!string.IsNullOrEmpty(d.error) && d.riesgo == null)
         {
-            Luz(Gris, 0.6f); titulo.text = "IA: sin decisión"; titulo.color = Gris;
-            cuerpo.text = Partir("El servidor de la IA tuvo un error. El ventilador sigue su regla.", anchoLinea); cuerpo.color = Gris;
+            Semaforo(Gris, 0.6f, "SIN DECISIÓN");
+            sQue = Partir("El servidor de la IA tuvo un error. El ventilador sigue su regla.", Chars(EstiloSilo.AltoValor));
+            sAhorro = ""; sPorque = ""; sUltimas = "";
+            que.color = Gris;
+            Poner();
             return;
         }
         string nivel = d.riesgo != null && d.riesgo.nivel != null ? d.riesgo.nivel.ToLowerInvariant() : "";
         Color c = nivel == "rojo" ? Rojo : nivel == "amarillo" ? Oro : nivel == "verde" ? Verde : Gris;
-        Luz(c, 0.9f);
-        titulo.text = "Riesgo: " + (nivel == "" ? "?" : nivel.ToUpperInvariant());
-        titulo.color = c;
+        Semaforo(c, 0.95f, nivel == "" ? "SIN DATO" : nivel.ToUpperInvariant());
 
+        // 1) qué hacer, en una frase y grande
+        sQue = string.IsNullOrEmpty(d.recomendacion) ? "" : Partir(d.recomendacion, Chars(EstiloSilo.AltoValor));
+        que.color = EstiloSilo.Tinta;
+
+        // 2) ahorro (solo si vinieron los dos números; si no, se dice que no hay dato)
+        int chico = EstiloSilo.Tamano(EstiloSilo.AltoDetalle, EstiloSilo.AltoValor);
         var sb = new StringBuilder();
-        if (d.riesgo != null && !string.IsNullOrEmpty(d.riesgo.motivo)) sb.Append(Partir(d.riesgo.motivo, anchoLinea)).Append("\n\n");
-        if (!string.IsNullOrEmpty(d.recomendacion)) sb.Append(Partir("» " + d.recomendacion, anchoLinea)).Append("\n\n");
+        sb.Append("<size=").Append(chico).Append("><color=").Append(EstiloSilo.HexGris).Append(">Ahorro  </color></size>");
         if (d.ahorro != null && d.ahorro.horas_ahorradas >= 0f && d.ahorro.kwh_ahorrados >= 0f)
-            sb.Append("Ahorro: ").Append(d.ahorro.horas_ahorradas.ToString("0.#")).Append(" h · ")
-              .Append(d.ahorro.kwh_ahorrados.ToString("0.#")).Append(" kWh\n(cálculo con pronóstico)\n\n");
-        else sb.Append("Ahorro: sin dato\n\n");
-        if (!string.IsNullOrEmpty(d.por_que)) sb.Append(Partir("Por qué: " + d.por_que, anchoLinea));
+            sb.Append(d.ahorro.horas_ahorradas.ToString("0.#")).Append(" h · ").Append(d.ahorro.kwh_ahorrados.ToString("0.#")).Append(" kWh")
+              .Append("\n<size=").Append(chico).Append("><color=").Append(EstiloSilo.HexGris).Append(">cálculo con pronóstico</color></size>");
+        else sb.Append("<size=").Append(chico).Append("><color=").Append(EstiloSilo.HexGris).Append(">sin dato</color></size>");
+        sAhorro = sb.ToString();
+
+        // 3) por qué (motivo del riesgo + por qué de la recomendación)
+        sb.Length = 0;
+        int n = Chars(EstiloSilo.AltoDetalle);
+        if (d.riesgo != null && !string.IsNullOrEmpty(d.riesgo.motivo)) sb.Append(Partir(d.riesgo.motivo, n));
+        if (!string.IsNullOrEmpty(d.por_que))
+        {
+            if (sb.Length > 0) sb.Append('\n');
+            sb.Append(Partir("Por qué: " + d.por_que, n));
+        }
+        sPorque = sb.ToString();
+
+        // 4) últimas 3 del historial (el servidor manda el más nuevo primero: ia/decisiones.py Historial.ultimos)
+        sb.Length = 0;
         if (d.historial != null && d.historial.Length > 0)
         {
-            sb.Append("\n\nÚltimas:");
-            // el servidor manda el más nuevo primero (ia/decisiones.py Historial.ultimos): los 3 primeros
+            int m = Chars(EstiloSilo.AltoMinimo);
+            sb.Append("Últimas:");
             for (int i = 0; i < Mathf.Min(3, d.historial.Length); i++)
             {
                 var h = d.historial[i]; if (h == null) continue;
-                sb.Append('\n').Append(Partir("· " + h.hora + " " + h.estado + (string.IsNullOrEmpty(h.motivo) ? "" : ": " + h.motivo), anchoLinea));
+                sb.Append('\n').Append(Partir("· " + h.hora + " " + h.estado + (string.IsNullOrEmpty(h.motivo) ? "" : ": " + h.motivo), m));
             }
         }
-        cuerpo.text = sb.ToString(); cuerpo.color = Color.white;
-        AjustarFondo();
+        sUltimas = sb.ToString();
+        Poner();
     }
 
     void SinConexion()
     {
         if (titulo == null) return;
-        Luz(Gris, 0.3f);
-        titulo.text = "IA: sin conexión"; titulo.color = Gris;
-        cuerpo.text = Partir("El ventilador sigue su regla en la placa.", anchoLinea); cuerpo.color = Gris;
-        AjustarFondo();
+        Semaforo(Gris, 0.3f, "SIN CONEXIÓN");
+        sQue = Partir("El ventilador sigue su regla en la placa.", Chars(EstiloSilo.AltoValor));
+        que.color = Gris;
+        sAhorro = ""; sPorque = ""; sUltimas = "";
+        Poner();
     }
 
-    void Luz(Color c, float alfa) { c.a = alfa; mpb.SetColor(ColorId, c); luz.SetPropertyBlock(mpb); }
-
-    // El fondo crece hacia abajo según cuántas líneas tenga el cuerpo; el pie va debajo.
-    void AjustarFondo()
+    void Semaforo(Color c, float alfa, string palabra)
     {
-        int lineas = 1; foreach (char ch in cuerpo.text) if (ch == '\n') lineas++;
-        float altoLinea = tamanoLetra * 64f * 0.1f * 1.1f;            // aprox. de TextMesh: characterSize · fontSize / 10
-        float yFinCuerpo = 0.065f - lineas * altoLinea;
-        pie.transform.localPosition = new Vector3(-0.185f, yFinCuerpo - 0.015f, 0f);
-        if (fondo == null) return;
-        float arriba = 0.20f, abajo = yFinCuerpo - 0.015f - 2.5f * altoLinea;
-        fondo.transform.localPosition = new Vector3(0.01f, (arriba + abajo) * 0.5f, 0.006f);
-        fondo.transform.localScale = new Vector3(0.42f, arriba - abajo, 1f);
+        Luz(c, alfa);
+        titulo.text = "<size=" + EstiloSilo.Tamano(EstiloSilo.AltoDetalle, EstiloSilo.AltoTitulo) + "><color=" + EstiloSilo.HexGris + ">Riesgo  </color></size>" + palabra;
+        titulo.color = c;
+        EstiloSilo.Pintar(borde, c, mpbBorde);
+    }
+
+    void Luz(Color c, float alfa)
+    {
+        c.a = alfa;
+        mpb.SetColor(ColorId, c); mpb.SetColor(ColorIdSprite, c);   // URP (rayos X) o Sprites/Default (placa)
+        luz.SetPropertyBlock(mpb);
+    }
+
+    void Poner()
+    {
+        que.text = sQue; ahorro.text = sAhorro; porque.text = sPorque; ultimas.text = sUltimas;
+        Acomodar();
+    }
+
+    // Apila los bloques de arriba abajo según cuántas líneas tiene cada uno (con los strings que ya
+    // tenemos: no se lee TextMesh.text). Solo se llama cuando cambia algo, nunca por frame.
+    void Acomodar()
+    {
+        if (titulo == null || pie == null) return;
+        float x0 = X0, y = Arriba;
+        float altoT = EstiloSilo.AltoTitulo * EstiloSilo.FactorLinea;
+        luz.transform.localPosition = new Vector3(x0 + 0.03f, y - altoT * 0.5f, 0f);
+        titulo.transform.localPosition = new Vector3(x0 + 0.07f, y, 0f);
+        y -= altoT + Hueco;
+        y = Bloque(que, sQue, EstiloSilo.AltoValor, x0, y);
+        y = Bloque(ahorro, sAhorro, EstiloSilo.AltoValor, x0, y);
+        y = Bloque(porque, sPorque, EstiloSilo.AltoDetalle, x0, y);
+        if (raya != null)
+        {
+            raya.transform.localPosition = new Vector3(0f, y + Hueco * 0.5f, 0.003f);
+            raya.transform.localScale = new Vector3(ancho, 0.002f, 1f);
+        }
+        y -= Hueco * 0.5f;
+        y = Bloque(camara, sCamara, EstiloSilo.AltoDetalle, x0, y);
+        y = Bloque(ultimas, sUltimas, EstiloSilo.AltoMinimo, x0, y);
+        y = Bloque(pie, Pie, EstiloSilo.AltoMinimo, x0, y, Chars(EstiloSilo.AltoMinimo));
+        float abajo = y + Hueco - Margen;
+        float alto = (Arriba + Margen) - abajo, centroY = (Arriba + Margen + abajo) * 0.5f;
+        if (fondo != null)
+        {
+            fondo.transform.localPosition = new Vector3(0f, centroY, 0.006f);
+            fondo.transform.localScale = new Vector3(ancho + 2f * Margen, alto, 1f);
+        }
+        if (borde != null)
+        {
+            borde.transform.localPosition = new Vector3(0f, centroY, 0.009f);
+            borde.transform.localScale = new Vector3(ancho + 2f * Margen + 0.012f, alto + 0.012f, 1f);
+        }
+    }
+
+    // Un bloque de texto en (x, y), arriba a la izquierda. Devuelve la «y» donde empieza el siguiente.
+    float Bloque(TextMesh t, string s, float alto, float x, float y, int partirEn = 0)
+    {
+        int lineas = partirEn > 0 ? EstiloSilo.Lineas(Partir(s, partirEn)) : EstiloSilo.Lineas(s);
+        if (lineas == 0) return y;
+        t.transform.localPosition = new Vector3(x, y, 0f);
+        return y - lineas * alto * EstiloSilo.FactorLinea - Hueco;
     }
 
     // Parte el texto a mano en líneas de ~n caracteres, por palabras.

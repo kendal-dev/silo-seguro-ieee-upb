@@ -9,21 +9,22 @@ public class AvisoPersona : MonoBehaviour
 {
     [Tooltip("Metros por encima del borde del silo")]
     public float sobreElSilo = 0.18f;
-    public float tamanoLetra = 0.006f;
+    [Tooltip("Alto de la línea grande, en metros (EstiloSilo.AltoAlerta)")]
+    public float altoAlerta = EstiloSilo.AltoAlerta;   // 🆕 05/12: reemplaza a «tamanoLetra» (otra unidad)
     [Tooltip("Sin lecturas del silo durante esto (s), el aviso se esconde: no se muestra un dato viejo")]
     public float sinDatosTras = 10f;
     [Tooltip("Latidos por segundo")]
     public float latido = 2f;
 
-    const string Texto = "PERSONA DENTRO\nventilador cortado";
+    static readonly string Texto = "PERSONA DENTRO\n<size=" + EstiloSilo.Tamano(EstiloSilo.AltoValor, EstiloSilo.AltoAlerta) + ">ventilador cortado</size>";
     const string TextoEtiqueta = "Persona dentro: ventilador cortado";
-    static readonly Color Rojo = new Color(1f, 0.2f, 0.25f);
+    static readonly Color Rojo = EstiloSilo.Rojo;
     static readonly int ColorId = Shader.PropertyToID("_BaseColor");
 
     bool persona; float ultimaLectura = -999f; bool visible;
     int lecturas, lecturasPisadas = -1;
     RayosX rayos; SiloWebSocket silo; float proximaBusqueda;
-    GameObject cartel; TextMesh txt;
+    GameObject cartel; TextMesh txt; PlacaTexto placa;
     Renderer tinte; MaterialPropertyBlock mpb;
     AudioSource fuente; AudioClip pitido;
 
@@ -39,16 +40,11 @@ public class AvisoPersona : MonoBehaviour
     {
         mpb = new MaterialPropertyBlock();
 
-        cartel = new GameObject("Cartel persona");
-        cartel.transform.SetParent(transform, false);
-        txt = cartel.AddComponent<TextMesh>();
-        // sin fuente asignada, un TextMesh creado por código no se ve
-        var f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        txt.font = f; cartel.GetComponent<MeshRenderer>().sharedMaterial = f.material;
-        txt.characterSize = tamanoLetra; txt.fontSize = 64;
-        txt.anchor = TextAnchor.LowerCenter; txt.alignment = TextAlignment.Center;
+        // 🆕 05/12 (interfaz): texto nítido con placa oscura y borde rojo (EstiloSilo / PlacaTexto)
+        placa = EstiloSilo.TextoConPlaca(transform, "Cartel persona", Vector3.zero, altoAlerta, TextAnchor.LowerCenter, TextAlignment.Center);
+        cartel = placa.gameObject; txt = placa.txt;
         txt.fontStyle = FontStyle.Bold;
-        txt.color = Rojo; txt.text = Texto;
+        placa.Poner(Texto); placa.ColorTexto(Rojo); placa.ColorBorde(Rojo);
         cartel.AddComponent<MirarCamara>();
         cartel.SetActive(false);
 
