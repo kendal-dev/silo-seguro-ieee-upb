@@ -38,7 +38,7 @@ public partial class BotonesMano : MonoBehaviour
     const float Hundir = 0.010f;        // cuánto se hunde al apretar
     static float ZCara => ZReposo - Grosor * 0.5f;   // cara del disco en reposo
 
-    enum Accion { Verde, Rojo, Buzzer, Terminar, Acomodar, Navidad, Compuerta }
+    enum Accion { Verde, Rojo, Buzzer, Terminar, Acomodar, Navidad, Compuerta, Ventilador }
 
     class Boton
     {
@@ -148,7 +148,9 @@ public partial class BotonesMano : MonoBehaviour
         botones.Add(NuevoBoton(Accion.Rojo, "LUZ ROJA", Rojo, new Vector3(x0 + separacion, 0f, 0f), diametro));
         botones.Add(NuevoBoton(Accion.Buzzer, "BUZZER", Ambar, new Vector3(x0 + 2f * separacion, 0f, 0f), diametro));
         botones.Add(NuevoBoton(Accion.Terminar, "TERMINAR", Gris, new Vector3(x0 + 3f * separacion, 0f, 0f), diametro));
-        botones.Add(NuevoBoton(Accion.Navidad, "NAVIDAD", Dorado, new Vector3(0f, y2, 0f), diametro));
+        // 🔧 05/12 18:15: fila 2 en grilla: COMPUERTA · NAVIDAD · VENTILADOR · ACOMODAR (el panel de control aparte se quitó)
+        botones.Add(NuevoBoton(Accion.Navidad, "NAVIDAD", Dorado, new Vector3(x0 + separacion, y2, 0f), diametro));
+        botones.Add(NuevoBoton(Accion.Ventilador, "VENTILADOR", Verde, new Vector3(x0 + 2f * separacion, y2, 0f), diametro));
         // 🆕 05/12 (evento): COMPUERTA abre (90°) y cierra (0°) el servo, a la izquierda de NAVIDAD
         botones.Add(NuevoBoton(Accion.Compuerta, "COMPUERTA", Azul, new Vector3(x0, y2, 0f), diametro));
         // ACOMODAR, chico, debajo de TERMINAR (en la fila 1 a la derecha ensanchaba la placa a 46 cm)
@@ -197,7 +199,7 @@ public partial class BotonesMano : MonoBehaviour
                             accion == Accion.Acomodar ? 0.0010f : 0.0018f, TextAnchor.MiddleCenter, TextAlignment.Center);
         b.cara.color = new Color(0.05f, 0.05f, 0.06f);
         b.cara.text = accion == Accion.Buzzer ? "BIP" : accion == Accion.Terminar ? "FIN" : accion == Accion.Acomodar ? "AQUÍ"
-                    : accion == Accion.Navidad ? "♪" : accion == Accion.Compuerta ? "ABRIR" : "OFF";
+                    : accion == Accion.Navidad ? "♪" : accion == Accion.Compuerta ? "ABRIR" : accion == Accion.Ventilador ? "AUTO" : "OFF";
 
         // Etiqueta grande debajo
         if (accion != Accion.Acomodar)
@@ -229,6 +231,7 @@ public partial class BotonesMano : MonoBehaviour
         Colocar();
         ClicMouse();
         SincronizarConElSilo();
+        RenovarVentilador();
         ActualizarNavidad();
         if (Time.time >= proximoTexto) Escribir();
     }
@@ -425,6 +428,19 @@ public partial class BotonesMano : MonoBehaviour
                     Avisar(ok ? "COMPUERTA: " + (abrir ? "abierta (90°)" : "cerrada (0°)") : "COMPUERTA: sin conexión, no se mandó", !ok);
                 }
                 break;
+            case Accion.Ventilador:
+                {
+                    // Cada toque: AUTO → 30 % → 60 % → 100 % → 0 % → AUTO. Con la puerta abierta, la placa manda (0 %).
+                    var lv = silo != null ? silo.ultima : null;
+                    ok = silo != null && silo.conectado;
+                    if (ok && lv != null && lv.puerta == 1) { Avisar("VENTILADOR: puerta abierta, bloqueado por seguridad", true); ok = false; break; }
+                    if (!ok) { Avisar("VENTILADOR: sin conexión, no se mandó", true); break; }
+                    pasoVent = (pasoVent + 1) % PasosVent.Length;
+                    int d = PasosVent[pasoVent];
+                    if (d < 0) { silo.Automatico(); dutyVent = -1; b.cara.text = "AUTO"; Avisar("VENTILADOR: automático (decide la placa)", false); }
+                    else { silo.Manual(d); dutyVent = d; proxVent = Time.time + 90f; b.cara.text = d + "%"; Avisar("VENTILADOR: manual al " + d + " %", false); }
+                }
+                break;
             case Accion.Terminar:
                 ok = silo != null && silo.FinPrueba();
                 if (ok) pruebaHasta = 0f;
@@ -443,6 +459,18 @@ public partial class BotonesMano : MonoBehaviour
     }
 
     bool compuertaAbierta;   // 🆕 05/12
+    static readonly int[] PasosVent = { -1, 30, 60, 100, 0 };   // -1 = automático
+    int pasoVent, dutyVent = -1; float proxVent;   // 🆕 05/12 18:15: el manual de la placa dura 2 min; se renueva cada 90 s
+
+    void RenovarVentilador()
+    {
+        if (dutyVent < 0 || silo == null || !silo.conectado) return;
+        var l = silo.ultima;
+        if (l != null && l.puerta == 1) { dutyVent = -1; pasoVent = 0; ActualizarCaraVent("AUTO"); return; }   // la puerta le gana
+        if (Time.time >= proxVent) { silo.Manual(dutyVent); proxVent = Time.time + 90f; }
+    }
+
+    void ActualizarCaraVent(string t) { foreach (var b in botones) if (b.accion == Accion.Ventilador) b.cara.text = t; }
 
     bool AlternarLed(string color)
     {

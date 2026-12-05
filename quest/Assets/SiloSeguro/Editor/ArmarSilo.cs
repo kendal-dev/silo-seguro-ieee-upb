@@ -126,7 +126,7 @@ public static class ArmarSilo
     [MenuItem("Silo/3 · URL para el Quest (IP de esta laptop)")]
     public static void UrlQuest() => PonerUrl("ws://" + IpLocal() + ":8081");
 
-    [MenuItem("Silo/4 · Compilar y correr en el Quest")]
+    [MenuItem("Silo/4 · Compilar y correr en el Quest %&4")]
     public static void CompilarQuest()
     {
         // 🆕 04/12: se compila la escena del silo aunque esté abierta otra, y siempre con los controles de prueba.

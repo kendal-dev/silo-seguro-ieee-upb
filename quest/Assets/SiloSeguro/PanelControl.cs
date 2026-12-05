@@ -49,8 +49,9 @@ public class PanelControl : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AutoArranque()
     {
-        if (FindAnyObjectByType<PanelControl>() != null) return;
-        new GameObject("Panel de control").AddComponent<PanelControl>();
+        // 🗄️ 05/12 18:15: apagado por Daniel («hay 2 tablas de control… quita la primera»). El ventilador y la
+        // compuerta pasaron a los botones de mano (BotonesMano). Para volver a verlo, borrar este return.
+        return;
     }
 
     void Start()
