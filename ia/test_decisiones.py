@@ -1,4 +1,4 @@
-# 3 casos armados a mano para decisiones.py. Uso: python test_decisiones.py
+# Casos armados a mano para decisiones.py. Uso: python test_decisiones.py
 import decisiones as D
 
 def horas_falsas(secas):
@@ -37,4 +37,61 @@ assert D.numeros_validos("La humedad está en 69 % y pasa el 70 % en 6,7 h. Vent
 assert not D.numeros_validos("Ahorrás un 40 % de energía.", datos)
 assert not D.numeros_validos("Ahorrás 120 kWh.", datos)
 
-print("test_decisiones: 3 casos OK")
+# 4) afFuente: sin la clave → "sensor"; clima → plan sin sesgo y por_que lo dice
+import datetime, tempfile, plan as PL, sensores as S
+assert D.fuente_afuera({"estado": "estable"}) == "sensor"
+assert D.fuente_afuera({"afFuente": "clima"}) == "clima"
+assert D.fuente_afuera(None) == "sensor"
+_ahora = datetime.datetime.now().replace(second=0, microsecond=0)
+_filas = [{"hora": (_ahora - datetime.timedelta(seconds=30 * k)).isoformat(), "abajo_T": "21", "abajo_HR": "66",
+           "arriba_T": "23.0", "arriba_HR": "70.0", "afuera_T": "30", "afuera_HR": "40"} for k in range(10, -1, -1)]
+_orig = S.leer_serie
+S.leer_serie = lambda: _filas                  # 5 min de datos con afuera muy distinto del pronóstico
+try:
+    pc = PL.construir_plan("clima")
+    assert pc["sesgo_sensor_afuera"] is None and pc["afuera_fuente"] == "clima", pc["sesgo_sensor_afuera"]
+    assert all(e["sensores_seca"] is None for e in pc["horas"])
+    ps = PL.construir_plan()                   # sin afFuente = sensor: sí calcula el sesgo
+    assert ps["sesgo_sensor_afuera"] is not None
+    assert not S.arriba_real()                 # 23.0/70.0 fijo = relleno, no es un sensor
+    _filas[-1] = dict(_filas[-1], arriba_T="23.4")
+    assert S.arriba_real()
+finally:
+    S.leer_serie = _orig
+vivo = {"abajo": {"T": 21.0, "HR": 69.0}, "afuera": {"T": 25.5, "HR": 71.0}, "arriba": {"T": 23.0, "HR": 70.0},
+        "estado": "bloqueado", "duty": 0, "afFuente": "clima", "_fuente": "8081"}
+assert "afuera (clima de Santa Cruz) 25.5 °C y 71 %" in D.por_que(vivo, "clima"), D.por_que(vivo, "clima")
+d = D.construir({"horas": h, "grano": {"T": 21, "HR": 69}}, vivo, usar_ollama=False, arriba_vario=False)
+assert d["afuera_fuente"] == "clima" and d["sensores_reales"] == ["abajo"], d["sensores_reales"]
+est = dict(vivo, estado="estable")
+assert "arriba" not in D.por_que(est, "clima", ["abajo"])      # arriba de relleno: no se afirma nada
+assert "arriba" in D.por_que(est, "sensor", ["abajo", "afuera", "arriba"])
+
+# 5) afFuente ninguno/viejo → riesgo con motivo y recomendación de revisar AFUERA = CLIMA
+for f in ("ninguno", "viejo"):
+    d = D.construir({"horas": h, "grano": {"T": 21, "HR": 60}}, dict(vivo, afFuente=f, abajo={"T": 21.0, "HR": 60.0}),
+                    usar_ollama=False, arriba_vario=False)
+    assert d["riesgo"]["nivel"] == "amarillo" and d["riesgo"]["motivo"].startswith("Sin dato de afuera: la regla no ventila sola"), d["riesgo"]
+    assert "AFUERA = CLIMA" in d["recomendacion"] and d["sensores_reales"] == ["abajo"]
+assert D.riesgo(72, None, False, "ninguno")["nivel"] == "rojo"
+
+# 6) historial: solo anota CAMBIOS de estado en vivo, los guarda en el jsonl y los recarga
+with tempfile.TemporaryDirectory() as tmp:
+    H = D.Historial(tmp)
+    t0 = datetime.datetime(2026, 12, 5, 12, 3)
+    e = H.anotar(vivo, "sensor", t0)
+    assert e == {"hora": "12:03", "estado": "bloqueado",
+                 "motivo": "bloqueó: el grano está húmedo (69 %) pero el aire de afuera (71 %) lo mojaría"}, e
+    assert H.anotar(vivo, "sensor", t0) is None                  # mismo estado: nada
+    assert H.anotar(dict(vivo, _fuente="csv x", estado="estable"), "sensor", t0) is None   # CSV: no es en vivo
+    H.anotar(dict(vivo, estado="ventilando", duty=60), "sensor", t0 + datetime.timedelta(minutes=7))
+    assert [x["estado"] for x in H.ultimos()] == ["ventilando", "bloqueado"]
+    H2 = D.Historial(tmp).cargar(t0.date())
+    assert H2.items == H.items
+    d = D.construir({"horas": h}, vivo, usar_ollama=False, historial=H2, arriba_vario=False)
+    assert d["historial"][0]["hora"] == "12:10" and "ventila al 60 %" in d["historial"][0]["motivo"], d["historial"]
+    for k in range(10):
+        H2.anotar(dict(vivo, estado="estable" if k % 2 else "bloqueado"), "sensor", t0)
+    assert len(H2.ultimos()) == 8
+
+print("test_decisiones: 6 casos OK")
