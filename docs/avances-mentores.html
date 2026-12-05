@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silo Seguro · Avances para mentores</title>
+<style>
+:root{
+  --bg:#f6f7f5;--card:#ffffff;--ink:#14201b;--muted:#53625b;--line:#d6ddd8;
+  --accent:#1f6f50;--accent-soft:#e3f1ea;--warn:#8a5a00;--warn-soft:#fbf0d9;
+  --prev:#5b6470;--prev-soft:#eceef1;--now:#1d4f91;--now-soft:#e2ebf8;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1513;--card:#17201c;--ink:#e8efeb;--muted:#a3b2aa;--line:#2b3832;
+    --accent:#5fc896;--accent-soft:#183327;--warn:#f0c065;--warn-soft:#3a2e14;
+    --prev:#a8b0bb;--prev-soft:#232a31;--now:#86b2f0;--now-soft:#172539;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header h1{font-size:clamp(30px,5vw,54px);line-height:1.1;margin:8px 0 4px}
+header p{margin:0;color:var(--muted);font-size:clamp(17px,2vw,22px)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 26px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tab{font:inherit;font-weight:700;font-size:clamp(17px,2.2vw,26px);padding:16px 12px;min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tab small{display:block;font-weight:500;font-size:clamp(14px,1.4vw,17px);color:var(--muted)}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.panel[hidden]{display:none}
+h2{font-size:clamp(26px,3.6vw,40px);line-height:1.15;margin:30px 0 12px}
+h3{font-size:clamp(21px,2.6vw,28px);margin:0 0 10px;line-height:1.2}
+.lead{font-size:clamp(18px,2vw,23px);color:var(--muted);margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:1fr;gap:18px}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.box.prev{border-left:8px solid var(--prev)}
+.box.today{border-left:8px solid var(--accent)}
+.box.now{border-left:8px solid var(--now)}
+.box.warn{border-left:8px solid var(--warn);background:var(--warn-soft)}
+.tag{display:inline-block;font-size:15px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.tag.prev{background:var(--prev-soft);color:var(--prev)}
+.tag.today{background:var(--accent-soft);color:var(--accent)}
+.tag.now{background:var(--now-soft);color:var(--now)}
+ol.tl{list-style:none;margin:0;padding:0}
+ol.tl li{display:grid;grid-template-columns:5.6em 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+ol.tl li:first-child{border-top:0}
+.t{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+.prev .t{color:var(--prev)}
+.k{font-weight:700}
+.big{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1;color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:6px 0 4px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat span{display:block;color:var(--muted);font-size:16px}
+ul{padding-left:1.2em;margin:8px 0}
+li{margin:4px 0}
+.ejes{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.eje{border:2px solid var(--accent);border-radius:12px;padding:8px 14px;font-weight:700}
+.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:0 0 22px}
+.q .ask{color:var(--muted);font-size:clamp(17px,1.8vw,20px);font-weight:600;margin:0 0 6px}
+.q .ans{font-size:clamp(26px,3.6vw,40px);font-weight:800;line-height:1.15;margin:0 0 12px}
+.q .say{font-size:clamp(18px,2vw,22px);border-left:5px solid var(--accent);padding-left:14px;margin:0 0 14px}
+.src{color:var(--muted);font-size:16px}
+.chg{background:var(--accent-soft);border-radius:12px;padding:12px 16px;margin-top:12px}
+.chg b{color:var(--accent)}
+.calc{background:var(--warn-soft);border-radius:12px;padding:14px 16px;margin-top:12px;font-variant-numeric:tabular-nums}
+.calc .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;font-size:clamp(17px,2vw,22px)}
+.calc .res{font-size:clamp(24px,3.2vw,34px);font-weight:800;color:var(--warn)}
+.flow{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+@media (min-width:700px){.flow{grid-template-columns:repeat(5,1fr)}}
+.flow div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:600}
+.flow div span{display:block;font-weight:400;color:var(--muted);font-size:16px;margin-top:4px}
+footer{margin-top:40px;color:var(--muted);font-size:16px}
+a{color:var(--accent);word-break:break-word}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p>IEEE UPB Hackathon 4.0 · sábado 05/12/2026 · Santa Cruz</p>
+  <h1>Silo Seguro</h1>
+  <p>El silo de soya que ventila solo cuando el aire de afuera seca el grano. ESP32 · 3 DHT22 · ventilador 12 V · puerta con corte · tablero web · Meta Quest 3.</p>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-a" aria-controls="p-a" aria-selected="true">Avances del evento<small>Qué hicimos hoy</small></button>
+  <button class="tab" role="tab" id="t-b" aria-controls="p-b" aria-selected="false">Lo que investigamos<small>Las 3 preguntas</small></button>
+</div>
+
+<!-- ===================== A ===================== -->
+<section class="panel" id="p-a" role="tabpanel" aria-labelledby="t-a">
+  <div class="stats">
+    <div class="stat"><div class="big">13</div><span>commits hechos hoy, desde las 9:14</span></div>
+    <div class="stat"><div class="big">6</div><span>commits de lo que trajimos, declarado</span></div>
+    <div class="stat"><div class="big">3</div><span>ejes elegidos: 01 · 03 · 04</span></div>
+  </div>
+
+  <h2>Línea de tiempo</h2>
+  <div class="grid2">
+    <div class="box prev">
+      <span class="tag prev">Lo que trajimos · declarado</span>
+      <h3>Antes de arrancar</h3>
+      <ol class="tl">
+        <li><span class="t">08:25</span><span>Inicio del proyecto</span></li>
+        <li><span class="t">08:27–08:29</span><span><span class="k">6 commits</span> con lo del ensayo: firmware, puente, tablero, Quest, deck y guías. Marcado como «previo declarado».</span></li>
+      </ol>
+    </div>
+    <div class="box today">
+      <span class="tag today">Lo hecho hoy, en el evento</span>
+      <h3>Desde las 9:14</h3>
+      <ol class="tl">
+        <li><span class="t">09:14</span><span>Quest: un cartel por sensor, a su altura real</span></li>
+        <li><span class="t">09:20</span><span>IA: fórmula de Magnus igual a la del firmware, con test</span></li>
+        <li><span class="t">09:20</span><span>IA: serie guardada en CSV</span></li>
+        <li><span class="t">09:20</span><span>IA: horas que secan según el pronóstico</span></li>
+        <li><span class="t">09:20</span><span>IA: detección de punto caliente</span></li>
+        <li><span class="t">09:20</span><span>IA: plan de 24 h en el puerto 8082</span></li>
+        <li><span class="t">09:20</span><span>Pitch: deck a PDF y PowerPoint</span></li>
+        <li><span class="t">09:20</span><span>Pitch: guion de 3:00 y preguntas del jurado</span></li>
+        <li><span class="t">09:21</span><span>Quest: plan de 24 h en el cielo y punto caliente que late</span></li>
+        <li><span class="t">09:22</span><span>Arranque de todo con un clic</span></li>
+        <li><span class="t">09:23</span><span>Quest: perilla del ventilador</span></li>
+        <li><span class="t">09:41</span><span>Declaración corregida</span></li>
+        <li><span class="t">09:41</span><span>Respuestas a los mentores (pestaña 2)</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>En curso ahora</h2>
+  <div class="grid2">
+    <div class="box now"><span class="tag now">Denzel</span><h3>Hardware desde cero</h3><p>DHT22, ventilador y puerta por cable.</p></div>
+    <div class="box now"><span class="tag now">Daniel</span><h3>Quest con datos reales</h3><p>Ver los sensores reales dentro del visor.</p></div>
+    <div class="box now"><span class="tag now">Equipo</span><h3>Panel de decisiones</h3><p>En el tablero web. Es el eje 04: cuándo ventilar y cuántas horas de ventilador se ahorran.</p></div>
+    <div class="box warn"><h3>Estado honesto</h3>
+      <ul>
+        <li>Lo del Quest <b>compila</b>, pero todavía <b>no se vio en el visor</b>.</li>
+        <li>La IA se probó con <b>datos simulados</b>, no con sensores reales.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Ejes elegidos</h2>
+  <div class="ejes">
+    <span class="eje">01 · Control de procesos</span>
+    <span class="eje">03 · Seguridad industrial</span>
+    <span class="eje">04 · Eficiencia energética</span>
+  </div>
+  <p class="src">Repo: github.com/kendal-dev/silo-seguro-ieee-upb (privado; lo mostramos desde la laptop).</p>
+</section>
+
+<!-- ===================== B ===================== -->
+<section class="panel" id="p-b" role="tabpanel" aria-labelledby="t-b" hidden>
+  <p class="lead">Nos pidieron investigar tres cosas. Todo se verificó en la web el 05/12. Lo que no pudimos verificar, no lo decimos.</p>
+
+  <article class="q">
+    <p class="ask">1. ¿Ya existe?</p>
+    <p class="ans">Sí. Lo decimos antes que ustedes.</p>
+    <p class="say">Ventilar según el aire de afuera ya existe. No inventamos la física. Lo nuestro: esa regla en un ESP32 que decide solo, sin internet ni suscripción, que muestra por qué ventila, y con la puerta que corta el ventilador.</p>
+    <ul>
+      <li>Ya lo venden AGI BinManager, OPI Integris, AgroLog (también AgroLog Link, para productores chicos) y Kepler Weber con Procer en Sudamérica.</li>
+      <li>Hay patentes desde los años 70: <span class="src">US 4.053.991 y US 4.522.335.</span></li>
+      <li>Los trabajos con ESP32 que encontramos solo monitorean; ninguno prende el ventilador. <span class="src">MDPI, 2025 · trabajo de Turquía, 2021.</span></li>
+      <li>Ver el interior en 3D existe en pantalla plana. En realidad mixta no encontramos nada.</li>
+    </ul>
+    <div class="chg"><b>Lo que cambiamos:</b> ya no decimos «el único», «nadie lo hace» ni «la primera IA para silos».</div>
+  </article>
+
+  <article class="q">
+    <p class="ask">2. ¿El problema es real en Santa Cruz?</p>
+    <p class="ans">Sí: acá está el 85 % de los silos de Bolivia.</p>
+    <ul>
+      <li>381 silos y 3,67 millones de toneladas de capacidad en Santa Cruz. <span class="src">MDPyEP, Programa de almacenamiento de alimentos.</span></li>
+      <li>3,29 millones de toneladas de soya cosechadas en 2025. <span class="src">ANAPO, en Correo del Sur, 21/12/2025.</span></li>
+      <li>Verano 2025-26: ANAPO bajó su proyección de 3 a 2,6 Mt por clima adverso. <span class="src">Correo del Sur, 27/03/2026.</span></li>
+      <li>Seguridad: 21 atrapamientos en grano y 6 muertos en EE. UU. <span class="src">Purdue, 2025.</span> En la región: Palotina (Brasil, 2023, 8 muertos), Itapúa y Loma Plata (Paraguay, 2026).</li>
+    </ul>
+    <div class="calc">
+      <p style="margin:0 0 8px"><b>La cuenta, con el supuesto a la vista</b></p>
+      <div class="row">3,29 Mt <span>×</span> 1,17 % <span class="src">(pérdida poscosecha, Brasil 2020)</span> <span>×</span> 52,3 % <span class="src">(parte del almacenamiento, ESALQ-LOG)</span></div>
+      <div class="row">≈ 20.100 t <span>×</span> USD 545/t <span class="src">(MDPyEP, feb 2025)</span></div>
+      <div class="row"><span class="res">≈ USD 11 millones por año</span></div>
+      <p style="margin:8px 0 0"><b>Supuesto:</b> que Bolivia pierda como Brasil. Bolivia no publica cuánto se pierde dentro del silo. Un silo de 5.000 t: ≈ 30 t ≈ USD 16.700 por campaña.</p>
+    </div>
+    <div class="chg"><b>Lo que cambiamos:</b> damos la cifra con su supuesto y sacamos los números que no pudimos verificar.</div>
+  </article>
+
+  <article class="q">
+    <p class="ask">3. ¿La IA estaba sobredimensionada?</p>
+    <p class="ans">Sí, tenían razón.</p>
+    <p class="say">La decisión de ventilar no es IA: es una regla física de humedad del aire, la misma de los controladores comerciales. En un silo no queremos que nada adivine.</p>
+    <ul>
+      <li>Sacamos el modelo de lenguaje: era un cañón para una mosca.</li>
+      <li>Lo caro de un silo real son los cables de sensores, el tablero eléctrico y la instalación. Un sistema comercial ronda USD 10.000 por silo más USD 200/año. <span class="src">GSI GrainVue, Farm Progress.</span></li>
+      <li>En un silo real el controlador manda un contactor o variador (varios HP, 220/380 V) y las sondas van en cables colgados. La regla no cambia.</li>
+      <li>Inviable hoy, y lo decimos: el DHT22 dentro del grano, 3 puntos para un silo grande, el Quest como herramienta diaria. El Quest sirve para capacitar y para mostrar al gerente.</li>
+    </ul>
+    <div class="chg"><b>Lo que cambiamos:</b> en el guion y el tablero, «IA» pasa a «aviso temprano». Peleamos el eje 01 con «lo más simple que funciona».</div>
+  </article>
+
+  <h2>La nueva dirección</h2>
+  <p class="lead"><b>La física controla. La IA ayuda a decidir</b>, en el tablero.</p>
+  <div class="flow">
+    <div>Cuándo ventilar<span>Las horas en que el aire de afuera seca.</span></div>
+    <div>Cuánto aguanta el grano<span>Antes de que haga falta actuar.</span></div>
+    <div>Punto caliente<span>Alerta si un punto se calienta sin que el aire de afuera lo explique.</span></div>
+    <div>Ahorro de ventilador<span>Horas que no se gastan ventilando con aire húmedo.</span></div>
+    <div>Por qué decidió<span>Cada decisión, explicada en pantalla.</span></div>
+  </div>
+</section>
+
+<footer>Silo Seguro · IEEE UPB Hackathon 4.0 · 05/12/2026</footer>
+</div>
+<script>
+(function(){
+  var tabs=[document.getElementById('t-a'),document.getElementById('t-b')];
+  function show(i){
+    tabs.forEach(function(t,j){
+      var on=i===j;t.setAttribute('aria-selected',on);
+      document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
+    });
+    history.replaceState(null,'',i?'#investigacion':'#avances');
+  }
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){show(i);window.scrollTo(0,0);});});
+  if(location.hash==='#investigacion')show(1);
+})();
+</script>
+</body>
+</html>
