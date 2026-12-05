@@ -98,12 +98,14 @@ public class CartelesSensores : MonoBehaviour
     void AlLlegar(LecturaSilo l)
     {
         if (abajo == null) return;
-        abajo.Poner("Abajo", l.abajo, ventanaFlecha, umbralFlecha);
+        if (l.abOk == 0) abajo.Gris("Abajo", "sin dato");          // 🆕 05/12 15:30: lo dice el firmware
+        else abajo.Poner("Abajo", l.abajo, ventanaFlecha, umbralFlecha);
         // 🆕 05/12: arriba no tiene sensor: el puente manda 23/70 fijos. Si se queda clavado ahí más de 1 min, se dice.
         bool relleno = !string.IsNullOrEmpty(l.afFuente) && l.arriba != null
                        && Mathf.Abs(l.arriba.T - 23f) < 0.001f && Mathf.Abs(l.arriba.HR - 70f) < 0.001f;
         if (!relleno) rellenoDesde = -1f; else if (rellenoDesde < 0f) rellenoDesde = Time.time;
-        if (relleno && Time.time - rellenoDesde > rellenoTras) arriba.Gris("Arriba", "sin sensor");
+        if (l.arOk == 0) arriba.Gris("Arriba", "sin dato");        // 🆕 05/12 15:30: lo dice el firmware, sin esperar 1 min
+        else if (relleno && Time.time - rellenoDesde > rellenoTras) arriba.Gris("Arriba", "sin sensor");
         else arriba.Poner("Arriba", l.arriba, ventanaFlecha, umbralFlecha);
         afuera.Poner("Afuera", l.afuera, ventanaFlecha, umbralFlecha, Fuente(l.afFuente));
     }

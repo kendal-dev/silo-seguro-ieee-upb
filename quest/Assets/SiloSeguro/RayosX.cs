@@ -74,7 +74,10 @@ public class RayosX : MonoBehaviour
                    : l.estado == "sonda" ? "Alarma: sonda " + (l.sonda + 1) + " pasó " + l.lim.ToString("0") + " °C"
                    : "Grano estable";
         limite = l.lim; enAlarma = l.estado == "sonda";
-        Pintar(l.abajo.T, l.abajo.HR, l.arriba.T, l.arriba.HR, l.ds, txt);
+        // 🆕 05/12 15:30: un DHT22 sin dato (abOk/arOk = 0) no pinta: se usa el otro. Sin ninguno, gris.
+        if (l.abOk == 0 && l.arOk == 0) { ultimaLectura = -999f; mostrandoSinDatos = false; return; }
+        Aire ab = l.abOk == 0 ? l.arriba : l.abajo, ar = l.arOk == 0 ? l.abajo : l.arriba;
+        Pintar(ab.T, ab.HR, ar.T, ar.HR, l.ds, txt);
     }
 
     void Pintar(float tAb, float hrAb, float tAr, float hrAr, float[] ds, string txt)
