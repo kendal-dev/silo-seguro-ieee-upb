@@ -29,6 +29,11 @@ if (-not $ya) {
     Start-Process powershell -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.WindowTitle='PUENTE USB $($esp.Puerto)'; python -I '$raiz\herramientas\puente_usb.py' $($esp.Puerto) 8081"
     # 🆕 05/12: el aire de afuera con el clima real (sin sensor de afuera, la regla no ventila sola)
     Start-Process powershell -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.WindowTitle='AFUERA = CLIMA'; Start-Sleep 4; python -I '$raiz\herramientas\afuera_clima.py'"
+    # 🆕 05/12: VISIÓN · PERSONA DENTRO (cámara de la laptop + qwen2.5vl:3b). Solo FRENA el ventilador, nunca lo prende.
+    #   Estado en ws://localhost:8083 · la primera respuesta tarda ~40 s (carga el modelo); después ~3 s por cuadro
+    #   🔧 arranca en --seco: la cámara de la laptop mira a quien está sentado y frenaría el silo toda la demo.
+    #   Cuando la cámara apunte al balde: Ctrl+C en esa ventana y correrlo SIN --seco (LEEME-vision)
+    Start-Process powershell -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.WindowTitle='VISION · PERSONA'; Start-Sleep 6; python -I '$raiz\herramientas\vision_persona.py' --seco"
   } else {
     if (-not $Falso) { Ojo "No veo el ESP32 por USB. Arranco el SERVIDOR FALSO (datos inventados) en el 8081." }
     Start-Process powershell -ArgumentList '-NoExit', '-Command', "`$host.UI.RawUI.WindowTitle='SERVIDOR FALSO'; Set-Location '$raiz\herramientas'; python -I servidor_falso.py"
