@@ -26,9 +26,31 @@ except Exception:
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CARPETA = os.path.join(AQUI, "_vision")
-OLLAMA = "http://localhost:11434/api/chat"
-MODELO = "qwen2.5vl:3b"
-CAMARA_NORMAL = "USB2.0 FHD UVC WebCam"   # la "USB2.0 IR UVC WebCam" es la infrarroja: no sirve
+
+
+def _cargar_config():
+    """🆕 05/12: el grupo "vision" de ia/config.json, por la ruta de ESTE archivo (anda desde cualquier carpeta).
+    Si falta ia/config.py o algo falla, quedan los valores de siempre."""
+    defecto = {"ollama_url": "http://localhost:11434/api/chat", "modelo": "qwen2.5vl:3b", "prompt": 2,
+               "intervalo_s": 2.0, "lado_px": 448, "si_para_frenar": 2, "no_para_soltar": 2, "timeout_s": 15.0,
+               "puerto": 8083, "keep_alive": "12h", "camara": "USB2.0 FHD UVC WebCam", "firmware_suelta_s": 8.0}
+    try:
+        import importlib.util
+        ruta = os.path.join(os.path.dirname(AQUI), "ia", "config.py")
+        spec = importlib.util.spec_from_file_location("silo_config", ruta)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return {**defecto, **mod.get("vision")}
+    except Exception as e:
+        print("⚠ no pude leer ia/config.json (%s): uso los valores de siempre" % str(e)[:60])
+        return defecto
+
+
+CFG = _cargar_config()                       # se lee al arrancar; los argumentos de consola ganan
+OLLAMA = CFG["ollama_url"]
+MODELO = CFG["modelo"]
+CAMARA_NORMAL = CFG["camara"]             # la "USB2.0 IR UVC WebCam" es la infrarroja: no sirve
+SUELTA_S = CFG["firmware_suelta_s"]       # el firmware suelta solo a los 8 s sin on:1 (lo decide el firmware)
 
 PROMPTS = {
     1: ("Look at this photo. Is there a person, a human figure, a toy figure/doll, or a human hand "
@@ -98,10 +120,13 @@ class Camara:
 # ---------------- Ollama ----------------
 def preguntar(jpeg, prompt, timeout=15):
     """('YES'/'NO'/texto crudo, latencia_ms). Lanza excepción si Ollama falla o tarda más de timeout."""
-    cuerpo = json.dumps({
-        "model": MODELO, "stream": False, "keep_alive": "12h", "options": {"temperature": 0, "num_predict": 5},
+    pedido = {
+        "model": MODELO, "stream": False, "options": {"temperature": 0, "num_predict": 5},
         "messages": [{"role": "user", "content": prompt, "images": [base64.b64encode(jpeg).decode()]}],
-    }).encode()
+    }
+    if CFG.get("keep_alive") is not None:
+        pedido["keep_alive"] = CFG["keep_alive"]
+    cuerpo = json.dumps(pedido).encode()
     t0 = time.time()
     req = urllib.request.Request(OLLAMA, data=cuerpo, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -179,15 +204,15 @@ async def main(a):
     except OSError as e:
         print("⚠ el puerto %d está ocupado (%s): ¿ya hay otra ventana de VISIÓN abierta? La cierro." % (a.puerto, e))
         return
-    print("Visión · cámara «%s» · %s cada %.0f s · %d px · prompt %d · estado en ws://0.0.0.0:%d · órdenes %s"
-          % (nombre, MODELO, a.cada, a.lado, a.prompt, a.puerto, "NO (modo seco)" if a.seco else "→ " + a.url))
+    print("Visión · cámara «%s» · %s cada %.0f s · %d px · prompt %d · frena con %d SÍ, suelta con %d NO · estado en ws://0.0.0.0:%d · órdenes %s"
+          % (nombre, MODELO, a.cada, a.lado, a.prompt, a.si, a.no, a.puerto, "NO (modo seco)" if a.seco else "→ " + a.url))
     global si_seg, no_seg, activa, ultimo_on
     si_seg = no_seg = 0
     activa = False
     ultimo_on = 0.0
     while True:
         t0 = time.time()
-        if activa and time.time() - ultimo_on > 8:     # 🔧 el firmware ya soltó solo (8 s sin on:1): el tablero no debe mostrar "frenado"
+        if activa and time.time() - ultimo_on > SUELTA_S:     # 🔧 el firmware ya soltó solo (8 s sin on:1): el tablero no debe mostrar "frenado"
             activa = False
         try:
             await un_ciclo(a, cam, t0)
@@ -219,13 +244,13 @@ async def un_ciclo(a, cam, t0):
     else:
         si_seg, no_seg = 0, no_seg + 1
     mando = ""
-    if si and si_seg >= 2:                         # 2 SÍ seguidos → frena; cada SÍ siguiente renueva los 8 s
+    if si and si_seg >= a.si:                      # 2 SÍ seguidos (config: vision.si_para_frenar) → frena; cada SÍ siguiente renueva los 8 s
         if not a.seco:
             await ordenar(a.url, True)
         ultimo_on = time.time()
         mando = " → persona on:1" + (" (seco)" if a.seco else "")
         activa = True
-    elif not si and no_seg >= 2 and activa:        # 2 NO seguidos → suelta
+    elif not si and no_seg >= a.no and activa:     # 2 NO seguidos → suelta (config: vision.no_para_soltar)
         if not a.seco:
             await ordenar(a.url, False)
         mando = " → persona on:0" + (" (seco)" if a.seco else "")
@@ -261,11 +286,14 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description="¿Persona dentro del silo? Cámara + qwen2.5vl:3b")
     p.add_argument("--url", default="ws://localhost:8081", help="a dónde mandar las órdenes (puente USB o ws://192.168.4.1:81)")
     p.add_argument("--camara", default=CAMARA_NORMAL, help="nombre dshow o número en la lista")
-    p.add_argument("--puerto", type=int, default=8083)
-    p.add_argument("--cada", type=float, default=2.0)
-    p.add_argument("--lado", type=int, default=448)
-    p.add_argument("--prompt", type=int, default=2, choices=sorted(PROMPTS))
-    p.add_argument("--timeout", type=float, default=15)
+    # 🆕 05/12: los valores por defecto salen de ia/config.json (grupo "vision"); lo de la consola gana
+    p.add_argument("--puerto", type=int, default=CFG["puerto"])
+    p.add_argument("--cada", type=float, default=CFG["intervalo_s"])
+    p.add_argument("--lado", type=int, default=CFG["lado_px"])
+    p.add_argument("--prompt", type=int, default=CFG["prompt"], choices=sorted(PROMPTS))
+    p.add_argument("--timeout", type=float, default=CFG["timeout_s"])
+    p.add_argument("--si", type=int, default=CFG["si_para_frenar"], help="SÍ seguidos para frenar")
+    p.add_argument("--no", type=int, default=CFG["no_para_soltar"], help="NO seguidos para soltar")
     p.add_argument("--seco", action="store_true", help="no manda órdenes al silo")
     p.add_argument("--probar", nargs="+", help="fotos sueltas para analizar (y termina)")
     p.add_argument("--prompts", nargs="+", type=int, help="con --probar: varios prompts a comparar")
