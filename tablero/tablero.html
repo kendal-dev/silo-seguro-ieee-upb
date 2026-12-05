@@ -568,6 +568,19 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
 .dc-expl{color:var(--gray)}
 .dc-tag{font-size:11px;letter-spacing:.04em;text-transform:none;padding:1px 7px;border-radius:8px;border:1.5px solid var(--brand);color:var(--brand)}
 .dc-tag.regla{border-color:var(--line2);color:var(--gray)}
+/* 🆕 05/12 (mediodía): de dónde sale el aire de afuera + últimas decisiones del ESP32 (decisiones.historial) */
+.dc-af{border-color:var(--line2);color:var(--gray);white-space:nowrap}
+.dc-af.clima{border-color:var(--brand);color:var(--brand)}
+.dc-af.sin{border-color:var(--alarm);color:var(--alarm)}
+.dc-hist{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:start;
+  border-top:1px solid var(--line);padding-top:4px;margin-top:1px}
+.dc-hist[hidden]{display:none}
+.dc-hist ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.dc-hist li{display:flex;gap:7px;font-size:12.5px;line-height:1.3;min-width:0}
+.dc-hist li b{flex:none;font-variant-numeric:tabular-nums}
+.dc-hist li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-hist li:nth-child(n+6){display:none}
+@media (max-height:820px) and (min-width:1101px){.dc-hist li:nth-child(n+4){display:none}}   /* 1280x800: 3 a la vista, el dibujo no se achica */
 .dc-pie{flex:none;display:flex;align-items:center;gap:7px;padding:5px 14px;border-top:1px solid var(--line);font-size:13px;font-weight:700;background:var(--paper2)}
 .dc-pie svg{width:15px;height:15px;flex:none;color:var(--ok)}
 @media (min-width:1700px){
@@ -785,8 +798,9 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
 </svg>
 </section>
 <div class="dc-pq sin-ia" id="dcPq">
-  <div class="dc-l">¿Por qué? <span class="dc-tag" id="dcFuente" hidden></span></div>
+  <div class="dc-l">¿Por qué? <span class="dc-tag" id="dcFuente" hidden></span><span class="dc-tag dc-af" id="dcAf" hidden></span></div>
   <div><p id="dcPorque">Esperando a la IA…</p><p id="dcExpl" class="dc-expl"></p></div>
+  <div class="dc-hist" id="dcHist" hidden><div class="dc-l">Últimas decisiones</div><ol id="dcHistL"></ol></div>
 </div>
 </div>
 <aside class="deci sin-ia" id="deci" aria-labelledby="deciT">
@@ -1734,6 +1748,16 @@ function pinta(d){
   const f=g('dcFuente');f.hidden=!d.explicacion_fuente;
   f.textContent=d.explicacion_fuente==='ollama'?'explicado por IA local':'explicado por regla';
   f.classList.toggle('regla',d.explicacion_fuente!=='ollama');
+  /* 🆕 de dónde sale el aire de afuera (decisiones.afuera_fuente) */
+  const af=g('dcAf'),aff=d.afuera_fuente;af.hidden=!aff;
+  af.textContent=aff==='clima'?'afuera: clima de Santa Cruz':aff==='sensor'?'afuera: sensor':'afuera: sin dato';
+  af.className='dc-tag dc-af'+(aff==='clima'?' clima':aff==='sensor'?'':' sin');
+  /* 🆕 últimas decisiones (decisiones.historial, el más nuevo primero; se ven 5) */
+  const hl=g('dcHistL'),hs=Array.isArray(d.historial)?d.historial.slice(0,5):[];hl.textContent='';
+  hs.forEach(x=>{const li=document.createElement('li'),b=document.createElement('b'),sp=document.createElement('span');
+    b.textContent=String(x.hora||'');sp.textContent=String(x.motivo||x.estado||'');li.title=b.textContent+' · '+sp.textContent;
+    li.append(b,sp);hl.append(li);});
+  g('dcHist').hidden=!hs.length;
 }
 function caeIA(){
   if(ia){ia.onopen=ia.onclose=ia.onerror=ia.onmessage=null;try{ia.close();}catch(e){}}ia=null;
@@ -1761,7 +1785,9 @@ if(P.get('demo')&&!P.get('ia')){
     ahorro:{horas_temporizador:12,horas_regla:5,horas_ahorradas:7,horas_aire_humedo_evitadas:6,kwh_ahorrados:0.21,supuesto:'contra un temporizador de 12 h por día'},
     punto_caliente:{alerta:P.get('demo')==='sonda',accion:'Revisá la sonda 3: subió 4 °C en una hora.'},
     por_que:'Está quieto: afuera hay más agua en el aire que adentro.',
-    explicacion:'Si ventilamos ahora metemos humedad al grano. Conviene esperar a la madrugada.',explicacion_fuente:'plantilla',generado:new Date().toISOString()});
+    explicacion:'Si ventilamos ahora metemos humedad al grano. Conviene esperar a la madrugada.',explicacion_fuente:'plantilla',afuera_fuente:'clima',
+    historial:[{hora:hh(0).slice(0,2)+':03',estado:'bloqueado',motivo:'bloqueó: el grano está húmedo (68 %) pero el aire de afuera (71 %) lo mojaría'}],
+    generado:new Date().toISOString()});
 }else conectaIA();
 })();
 </script>
