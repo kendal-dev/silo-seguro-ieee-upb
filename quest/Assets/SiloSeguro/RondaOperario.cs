@@ -6,6 +6,7 @@
 //   · La varilla (DS18B20) si está conectada: cada sonda y la más caliente
 //   · Botón REGISTRAR RONDA: guarda la hora y las lecturas en el visor (rondas.csv + PlayerPrefs) y reinicia la cuenta.
 //     🆕 05/12 22:00: y la manda a la laptop por el 8082 (PanelDecisiones.EnviarRonda → ia/rondas.py), como dato.
+//     🆕 05/12: «en la laptop» (verde) recién cuando la laptop la confirma con «ultima_ronda»; mientras, ámbar (Confirmar).
 // No manda NINGUNA orden a la placa: solo lee. Arranca solo (RuntimeInitializeOnLoadMethod), sin tocar Silo.unity.
 using System;
 using System.Collections.Generic;
@@ -44,6 +45,9 @@ public class RondaOperario : MonoBehaviour
     bool hayRonda; DateTime rondaHora; float rAbT, rAbHR, rArT, rArHR; int nRondas;
     float segVentilo, segSecaba; float ultimoTick = -1f;
     string aviso; float avisoHasta;
+    // 🆕 05/12: la ronda que espera que la laptop la confirme (Confirmar): número, grano de abajo tal como se mandó,
+    // la ronda que la laptop ya tenía antes (PanelDecisiones.ClaveRonda) y hasta cuándo se espera
+    bool esperando; float esperarHasta, espAbT, espAbHR; int espN; string espAntes = "", espTexto = "";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AutoArranque()
@@ -132,6 +136,7 @@ public class RondaOperario : MonoBehaviour
         if (silo == null) silo = FindAnyObjectByType<SiloWebSocket>();
         if (rig == null) rig = FindAnyObjectByType<OVRCameraRig>();
         Contar();
+        Confirmar();   // 🆕 05/12
         Tocar();
         ClicMouse();
         Pintar();
@@ -241,7 +246,9 @@ public class RondaOperario : MonoBehaviour
          .Append(",\"afT\":").Append(Num(sAfT)).Append(",\"afHR\":").Append(Num(sAfHR))
          .Append(",\"duty\":").Append(l.duty.ToString(ci)).Append(",\"puerta\":").Append(l.puerta.ToString(ci))
          .Append(",\"min_ventilo\":").Append(sVentilo).Append(",\"min_aire_secaba\":").Append(sSecaba).Append('}');
-        bool enLaptop = PanelDecisiones.EnviarRonda(j.ToString());
+        // 🆕 05/12: true = salió con la conexión abierta, NO que la laptop la guardó. Eso lo dice Confirmar.
+        string antes = PanelDecisiones.ClaveRonda;   // la ronda que la laptop ya tenía: no vale como confirmación
+        bool salio = PanelDecisiones.EnviarRonda(j.ToString());
 
         hayRonda = true; rondaHora = ahora;
         rAbT = l.abajo.T; rAbHR = l.abajo.HR; rArT = float.IsNaN(arT) ? 0f : arT; rArHR = float.IsNaN(arHR) ? 0f : arHR;
@@ -251,9 +258,39 @@ public class RondaOperario : MonoBehaviour
         PlayerPrefs.SetFloat(K + "arT", rArT); PlayerPrefs.SetFloat(K + "arHR", rArHR);
         PlayerPrefs.Save();
         segVentilo = 0f; segSecaba = 0f;
-        Avisar("Ronda " + nRondas + " registrada a las " + ahora.ToString("HH:mm", CultureInfo.InvariantCulture)
-               + (enLaptop ? " · en el visor y en la laptop" : " · en el visor (la laptop no respondió)"),
-               enLaptop ? EstiloSilo.Verde : EstiloSilo.Ambar);
+        // 🆕 05/12: «en la laptop» recién cuando la laptop confirma (Confirmar); mientras, «enviando…» en ámbar
+        string texto = "Ronda " + nRondas + " registrada a las " + ahora.ToString("HH:mm", CultureInfo.InvariantCulture);
+        esperando = salio;
+        if (salio)
+        {
+            espN = nRondas; espAntes = antes ?? ""; espTexto = texto; esperarHasta = Time.time + 5f;
+            if (!float.TryParse(sAbT, NumberStyles.Float, ci, out espAbT)) espAbT = float.NaN;     // NaN = no coincide nunca
+            if (!float.TryParse(sAbHR, NumberStyles.Float, ci, out espAbHR)) espAbHR = float.NaN;
+            Avisar(texto + " · en el visor · enviando a la laptop…", EstiloSilo.Ambar);
+        }
+        else Avisar(texto + " · en el visor (la laptop no confirmó)", EstiloSilo.Ambar);
+    }
+
+    // 🆕 05/12: la laptop confirma de hecho: cuando guarda una ronda válida, ia/servidor_ia.py (atender) manda a todos
+    // el plan con «ultima_ronda» nueva; lo inválido lo ignora en silencio. Coincide = otra ronda que la que la laptop
+    // ya tenía (ClaveRonda), con el mismo número (si viene) y el mismo grano de abajo (abT, abHR) que se mandó. No se
+    // compara la «hora»: es la de la laptop al recibir (HH:mm, su reloj), no la del visor. Sin eso en 5 s: ámbar.
+    void Confirmar()
+    {
+        if (!esperando) return;
+        var u = PanelDecisiones.UltimaRonda;
+        if (u != null && PanelDecisiones.ClaveRonda != espAntes
+            && (u.ronda <= 0f || Mathf.Abs(u.ronda - espN) < 0.5f)
+            && Mathf.Abs(u.abT - espAbT) < 0.06f && Mathf.Abs(u.abHR - espAbHR) < 0.06f)
+        {
+            esperando = false;
+            Avisar(espTexto + " · en el visor y en la laptop", EstiloSilo.Verde);
+        }
+        else if (Time.time > esperarHasta)
+        {
+            esperando = false;
+            Avisar(espTexto + " · en el visor (la laptop no confirmó)", EstiloSilo.Ambar);
+        }
     }
 
     // 🆕 05/12: un número del JSON, o "" si ese dato no vino (así lo pide el contrato de ia/rondas.py)

@@ -37,6 +37,11 @@ using Meta.Net.NativeWebSocket;
 // 🆕 05/12: lo que manda herramientas/vision_persona.py por el 8083. La foto viene pero no se lee (no está el campo).
 // «activa» NO quiere decir «cámara prendida»: es si el script tiene al silo frenado (LEEME-vision). No se usa acá.
 [Serializable] public class MensajeCamara { public bool persona; public string crudo; public string hora; }
+// 🆕 05/12: «ultima_ronda» de la raíz del 8082 (ia/rondas.py Rondas.resumen). OJO: «hora» es la hora en que la
+// LAPTOP la recibió («22:01», su reloj), no la del visor · «ronda» = el número que mandó el visor · «hoy» = cuántas
+// van hoy. Si viene null (o no viene), JsonUtility igual arma el objeto: hoy < 1 = no hay ronda.
+[Serializable] public class UltimaRondaIA { public string hora; public string estado; public float abT = -999f; public float abHR = -999f; public float ronda = -1f; public int hoy = -1; }
+[Serializable] public class MensajeRonda { public UltimaRondaIA ultima_ronda; }
 
 public class PanelDecisiones : MonoBehaviour
 {
@@ -48,7 +53,13 @@ public class PanelDecisiones : MonoBehaviour
 
     // 🆕 05/12: la ronda del operario (RondaOperario) viaja a la laptop por este mismo 8082. Es un DATO, no una
     // orden: la IA la guarda (ia/rondas.py) y no cambia nada del silo. False = no hay conexión abierta con la IA.
+    // 🆕 05/12: True = SALIÓ con la conexión abierta, no que la laptop la guardó. La confirmación es UltimaRonda:
+    // la IA, cuando guarda una ronda válida, manda a todos el plan con «ultima_ronda» nueva (lo inválido lo ignora).
     static PanelDecisiones instancia;
+    public static UltimaRondaIA UltimaRonda { get; private set; }
+    // 🆕 05/12: qué ronda tiene la laptop (hora de la laptop · número · cuántas hoy). Cambia con cada ronda guardada:
+    // RondaOperario la anota antes de mandar, para no tomar como confirmación la que la laptop ya tenía.
+    public static string ClaveRonda { get; private set; } = "";
     public static bool EnviarRonda(string json)
     {
         var p = instancia;
@@ -230,8 +241,23 @@ public class PanelDecisiones : MonoBehaviour
         if (hayDatos && (!abierto || Time.time - ultimoMensaje > sinDatosTras)) { hayDatos = false; SinConexion(); }
     }
 
+    // 🆕 05/12: «ultima_ronda» (la confirmación de la ronda del visor). Corre en Update, en el hilo principal. Va antes
+    // que las decisiones: un plan con error igual la trae. JSON raro = no se toca nada (la ronda queda en ámbar).
+    void LeerRonda(string json)
+    {
+        try
+        {
+            var u = JsonUtility.FromJson<MensajeRonda>(json)?.ultima_ronda;
+            if (u == null || u.hoy < 1 || string.IsNullOrEmpty(u.hora)) { UltimaRonda = null; ClaveRonda = ""; return; }
+            UltimaRonda = u;
+            ClaveRonda = u.hora + "|" + u.ronda.ToString("0.#", CultureInfo.InvariantCulture) + "|" + u.hoy + "|" + u.estado;
+        }
+        catch (Exception) { }
+    }
+
     void Leer(string json)
     {
+        LeerRonda(json);   // 🆕 05/12
         DecisionesIA d = null;
         try { d = JsonUtility.FromJson<MensajeDecisiones>(json)?.decisiones; }
         catch (Exception)
