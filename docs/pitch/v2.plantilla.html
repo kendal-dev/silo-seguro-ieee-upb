@@ -324,13 +324,15 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
    (laptop = el tablero web · visor = el Meta Quest 3 · celular = la maqueta real · sin marco = el gemelo 3D),
    y a la derecha el paso actual y los 7 pasos en columna. */
 #s3 .screen,#s3 .slot{left:5.6%;right:auto;width:60.5%;height:auto;aspect-ratio:16/9;top:19.5%}
-#s3 .screen{transition:border-radius .5s,border-color .5s,box-shadow .5s}
+#s3{--mon:#56defa;--ene:#ffce58;--seg:#ff8a7a}/* 06/12 12:55 (Daniel): en la demo, el marco y la columna toman el color de su eje */
+#s3 .screen{transition:border-radius .5s,border-color .5s,box-shadow .6s}
+.lado{transition:color .5s}.lado h3{border-left:.3cqw solid var(--c,var(--mon));padding-left:.8cqw;transition:border-color .5s}
 #s3 .eje-tit,#s3 .cap,#s3 figure.real{display:none}
 #s3 .kind{top:1cqw}
-#s3 .screen.dev-laptop{border:.85cqw solid #0b0f14;border-bottom-width:1.1cqw;border-radius:1.2cqw 1.2cqw .3cqw .3cqw;box-shadow:0 0 0 1px #3a4652,0 1.4cqw 3cqw #000a}
-#s3 .screen.dev-quest{border:.55cqw solid #e8edf1;border-radius:3.2cqw;box-shadow:inset 0 0 3.5cqw #000c,0 0 0 1px #9fb3c4,0 1.4cqw 3cqw #000a}
-#s3 .screen.dev-cam{border:.6cqw solid #161a1e;border-radius:1.8cqw;box-shadow:0 0 0 1px #46525e,0 1.4cqw 3cqw #000a}
-#s3 .screen.dev-3d{border:2px solid #3e78a0}
+#s3 .screen.dev-laptop{border:.85cqw solid #0b0f14;border-bottom-width:1.1cqw;border-radius:1.2cqw 1.2cqw .3cqw .3cqw;box-shadow:0 0 0 .22cqw var(--c),0 0 3cqw color-mix(in srgb,var(--c) 45%,transparent),0 1.4cqw 3cqw #000a}
+#s3 .screen.dev-quest{border:.55cqw solid #e8edf1;border-radius:3.2cqw;box-shadow:inset 0 0 3.5cqw #000c,0 0 0 .22cqw var(--c),0 0 3cqw color-mix(in srgb,var(--c) 45%,transparent),0 1.4cqw 3cqw #000a}
+#s3 .screen.dev-cam{border:.6cqw solid #161a1e;border-radius:1.8cqw;box-shadow:0 0 0 .22cqw var(--c),0 0 3cqw color-mix(in srgb,var(--c) 45%,transparent),0 1.4cqw 3cqw #000a}
+#s3 .screen.dev-3d{border:2px solid var(--c);box-shadow:0 0 3cqw color-mix(in srgb,var(--c) 40%,transparent),0 1.4cqw 3cqw #000a}
 .dev-base{position:absolute;left:2.9%;width:65.9%;top:calc(19.5% + 60.5cqw*9/16 - .1cqw);height:1.5cqw;border-radius:0 0 1.6cqw 1.6cqw;background:linear-gradient(#d5dde4,#8f9cab);box-shadow:0 .8cqw 1.6cqw #0009;opacity:0;transition:opacity .4s;z-index:3}
 .dev-base::before{content:"";position:absolute;left:44%;width:12%;top:0;height:.55cqw;border-radius:0 0 .6cqw .6cqw;background:#7d8a98}
 .dev-base.on{opacity:1}
@@ -338,7 +340,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 .lado .l-eje{font-size:1.05cqw;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--mon))}
 .lado h3{margin:.5cqw 0 .3cqw;font-size:2.3cqw;line-height:1.1;color:#fff}
 .lado p{margin:0;font-size:1.25cqw;line-height:1.3;color:#cfe3f3}
-.lado .l-dev{display:inline-flex;align-items:center;gap:.5cqw;margin-top:.9cqw;padding:.35cqw .8cqw;border-radius:2cqw;border:1px solid #3e78a0;background:#0b2a4acc;font-size:1cqw;color:#bfe3ff}
+.lado .l-dev{display:inline-flex;align-items:center;gap:.5cqw;margin-top:.9cqw;padding:.35cqw .8cqw;border-radius:2cqw;border:1px solid var(--c,#3e78a0);transition:border-color .5s;background:#0b2a4acc;font-size:1cqw;color:#bfe3ff}
 .lado .l-dev svg{width:1.5cqw;height:1.5cqw}
 #s3 .pasos{left:69%;right:5.6%;top:47%;grid-template-columns:1fr;gap:.2cqw}
 #s3 .pasos li{flex-direction:row;align-items:center;text-align:left;gap:.7cqw;font-size:1.08cqw;padding:.25cqw .5cqw;border-radius:.4cqw}
@@ -463,7 +465,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 <section id="s9" data-label="Bucle" class="ejecolor"><div class="slot" data-vista="terminada" data-estado="bloqueado" data-giro="1" data-cam="30,28,52,-3,10,0"></div>
 <div class="loopside"><div class="ejet" id="lEje"></div><h2 id="lTit"></h2>
 <div class="vals"><div><small>Abajo</small><b id="vAb"></b></div><div><small>Arriba</small><b id="vAr"></b></div><div><small>Afuera</small><b id="vAf"></b></div></div>
-<div class="dec" id="lDec"></div><div class="dots" id="lDots"></div><p style="font-size:1.05cqw;margin-top:1cqw;color:#9fb3c4">Simulación de la maqueta · valores de ejemplo</p></div>
+<div class="dec" id="lDec"></div><div class="dots" id="lDots"></div><p style="font-size:1.05cqw;margin-top:1cqw;color:#9fb3c4">Gemelo digital · valores de ejemplo</p></div>
 <div class="qr"><img src="@@QR@@" alt="QR al repositorio en GitHub"><div><b>La documentación<br>está aquí</b><small>github.com/kendal-dev/<br>silo-seguro-ieee-upb</small></div></div>
 <p class="frasefin">Menos rondas a ciegas, menos energía perdida, <span>cero personas en riesgo.</span></p>
 <div class="ovbox"><div class="ov" id="l-xr"><div class="ov-card xr2"><svg viewBox="0 0 260 130"><g class="cabeza"><circle cx="48" cy="40" r="17" fill="#c9d6de"/><rect x="28" y="31" width="40" height="15" rx="6" fill="#eef2f4"/><rect x="32" y="34" width="32" height="9" rx="3" fill="#13304f"/></g><path d="M18 128V92q0-30 30-30t30 30v36z" fill="#3a5f86"/><path class="haz" d="M68 38 170 12v110L68 46z" fill="#6fd3ee22"/><g transform="translate(170 12)"><path d="M10 14 45 0l35 14v86l-35 12-35-12z" fill="#13304f" stroke="#addefa" stroke-width="2"/><rect class="capa c1" x="12" y="34" width="66" height="20" fill="#b0d369"/><rect class="capa c2" x="12" y="56" width="66" height="20" fill="#c3d162"/><rect class="capa c3" x="12" y="78" width="66" height="20" fill="#ccd05f"/><g font-size="11" font-weight="800" fill="#061a35"><text x="30" y="48">71 %</text><text x="30" y="70">73 %</text><text x="30" y="92">74 %</text></g></g></svg><span>El operario ve las capas del silo en el Meta Quest 3</span></div></div>
@@ -523,7 +525,7 @@ const fmt=el=>v=>el.dataset.sep?v.toLocaleString('es-BO').replace(/,/g,'.'):Stri
 const DEV={laptop:['i-chart','El tablero web, en la laptop'],quest:['i-vr','Lo que ve el operario en el Meta Quest 3'],cam:['i-search','La maqueta real'],'3d':['i-vr','Gemelo digital 3D']};
 function marco(k){const sc=$('#screen');sc.classList.remove('dev-laptop','dev-quest','dev-cam','dev-3d');sc.classList.add('dev-'+k);$('#devBase').classList.toggle('on',k==='laptop');const D=DEV[k];$('#lDev3').innerHTML='<svg><use href="#'+D[0]+'"/></svg>'+D[1]}
 function demo(local){const k=DEMO.filter(d=>local>=d.at).length-1;if(k===dIdx||k<0)return;dIdx=k;const d=DEMO[k];
- const sc=$('#screen');sc.style.setProperty('--c',EJES[d.e].c);$('#ejeTit').textContent=EJES[d.e].n;$('#cap').innerHTML=d.t+'<small>'+d.s+'</small>';$('#lEje3').textContent=EJES[d.e].n;$('#lEje3').style.setProperty('--c',EJES[d.e].c);$('#lTit3').textContent=d.t;$('#lSub3').textContent=d.s;marco(vidOk[d.clip]===false?'3d':(d.dev||'3d'));
+ const sc=$('#screen');sc.style.setProperty('--c',EJES[d.e].c);$('#ejeTit').textContent=EJES[d.e].n;$('#cap').innerHTML=d.t+'<small>'+d.s+'</small>';$('#lEje3').textContent=EJES[d.e].n;document.querySelector('#s3 .lado').style.setProperty('--c',EJES[d.e].c);$('#lTit3').textContent=d.t;$('#lSub3').textContent=d.s;marco(vidOk[d.clip]===false?'3d':(d.dev||'3d'));
  document.querySelectorAll('#s3 .ejebar b').forEach((b,i)=>b.classList.toggle('on',i===d.e));
  document.querySelectorAll('#pasos3 li').forEach((li,i)=>li.classList.toggle('on',i===k));
  document.querySelectorAll('#screen .ov').forEach(o=>o.classList.toggle('on',o.id===d.ov));
