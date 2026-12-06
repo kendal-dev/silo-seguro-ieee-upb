@@ -12,7 +12,7 @@ Hoy el operario decide a ciegas. Mide una vez por ronda, y entre ronda y ronda e
 
 ## 0:40–1:30 · Solución
 
-Primero, monitoreo: tres sensores miden el grano abajo, arriba y el aire de afuera, y el tablero dice en vivo por qué decide. Con el Meta Quest 3, el operario ve el silo por dentro con rayos X, capa por capa, sin entrar. Segundo, energía: la placa ventila solo cuando el aire de afuera seca, y elige la potencia según cuánto seca; mientras, la IA predice la humedad del grano para las próximas seis horas. Tercero, seguridad: si se abre la puerta, el ventilador baja a cero, y si la cámara ve a una persona adentro, la IA frena. La IA puede frenar, nunca prender.
+Primero, monitoreo: tres sensores miden el grano abajo, arriba y el aire de afuera, y el tablero dice en vivo por qué decide. Con el Meta Quest 3, el operario ve el silo por dentro con rayos X, capa por capa, sin entrar. Segundo, energía: la placa ventila solo cuando el aire de afuera seca; mientras, la IA predice la humedad del grano para las próximas seis horas. Tercero, seguridad: si se abre la puerta, el ventilador baja a cero, y si la cámara ve a una persona adentro, la IA frena. La IA puede frenar, nunca prender.
 
 ## 1:30–1:55 · Beneficios
 

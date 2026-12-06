@@ -24,7 +24,7 @@ h2{font-size:4.1cqw;margin:1.1cqw 0 1.8cqw}p{font-size:2cqw;color:var(--ink)}
 nav{position:absolute;z-index:5;bottom:0;left:0;right:0;display:flex;gap:.45cqw;align-items:center;padding:.6cqw 2.2cqw;opacity:.25;transition:opacity .3s}nav:hover{opacity:1}
 nav button{border:0;color:white;background:#173f66;border-radius:.3cqw;padding:.35cqw .9cqw;cursor:pointer;font:inherit;font-size:1.15cqw}
 nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:absolute;bottom:0;height:3px;left:0;background:var(--gold)}
-dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;padding:2rem;border-radius:12px}dialog p{font-size:1rem}dialog button{font-size:1rem;margin-top:1rem}
+#notasBar{position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:34vh;overflow:auto;display:none;background:rgba(8,26,36,.97);color:#fff;border-top:3px solid #75cbd1;padding:.7rem 1.6rem 1rem;font:1.2rem/1.5 system-ui,sans-serif;box-shadow:0 -6px 24px rgba(0,0,0,.45)}#notasBar b{color:#75cbd1;font-size:.95rem;letter-spacing:.04em;text-transform:uppercase}#notasBar small{color:#9fb7c2;margin-left:.6rem;font-size:.85rem}body.con-notas #notasBar{display:block}@media print{#notasBar{display:none!important}}dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;padding:2rem;border-radius:12px}dialog p{font-size:1rem}dialog button{font-size:1rem;margin-top:1rem}
 
 /* 1 · gancho */
 .cover-title{font-size:8cqw;font-weight:780;letter-spacing:-.06em;line-height:.92;margin:3.6cqw 0 2cqw;width:48%}
@@ -374,7 +374,7 @@ dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;pa
 <div class="slot" id="slot3" data-vista="terminada" data-estado="estable" data-giro="1" data-cam="30,30,54,-3,14,0"></div>
 <ul class="pasos" id="pasos3"></ul>
 <figure class="real" data-at="36"><img src="@@PLACA@@" alt="Foto real de la placa: la pantalla dice PUERTA, 0 %"><figcaption>La placa real</figcaption></figure>
-<aside hidden>Primero, monitoreo: tres sensores miden el grano abajo, arriba y el aire de afuera, y el tablero dice en vivo por qué decide. Con el Meta Quest 3, el operario ve el silo por dentro con rayos X, capa por capa, sin entrar. Segundo, energía: la placa ventila solo cuando el aire de afuera seca, y elige la potencia según cuánto seca; mientras, la IA predice la humedad del grano para las próximas seis horas. Tercero, seguridad: si se abre la puerta, el ventilador baja a cero, y si la cámara ve a una persona adentro, la IA frena. La IA puede frenar, nunca prender.</aside></section>
+<aside hidden>Primero, monitoreo: tres sensores miden el grano abajo, arriba y el aire de afuera, y el tablero dice en vivo por qué decide. Con el Meta Quest 3, el operario ve el silo por dentro con rayos X, capa por capa, sin entrar. Segundo, energía: la placa ventila solo cuando el aire de afuera seca; mientras, la IA predice la humedad del grano para las próximas seis horas. Tercero, seguridad: si se abre la puerta, el ventilador baja a cero, y si la cámara ve a una persona adentro, la IA frena. La IA puede frenar, nunca prender.</aside></section>
 
 <section id="s4" data-time="25" data-label="Beneficios" class="ejecolor"><div class="tag">Lo que gana la planta</div><h2>Dos beneficios por eje</h2>
 <div class="ben">
@@ -439,7 +439,7 @@ dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;pa
 
 <div id="stage"><iframe id="model" title="Maqueta 3D de Silo Inteligente" tabindex="-1"></iframe></div>
 <nav><output></output><button id="prev" aria-label="Anterior">←</button><button id="play">Iniciar 3:00</button><button id="next" aria-label="Siguiente">→</button><button id="loop">Bucle</button><button id="notes">Guion</button><button id="full">Pantalla completa</button><div class="track"></div></nav></main>
-<dialog><h3></h3><p></p><button>Cerrar</button></dialog>
+<dialog><h3></h3><p></p><button>Cerrar</button></dialog><div id="notasBar" aria-live="polite"></div>
 <script>
 const modelData='@@MODEL@@',$=q=>document.querySelector(q),model=$('#model'),stage=$('#stage'),mainEl=$('main');
 const slides=[...document.querySelectorAll('section')],timed=slides.filter(s=>s.dataset.time),loopS=$('#s9');
@@ -505,11 +505,11 @@ function startLoop(){running=false;inLoop=true;scene=-1;loopT0=performance.now()
 function setRun(v){manual=false;running=v;origin=performance.now()-elapsed*1000;manualStart=performance.now();$('#play').textContent=v?'Pausar':elapsed===end?'Repetir 3:00':elapsed?'Continuar':'Iniciar 3:00'}
 function play(){if(inLoop||elapsed===end){inLoop=false;show(0)}setRun(!running)}
 function go(i){if(i>=timed.length){startLoop();return}manual=!running;inLoop=false;scene=-1;show(starts[Math.max(0,Math.min(timed.length-1,i))]);origin=performance.now()-elapsed*1000}
-function tick(){if(inLoop)loopTick();else if(running){show((performance.now()-origin)/1000);if(elapsed>=end){setRun(false);startLoop()}}else show(elapsed);requestAnimationFrame(tick)}
-const dialog=$('dialog');function notes(){if(running)setRun(false);const s=inLoop?loopS:timed[scene];dialog.querySelector('h3').textContent=s.dataset.label;dialog.querySelector('p').textContent=s.querySelector('aside').textContent;dialog.showModal()}
+function tick(){notasTick();if(inLoop)loopTick();else if(running){show((performance.now()-origin)/1000);if(elapsed>=end){setRun(false);startLoop()}}else show(elapsed);requestAnimationFrame(tick)}
+const dialog=$('dialog');let notaClave='';function notes(){document.body.classList.toggle('con-notas');notaClave='';notasTick()}function notasTick(){if(!document.body.classList.contains('con-notas'))return;const s=inLoop?loopS:timed[scene];if(!s)return;const k=(inLoop?'b':'')+scene;if(k===notaClave)return;notaClave=k;const a=s.querySelector('aside');const i=timed.indexOf(s);const bar=$('#notasBar');bar.textContent='';const h=document.createElement('b');h.textContent=(i>=0?(i+1)+' · ':'')+s.dataset.label;bar.appendChild(h);if(s.dataset.time){const sm=document.createElement('small');sm.textContent=s.dataset.time+' s · N oculta · ← → cambia de lámina';bar.appendChild(sm)}const pp=document.createElement('div');pp.textContent=a?a.textContent.trim():'(sin notas)';bar.appendChild(pp);bar.scrollTop=0}
 $('#prev').onclick=()=>go(inLoop?timed.length-1:scene-1);$('#next').onclick=()=>go(inLoop?timed.length:scene+1);$('#play').onclick=play;$('#loop').onclick=startLoop;$('#notes').onclick=notes;dialog.querySelector('button').onclick=()=>dialog.close();
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 document.addEventListener('fullscreenchange',()=>setTimeout(place,80));
-onkeydown=e=>{if(dialog.open)return;if(['ArrowRight','PageDown','ArrowLeft','PageUp',' ','Home','End','n','b'].includes(e.key)){e.preventDefault();if(e.key===' ')play();else if(e.key==='n')notes();else if(e.key==='b')startLoop();else go(e.key==='Home'?0:e.key==='End'?timed.length:(inLoop?timed.length:scene)+(['ArrowRight','PageDown'].includes(e.key)?1:-1))}};
+onkeydown=e=>{if(dialog.open)dialog.close();if(e.key==='N'){e.preventDefault();notes();return}if(['ArrowRight','PageDown','ArrowLeft','PageUp',' ','Home','End','n','b'].includes(e.key)){e.preventDefault();if(e.key===' ')play();else if(e.key==='n')notes();else if(e.key==='b')startLoop();else go(e.key==='Home'?0:e.key==='End'?timed.length:(inLoop?timed.length:scene)+(['ArrowRight','PageDown'].includes(e.key)?1:-1))}};
 if(location.hash==='#bucle')startLoop();else go((Number(location.hash.slice(1))||1)-1);requestAnimationFrame(tick);
 </script></html>
