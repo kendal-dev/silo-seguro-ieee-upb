@@ -4,7 +4,7 @@ Daniel · 3:00 · después, la lámina 8 en bucle durante las preguntas
 
 ## 0:00–0:15 · Gancho
 
-Esto es Silo Inteligente: un silo que decide cuándo airear, a qué potencia, y que te deja ver adentro sin entrar. Lo construimos para tres ejes: monitoreo y control, eficiencia energética y seguridad industrial.
+Esto es Silo Inteligente: un silo que decide cuándo airear y cuándo no, y que te deja ver adentro sin entrar. Lo construimos para tres ejes: monitoreo y control, eficiencia energética y seguridad industrial.
 
 ## 0:15–0:40 · Problema
 
@@ -16,7 +16,7 @@ Primero, monitoreo: tres sensores miden el grano abajo, arriba y el aire de afue
 
 ## 1:30–1:55 · Beneficios
 
-¿Qué gana la planta? En monitoreo, vigila cada dos segundos en lugar de una vez por ronda, y cada decisión dice por qué. En energía, ventila solo cuando el aire seca: el control automático reduce entre veinte y sesenta por ciento las horas de ventilador, y además nuestra placa usa la potencia justa, no siempre el cien. Y en seguridad: con la puerta abierta el ventilador queda en cero, medido en nuestra placa, y si hay una persona adentro, frena.
+¿Qué gana la planta? En monitoreo, vigila cada dos segundos en lugar de una vez por ronda, y cada decisión dice por qué. En energía, ventila solo cuando el aire seca: el control automático reduce entre veinte y sesenta por ciento las horas de ventilador, y nuestra placa solo prende el ventilador cuando el aire de afuera de verdad seca. Y en seguridad: con la puerta abierta el ventilador queda en cero, medido en nuestra placa, y si hay una persona adentro, frena.
 
 ## 1:55–2:15 · Costos
 
@@ -36,7 +36,7 @@ Hoy, en veintiocho horas, tenemos una maqueta funcional: placa, tablero, visor e
 
 ## Bucle (después de 3:00)
 
-La maqueta 3D pasa sola por los 3 ejes, 8 s cada caso: no ventila con aire húmedo · ventila con aire seco · potencia baja · la IA predice · puerta · persona. Botón «Bucle» o tecla b.
+La maqueta 3D pasa sola por los 3 ejes, 8 s cada caso: no ventila con aire húmedo · ventila con aire seco · la IA predice · puerta · persona. Botón «Bucle» o tecla b.
 
 ## Cómo se presenta
 
@@ -54,4 +54,4 @@ Lámina 3: si en video/ están los clips (C4-placa.mp4, C1-tablero.mp4, C8-quest
 
 **Propuesta:** < USD 3.000 de instalación, USD 25/mes, 38 silos. **Simulado:** la maqueta 3D, los % de las animaciones.
 
-**Potencia 50-100 %:** escrita y compilada en el firmware el 06/12; falta cargarla y probarla en la placa (después de las 06:00). Si no anda, se dice «ventila al 80 %, no al 100 %».
+**Potencia:** 🔧 06/12 06:15 (Daniel): **100 % fijo** al ventilar (`POT_MIN 100` en el firmware): el ventilador no arrancaba con menos. Ya no se dice «a qué potencia» ni «potencia justa». La potencia variable queda en el código (POT_MIN 50) para cuando haya un ventilador que la aguante. 🗄️ Decía: «Potencia 50-100 %: escrita y compilada… Si no anda, se dice «ventila al 80 %, no al 100 %»».

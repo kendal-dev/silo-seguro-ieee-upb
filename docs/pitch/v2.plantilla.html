@@ -345,10 +345,10 @@ dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;pa
 
 <section id="s1" data-time="15" data-label="Gancho" class="ejecolor"><div class="tag">SekaiXR Labs · IEEE UPB Hackathon 4.0</div>
 <h1 class="cover-title">Silo <span>Inteligente</span></h1>
-<p class="cover-phrase" data-at="2">Decide <b>cuándo airear</b>, <b>a qué potencia</b>, y te deja <b>ver adentro sin entrar</b>.</p>
+<p class="cover-phrase" data-at="2">Decide <b>cuándo airear</b>, <b>cuándo no</b>, y te deja <b>ver adentro sin entrar</b>.</p>
 <div class="ejes-tit" data-at="6">Los 3 ejes que resolvemos</div><div class="ejes"><span class="eje-mon" data-at="7"><svg><use href="#i-mon"/></svg>Monitoreo y control</span><span class="eje-ene" data-at="8.5"><svg><use href="#i-ene"/></svg>Eficiencia energética</span><span class="eje-seg" data-at="10"><svg><use href="#i-seg"/></svg>Seguridad industrial</span></div>
 <div class="slot" data-vista="terminada" data-estado="ventila" data-giro="1" data-cam="20,19,38,-5,11,0" data-intro="1"></div>
-<aside hidden>Esto es Silo Inteligente: un silo que decide cuándo airear, a qué potencia, y que te deja ver adentro sin entrar. Lo construimos para tres ejes: monitoreo y control, eficiencia energética y seguridad industrial.</aside></section>
+<aside hidden>Esto es Silo Inteligente: un silo que decide cuándo airear y cuándo no, y que te deja ver adentro sin entrar. Lo construimos para tres ejes: monitoreo y control, eficiencia energética y seguridad industrial.</aside></section>
 
 <section id="s2" data-time="25" data-label="Problema" class="ejecolor"><div class="tag">El dolor en el acopio</div><h2>Hoy el operario decide a ciegas</h2>
 <div class="prob">
@@ -367,7 +367,7 @@ dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;pa
 <div class="ov" id="ov-sens" style="left:1.2cqw;top:3.8cqw"><div class="sens"><span>Abajo <b>74 %</b></span><span>Arriba <b>71 %</b></span><span>Afuera <b>55 %</b></span></div></div>
 <div class="ov" id="ov-dash" style="right:1.2cqw;top:3.8cqw"><div class="ov-card dash"><div class="row"><b>Tablero</b><span>en vivo</span></div><div>Agua adentro</div><div class="bar" style="--c:#ffce58"><i></i></div><div>Agua afuera</div><div class="bar"><i style="animation-direction:alternate-reverse"></i></div><div><b>¿Por qué?</b> afuera hay menos agua: ventila</div></div></div>
 <div class="ov" id="ov-xr" style="right:1.2cqw;top:3.8cqw"><div class="ov-card xr"><svg viewBox="0 0 90 120"><circle cx="45" cy="24" r="14" fill="#d9b48f"/><rect x="27" y="17" width="36" height="13" rx="5" fill="#eef2f4"/><rect x="31" y="20" width="28" height="7" rx="3" fill="#1d2b3a"/><path d="M18 118V72q0-26 27-26t27 26v46z" fill="#2f6bff"/></svg><svg viewBox="0 0 110 130"><defs><clipPath id="xc"><path d="M15 25 55 5l40 20v90l-40 12-40-12z"/></clipPath></defs><g clip-path="url(#xc)"><rect width="110" height="130" fill="#13304f"/><rect y="40" width="110" height="26" fill="#4c93fd"/><rect y="66" width="110" height="26" fill="#58c4b6"/><rect y="92" width="110" height="30" fill="#e9ad61"/><rect class="sweep" y="0" width="110" height="5" fill="#a1f7ff"/></g><path d="M15 25 55 5l40 20v90l-40 12-40-12z" fill="none" stroke="#addefa" stroke-width="2"/><g font-size="11" font-weight="700" fill="#fff"><text x="62" y="56">71 %</text><text x="62" y="82">73 %</text><text x="62" y="110">74 %</text></g></svg></div></div>
-<div class="ov" id="ov-pot" style="right:1.2cqw;top:3.8cqw"><div class="ov-card gauge"><b>Potencia</b><svg viewBox="0 0 120 70"><path d="M10 62a50 50 0 0 1 100 0" stroke="#1b3d5c" stroke-width="12" fill="none"/><path d="M10 62a50 50 0 0 1 100 0" stroke="#ffce58" stroke-width="12" fill="none" stroke-dasharray="157" stroke-dashoffset="47"><animate attributeName="stroke-dashoffset" values="80;20;80" dur="4s" repeatCount="indefinite"/></path></svg><div>50-100 %</div></div></div>
+<div class="ov" id="ov-pot" style="right:1.2cqw;top:3.8cqw"><div class="ov-card gauge"><b>Potencia</b><svg viewBox="0 0 120 70"><path d="M10 62a50 50 0 0 1 100 0" stroke="#1b3d5c" stroke-width="12" fill="none"/><path d="M10 62a50 50 0 0 1 100 0" stroke="#ffce58" stroke-width="12" fill="none" stroke-dasharray="157" stroke-dashoffset="0"></path></svg><div>100 %</div></div></div>
 <div class="ov" id="ov-pred" style="right:1.2cqw;top:3.8cqw"><div class="ov-card pred"><b>IA</b> · humedad del grano en 6 h<svg viewBox="0 0 220 90"><path d="M10 80H210M10 10V80" stroke="#46708f"/><path d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#56defa66" stroke-width="16" fill="none"/><path class="l" d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#56defa" stroke-width="3" fill="none"/><text x="12" y="34" fill="#cfe" font-size="10">74 %</text><text x="186" y="58" fill="#cfe" font-size="10">+6 h</text></svg></div></div>
 <div class="ov" id="ov-vis" style="right:1.2cqw;top:3.8cqw"><div class="vision"><i></i><span>PERSONA → FRENA</span></div></div>
 <div class="cap" id="cap">Mide, decide y protege<small>Video de la demo: placa, tablero, visor Meta Quest 3 e IA</small></div></div>
@@ -383,13 +383,13 @@ dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;pa
 <div class="it"><b class="m">el porqué</b><span>de cada decisión, en 3 pantallas</span></div></article>
 <article class="eje-ene" data-at="8"><header><span class="ico"><svg><use href="#i-ene"/></svg></span><h3>Eficiencia energética en planta</h3></header>
 <div class="it"><b class="m">20-60 %</b><span>menos horas de ventilador*</span></div>
-<div class="it"><b class="m">50-100 %</b><span>potencia justa según el aire</span></div></article>
+<div class="it"><b class="m">100 %</b><span>solo cuando el aire de afuera seca</span></div></article>
 <article class="eje-seg" data-at="15"><header><span class="ico"><svg><use href="#i-seg"/></svg></span><h3>Seguridad industrial inteligente</h3></header>
 <div class="it"><b class="m">0 %</b><span>puerta abierta, ventilador cortado</span></div>
 <div class="it"><b class="m">frena</b><span>si ve a una persona adentro</span></div></article>
 </div>
 <div class="foot">* 20-60 %: Clemson University, control automático de aireación · 0 %: lo hace el firmware cuando la puerta marca abierta · el ahorro de nuestra regla se mide en el piloto</div>
-<aside hidden>¿Qué gana la planta? En monitoreo, vigila cada dos segundos en lugar de una vez por ronda, y cada decisión dice por qué. En energía, ventila solo cuando el aire seca: el control automático reduce entre veinte y sesenta por ciento las horas de ventilador, y además nuestra placa usa la potencia justa, no siempre el cien. Y en seguridad: con la puerta abierta el ventilador queda en cero, medido en nuestra placa, y si hay una persona adentro, frena.</aside></section>
+<aside hidden>¿Qué gana la planta? En monitoreo, vigila cada dos segundos en lugar de una vez por ronda, y cada decisión dice por qué. En energía, ventila solo cuando el aire seca: el control automático reduce entre veinte y sesenta por ciento las horas de ventilador, y nuestra placa solo prende el ventilador cuando el aire de afuera de verdad seca. Y en seguridad: con la puerta abierta el ventilador queda en cero, medido en nuestra placa, y si hay una persona adentro, frena.</aside></section>
 
 <section id="s5" data-time="20" data-label="Costos"><div class="tag">Costos</div><h2>Un tercio del precio, y se paga solo</h2>
 <div class="tres">
@@ -405,7 +405,7 @@ dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;pa
 
 <section id="s6" data-time="17" data-label="Competencia"><div class="tag">Lo que ya existe y lo nuestro</div><h2>Lo que nadie más junta</h2>
 <table class="tabla"><thead><tr><th></th><th>AGI · OPI · GSI</th><th class="us">Silo Inteligente</th></tr></thead><tbody>
-<tr data-at="1"><td class="eje-mon"><svg><use href="#i-mon"/></svg>Ventila según el aire de afuera</td><td class="y">✓</td><td class="us">✓ + potencia</td></tr>
+<tr data-at="1"><td class="eje-mon"><svg><use href="#i-mon"/></svg>Ventila según el aire de afuera</td><td class="y">✓</td><td class="us">✓ + dice por qué</td></tr>
 <tr data-at="3.5"><td class="eje-mon"><svg><use href="#i-msg"/></svg>Dice por qué decide</td><td class="q">—</td><td class="us">✓</td></tr>
 <tr data-at="6"><td class="eje-ene"><svg><use href="#i-wifi"/></svg>Sin suscripción obligatoria</td><td class="n">pago anual</td><td class="us">✓</td></tr>
 <tr data-at="8.5"><td class="eje-seg"><svg><use href="#i-seg"/></svg>Frena con la puerta o una persona</td><td class="q">—</td><td class="us">✓</td></tr>
@@ -460,7 +460,6 @@ const LOOP=[
  {e:0,t:'Aire de afuera húmedo: no ventila',estado:'bloqueado',v:['74 %','71 %','88 %'],d:'Afuera hay más agua que en el grano: lo mojaría. La placa se niega.',cam:[20,22,38,-6,11,0]},
  {e:0,t:'Aire de afuera seco: ventila',estado:'ventila',pot:80,v:['74 %','71 %','55 %'],d:'El aire de afuera seca: abre la compuerta y ventila.',cam:[-30,14,24,-10,9,0]},
  {e:0,t:'Rayos X en el visor',estado:'estable',xray:true,v:['74 %','71 %','55 %'],d:'El operario ve el silo por capas en el Meta Quest 3, sin entrar.',ov:'l-xr',cam:[24,26,46,-9,12,0]},
- {e:1,t:'Seca poco: potencia baja',estado:'ventila',pot:50,v:['72 %','70 %','66 %'],d:'Margen chico: 50 %, no 100 %. Más seco afuera, más potencia.',cam:[6,44,24,-7,8,0]},
  {e:1,t:'La IA predice la humedad',estado:'ventila',pot:70,v:['72 %','70 %','60 %'],d:'Con la serie de la placa, estima la humedad del grano en 6 h.',ov:'l-pred',cam:[24,16,30,-7,11,0]},
  {e:2,t:'Puerta abierta: 0 %',estado:'puerta',v:['64 %','—','77 %'],d:'La orden al ventilador baja a cero. LED rojo y alarma.',cam:[-18,32,24,-10,18,0]},
  {e:2,t:'Persona adentro: frena',estado:'persona',v:['64 %','—','77 %'],d:'La cámara ve a alguien: la IA frena. Nunca prende.',ov:'l-vis',cam:[12,30,22,-10,14,0]}];
