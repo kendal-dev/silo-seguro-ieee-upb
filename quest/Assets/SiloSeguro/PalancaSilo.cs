@@ -56,7 +56,7 @@ public class PalancaSilo : MonoBehaviour
         b.name = "Base"; b.transform.SetParent(cuerpo, false);
         b.transform.localScale = new Vector3(0.07f, 0.025f, 0.07f);
         b.transform.localPosition = new Vector3(0f, 0.0125f, 0f);
-        b.GetComponent<Renderer>().material.color = new Color(0.18f, 0.22f, 0.25f);
+        EstiloSilo.Solido(b.GetComponent<Renderer>(), new Color(0.18f, 0.22f, 0.25f));
 
         pivote = new GameObject("Pivote").transform;
         pivote.SetParent(cuerpo, false);
@@ -68,7 +68,7 @@ public class PalancaSilo : MonoBehaviour
         brazo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);          // eje del cilindro sobre -Z/+Z
         brazo.transform.localPosition = new Vector3(0f, 0f, -Largo * 0.5f);     // sale hacia quien mira
         brazo.transform.localScale = new Vector3(0.014f, Largo * 0.5f, 0.014f);
-        brazo.GetComponent<Renderer>().material.color = EstiloSilo.Gris;
+        EstiloSilo.Solido(brazo.GetComponent<Renderer>(), EstiloSilo.Gris);
 
         var s = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         Destroy(s.GetComponent<Collider>());
@@ -231,7 +231,7 @@ public class PalancaSilo : MonoBehaviour
         else if (arriba && (silo == null || !silo.conectado)) { s = "Palanca: sin conexión (la placa vuelve sola a automático en 2 min)"; c = EstiloSilo.Ambar; }
         else if (arriba) { s = "Palanca: VENTILADOR 100 %"; c = EstiloSilo.Cian; }
         else { s = "Palanca: AUTOMÁTICO"; c = EstiloSilo.Verde; }
-        if (bola) { var r = bola.GetComponent<Renderer>(); if (r) r.material.color = agarradoPor >= 0 ? EstiloSilo.Tinta : c; }
+        if (bola) { var r = bola.GetComponent<Renderer>(); if (r) EstiloSilo.Solido(r, agarradoPor >= 0 ? EstiloSilo.Tinta : c); }
         if (rotulo != null && s != ultimoTexto) { ultimoTexto = s; rotulo.Poner(s); rotulo.ColorBorde(c); }
     }
 

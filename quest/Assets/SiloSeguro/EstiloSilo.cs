@@ -129,6 +129,22 @@ public static class EstiloSilo
         r.SetPropertyBlock(mpb);
     }
 
+    // Para primitivas 3D (CreatePrimitive): el material por defecto usa un shader que no entra al build de URP
+    // y en el visor se ve MAGENTA (palanca y perilla, 06/12 04:40). Les pone el material de las placas y el color.
+    static MaterialPropertyBlock mpbSolido;
+    public static void Solido(Renderer r, Color c)
+    {
+        if (r == null) return;
+        var m = MaterialPlaca;
+        if (m != null) r.sharedMaterial = m;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
+        if (mpbSolido == null) mpbSolido = new MaterialPropertyBlock();
+        c.a = 1f;
+        mpbSolido.SetColor(ColorId, c);
+        r.SetPropertyBlock(mpbSolido);
+    }
+
     // Color del estado del grano: mismo puntaje que RayosX.Riesgo (humedad 75 %, temperatura 25 %), redondeado al color fijo más cercano.
     public static Color EstadoGrano(float t, float hr)
     {

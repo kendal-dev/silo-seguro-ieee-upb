@@ -27,12 +27,13 @@ public class PerillaVentilador : MonoBehaviour
         Destroy(c.GetComponent<Collider>());
         c.transform.SetParent(raiz, false); c.transform.localScale = new Vector3(0.06f, 0.012f, 0.06f);
         cuerpo = c.transform;
+        EstiloSilo.Solido(c.GetComponent<Renderer>(), EstiloSilo.Gris);
         var m = GameObject.CreatePrimitive(PrimitiveType.Cube);
         Destroy(m.GetComponent<Collider>());
         m.transform.SetParent(cuerpo, false);
         m.transform.localPosition = new Vector3(0f, 1.05f, 0.35f); m.transform.localScale = new Vector3(0.12f, 0.4f, 0.35f);
         marca = m.transform;
-        m.GetComponent<Renderer>().material.color = new Color(1f, 0.79f, 0.3f);
+        EstiloSilo.Solido(m.GetComponent<Renderer>(), new Color(1f, 0.79f, 0.3f));
 
         var t = new GameObject("Texto perilla");
         t.transform.SetParent(raiz, false); t.transform.localPosition = new Vector3(0f, 0.05f, 0f);
