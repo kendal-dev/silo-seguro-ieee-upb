@@ -1,8 +1,10 @@
 // Top 5 · punto 5: la PALANCA del ventilador, al lado del silo (del lado opuesto al panel de decisiones).
 //   · Se agarra con el GRIP (botón del costado) de cualquiera de los dos controles, con la punta del control
 //     cerca de la bolita (≤ 8 cm), o con la mano: pellizco (índice + pulgar) cerca de la bolita.
-//   · ARRIBA  = {"cmd":"manual","duty":100} + {"cmd":"servo","ang":90} (abre la compuerta).
-//   · ABAJO   = {"cmd":"auto"} + {"cmd":"servo","ang":0}.
+//   · 06/12 07:55 (Daniel): SE INVIRTIÓ. En reposo está ARRIBA (automático); BAJARLA abre.
+//   · ABAJO   = {"cmd":"manual","duty":100} + {"cmd":"servo","ang":90} (abre la compuerta).
+//   · ARRIBA  = {"cmd":"auto"} + {"cmd":"servo","ang":0}.
+//   · La variable «arriba» quedó con su nombre viejo: quiere decir ACTIVA (manual), que ahora se ve abajo.
 //   · Mientras queda arriba, renueva la orden manual cada 90 s (el firmware vuelve solo a auto a los 2 min).
 //   · La puerta abierta le gana: con "puerta" = 1 no manda nada, baja sola y dice «puerta abierta: no arranca».
 // Usa el GRIP y no el gatillo: el gatillo derecho ya es «ventilador 60 %» en ControlesPrueba.
@@ -26,7 +28,7 @@ public class PalancaSilo : MonoBehaviour
     SiloWebSocket silo; RayosX rayos; OVRCameraRig rig;
     Transform cuerpo, pivote, bola;
     PlacaTexto rotulo;
-    float angulo = -Angulo;            // lo que se ve
+    float angulo = Angulo;             // lo que se ve (reposo = arriba)
     bool arriba;                       // lo que se mandó
     float proximaRenovacion;
     int agarradoPor = -1;              // 0 = control izq · 1 = control der · 2/3 = mano izq/der
@@ -77,7 +79,7 @@ public class PalancaSilo : MonoBehaviour
         s.transform.localScale = Vector3.one * 0.04f;
         bola = s.transform;
 
-        rotulo = EstiloSilo.TextoConPlaca(transform, "Rotulo palanca", new Vector3(0f, 0.20f, 0f), EstiloSilo.AltoDetalle, TextAnchor.LowerCenter, TextAlignment.Center);
+        rotulo = EstiloSilo.TextoConPlaca(transform, "Rotulo palanca", new Vector3(0f, 0.16f, 0f), EstiloSilo.AltoDetalle, TextAnchor.LowerCenter, TextAlignment.Center);
         rotulo.gameObject.AddComponent<MirarCamara>();
         Pintar();
         Colocar(true);
@@ -93,12 +95,12 @@ public class PalancaSilo : MonoBehaviour
         if (vibrarHasta > 0f && Time.time >= vibrarHasta) { OVRInput.SetControllerVibration(0f, 0f, vibrando); vibrarHasta = -1f; }
 
         // La puerta abierta le gana: la palanca baja sola y no se manda nada.
-        if (PuertaAbierta && (arriba || angulo > -Angulo))
+        if (PuertaAbierta && (arriba || angulo < Angulo))
         {
             // Si estaba arriba, se devuelve a automático UNA vez: si no, al cerrar la puerta el ventilador
             // volvería al 100 % en manual hasta 2 min con la palanca dibujada abajo. (revisión 14:00)
             if (arriba && silo != null && silo.conectado) { silo.Automatico(); silo.Servo(0); }
-            arriba = false; agarradoPor = -1; angulo = -Angulo;
+            arriba = false; agarradoPor = -1; angulo = Angulo;
             Avisar("puerta abierta: no arranca");
         }
 
@@ -113,7 +115,7 @@ public class PalancaSilo : MonoBehaviour
             silo.Manual(100); proximaRenovacion = Time.time + renovarCada;
         }
 
-        if (agarradoPor < 0) angulo = Mathf.MoveTowards(angulo, arriba ? Angulo : -Angulo, 240f * Time.deltaTime);
+        if (agarradoPor < 0) angulo = Mathf.MoveTowards(angulo, arriba ? -Angulo : Angulo, 240f * Time.deltaTime);
         Pintar();
     }
 
@@ -135,15 +137,16 @@ public class PalancaSilo : MonoBehaviour
         {
             // al soltar: queda donde está más cerca
             int quien = agarradoPor; agarradoPor = -1;
-            Cambiar(angulo > 0f, Control(quien));
+            Cambiar(angulo < 0f, Control(quien));
             return;
         }
         // el ángulo sale de dónde está la mano respecto del pivote, en el plano de la palanca
         Vector3 q = cuerpo.InverseTransformPoint(p) - pivote.localPosition;
         angulo = Mathf.Clamp(Mathf.Atan2(q.y, Mathf.Max(0.01f, -q.z)) * Mathf.Rad2Deg, -Angulo, Angulo);
         // con histéresis: cruza arriba sobre +20°, abajo bajo -20°
-        if (!arriba && angulo > 20f) Cambiar(true, Control(agarradoPor));
-        else if (arriba && angulo < -20f) Cambiar(false, Control(agarradoPor));
+        // invertida (06/12): bajar bajo -20° abre, subir sobre +20° vuelve a automático
+        if (!arriba && angulo < -20f) Cambiar(true, Control(agarradoPor));
+        else if (arriba && angulo > 20f) Cambiar(false, Control(agarradoPor));
     }
 
     static OVRInput.Controller Control(int i) => i == 0 ? OVRInput.Controller.LTouch : i == 1 ? OVRInput.Controller.RTouch : OVRInput.Controller.None;
@@ -248,7 +251,8 @@ public class PalancaSilo : MonoBehaviour
         haciaSilo.Normalize();
         Vector3 derecha = Vector3.Cross(Vector3.up, haciaSilo);
         float radio = rayos != null ? rayos.radio : 0.12f;
-        Vector3 objetivo = baseSilo - derecha * (radio + alCostado) - haciaSilo * 0.04f;
+        // 06/12 07:55 (Daniel): 6 cm más abajo que la base del balde, como la perilla del ventilador
+        Vector3 objetivo = baseSilo - derecha * (radio + alCostado) - haciaSilo * 0.04f + Vector3.down * 0.06f;
         transform.position = deUna ? objetivo : Vector3.Lerp(transform.position, objetivo, Time.deltaTime * 3f);
         transform.rotation = Quaternion.LookRotation(haciaSilo, Vector3.up);   // el brazo sale hacia quien mira (-Z)
     }
