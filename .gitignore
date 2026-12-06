@@ -56,3 +56,5 @@ docs/pitch/pitch-v2.pdf
 
 # Clave de la WiFi de la placa: solo local (el repo es público)
 firmware/silo_seguro/clave_wifi.h
+# copias locales del pitch (llevan las fotos del equipo)
+docs/pitch/pitch-v2-*.html
