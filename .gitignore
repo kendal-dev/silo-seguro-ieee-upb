@@ -46,3 +46,8 @@ ia/datos/rondas-*.csv
 # Clips del video del pitch: pesados, fuera de Git (su índice sí entra)
 docs/pitch/video/*
 !docs/pitch/video/LEEME-video.md
+
+# Fotos del equipo (caras): solo locales, el repo es público. Y el pitch que las lleva adentro
+docs/pitch/equipo/
+docs/pitch/pitch-v2.html
+docs/pitch/pitch-v2.pdf

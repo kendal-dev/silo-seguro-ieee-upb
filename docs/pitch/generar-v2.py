@@ -17,6 +17,13 @@ html = tpl.replace("@@COVER@@", "data:image/png;base64," + b64(portada))
 html = html.replace("@@ACOPIO@@", "data:image/jpeg;base64," + b64("foto-acopio-soya.jpg"))
 html = html.replace("@@PLACA@@", "data:image/jpeg;base64," + b64("foto-placa-puerta.jpg"))
 html = html.replace("@@CUADERNO@@", "data:image/jpeg;base64," + b64("foto-cuaderno-quest.jpg"))
+# fotos del equipo: solo si están en equipo/ (fuera de Git: el repo es público). Si falta una, queda el ícono
+for k in ("DENZEL", "JOSE_MIGUEL", "DANIEL", "ORLANDO"):
+    f = BASE / "equipo" / (k.lower().replace("_", "-") + ".jpg")
+    if f.exists():
+        html = html.replace(f"@@FOTO_{k}@@", "data:image/jpeg;base64," + base64.b64encode(f.read_bytes()).decode())
+    else:
+        html = re.sub(r'<img class="foto" alt="" src="@@FOTO_' + k + r'@@">', "", html)
 if "@@" in html.replace("@@MODEL@@", ""):
     raise ValueError("Quedó un marcador @@ sin reemplazar")
 html = html.replace("@@MODEL@@", base64.b64encode(modelo.encode()).decode())
