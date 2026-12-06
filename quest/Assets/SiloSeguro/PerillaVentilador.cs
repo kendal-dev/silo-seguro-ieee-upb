@@ -49,6 +49,7 @@ public class PerillaVentilador : MonoBehaviour
 
     void Update()
     {
+        if (InicioSilo.Oculto) return;   // 06/12 10:15: oculto = el joystick no manda órdenes
         var kb = Keyboard.current;
         float x = OVRInput.Get(OVRInput.Axis2D.PrimaryThumbstick, OVRInput.Controller.RTouch).x;
         if (kb != null) { if (kb.rightArrowKey.isPressed) x = 1f; if (kb.leftArrowKey.isPressed) x = -1f; }

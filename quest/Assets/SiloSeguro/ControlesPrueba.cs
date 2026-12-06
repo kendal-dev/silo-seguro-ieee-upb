@@ -55,6 +55,7 @@ public class ControlesPrueba : MonoBehaviour
             vibrarHasta = -1f;
         }
 
+        if (InicioSilo.Oculto) return;   // 06/12 10:15: oculto = los botones del control no mandan órdenes
         var kb = Keyboard.current;
         bool a = OVRInput.GetDown(OVRInput.Button.One, OVRInput.Controller.RTouch) || (kb != null && kb.digit1Key.wasPressedThisFrame);
         bool b = OVRInput.GetDown(OVRInput.Button.Two, OVRInput.Controller.RTouch) || (kb != null && kb.digit2Key.wasPressedThisFrame);

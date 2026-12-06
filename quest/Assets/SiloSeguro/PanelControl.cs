@@ -273,8 +273,7 @@ public class PanelControl : MonoBehaviour
 
         DedosSilo.Actualizar();
         DedosSilo.CortarVibracion();
-        Tocar();
-        ClicMouse();
+        if (!InicioSilo.Oculto) { Tocar(); ClicMouse(); }   // 06/12 10:15
         Pintar();
     }
 

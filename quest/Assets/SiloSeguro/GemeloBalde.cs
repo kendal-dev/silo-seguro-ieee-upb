@@ -231,6 +231,7 @@ public class GemeloBalde : MonoBehaviour
         if (rayos == null) { rayos = FindAnyObjectByType<RayosX>(); if (rayos == null) return; ancla = rayos.transform.parent != null ? rayos.transform.parent : rayos.transform; AplicarTamano(); pendienteArranque = true; }
         if (rig == null) rig = FindAnyObjectByType<OVRCameraRig>();
         if (pendienteArranque && !calibrando) ColocarAlArrancar();   // 🆕 05/12 (noche)
+        if (InicioSilo.Oculto) return;   // 06/12 10:15: oculto = no se calibra ni se cambia el tamaño
         var kb = Keyboard.current;
 
         bool clic = OVRInput.Get(OVRInput.Button.PrimaryThumbstick, OVRInput.Controller.LTouch) || (kb != null && kb.cKey.isPressed);

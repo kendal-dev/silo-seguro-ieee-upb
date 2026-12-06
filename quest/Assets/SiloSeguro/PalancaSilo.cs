@@ -104,10 +104,10 @@ public class PalancaSilo : MonoBehaviour
             Avisar("puerta abierta: no arranca");
         }
 
-        Agarrar();
+        if (!InicioSilo.Oculto) Agarrar();   // 06/12 10:15
 
         var kb = Keyboard.current;
-        if (kb != null && kb.pKey.wasPressedThisFrame) Cambiar(!arriba, OVRInput.Controller.None);
+        if (kb != null && kb.pKey.wasPressedThisFrame && !InicioSilo.Oculto) Cambiar(!arriba, OVRInput.Controller.None);
 
         // Renovación: el firmware vuelve solo a automático a los 2 min de la última orden manual.
         if (arriba && !PuertaAbierta && silo != null && Time.time >= proximaRenovacion)

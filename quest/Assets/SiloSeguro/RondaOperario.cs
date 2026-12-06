@@ -51,12 +51,15 @@ public class RondaOperario : MonoBehaviour
     static readonly Vector3 EnConsola = new Vector3(0.070f, -0.043f, -0.006f); const float EscalaEnConsola = 0.70f;
     public void Acoplar(Transform c, bool ver) { consola = c; verEnConsola = ver; }
     void Awake() { Instancia = this; }
+    float proxPropios;
     void Mostrar(bool ver)
     {
-        if (ver == vistoAntes) return;
-        vistoAntes = ver;
-        propios = GetComponentsInChildren<Renderer>(true);
-        foreach (var r in propios) if (r != null) r.enabled = ver;
+        if (propios == null || Time.time >= proxPropios) { propios = GetComponentsInChildren<Renderer>(true); proxPropios = Time.time + 1f; }
+        // 06/12 10:20: con otra pestaña se apaga CADA frame (si InicioSilo la prende al mostrar, vuelve a apagarse)
+        if (!ver) { foreach (var r in propios) if (r != null && r.enabled) r.enabled = false; vistoAntes = false; return; }
+        if (vistoAntes) return;
+        vistoAntes = true;
+        foreach (var r in propios) if (r != null) r.enabled = true;
     }
 
     // lo de la ronda anterior
@@ -333,6 +336,7 @@ public class RondaOperario : MonoBehaviour
     // Se arma con la punta DELANTE del botón (z < -2 cm) y se dispara al llegar a la cara (z > -0,4 cm).
     void Tocar()
     {
+        if (InicioSilo.Oculto) { for (int i = 0; i < 4; i++) { armado[i] = -1; estadoDedo[i] = 0; } return; }   // 06/12 10:15
         if (consola != null && !verEnConsola) { for (int i = 0; i < 4; i++) { armado[i] = -1; estadoDedo[i] = 0; } return; }
         DedosSilo.Actualizar();
         // 🆕 05/12 (noche): mientras se arrastra un panel (y un instante después de soltarlo) no se aprieta nada
@@ -359,7 +363,7 @@ public class RondaOperario : MonoBehaviour
     {
         var m = Mouse.current;
         if (m == null || !m.leftButton.wasPressedThisFrame) return;
-        if (consola != null && !verEnConsola) return;
+        if (InicioSilo.Oculto || (consola != null && !verEnConsola)) return;
         var cam = Camera.main;
         if (cam == null) return;
         var rayo = cam.ScreenPointToRay(m.position.ReadValue());
