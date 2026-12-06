@@ -347,7 +347,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 .lado p{margin:0;font-size:1.25cqw;line-height:1.3;color:#cfe3f3}
 .lado .l-dev{white-space:nowrap;display:inline-flex;align-items:center;gap:.5cqw;margin-top:.9cqw;padding:.35cqw .8cqw;border-radius:2cqw;border:1px solid var(--c,#3e78a0);transition:border-color .5s;background:#0b2a4acc;font-size:1cqw;color:#bfe3ff}
 .lado .l-dev svg{width:1.5cqw;height:1.5cqw}
-#s3 .pasos{left:5.6%;right:auto;width:28.5%;top:51%;grid-template-columns:1fr;gap:.2cqw}
+#s3 .pasos{left:5.6%;right:auto;width:28.5%;top:55%;grid-template-columns:1fr;gap:.2cqw}
 #s3 .pasos li{flex-direction:row;align-items:center;text-align:left;gap:.7cqw;font-size:1.08cqw;padding:.25cqw .5cqw;border-radius:.4cqw}
 #s3 .pasos li svg{width:1.5cqw;height:1.5cqw;flex:none}
 #s3 .pasos li.on{background:#ffffff14;box-shadow:inset .25cqw 0 0 var(--c)}
@@ -355,11 +355,38 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 /* 06/12 13:20 (Daniel): la columna a la izquierda y más grande; los pasos en cuadros grandes (2 columnas) */
 .lado h3{font-size:2.6cqw}.lado p{font-size:1.35cqw}.lado .l-eje{font-size:1.15cqw}.lado .l-dev{font-size:1.1cqw}
 #s3 .pasos{grid-template-columns:1fr 1fr;gap:.55cqw}
-#s3 .pasos li{flex-direction:column;align-items:flex-start;justify-content:center;gap:.45cqw;min-height:4.4cqw;padding:.7cqw .8cqw;font-size:1.12cqw;line-height:1.15;border:1px solid #2c5a80;background:#0b2545b3;border-radius:.7cqw}
+#s3 .pasos li{flex-direction:column;align-items:flex-start;justify-content:center;gap:.45cqw;min-height:3.9cqw;padding:.55cqw .8cqw;font-size:1.12cqw;line-height:1.15;border:1px solid #2c5a80;background:#0b2545b3;border-radius:.7cqw}
 #s3 .pasos li svg{width:1.8cqw;height:1.8cqw}
 #s3 .pasos li:last-child{grid-column:span 2}#s3 .pasos li{opacity:.62}#s3 .pasos li.on{opacity:1}
 #s3 .pasos li.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#0b2545);box-shadow:0 0 1.6cqw color-mix(in srgb,var(--c) 35%,transparent)}
 #s3 .pasos li.on::after{height:.3cqw}
+
+/* 06/12 13:25 (Daniel): el Meta Quest 3 y la XR a la vista */
+@keyframes flota{50%{transform:translateY(-.25cqw)}}
+@keyframes brillo{50%{box-shadow:inset 0 0 1.6cqw #6fd3ee66,0 0 1.2cqw #6fd3ee55}}
+.xr-badge{display:none;position:absolute;z-index:5;left:1.1cqw;bottom:1.1cqw;align-items:center;gap:.8cqw;padding:.6cqw 1cqw .6cqw .7cqw;border-radius:1cqw;background:#061a35e0;border:1px solid var(--c);box-shadow:0 .6cqw 1.6cqw #0009}
+#s3 .screen.dev-quest .xr-badge{display:flex}
+.xr-badge .q{width:4.6cqw;height:2.9cqw;flex:none;animation:flota 3s ease-in-out infinite}
+.xr-badge b{display:block;font-size:1.15cqw;color:#fff}.xr-badge span{display:block;font-size:.95cqw;color:#bfe3ff}
+.ejes .xr-chip{display:flex;align-items:center;gap:.6cqw;font-size:1.45cqw;font-weight:650;padding:.45cqw 1.1cqw .45cqw .7cqw;border-radius:3cqw;border:1px solid var(--acc);color:#fff;background:linear-gradient(90deg,#0b3a66,#04142899)}
+.ejes .xr-chip .q{width:3cqw;height:1.9cqw;animation:flota 3s ease-in-out infinite}
+tr.xr-row td{background:#6fd3ee1a}
+tr.xr-row td.us{animation:brillo 2.6s ease-in-out infinite}
+tr.xr-row td.us .q{width:2.6cqw;height:1.65cqw;vertical-align:middle;margin-right:.5cqw}
+
+/* 06/12 13:30 (Daniel): en la portada, el Meta Quest 3 viendo las capas de humedad en rayos X (colores del video del visor) */
+.xr-vineta{display:none;position:absolute;z-index:3;right:1.5%;top:2.5%;width:33%;pointer-events:none;filter:drop-shadow(0 .8cqw 1.6cqw #0009)}
+main:has(#s1.active) .xr-vineta{display:block}
+.xr-vineta svg{width:100%;height:auto;display:block}
+.vz-q{animation:vzflota 3.2s ease-in-out infinite}
+@keyframes vzflota{50%{transform:translateY(-6px)}}
+.vz-haz{animation:vzhaz 2.4s ease-in-out infinite}
+@keyframes vzhaz{50%{opacity:.45}}
+.vz-scan{animation:vzscan 2.8s linear infinite}
+@keyframes vzscan{from{transform:translateY(0)}to{transform:translateY(175px)}}
+.vz-capas{animation:vzcapas 2.8s ease-in-out infinite}
+@keyframes vzcapas{50%{opacity:.75}}
+@media print{.xr-vineta{display:none!important}}
 </style><main>
 <!-- iconos de los ejes -->
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -368,7 +395,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 <symbol id="i-seg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 3 5 7v8c0 7 5 12 11 14 6-2 11-7 11-14V7z"/><path d="m11 16 4 4 7-8"/></symbol>
 <symbol id="i-chip" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="16" height="16" rx="2"/><path d="M12 3v5m8-5v5m-8 16v5m8-5v5M3 12h5m-5 8h5m16-8h5m-5 8h5"/></symbol>
 <symbol id="i-eye" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16s5-9 14-9 14 9 14 9-5 9-14 9S2 16 2 16Z"/><circle cx="16" cy="16" r="4"/></symbol>
-<symbol id="i-vr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10h24l1 10-5 3-6-4h-4l-6 4-5-3z"/></symbol>
+<symbol id="i-quest" viewBox="0 0 64 40"><rect x="0" y="15" width="7" height="10" rx="3.5" fill="#8fa3b5"/><rect x="57" y="15" width="7" height="10" rx="3.5" fill="#8fa3b5"/><rect x="5" y="6" width="54" height="28" rx="12" fill="#eef2f4"/><rect x="8.5" y="9.5" width="47" height="21" rx="9.5" fill="#d9e1e8"/><rect x="14" y="13" width="5" height="14" rx="2.5" fill="#1d2b3a"/><rect x="29.5" y="13" width="5" height="14" rx="2.5" fill="#1d2b3a"/><rect x="45" y="13" width="5" height="14" rx="2.5" fill="#1d2b3a"/></symbol><symbol id="i-vr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10h24l1 10-5 3-6-4h-4l-6 4-5-3z"/></symbol>
 <symbol id="i-wifi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a17 17 0 0 1 24 0M8 17a11 11 0 0 1 16 0M12 22a5 5 0 0 1 8 0"/><path d="m4 4 24 24"/></symbol>
 <symbol id="i-msg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 6h24v15H13l-6 5v-5H4z"/><path d="M9 12h14M9 16h9"/></symbol>
 <symbol id="i-coin" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="12"/><path d="M20 11.5c-1-1.2-2.4-1.6-4-1.6-2.2 0-3.6 1.1-3.6 2.7 0 3.8 7.6 2 7.6 6 0 1.7-1.6 2.9-4 2.9-1.7 0-3.2-.6-4.2-1.8M16 7v3m0 12v3"/></symbol>
@@ -392,7 +419,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 <section id="s1" data-time="15" data-label="Gancho" class="ejecolor"><div class="tag">SekaiXR Labs · IEEE UPB Hackathon 4.0</div>
 <h1 class="cover-title">Silo <span>Inteligente</span></h1>
 <p class="cover-phrase" data-at="2">Decide <b>cuándo airear</b> y <b>cuándo no</b>, te deja <b>ver adentro sin entrar</b>, y <b>frena si hay peligro</b>.</p>
-<div class="ejes-tit" data-at="6">Los 3 ejes que resolvemos</div><div class="ejes"><span class="eje-mon" data-at="7"><svg><use href="#i-mon"/></svg>Monitoreo y control</span><span class="eje-ene" data-at="8.5"><svg><use href="#i-ene"/></svg>Eficiencia energética</span><span class="eje-seg" data-at="10"><svg><use href="#i-seg"/></svg>Seguridad industrial</span></div>
+<div class="ejes-tit" data-at="6">Los 3 ejes que resolvemos</div><div class="ejes"><span class="eje-mon" data-at="7"><svg><use href="#i-mon"/></svg>Monitoreo y control</span><span class="eje-ene" data-at="8.5"><svg><use href="#i-ene"/></svg>Eficiencia energética</span><span class="eje-seg" data-at="10"><svg><use href="#i-seg"/></svg>Seguridad industrial</span><span class="xr-chip" data-at="10"><svg class="q"><use href="#i-quest"/></svg>Realidad mixta · Meta Quest 3</span></div>
 <div class="slot" data-vista="terminada" data-estado="ventila" data-giro="1" data-cam="34,28,64,1,10,0" data-intro="1"></div>
 <aside hidden>Buenas tardes, somos <b>SekaiXR Labs</b> y esto es <b>Silo Inteligente</b>: decide <b>cuándo ventilar</b>, te deja <b>ver adentro sin entrar</b> y <b>frena si hay peligro</b>. Tres ejes: monitoreo, energía y seguridad.</aside></section>
 
@@ -409,7 +436,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 
 <section id="s3" data-time="50" data-label="Solución"><div class="tag">Demo · la maqueta, el tablero, el visor y la IA</div>
 <div class="sol-head"><h2>Así trabaja Silo Inteligente</h2><div class="ejebar"><b class="eje-mon" data-e="0">Monitoreo</b><b class="eje-ene" data-e="1">Energía</b><b class="eje-seg" data-e="2">Seguridad</b></div></div>
-<div class="screen" id="screen"><video id="vid" muted playsinline preload="auto"></video><div class="eje-tit" id="ejeTit">Monitoreo · Energía · Seguridad</div><span class="kind badge" id="kind"></span>
+<div class="screen" id="screen"><video id="vid" muted playsinline preload="auto"></video><div class="eje-tit" id="ejeTit">Monitoreo · Energía · Seguridad</div><span class="kind badge" id="kind"></span><div class="xr-badge" aria-hidden="true"><svg class="q"><use href="#i-quest"/></svg><div><b>Meta Quest 3 · realidad mixta</b><span>Rayos X del silo y rondas del operario</span></div></div>
 <div class="ov" id="ov-sens" style="left:1.2cqw;top:3.8cqw"><div class="sens"><span>Abajo <b>74 %</b></span><span>Arriba <b>71 %</b></span><span>Afuera <b>55 %</b></span></div></div>
 <div class="ov" id="ov-dash" style="right:1.2cqw;top:3.8cqw"><div class="ov-card dash"><div class="row"><b>Tablero</b><span>en vivo</span></div><div>Agua adentro</div><div class="bar" style="--c:#ffce58"><i></i></div><div>Agua afuera</div><div class="bar"><i style="animation-direction:alternate-reverse"></i></div><div><b>¿Por qué?</b> afuera hay menos agua: ventila</div></div></div>
 <div class="ov" id="ov-xr" style="right:1.2cqw;top:3.8cqw"><div class="ov-card xr"><svg viewBox="0 0 90 120"><circle cx="45" cy="24" r="14" fill="#d9b48f"/><rect x="27" y="17" width="36" height="13" rx="5" fill="#eef2f4"/><rect x="31" y="20" width="28" height="7" rx="3" fill="#1d2b3a"/><path d="M18 118V72q0-26 27-26t27 26v46z" fill="#2f6bff"/></svg><svg viewBox="0 0 110 130"><defs><clipPath id="xc"><path d="M15 25 55 5l40 20v90l-40 12-40-12z"/></clipPath></defs><g clip-path="url(#xc)"><rect width="110" height="130" fill="#13304f"/><rect y="40" width="110" height="26" fill="#b0d369"/><rect y="66" width="110" height="26" fill="#c3d162"/><rect y="92" width="110" height="30" fill="#ccd05f"/><rect class="sweep" y="0" width="110" height="5" fill="#ffc94d"/></g><path d="M15 25 55 5l40 20v90l-40 12-40-12z" fill="none" stroke="#addefa" stroke-width="2"/><g font-size="11" font-weight="700" fill="#061a35"><text x="62" y="56">71 %</text><text x="62" y="82">73 %</text><text x="62" y="110">74 %</text></g></svg></div></div>
@@ -456,7 +483,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 <tr data-at="3.5"><td class="eje-mon"><svg><use href="#i-msg"/></svg>Dice por qué decide</td><td class="q">—</td><td class="us">✓</td></tr>
 <tr data-at="6"><td class="eje-ene"><svg><use href="#i-wifi"/></svg>Sin suscripción obligatoria</td><td class="n">pago anual</td><td class="us">✓</td></tr>
 <tr data-at="8.5"><td class="eje-seg"><svg><use href="#i-seg"/></svg>Frena con la puerta o una persona</td><td class="q">—</td><td class="us">✓</td></tr>
-<tr data-at="11"><td class="eje-mon"><svg><use href="#i-vr"/></svg>Ver adentro en realidad mixta</td><td class="n">✗</td><td class="us">✓ rayos X</td></tr>
+<tr data-at="11" class="xr-row"><td class="eje-mon"><svg><use href="#i-vr"/></svg>Ver adentro en realidad mixta</td><td class="n">✗</td><td class="us"><svg class="q"><use href="#i-quest"/></svg>✓ rayos X</td></tr>
 <tr data-at="13.5"><td class="eje-ene"><svg><use href="#i-coin"/></svg>Costo por silo</td><td class="n">≈ USD 10.000</td><td class="us">&lt; USD 3.000</td></tr>
 </tbody></table>
 <div class="foot">AGI BinManager · OPI Integris · GSI GrainVue: según su información pública · «—» = no aparece en lo que publican</div>
@@ -486,6 +513,23 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 <div class="ov" id="l-pred"><div class="ov-card pred2"><div class="ia"><svg viewBox="0 0 32 32"><use href="#i-brain"/></svg><b>IA</b></div><svg viewBox="0 0 220 90"><path d="M10 80H210M10 10V80" stroke="#46708f"/><path d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#6fd3ee44" stroke-width="16" fill="none"/><path class="l" d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#6fd3ee" stroke-width="3" fill="none"/><circle class="pto" r="4" fill="#fff"><animateMotion dur="3s" repeatCount="indefinite" path="M10 40 C60 42 90 50 130 54 S190 62 210 64"/></circle><text x="12" y="34" fill="#cfe" font-size="10">ahora 72 %</text><text x="170" y="58" fill="#cfe" font-size="10">+6 h</text></svg><span>Predice la humedad del grano en 6 h</span></div></div><div class="ov" id="l-vis"><div class="vision"><i></i><span>PERSONA → FRENA</span></div></div></div>
 <aside hidden>Queda en bucle durante las preguntas: los tres ejes en la maqueta.</aside></section>
 
+<div class="xr-vineta" aria-hidden="true"><svg viewBox="0 0 400 380">
+<defs><linearGradient id="hz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fd3ee" stop-opacity=".55"/><stop offset="1" stop-color="#6fd3ee" stop-opacity=".05"/></linearGradient>
+<clipPath id="vsil"><path d="M250 160 A60 16 0 0 1 370 160 V330 A60 16 0 0 1 250 330 Z"/></clipPath></defs>
+<path class="vz-haz" d="M120 104 L250 150 L370 345 L105 128 Z" fill="url(#hz)"/>
+<g class="vz-q"><path d="M24 70 Q10 20 70 14 L150 14 Q205 20 192 70" fill="none" stroke="#7d8d9c" stroke-width="7" stroke-linecap="round"/>
+<rect x="26" y="34" width="166" height="88" rx="36" fill="#f3f6f8" stroke="#b9c6d2" stroke-width="2"/>
+<rect x="36" y="44" width="146" height="68" rx="28" fill="#dfe6ec"/>
+<rect x="54" y="54" width="15" height="48" rx="7.5" fill="#1b2836"/><rect x="101.5" y="54" width="15" height="48" rx="7.5" fill="#1b2836"/><rect x="149" y="54" width="15" height="48" rx="7.5" fill="#1b2836"/>
+<circle cx="109" cy="47" r="2.6" fill="#3fb2ff"/></g>
+<g clip-path="url(#vsil)"><rect x="250" y="150" width="120" height="200" fill="#0d2a4a" opacity=".55"/>
+<g class="vz-capas"><rect x="250" y="208" width="120" height="38" fill="#ffd23f" opacity=".55"/><rect x="250" y="250" width="120" height="38" fill="#ffc21a" opacity=".62"/><rect x="250" y="292" width="120" height="44" fill="#ffb300" opacity=".7"/>
+<ellipse cx="310" cy="208" rx="60" ry="15" fill="#ffe27a" opacity=".8"/><ellipse cx="310" cy="250" rx="60" ry="15" fill="#ffd23f" opacity=".7"/><ellipse cx="310" cy="292" rx="60" ry="15" fill="#ffc21a" opacity=".7"/></g>
+<rect class="vz-scan" x="250" y="160" width="120" height="5" fill="#fff6c2"/></g>
+<path d="M250 160 A60 16 0 0 1 370 160 V330 A60 16 0 0 1 250 330 Z" fill="none" stroke="#addefa" stroke-width="2.5"/><ellipse cx="310" cy="160" rx="60" ry="16" fill="none" stroke="#addefa" stroke-width="2.5"/>
+<g class="vz-et"><rect x="78" y="194" width="164" height="58" rx="4" fill="#5e4a1c" stroke="#ffd23f" stroke-width="3"/><text x="160" y="214" text-anchor="middle" fill="#f5e9c8" font-size="15">Arriba</text><text x="160" y="240" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">25,2 °C · 80 %</text>
+<rect x="78" y="266" width="164" height="58" rx="4" fill="#5e4a1c" stroke="#ffd23f" stroke-width="3"/><text x="160" y="286" text-anchor="middle" fill="#f5e9c8" font-size="15">Abajo</text><text x="160" y="312" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">24,9 °C · 78 %</text></g>
+<text x="200" y="372" text-anchor="middle" fill="#bfe3ff" font-size="15" font-weight="600">Rayos X de la humedad en el Meta Quest 3</text></svg></div>
 <div id="stage"><iframe id="model" title="Maqueta 3D de Silo Inteligente" tabindex="-1"></iframe></div>
 <nav><output></output><button id="prev" aria-label="Anterior">←</button><button id="play">Iniciar 3:00</button><button id="next" aria-label="Siguiente">→</button><button id="loop">Bucle</button><button id="notes">Guion</button><button id="full">Pantalla completa</button><div class="track"></div></nav></main>
 <dialog><h3></h3><p></p><button>Cerrar</button></dialog><div id="notasBar" aria-live="polite"></div>
