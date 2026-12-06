@@ -61,7 +61,9 @@ public class SiloWebSocket : MonoBehaviour
     // El host de la laptop para los otros puertos (8082 la IA, 8083 la cámara): el que conectó, si no es el ESP32.
     public string HostLaptop()
     {
-        string u = (conectado && !string.IsNullOrEmpty(urlActual) && urlActual != urlEsp32) ? urlActual : url;
+        // conectado a la WiFi propia de la placa: la laptop no está en esa red, se llega por el cable USB (adb reverse)
+        if (conectado && !string.IsNullOrEmpty(urlActual) && urlActual == urlEsp32) return "localhost";
+        string u = (conectado && !string.IsNullOrEmpty(urlActual)) ? urlActual : url;
         try { return new Uri(u).Host; } catch (Exception) { return "localhost"; }
     }
 
