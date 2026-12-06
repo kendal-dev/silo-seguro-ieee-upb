@@ -75,10 +75,11 @@ const char* CLAVE = "";
 #define POT_MIN       50
 // 🆕 06/12 (madrugada): CALIBRACIÓN RELATIVA de los 3 DHT22. Se midieron juntos, en el mismo aire, y cada uno se
 //    corrige hacia el promedio de los tres (no hay un instrumento patrón: los hace coincidir entre sí, no los hace
-//    «exactos»). Se suma a cada lectura. HR en puntos de %. Los valores salen de ia/calibrar_sensores.py.
-const float CAL_AB_T = 0.0f, CAL_AB_HR = 0.0f;   // abajo (D4)
-const float CAL_AR_T = 0.0f, CAL_AR_HR = 0.0f;   // arriba (RX2)
-const float CAL_AF_T = 0.0f, CAL_AF_HR = 0.0f;   // afuera (TX2), solo cuando lee el sensor (no el clima)
+//    «exactos»). Se suma a cada lectura. HR en puntos de %. Los valores salen de ia/calibrar_sensores.py:
+//    medidos el 06/12 de 04:18 a 04:28, los tres juntos y quietos (301 lecturas, promedio 24,65 °C · 77,3 %).
+const float CAL_AB_T = -0.47f, CAL_AB_HR = 4.2f;   // abajo (D4)
+const float CAL_AR_T = 0.17f, CAL_AR_HR = -4.0f;   // arriba (RX2)
+const float CAL_AF_T = 0.29f, CAL_AF_HR = -0.1f;   // afuera (TX2), solo cuando lee el sensor (no el clima)
 #define RGB_ANODO     0   // 1 = LED RGB de ÁNODO común (pata larga a 3V3): invierte los colores
 #define PLAN_B_BUZ_D5 0
 #if PLAN_B
