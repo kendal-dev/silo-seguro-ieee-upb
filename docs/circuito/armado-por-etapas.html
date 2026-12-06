@@ -68,7 +68,7 @@ nav button.extra{border-style:dashed;border-color:#ba7517}
 </header>
 <p class="aviso"><strong>Siempre:</strong> desenchufá el USB (y, desde la etapa 9, la fuente del ventilador: el broche de la batería o el cargador) antes de mover cables. Las dos patas de una pieza <em>nunca</em> van en la misma columna (número). Lo nuevo de cada etapa titila en el dibujo.</p>
 <section class="mapa" aria-label="Mapa de etapas hasta la demo">
-  <div class="clave ancho"><h3>🆕 Hoy, dom 06/12 · lo último</h3><a href="#18">18</a> <strong>La puerta de verdad:</strong> el fin de carrera en el borde del balde reemplaza al pulsador. La tapa cerrada aprieta la palanquita. <strong>Montarlo ya; conectarlo a D23 después de las 06:00</strong> (con el firmware nuevo), para no cortar la noche medida. Las resistencias de 33 kΩ y 47 kΩ eran del divisor viejo (12 V por la puerta): con el fin de carrera a 3V3 no van, quedan de repuesto. <a href="#19">19</a> <strong>Todo junto:</strong> la placa como queda para la demo (DHT22, LEDs, buzzer, puerta, servo, pantalla y ventilador en la chica), para revisar cable por cable.</div>
+  <div class="clave ancho"><h3>🆕 Hoy, dom 06/12 · lo último</h3><a href="#18">18</a> <strong>La puerta de verdad:</strong> el fin de carrera en el borde del balde reemplaza al pulsador. La tapa cerrada aprieta la palanquita. <strong>Montarlo ya; conectarlo a D23 después de las 06:00</strong> (con el firmware nuevo), para no cortar la noche medida. Las resistencias de 33 kΩ y 47 kΩ eran del divisor viejo (12 V por la puerta): con el fin de carrera a 3V3 no van, quedan de repuesto. <a href="#19">19</a> <strong>Todo junto:</strong> la placa como queda para la demo (DHT22, LEDs, buzzer, puerta, servo, pantalla y ventilador en la chica), para revisar cable por cable. 🔴 <a href="#20">20</a> <strong>Sin transistor (no hay TIP31C):</strong> la puerta corta los 12 V del ventilador por cable y la placa la lee por un divisor de 33 kΩ y 10 kΩ. Es el armado de hoy.</div>
   <div class="hecho"><h3>Hecho (04/12)</h3>Etapas <a href="#1">1</a>–<a href="#5">5</a>: los dos LEDs, el buzzer y la puerta, probados por el cable USB.</div>
   <div class="clave"><h3>Antes de la final · sí o sí</h3><a href="#6">6</a> DHT22 <strong>abajo</strong> (D4) · el tablero por el puente USB · el Quest en el WiFi SiloSeguro · el video de respaldo grabado.</div>
   <div><h3>Deseable, en este orden</h3><a href="#7">7</a> DHT22 <strong>afuera</strong>: sin él, el «se niega» no se puede mostrar de verdad · <a href="#8">8</a> DHT22 arriba · <a href="#9">9</a> ventilador de 12 V (TIP31C y batería de 9 V, en una protoboard chica): si a las 21:00 no anda, se desenchufa.</div>
@@ -317,7 +317,7 @@ const ETAPAS = [
  // 🆕 06/12 06:00: etapa 19, TODO JUNTO como está hoy para la demo. Junta la 9 (ventilador en la chica), la 12 (servo),
  //    la 13 (pantalla) y la 18 (fin de carrera). Sin pulsador ni cable de a15 (los reemplaza el fin de carrera) y sin
  //    los extras que no van en la demo (RGB, buzzer pasivo, perilla, DHT11, balanza). nuevo:[] = todo a color pleno.
- {t:"Etapa 19 · Todo junto (06/12)", m:"Cómo queda la placa para la demo, con todo lo que anda: los 3 DHT22, los dos LEDs, el buzzer, la puerta (fin de carrera), el servo de la compuerta, la pantalla y el ventilador de 12 V con el TIP31C en la protoboard chica. No se arma nada nuevo: es para revisar cable por cable antes de grabar y antes del Demo Day. ✅ El ventilador es el de la etapa 9, tal como lo conectó Denzel (confirmado por Daniel el 06/12). 🔧 06:15: va con la FUENTE DE 12 V DC en los mismos agujeros (− b9 · + a12): con la 9 V no arrancaba. El firmware ventila siempre al 100 %.",
+ {t:"Etapa 19 · Todo junto (06/12)", m:"🔴 06/12 06:30: NO TENEMOS el TIP31C. Sin él la placa no puede mover el ventilador: el armado de hoy es la ETAPA 20 (la puerta corta el ventilador por cable). Esta queda para cuando se consiga un transistor. Cómo queda la placa para la demo, con todo lo que anda: los 3 DHT22, los dos LEDs, el buzzer, la puerta (fin de carrera), el servo de la compuerta, la pantalla y el ventilador de 12 V con el TIP31C en la protoboard chica. No se arma nada nuevo: es para revisar cable por cable antes de grabar y antes del Demo Day. ✅ El ventilador es el de la etapa 9, tal como lo conectó Denzel (confirmado por Daniel el 06/12). 🔧 06:15: va con la FUENTE DE 12 V DC en los mismos agujeros (− b9 · + a12): con la 9 V no arrancaba. El firmware ventila siempre al 100 %.",
   partes:["esp","gnd","v3","verde","rojo","buz","dhtAb","dhtAf","dhtAr","fc","rielAr","cinco","servo","lcd","fan"],nuevo:[],
   pasos:["Desenchufá el USB y la fuente del ventilador. Revisá con el dibujo, uno por uno, y tildá.",
    "<strong>Abajo:</strong> LED verde (D19 por 220 Ω) · LED rojo (D21 por 220 Ω) · buzzer activo (D22, sin resistencia) · las patas cortas a la línea <b class='k'>−</b>.",
@@ -329,7 +329,20 @@ const ETAPAS = [
    "<strong>GND común:</strong> el cable de la línea − de la grande a <b class='k'>a9</b> de la chica. Sin él el ventilador no gira aunque la señal salga.",
    "<strong>Fuente de 12 V DC:</strong> la etiqueta tiene que decir 12 V y ⎓. Negro (−) a <b class='k'>b9</b>, rojo (+) a <b class='k'>a12</b>. Si no sabés cuál es el +: multímetro en V DC, la punta roja en un cable y la negra en el otro; si marca +12, la roja está en el +. Los 12 V solo en la chica: nunca a la grande ni a un pin del ESP32. La batería de 9 V queda de repuesto, en los mismos agujeros."],
   prueba:"Enchufá el USB y después la fuente. Al arrancar: la pantalla prende, el servo va a 0°, el ventilador queda QUIETO y un LED prendido según el estado. Tablero → Pruebas: «Abrir compuerta» (90° y vuelve a los 30 s). Tablero → Manual 100 %: gira y la pantalla dice «MANUAL 100%» (eso es el C7). Con el ventilador girando, abrí la tapa: «PUERTA 0%», LED rojo, pitido y se para (eso es el C6). Diagrama con todo en una hoja: diagrama-completo.html.",
-  falla:"Si algo no anda, volvé a su etapa: LEDs y buzzer 1-4 · DHT22 6-8 · ventilador 9 · servo 12 · pantalla 13 · puerta 18. El ventilador no gira con la señal saliendo: falta el GND común (a9) o la fuente no da 12 V. El ESP32 se reinicia cuando se mueve el servo o arranca el ventilador: el servo a la batería de 6 V con GND común, o un cable USB más corto."}
+  falla:"Si algo no anda, volvé a su etapa: LEDs y buzzer 1-4 · DHT22 6-8 · ventilador 9 · servo 12 · pantalla 13 · puerta 18. El ventilador no gira con la señal saliendo: falta el GND común (a9) o la fuente no da 12 V. El ESP32 se reinicia cuando se mueve el servo o arranca el ventilador: el servo a la batería de 6 V con GND común, o un cable USB más corto."},
+ {t:"Etapa 20 · Sin transistor: la puerta corta el ventilador", m:"🆕 06/12 06:40. No hay TIP31C, y con resistencias y diodos no se arma un interruptor. Con lo que hay, la puerta manda por cable: el fin de carrera deja pasar los 12 V al ventilador con la tapa cerrada y los corta con la tapa abierta. La placa sabe si la puerta está abierta por un divisor (33 kΩ y la 10 kΩ de siempre): con la tapa cerrada D23 recibe ≈ 2,8 V. Es el diseño original: para eso se compraron las 33 kΩ y la 47 kΩ. 🔴 La placa ya NO prende ni apaga el ventilador: con la tapa cerrada gira siempre. El firmware no cambia.",
+  partes:["esp","gnd","v3","verde","rojo","buz","dhtAb","dhtAf","dhtAr","rielAr","cinco","servo","lcd","fanP"],nuevo:["fanP"],
+  pasos:["Desenchufá el USB y la fuente de 12 V.",
+   "🔴 Sacá el cable de <b class='k'>C</b> del fin de carrera que iba a la línea <b class='k'>+</b> (3V3). Desde ahora C lleva 12 V: unido a la línea de 3V3 quema el ESP32.",
+   "Sacá el cable de NO que iba a <b class='k'>a33</b>. En la chica podés sacar la 220 Ω (d3-d7), el cable de D5 a <b class='k'>a3</b> y el LED testigo: ya no hacen nada.",
+   "Fuente de 12 V DC: <strong>+ a <b class='k'>a12</b></strong> · <strong>− a <b class='k'>b9</b></strong>. El cable de <b class='k'>a9</b> a la línea − de la grande se queda (GND común).",
+   "Fin de carrera: <b class='k'>C</b> a <b class='k'>e12</b> (los 12 V) · <b class='k'>NO</b> a <b class='k'>e5</b> · NC libre.",
+   "Ventilador: rojo a <b class='k'>d5</b> · negro a <b class='k'>d9</b>.",
+   "Diodo 1N4007 de <b class='k'>c9</b> a <b class='k'>c5</b>, con <strong>la raya en la 5</strong> (el lado del rojo). Al revés es un cortocircuito con la tapa cerrada.",
+   "Resistencia de <strong>33 kΩ</strong> (naranja-naranja-naranja) de <b class='k'>b5</b> a <b class='k'>b7</b>. Si la fuente marca más de 15 V sin carga, la de <strong>47 kΩ</strong> (amarillo-violeta-naranja).",
+   "Cable de <b class='k'>a7</b> de la chica a <b class='k'>a33</b> de la grande (D23). La 10 kΩ de <b class='k'>d33</b> a <b class='k'>d37</b> y su cable de a37 a la línea − se quedan: son la mitad de abajo del divisor."],
+  prueba:"1) SIN el USB, enchufá solo la fuente: tapa cerrada → gira · tapa abierta → se para. Si es al revés, el cable está en NC: pasalo a NO. 2) Multímetro en V DC de a33 a GND: tapa cerrada ≈ 2,8 V · abierta 0. 🔴 Si da más de 3,3 V, desenchufá ya (la 10 kΩ no llega a GND). 3) Recién ahí el USB: tapa abierta → «PUERTA 0%», LED rojo y pitido. Ese es el C6, con el ventilador parándose de verdad. En la demo: «en la maqueta, la puerta corta el ventilador por cable; el control desde la placa lleva un transistor, y es lo próximo».",
+  falla:"Con la tapa cerrada no gira: la tapa no aprieta la palanquita, o falta el + en a12 o el − en b9. Con la batería de 9 V el divisor da ≈ 2,1 V y la placa lee «abierta» siempre: va la fuente de 12 V. La placa lee «abierta» con la tapa cerrada: medí a33; si da 0, falta el cable a7 → a33 o la 33 kΩ; si da ≈ 2,8 V, avisá (el firmware lo lee como cerrada desde ≈ 2,5 V). Algo se calienta con la tapa cerrada: el diodo al revés, sacá la fuente ya. Si se consigue un transistor (TIP31C, TIP120, 2N2222, S8050, IRLZ44N) o un módulo de relé, se vuelve a la etapa 19."}
 ];
 const X=c=>50+(c-1)*15, ns="http://www.w3.org/2000/svg";
 const R={j:50,i:64,h:78,g:92,f:106,e:136,d:150,c:164,b:178,a:192};
@@ -424,6 +437,64 @@ const DIB={
   [["C",477.5],["NC",492.5],["NO",507.5]].forEach(([s,x])=>txt(x,y0+14,s,{fill:"#fff","font-size":9.5},g));
   el("path",{d:`M468 ${y0+28} L516 ${y0+20}`,stroke:"#d3d1c7","stroke-width":2.4,"stroke-linecap":"round"},g);
   txt(493,y0+50,"FIN DE CARRERA · D23",{fill:"#1f2a2e","font-weight":600,"font-size":11},g);},
+ // 🆕 06/12 06:40: SIN TRANSISTOR (no hay TIP31C). La puerta corta los 12 V del ventilador por cable, y la placa lee la
+ //    puerta por un divisor: 12 V después de la puerta → 33 kΩ → D23 → 10 kΩ (d33-d37 de la grande) → GND ≈ 2,8 V.
+ //    Chica: fuente + a12, − b9 · fin de carrera C e12, NO e5 · ventilador rojo d5, negro d9 · diodo c9-c5 (raya en la 5)
+ //    · 33 kΩ b5-b7 · cable a7 → a33 de la grande · a9 → línea − de la grande (GND común).
+ fanP(g){
+  const MX=c=>402+(c-1)*15, MR={e:400,d:418,c:436,b:454,a:472};
+  // la 10 kΩ de abajo del divisor, en la grande (la de la etapa 18)
+  el("path",{d:`M${X(33)} ${R.d} H${X(37)}`,stroke:"#888780","stroke-width":1.6},g);
+  el("rect",{x:X(34)+4,y:R.d-5,width:24,height:10,rx:3,fill:"#b5d4f4",stroke:"#185fa5"},g);
+  cable(`M${X(37)} ${R.a} V${MENOS}`,"#5f5e5a",g);
+  txt(X(35),R.d-10,"10 kΩ",{"font-size":9.5,fill:"#185fa5"},g);
+  // protoboard chica
+  el("rect",{x:384,y:388,width:272,height:96,rx:6,fill:"#faf8f3",stroke:"#d9d3c5"},g);
+  for(let c=1;c<=17;c++)for(const r in MR)el("circle",{cx:MX(c),cy:MR[r],r:2.3,fill:"#cfc8b8"},g);
+  for(const r in MR)txt(393,MR[r]+3.5,r,{"font-size":9},g);
+  [5,7,9,12].forEach(c=>txt(MX(c),496,c,{"font-size":9},g));
+  txt(386,374,"PROTOBOARD CHICA",{"text-anchor":"start",fill:"#1f2a2e","font-size":11,"font-weight":600},g);
+  // GND común: línea − de la grande → a9 de la chica
+  cable(`M${X(22)} ${MENOS} L${X(22)-7.5} ${MENOS+8} V508 H${MX(9)} V${MR.a}`,"#5f5e5a",g);
+  punta(g,X(22),MENOS,"#3d3d3a");punta(g,MX(9),MR.a,"#3d3d3a");
+  // D23: a7 de la chica → a33 de la grande
+  cable(`M${MX(7)} ${MR.a} V516 H372 V286 H${X(33)+7.5} V${R.a+8} L${X(33)} ${R.a}`,"#7f77dd",g);
+  punta(g,MX(7),MR.a,"#7f77dd");punta(g,X(33),R.a,"#7f77dd");
+  // 33 kΩ de b5 a b7 (naranja-naranja-naranja)
+  el("path",{d:`M${MX(5)} ${MR.b} H${MX(7)}`,stroke:"#888780","stroke-width":1.6},g);
+  el("rect",{x:(MX(5)+MX(7))/2-11,y:MR.b-5,width:22,height:10,rx:3,fill:"#f29a3a",stroke:"#a35a0b"},g);
+  punta(g,MX(5),MR.b,"#a35a0b");punta(g,MX(7),MR.b,"#a35a0b");
+  txt((MX(5)+MX(7))/2,MR.b+15,"33 kΩ",{"font-size":9,fill:"#a35a0b"},g);
+  // diodo de c9 a c5, raya del lado de la 5 (el + del ventilador)
+  const dm=(MX(5)+MX(9))/2;
+  el("path",{d:`M${MX(5)} ${MR.c} H${MX(9)}`,stroke:"#888780","stroke-width":1.6},g);
+  el("rect",{x:dm-14,y:MR.c-4.5,width:28,height:9,rx:2,fill:"#2c2c2a"},g);
+  el("rect",{x:dm-11,y:MR.c-4.5,width:4,height:9,fill:"#d3d1c7"},g);
+  punta(g,MX(5),MR.c,"#3d3d3a");punta(g,MX(9),MR.c,"#3d3d3a");
+  // fin de carrera (en el balde), cables a e5 (NO) y e12 (C)
+  el("rect",{x:490,y:305,width:62,height:34,rx:4,fill:"#2c2c2a"},g);
+  [505,520,535].forEach(x=>el("rect",{x:x-2,y:339,width:4,height:6,fill:"#b4b2a9"},g));
+  [["NO",505],["NC",520],["C",535]].forEach(([s,x])=>txt(x,325,s,{fill:"#fff","font-size":9.5},g));
+  txt(484,326,"FIN DE CARRERA",{"text-anchor":"end",fill:"#1f2a2e","font-size":10,"font-weight":600},g);
+  cable(`M505 345 V360 H${MX(5)} V${MR.e}`,"#e24b4a",g);punta(g,MX(5),MR.e,"#e24b4a");
+  cable(`M535 345 V366 H${MX(12)} V${MR.e}`,"#e24b4a",g);punta(g,MX(12),MR.e,"#e24b4a");
+  // ventilador: rojo d5 · negro d9
+  const fx=664,fy=384;
+  el("rect",{x:fx,y:fy,width:48,height:48,rx:5,fill:"#2c2c2a"},g);
+  el("circle",{cx:fx+24,cy:fy+24,r:20,fill:"#444441"},g);
+  for(let k=0;k<5;k++)el("ellipse",{cx:fx+24,cy:fy+13,rx:5,ry:10,fill:"#888780",transform:`rotate(${k*72} ${fx+24} ${fy+24})`},g);
+  el("circle",{cx:fx+24,cy:fy+24,r:6,fill:"#b4b2a9"},g);
+  txt(fx+24,fy-6,"VENTILADOR",{fill:"#1f2a2e","font-size":9.5,"font-weight":600},g);
+  cable(`M${fx} 409 H${MX(5)+7.5} L${MX(5)} ${MR.d}`,"#e24b4a",g);punta(g,MX(5),MR.d,"#e24b4a");
+  cable(`M${fx} 427 H${MX(9)+7.5} L${MX(9)} ${MR.d}`,"#3d3d3a",g);punta(g,MX(9),MR.d,"#3d3d3a");
+  // fuente de 12 V: − b9 · + a12
+  const bx=672,by=440;
+  cable(`M${bx} 446 H${MX(9)+7.5} L${MX(9)} ${MR.b}`,"#3d3d3a",g);punta(g,MX(9),MR.b,"#3d3d3a");
+  cable(`M${bx} 452 L${bx-10} 463 H${MX(12)+7.5} L${MX(12)} ${MR.a}`,"#e24b4a",g);punta(g,MX(12),MR.a,"#e24b4a");
+  el("rect",{x:bx,y:by,width:38,height:58,rx:5,fill:"#2c2c2a"},g);
+  txt(bx+19,by+24,"12 V",{fill:"#fff","font-size":13,"font-weight":700},g);
+  txt(bx+19,by+40,"⎓ DC",{fill:"#b4b2a9","font-size":10},g);
+  txt(712,534,"tapa cerrada → el fin de carrera deja pasar los 12 V → gira · tapa abierta → se corta por cable y D23 lee 0",{"text-anchor":"end",fill:"#a32d2d","font-size":11,"font-weight":600},g);},
  cierre(g){cable(`M${X(15)} ${R.a} V${MENOS-6} L${X(15)+7.5} ${MENOS} V${MAS-6} L${X(15)} ${MAS}`,"#e24b4a",g);},
  dhtAb(g){dht(g,72.5,5,270,"ABAJO · D4","#e0a800");},
  dhtAr(g){dht(g,177.5,6,278,"ARRIBA · RX2","#c77c02");},
@@ -592,7 +663,8 @@ const nav=document.getElementById("nav");
 ETAPAS.forEach((e,k)=>{const b=document.createElement("button");b.textContent=(k+1)+". "+e.t.split("· ")[1];if(k>=10)b.classList.add("extra");b.onclick=()=>ir(k);nav.appendChild(b);});
 function ir(k){i=k;const e=ETAPAS[k];EXT=k>=10&&!e.abajo;const fuera=e.partes.some(p=>p==="servo"||p==="lcd"||p==="peri"||p==="hx");
  // 🆕 06/12: la etapa 19 (todo junto) tiene la mitad de arriba (servo, pantalla) Y el ventilador abajo: el dibujo va de -170 a 545
- svg.setAttribute("viewBox",!EXT?(e.partes.includes("fan")?"8 28 712 516":"8 28 712 352"):fuera?(e.partes.includes("fan")?"8 -170 712 715":"8 -170 712 550"):"8 -14 712 394");base();
+ const conFan=e.partes.includes("fan")||e.partes.includes("fanP");   // 🆕 06/12: fanP = el ventilador por la puerta (etapa 20)
+ svg.setAttribute("viewBox",!EXT?(conFan?"8 28 712 516":"8 28 712 352"):fuera?(conFan?"8 -170 712 715":"8 -170 712 550"):"8 -14 712 394");base();
  // 🆕 en las etapas extra, lo de abajo (ya probado) queda más tenue para que se lea la mitad de arriba
  e.partes.forEach(p=>{const g=el("g",e.nuevo.includes(p)?{class:"nuevo"}:{opacity:e.nuevo.length?(EXT&&ABAJO.has(p)?0.3:0.55):1});DIB[p](g);});
  document.getElementById("tit").textContent=e.t;document.getElementById("meta").textContent=e.m;
