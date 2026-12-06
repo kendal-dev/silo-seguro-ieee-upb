@@ -1,0 +1,22 @@
+:root{--navy:#061a35;--blue:#0a3974;--cyan:#56defa;--gold:#ffce58;--mint:#87f1c5;--coral:#ff9985;--white:#fbfbf5;--ink:#d2e8fa}
+main{background:var(--navy)}
+section{isolation:isolate;background:radial-gradient(ellipse at 92% 5%,#104a85 0,transparent 63%),linear-gradient(112deg,#061830 6%,#092c59 100%);color:var(--white);padding-top:4.6cqw}
+section::before{content:"";position:absolute;z-index:-1;inset:0;background-image:linear-gradient(#75ccff0a 1px,transparent 1px),linear-gradient(90deg,#75ccff0a 1px,transparent 1px);background-size:3.15cqw 3.15cqw;mask-image:linear-gradient(100deg,transparent 12%,#000 90%);pointer-events:none}
+.tag{color:var(--cyan);font-size:1.4cqw;letter-spacing:.12em;display:flex;align-items:center;gap:.85cqw}
+.tag::before{content:"";width:2.8cqw;height:.27cqw;background:var(--gold)}
+h2{font-size:4.95cqw;max-width:88%}p,.rows div,.team span,.foot{color:var(--ink)}
+.cover-title{font-size:10.7cqw;letter-spacing:-.068em;line-height:.91;margin:4.5cqw 0 2.55cqw;width:60%}.cover-title span{color:var(--gold)}
+.cover-question{font-size:3.15cqw;max-width:49%;line-height:1.14;color:white;font-weight:650}
+.silo-art{position:absolute;right:4.6%;top:13%;width:39%;height:68%;overflow:visible}
+.silo-art .breeze{stroke-dasharray:3 16;animation:airflow 2.5s linear infinite}
+@keyframes airflow{to{stroke-dashoffset:-76}}
+.big{color:var(--gold);font-size:12.15cqw}.rows{gap:1.5cqw}.rows div{border:0;border-left:.32cqw solid var(--cyan);background:linear-gradient(90deg,#104681bb,#11376140);padding:.85cqw 1.7cqw}.rows div:nth-child(2){border-color:var(--gold)}.rows strong{font-size:2.45cqw}
+section[data-label=Problema] .grid{grid-template-columns:1fr 1fr}
+.demo{border:.13cqw solid #55a4cb;background:#09233d;box-shadow:0 .9cqw 3cqw #02142866}.phase{padding-top:.8cqw;color:var(--cyan)}#phase[data-state=bloqueado]{color:var(--gold)}#phase[data-state=ventilando]{color:var(--mint)}#phase[data-state=puerta]{color:var(--coral)}.badge{color:white;background:#092747}
+section[data-label=Beneficios] h2{max-width:100%}.profile{position:relative;height:23cqw;display:flex;justify-content:center;align-items:center}.profile img{height:100%;mix-blend-mode:lighten}.profile::before,.profile::after{content:"";position:absolute;width:31%;height:1px;right:6%;top:36%;background:var(--cyan);box-shadow:0 .12cqw .35cqw #64deff}.profile::after{top:68%;background:var(--gold)}
+.path{gap:1.3cqw;margin:3.3cqw 0}.path span{border:1px solid #4e88ab;background:#0d345c;padding:1.3cqw 2cqw;border-radius:.45cqw}.path .aqua{background:var(--gold);color:#102641;border-color:var(--gold)}.path i{color:var(--cyan)}
+.team{gap:1.2cqw;margin-top:3.8cqw}.team div{--role:var(--cyan);border:1px solid #46769a;border-top:.3cqw solid var(--role);background:linear-gradient(150deg,#114674,#0b2948);padding:1.6cqw 1.3cqw 2.1cqw;border-radius:.45cqw}.team div:nth-child(2){--role:var(--gold)}.team div:nth-child(3){--role:var(--mint)}.team div:nth-child(4){--role:var(--coral)}.team svg{width:3.6cqw;height:3.6cqw;color:var(--role);display:block;margin-bottom:1.55cqw}.team strong{font-size:2.65cqw;margin-bottom:.45cqw}.team span{font-size:1.9cqw}
+section[data-label=Pedido] h1{max-width:76%;font-size:6.1cqw;margin-top:4.3cqw}section[data-label=Pedido] h1 em{font-style:normal;color:var(--gold)}section[data-label=Pedido] p{max-width:67%}.closing-art{position:absolute;right:0;bottom:6%;width:33%;opacity:.6;z-index:-1}
+nav{background:#041329ee}button{background:#15395a}#play{background:var(--gold);color:#102744;font-weight:700}.track{background:var(--cyan)}
+@media(prefers-reduced-motion:reduce){.silo-art .breeze{animation:none}}
+@media print{section{background:radial-gradient(ellipse at 92% 5%,#104a85 0,transparent 63%),linear-gradient(112deg,#061830 6%,#092c59 100%)!important}}

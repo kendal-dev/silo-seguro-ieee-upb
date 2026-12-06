@@ -1,46 +1,13 @@
-# Exportar el pitch a PDF y PowerPoint
+# Silo Seguro · Presentaciones
 
-El domingo las láminas las pasa la organización desde su compu. Por eso el deck HTML
-(`index.html`) también va como archivo.
+Abrí `versiones.html` para elegir. La primera opción es el pitch oficial animado. Los siete bloques duran 18, 28, 49, 28, 22, 17 y 18 segundos. El HTML lleva el modelo 3D incorporado y funciona al copiarlo solo. El PDF contiene las mismas siete láminas en formato estático.
 
-## Qué hay
+Para modificar el pitch oficial, editá `oficial.plantilla.html` y ejecutá `python generar-oficial.py`. Se actualizan `pitch-oficial.html` y `GUION-OFICIAL.md`. Para regenerar el PDF, abrí el HTML en Chrome e imprimilo en PDF con gráficos de fondo, sin encabezados ni pies de página.
 
-- `silo-seguro-pitch.pdf`: 15 páginas, 16:9. Una por lámina (14 del deck + la del video).
-- `silo-seguro-pitch.pptx`: 15 láminas, 16:9. Cada una es una imagen a pantalla completa.
-  Las notas del orador están en las notas de PowerPoint.
-- La lámina 5 es nueva: **VIDEO DE LA DEMO (1:00)**. Va justo después de «Miren el ventilador».
-  Tiene un recuadro vacío que dice «acá va el video».
+La segunda opción es el recorrido técnico extendido. Conservá juntos `silo-seguro-animado.html` y `maqueta-3d.html`. La siguiente sección documenta el material base para regenerar el recorrido extendido.
+El PowerPoint contiene ocho láminas con texto editable y las notas de Daniel. El PDF se proyecta directamente. El HTML funciona sin conexión y avanza con las flechas, un clic o la barra espaciadora.
 
-Cada lámina se capturó en su último paso, a 1920x1080, con las animaciones terminadas.
+Para editar las láminas y el guion juntos, actualizá `generar-pitch.mjs` y ejecutá `python exportar.py` desde esta carpeta. Requiere Pillow, Node y `@oai/artifact-tool`. También se puede indicar el ejecutable con `PITCH_NODE` y la ruta absoluta del módulo con `ARTIFACT_TOOL_ENTRY`. Conservá `modelo-silo.png` junto al generador.
 
-- 🆕 sáb 05/12 ~13:15: cinco láminas nuevas después de «Por dentro»: **Eje 01 · Control**, **Eje 03 · Seguridad**,
-  **Cámara con IA local**, **Eje 04 · Eficiencia** y **XR · ver adentro sin entrar** (deck 7-11, PDF 8-12).
-  Cada una tiene a la derecha un recuadro punteado «⬜ FOTO»: se cambia por la foto o captura real.
-  En PowerPoint: clic en la lámina, Insertar > Imágenes, y se pone encima del recuadro.
-  En el HTML: reemplazar el `<div class="ej-hueco">…</div>` de esa lámina por `<img src="...">`.
-  El eje 04 tiene ⬜ [N] h y ⬜ [N] kWh: se completan con el panel «Decisiones + Ahorro».
+La demostración de puerta se apoya en la primera fila de `ia/datos/serie-2026-12-05.csv`. La imagen del silo es un modelo digital del equipo. La presentación funciona sin video. Para anunciar la parada física hace falta verificar el motor girando y el corte independiente. La comparación de rondas y el desvío de secado se presentan como pruebas futuras.
 
-## Cómo se regeneran
-
-Si cambia `index.html`, se corre de nuevo:
-
-```
-cd docs/pitch
-pip install playwright python-pptx pillow
-python exportar.py
-```
-
-Usa el Chrome o el Edge que ya están instalados. Tarda unos 2 minutos.
-Las capturas quedan en `_capturas/` (se pueden borrar).
-
-## Cómo meter el video en PowerPoint
-
-1. Abrí `silo-seguro-pitch.pptx` y andá a la lámina 5.
-2. Hacé clic en el ícono de video del recuadro (el marcador). Si no aparece:
-   clic en el recuadro y **Insertar > Video > Este dispositivo**.
-3. Elegí el video de la demo. Queda del tamaño del recuadro.
-4. Con el video elegido: **Reproducción > Iniciar: Automáticamente**.
-   Así arranca solo cuando la organización pasa a esa lámina.
-5. Guardá. El video queda adentro del archivo: mandá solo el `.pptx`.
-
-En el PDF el video no se puede meter. Si la organización usa el PDF, mandá el video aparte.
