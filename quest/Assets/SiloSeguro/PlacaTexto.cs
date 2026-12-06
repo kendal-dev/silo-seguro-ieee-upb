@@ -12,6 +12,7 @@ public class PlacaTexto : MonoBehaviour
     MaterialPropertyBlock mpbFondo, mpbBorde;
     float margen, grosorBorde;
     int ajustarDesde = -1, intentos;
+    bool deseado = true;   // 06/12 10:20: lo que pidió Mostrar (InicioSilo lo devuelve con Reaplicar al dejar de ocultar)
 
     public void Iniciar(TextMesh t, float margenMetros)
     {
@@ -36,8 +37,16 @@ public class PlacaTexto : MonoBehaviour
     public void ColorTexto(Color c) { if (txt != null) txt.color = c; }
     public void ColorBorde(Color c) { EstiloSilo.Pintar(borde, c, mpbBorde); }
 
+    public void Reaplicar()
+    {
+        if (rTexto != null) rTexto.enabled = deseado;
+        if (!deseado) { if (fondo) fondo.enabled = false; if (borde) borde.enabled = false; }
+        else ajustarDesde = Time.frameCount;
+    }
+
     public void Mostrar(bool si)
     {
+        deseado = si;
         if (rTexto != null) rTexto.enabled = si;
         if (!si) { if (fondo) fondo.enabled = false; if (borde) borde.enabled = false; }
         else ajustarDesde = Time.frameCount;
@@ -46,6 +55,7 @@ public class PlacaTexto : MonoBehaviour
     void LateUpdate()
     {
         // se ajusta un frame después de cambiar el texto (la malla del TextMesh ya está rehecha)
+        if (InicioSilo.Oculto) return;   // 06/12 10:20: oculto = no se reajusta (InicioSilo la devuelve al mostrar)
         if (ajustarDesde < 0 || Time.frameCount <= ajustarDesde || rTexto == null) return;
         if (fondo == null && borde == null) { ajustarDesde = -1; return; }
         Bounds b = rTexto.localBounds;

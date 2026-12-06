@@ -38,6 +38,8 @@ public class AgarrarPanel : MonoBehaviour
     }
     static OVRHand[] manos = new OVRHand[0]; static float proximaBusqueda;
     static int recentrados; static OVRDisplay suscritoA;
+    // 06/12 10:15: InicioSilo lo llama al apretar «Iniciar gemelo digital»: los paneles se ubican delante, como al arrancar
+    public static void RecentrarTodos() { recentrados++; }
 
     // En el editor, sin recarga de dominio, lo estático sobrevive de una prueba a otra: se limpia al dar Play.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -109,6 +111,7 @@ public class AgarrarPanel : MonoBehaviour
         }
         if (!Fijo && Time.time >= ubicarHasta) Fijo = true;
 
+        if (InicioSilo.Oculto) { Soltar(); return; }   // 06/12 10:15: oculto = no se agarra nada
         DedosSilo.Actualizar();
         float k = Agarrar();
         DedosSilo.CortarVibracion();
