@@ -68,7 +68,7 @@ nav button.extra{border-style:dashed;border-color:#ba7517}
 </header>
 <p class="aviso"><strong>Siempre:</strong> desenchufá el USB (y, desde la etapa 9, la fuente del ventilador: el broche de la batería o el cargador) antes de mover cables. Las dos patas de una pieza <em>nunca</em> van en la misma columna (número). Lo nuevo de cada etapa titila en el dibujo.</p>
 <section class="mapa" aria-label="Mapa de etapas hasta la demo">
-  <div class="clave ancho"><h3>🆕 Hoy, dom 06/12 · lo último</h3><a href="#18">18</a> <strong>La puerta de verdad:</strong> el fin de carrera en el borde del balde reemplaza al pulsador. La tapa cerrada aprieta la palanquita. <strong>Montarlo ya; conectarlo a D23 después de las 06:00</strong> (con el firmware nuevo), para no cortar la noche medida. Las resistencias de 33 kΩ y 47 kΩ eran del divisor viejo (12 V por la puerta): con el fin de carrera a 3V3 no van, quedan de repuesto. <a href="#19">19</a> <strong>Todo junto:</strong> la placa como queda para la demo (DHT22, LEDs, buzzer, puerta, servo, pantalla y ventilador en la chica), para revisar cable por cable. 🔴 <a href="#20">20</a> <strong>Sin transistor (no hay TIP31C):</strong> la puerta corta los 12 V del ventilador por cable y la placa la lee por un divisor de 33 kΩ y 10 kΩ. Es el armado de hoy. 🆕 <a href="#21">21</a> <strong>LED de la orden:</strong> en D5, prende cuando la placa ventilaría. 🧪 <strong>Antes de los 12 V, las pruebas:</strong> <a href="#22">22</a> el LED de la orden · <a href="#23">23</a> la puerta con un LED a 3,3 V · <a href="#24">24</a> la puerta con un LED a 12 V · 💡 <a href="#25">25</a> <strong>el LED arriba del ventilador</strong> (prende cuando la placa lo manda).</div>
+  <div class="clave ancho"><h3>🆕 Hoy, dom 06/12 · lo último</h3><a href="#18">18</a> <strong>La puerta de verdad:</strong> el fin de carrera en el borde del balde reemplaza al pulsador. La tapa cerrada aprieta la palanquita. <strong>Montarlo ya; conectarlo a D23 después de las 06:00</strong> (con el firmware nuevo), para no cortar la noche medida. Las resistencias de 33 kΩ y 47 kΩ eran del divisor viejo (12 V por la puerta): con el fin de carrera a 3V3 no van, quedan de repuesto. <a href="#19">19</a> <strong>Todo junto:</strong> la placa como queda para la demo (DHT22, LEDs, buzzer, puerta, servo, pantalla y ventilador en la chica), para revisar cable por cable. 🔴 <a href="#20">20</a> <strong>Sin transistor (no hay TIP31C):</strong> la puerta corta los 12 V del ventilador por cable y la placa la lee por un divisor de 33 kΩ y 10 kΩ. Es el armado de hoy. 🆕 <a href="#21">21</a> <strong>LED de la orden:</strong> en D5, prende cuando la placa ventilaría. 🧪 <strong>Antes de los 12 V, las pruebas:</strong> <a href="#22">22</a> el LED de la orden · <a href="#23">23</a> la puerta con un LED a 3,3 V · <a href="#24">24</a> la puerta con un LED a 12 V · 💡 <a href="#25">25</a> <strong>el LED arriba del ventilador</strong> (prende cuando la placa lo manda) · 🔎 <a href="#26">26</a> si no prende: ¿es el LED o es D5?</div>
   <div class="hecho"><h3>Hecho (04/12)</h3>Etapas <a href="#1">1</a>–<a href="#5">5</a>: los dos LEDs, el buzzer y la puerta, probados por el cable USB.</div>
   <div class="clave"><h3>Antes de la final · sí o sí</h3><a href="#6">6</a> DHT22 <strong>abajo</strong> (D4) · el tablero por el puente USB · el Quest en el WiFi SiloSeguro · el video de respaldo grabado.</div>
   <div><h3>Deseable, en este orden</h3><a href="#7">7</a> DHT22 <strong>afuera</strong>: sin él, el «se niega» no se puede mostrar de verdad · <a href="#8">8</a> DHT22 arriba · <a href="#9">9</a> ventilador de 12 V (TIP31C y batería de 9 V, en una protoboard chica): si a las 21:00 no anda, se desenchufa.</div>
@@ -393,7 +393,15 @@ const ETAPAS = [
    "La punta hembra del de <b class='k'>e39</b> a la pata <strong>larga</strong> del LED · la del de <b class='k'>e40</b> a la pata <strong>corta</strong>.",
    "Pegá el LED con cinta <strong>arriba del ventilador</strong>, mirando al jurado. Que las patas no se toquen."],
   prueba:"Enchufá el USB y escribile «listo» a Claude: le manda Manual 100 % a la placa y el LED arriba del ventilador tiene que PRENDER (la pantalla dice «MANUAL 100%»). A los 2 min se apaga solo. Si no prende: dá vuelta las dos puntas hembra (larga ↔ corta) y otra vez «listo».",
-  falla:"Sigue sin prender con el LED dado vuelta: probá el LED solo, poniendo la punta del cable de D5 (la de b39) en la línea + de la grande; si así tampoco prende, el LED o la 220 Ω están mal puestos. Si así prende, D5 no está en la columna 8: avisale a Claude. Si nada de esto anda, la demo se sostiene igual: la pantalla dice «MANUAL 100%» y el LED verde prende."}
+  falla:"Sigue sin prender con el LED dado vuelta: probá el LED solo, poniendo la punta del cable de D5 (la de b39) en la línea + de la grande; si así tampoco prende, el LED o la 220 Ω están mal puestos. Si así prende, D5 no está en la columna 8: avisale a Claude. Si nada de esto anda, la demo se sostiene igual: la pantalla dice «MANUAL 100%» y el LED verde prende."},
+ {t:"Etapa 26 · Prueba rápida: ¿es el LED o es D5?", abajo:true, m:"🆕 06/12 07:05. El LED de arriba del ventilador no prendió aunque la placa mandó Manual 100 % por D5 (confirmado 07:00:45 y 07:01:17). Esta prueba lo separa en 1 minuto y sin la placa: le das 3,3 V directo al LED. Si prende, el LED está bien y el problema es D5. Si no, el problema es el LED o sus cables.",
+  partes:["esp","gnd","v3","verde","rojo","buz","dhtAb","dhtAf","dhtAr","ledPrueba3v"],nuevo:["ledPrueba3v"],
+  pasos:["Con el USB enchufado (son 3,3 V: no hay riesgo).",
+   "Sacá de <b class='k'>b39</b> la punta del cable que viene de D5 (b8). Dejala suelta.",
+   "Poné un cable de <b class='k'>b39</b> a la <strong>línea + roja</strong> de la grande (3V3), o apoyá ahí la misma punta.",
+   "Mirá el LED de arriba del ventilador."],
+  prueba:"PRENDE → el LED, la 220 Ω y la tierra están bien: el problema es que el cable no toma D5. Volvé la punta a b39 y revisá que la otra punta esté en la columna de D5 (la 8: D4, RX2 y TX2 de los DHT22 tienen que quedar en la 5, 6 y 7). Avisale a Claude. NO PRENDE → el problema es el LED o sus cables: probá dando vuelta las puntas en las patas, y si sigue, cambiá el LED (el rojo del testigo sirve) y revisá que la 220 Ω esté de d40 a d43 y el cable de a43 en la línea − cerca de la columna 20.",
+  falla:"Si con otro LED y todo revisado sigue sin prender con 3V3: la 220 Ω no está en la fila d o las patas del LED se tocan entre sí. Si nada anda, la demo se sostiene igual: la pantalla dice «MANUAL 100%» y el LED verde prende."}
 ];
 const X=c=>50+(c-1)*15, ns="http://www.w3.org/2000/svg";
 const R={j:50,i:64,h:78,g:92,f:106,e:136,d:150,c:164,b:178,a:192};
@@ -635,6 +643,29 @@ const DIB={
   el("circle",{cx:455,cy:268,r:8,fill:"#ffce58",stroke:"#a87a00"},g);
   txt(440,266,"larga",{"text-anchor":"end","font-size":8.5,fill:"#a32d2d"},g);
   txt(455,350,"LED pegado arriba del ventilador",{"font-size":10,fill:"#1f2a2e","font-weight":600},g);},
+ // 🆕 06/12 07:05: PRUEBA RÁPIDA del LED de arriba del ventilador, sin la placa: la punta del cable de D5 que estaba en
+ //    b39 va a la línea + (3V3). Si el LED prende, el LED y sus cables están bien y el problema es D5.
+ ledPrueba3v(g){
+  cable(`M${X(8)} ${R.b} Q${X(12)} ${R.b+30} ${X(16)} ${R.b+18}`,"#378add",g);punta(g,X(8),R.b,"#378add");
+  el("circle",{cx:X(16),cy:R.b+18,r:4,fill:"#fff",stroke:"#378add","stroke-width":2},g);
+  txt(X(16)+8,R.b+22,"D5: esta punta, a la línea +",{"text-anchor":"start","font-size":9.5,fill:"#185fa5","font-weight":600},g);
+  cable(`M${X(39)} ${R.b} L${X(39)+7.5} ${R.b+8} V${MAS-6} L${X(39)} ${MAS}`,"#e24b4a",g);
+  punta(g,X(39),R.b,"#e24b4a");punta(g,X(39),MAS,"#e24b4a");
+  txt(X(39)-10,MAS-22,"b39 → línea + (3V3)",{"text-anchor":"end","font-size":9.5,fill:"#a32d2d","font-weight":600},g);
+  el("path",{d:`M${X(40)} ${R.d} H${X(43)}`,stroke:"#888780","stroke-width":1.6},g);
+  el("rect",{x:X(40)+9,y:R.d-5,width:27,height:10,rx:3,fill:"#fac775",stroke:"#854f0b"},g);
+  txt((X(40)+X(43))/2,R.d-9,"220 Ω",{"font-size":9,fill:"#854f0b"},g);
+  cable(`M${X(43)} ${R.a} V${R.a+12} H${X(20)+7.5} V${MENOS-6} L${X(20)} ${MENOS}`,"#5f5e5a",g);
+  punta(g,X(43),R.a,"#3d3d3a");punta(g,X(20),MENOS,"#3d3d3a");
+  cable(`M${X(39)} ${R.e} L${X(39)-7.5} ${R.e+7} V250 H449 V262`,"#e24b4a",g);punta(g,X(39),R.e,"#e24b4a");
+  cable(`M${X(40)} ${R.e} L${X(40)+7.5} ${R.e+7} V258 H461 V262`,"#3d3d3a",g);punta(g,X(40),R.e,"#3d3d3a");
+  el("rect",{x:425,y:278,width:60,height:56,rx:6,fill:"#2c2c2a"},g);
+  el("circle",{cx:455,cy:306,r:22,fill:"#444441"},g);
+  for(let k=0;k<5;k++)el("ellipse",{cx:455,cy:294,rx:5,ry:11,fill:"#888780",transform:`rotate(${k*72} 455 306)`},g);
+  el("circle",{cx:455,cy:306,r:6,fill:"#b4b2a9"},g);
+  el("circle",{cx:455,cy:268,r:8,fill:"#ffce58",stroke:"#a87a00"},g);
+  txt(440,266,"larga",{"text-anchor":"end","font-size":8.5,fill:"#a32d2d"},g);
+  txt(455,350,"¿prende con 3V3?",{"font-size":10,fill:"#1f2a2e","font-weight":600},g);},
  cierre(g){cable(`M${X(15)} ${R.a} V${MENOS-6} L${X(15)+7.5} ${MENOS} V${MAS-6} L${X(15)} ${MAS}`,"#e24b4a",g);},
  dhtAb(g){dht(g,72.5,5,270,"ABAJO · D4","#e0a800");},
  dhtAr(g){dht(g,177.5,6,278,"ARRIBA · RX2","#c77c02");},
