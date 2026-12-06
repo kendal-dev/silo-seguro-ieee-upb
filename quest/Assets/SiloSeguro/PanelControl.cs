@@ -322,6 +322,37 @@ public class PanelControl : MonoBehaviour
     static bool Valido(Aire a) => a != null && !float.IsNaN(a.T) && !float.IsNaN(a.HR) && a.HR > 0f;
     static bool SondaOk(float v) => !(float.IsNaN(v) || v <= -100f || v == 85f);
     static string F(float v, string fmt) => v.ToString(fmt, CultureInfo.InvariantCulture).Replace('.', ',');
+    // 🆕 05/12 21:00: la IA en el pie. Punto caliente primero; si no, se alterna cada 5 s entre la
+    // recomendación (con el color del riesgo) y lo de anoche (solo si la noche estuvo completa).
+    bool LineaIA(out string s, out Color c)
+    {
+        s = null; c = EstiloSilo.Gris;
+        if (!PanelDecisiones.Fresca) return false;
+        var d = PanelDecisiones.Ultima;
+        if (d.punto_caliente != null && d.punto_caliente.alerta)
+        { s = "IA · PUNTO CALIENTE: " + Corto(d.punto_caliente.accion, 70); c = EstiloSilo.Rojo; return true; }
+        var an = PanelDecisiones.Anoche;
+        bool turnoAnoche = an != null && ((int)(Time.time / 5f)) % 2 == 1;
+        if (turnoAnoche)
+        {
+            s = "IA · ANOCHE: la regla ventiló " + F(an.horas_regla, "0.#") + " h contra " + F(an.horas_temporizador, "0.#")
+              + " h del temporizador · " + F(an.kwh_ahorrados, "0.#") + " kWh menos";
+            c = EstiloSilo.Cian; return true;
+        }
+        if (string.IsNullOrEmpty(d.recomendacion)) return false;
+        string nivel = d.riesgo != null && d.riesgo.nivel != null ? d.riesgo.nivel.ToLowerInvariant() : "";
+        c = nivel == "rojo" ? EstiloSilo.Rojo : nivel == "amarillo" ? EstiloSilo.Ambar : nivel == "verde" ? EstiloSilo.Verde : EstiloSilo.Gris;
+        s = "IA · " + (nivel == "" ? "" : nivel.ToUpperInvariant() + " · ") + Corto(d.recomendacion, 78);
+        return true;
+    }
+
+    static string Corto(string s, int n)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        s = s.Replace("\n", " ").Replace("\r", "");
+        return s.Length <= n ? s : s.Substring(0, n - 1).TrimEnd() + "…";
+    }
+
     static string Hex(Color c) => "#" + ColorUtility.ToHtmlStringRGB(c);
     static void Poner(TextMesh t, string s) { if (t != null && t.text != s) t.text = s; }
 
@@ -356,7 +387,9 @@ public class PanelControl : MonoBehaviour
         else
         {
             bool capas = abOk && arOk && l.arriba.T - l.abajo.T > 4f;
+            var ia = PanelDecisiones.Fresca ? PanelDecisiones.Ultima : null;
             if (smaxI >= 0 && smax > lim) PintarTile(tEstado, "ALERTA", "sonda T" + (smaxI + 1) + " sobre " + F(lim, "0") + " °C", EstiloSilo.Rojo);
+            else if (ia != null && ia.punto_caliente != null && ia.punto_caliente.alerta) PintarTile(tEstado, "ALERTA", "IA: abajo se calienta solo", EstiloSilo.Rojo);
             else if (l.persona == 1) PintarTile(tEstado, "PERSONA", "alguien dentro: frenado", EstiloSilo.Rojo);
             else if (!abOk) PintarTile(tEstado, "SIN DATO", "el sensor de abajo no lee", EstiloSilo.Gris);
             else if (l.duty > 0) PintarTile(tEstado, "SECANDO", "ventilador al " + l.duty + " %", EstiloSilo.Cian);
@@ -474,6 +507,7 @@ public class PanelControl : MonoBehaviour
         else if (avisoBm != null) { s = avisoBm; cp = bm.UltimoFueError ? EstiloSilo.Ambar : EstiloSilo.Verde; }
         else if (!con) { s = "Sin datos de la placa: revisá el puente USB o la WiFi SiloSeguro"; cp = EstiloSilo.Ambar; }
         else if (puerta) { s = "PUERTA ABIERTA · ventilador y compuerta bloqueados por cable"; cp = EstiloSilo.Rojo; }
+        else if (LineaIA(out var sIA, out var cIA)) { s = sIA; cp = cIA; }
         else { s = "Acercá el dedo: su sombra aparece en el panel. Tocá para apretar."; cp = EstiloSilo.Gris; }
         Poner(pie, s); pie.color = cp;
         EstiloSilo.Pintar(bordePanel, !con ? EstiloSilo.Ambar : puerta ? EstiloSilo.Rojo : EstiloSilo.Gris, mpbPanel);

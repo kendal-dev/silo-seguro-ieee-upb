@@ -16,14 +16,19 @@ using Meta.Net.NativeWebSocket;
 [Serializable] public class RiesgoIA { public string nivel; public string motivo; }
 [Serializable] public class AhorroIA { public float horas_ahorradas = -1f; public float kwh_ahorrados = -1f; }
 [Serializable] public class HistIA { public string hora; public string estado; public string motivo; }
+// 🆕 05/12 21:00: el punto caliente (con la pausa por puerta) y «anoche» (null si la noche no está completa)
+[Serializable] public class PuntoCalienteIA { public bool alerta; public bool pausado_por_puerta; public string accion; }
+[Serializable] public class AnocheIA { public float horas_regla = -1f; public float horas_temporizador = -1f; public float horas_ahorradas = -1f; public float kwh_ahorrados = -1f; public string noche; }
+[Serializable] public class MensajeAnoche { public AnocheIA anoche; public string anoche_motivo; }
 [Serializable] public class DecisionesIA
 {
     public RiesgoIA riesgo; public string recomendacion; public AhorroIA ahorro; public string por_que;
-    public string error; public HistIA[] historial;
+    public string error; public HistIA[] historial; public PuntoCalienteIA punto_caliente;
 }
 [Serializable] public class DecisionesIASinHist
 {
     public RiesgoIA riesgo; public string recomendacion; public AhorroIA ahorro; public string por_que; public string error;
+    public PuntoCalienteIA punto_caliente;
 }
 [Serializable] public class MensajeDecisiones { public DecisionesIA decisiones; }
 [Serializable] public class MensajeDecisionesSinHist { public DecisionesIASinHist decisiones; }
@@ -33,6 +38,12 @@ using Meta.Net.NativeWebSocket;
 
 public class PanelDecisiones : MonoBehaviour
 {
+    // 🆕 05/12 21:00: lo último que dijo la IA, para la consola (PanelControl). Null / viejo = no mostrar nada.
+    public static DecisionesIA Ultima { get; private set; }
+    public static AnocheIA Anoche { get; private set; }
+    public static float UltimaHora { get; private set; } = -999f;
+    public static bool Fresca => Ultima != null && Time.time - UltimaHora < 30f;
+
     [Tooltip("Vacío = usa la misma máquina que SiloWebSocket, puerto 8082")]
     public string url = "";
     [Tooltip("Metros a la derecha del centro del silo")]
@@ -208,12 +219,19 @@ public class PanelDecisiones : MonoBehaviour
             try
             {
                 var s = JsonUtility.FromJson<MensajeDecisionesSinHist>(json)?.decisiones;
-                if (s != null) d = new DecisionesIA { riesgo = s.riesgo, recomendacion = s.recomendacion, ahorro = s.ahorro, por_que = s.por_que, error = s.error };
+                if (s != null) d = new DecisionesIA { riesgo = s.riesgo, recomendacion = s.recomendacion, ahorro = s.ahorro, por_que = s.por_que, error = s.error, punto_caliente = s.punto_caliente };
             }
             catch (Exception e) { Debug.LogWarning("Decisiones IA: JSON raro " + e.Message); }
         }
         if (d == null || (d.riesgo == null && string.IsNullOrEmpty(d.recomendacion) && string.IsNullOrEmpty(d.error))) return;
         ultimoMensaje = Time.time; hayDatos = true;
+        Ultima = d; UltimaHora = Time.time;
+        try
+        {
+            var an = JsonUtility.FromJson<MensajeAnoche>(json);
+            Anoche = an != null && an.anoche != null && an.anoche.horas_temporizador >= 0f ? an.anoche : null;
+        }
+        catch (Exception) { Anoche = null; }
         Mostrar(d);
     }
 
