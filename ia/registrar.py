@@ -10,7 +10,9 @@ if hasattr(sys.stdout, "reconfigure"):
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DATOS = os.path.join(AQUI, "datos")
 COLUMNAS = ["hora", "abajo_T", "abajo_HR", "arriba_T", "arriba_HR", "afuera_T", "afuera_HR",
-            "ds0", "ds1", "ds2", "ds3", "duty", "puerta", "estado", "modo"]
+            "ds0", "ds1", "ds2", "ds3", "duty", "puerta", "estado", "modo",
+            "abOk", "arOk", "afFuente"]     # 🆕 05/12 (B3): si cada sensor es real, al final
+
 
 def plano(d):
     fila = {"hora": datetime.datetime.now().isoformat(timespec="seconds")}
@@ -20,7 +22,7 @@ def plano(d):
     ds = d.get("ds") or []
     for i in range(4):
         fila[f"ds{i}"] = ds[i] if i < len(ds) and ds[i] is not None else ""
-    for k in ("duty", "puerta", "estado", "modo"):
+    for k in ("duty", "puerta", "estado", "modo", "abOk", "arOk", "afFuente"):
         fila[k] = d.get(k, "")
     return fila
 
@@ -30,8 +32,13 @@ def archivo_de_hoy():
 def guardar(fila):
     ruta = archivo_de_hoy()
     nuevo = not os.path.exists(ruta)
+    campos = COLUMNAS
+    if not nuevo:
+        # Un CSV empezado con las columnas viejas sigue con ellas: nunca se mezclan dos formatos en un archivo
+        with open(ruta, encoding="utf-8") as f:
+            campos = next(csv.reader(f), None) or COLUMNAS
     with open(ruta, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNAS)
+        w = csv.DictWriter(f, fieldnames=campos, extrasaction="ignore")
         if nuevo:
             w.writeheader()
         w.writerow(fila)

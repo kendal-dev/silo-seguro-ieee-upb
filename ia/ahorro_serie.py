@@ -74,6 +74,61 @@ def calcular(minutos, potencia_w=None):
         "cubre_la_noche": noche > 0,
     }
 
+# ───────── 🆕 05/12 (B4): «anoche», para el 8082 ─────────
+COMPLETA = 0.9      # la noche cuenta si al menos el 90 % de sus minutos tiene dato. Criterio de diseño, no medido
+
+def ventana_noche(ahora=None):
+    """(desde, hasta) de la última noche del temporizador YA TERMINADA, o None si todavía no terminó ninguna
+    contada desde ayer (p. ej. a las 03:00 la de hoy sigue en curso y la de anteayer ya no sirve)."""
+    ahora = ahora or datetime.datetime.now()
+    d, h = int(config.get("temporizador.desde")[:2]), int(config.get("temporizador.hasta")[:2])
+    hasta = ahora.replace(hour=h, minute=0, second=0, microsecond=0)
+    if hasta > ahora:
+        return None
+    desde = hasta.replace(hour=d)
+    if desde >= hasta:
+        desde -= datetime.timedelta(days=1)
+    return desde, hasta
+
+def anoche(ahora=None, datos=None):
+    """Lo de la última noche: horas que ventiló la regla contra el temporizador a ciegas, con kWh.
+    Devuelve (resultado, motivo). resultado = None si la noche no terminó o no está completa:
+    nunca un número parcial como si fuera la noche entera."""
+    datos = datos or DATOS
+    v = ventana_noche(ahora)
+    if v is None:
+        return None, "la noche todavía no terminó"
+    desde, hasta = v
+    mins = {}
+    dia = desde.date()
+    while dia <= hasta.date():
+        ruta = os.path.join(datos, f"serie-{dia.isoformat()}.csv")
+        if os.path.exists(ruta):
+            for t, x in por_minuto(ruta):
+                if desde <= t < hasta:
+                    mins[t] = x
+        dia += datetime.timedelta(days=1)
+    total = int((hasta - desde).total_seconds() // 60)
+    if len(mins) < COMPLETA * total:
+        return None, f"noche incompleta: {len(mins)} de {total} min con dato"
+    r = calcular(sorted(mins.items()))
+    r["noche"] = f"{desde:%d/%m %H:%M} a {hasta:%d/%m %H:%M}"
+    r["minutos_noche"] = total
+    return r, "ok"
+
+_cache = {"clave": None, "valor": (None, "sin calcular")}
+def anoche_cacheado(ahora=None):
+    """Se recalcula una vez por hora (la serie de un día pesa decenas de miles de filas)."""
+    ahora = ahora or datetime.datetime.now()
+    clave = ahora.strftime("%Y-%m-%d %H")
+    if _cache["clave"] != clave:
+        try:
+            _cache["valor"] = anoche(ahora)
+        except Exception as e:                       # una serie rota no tumba la IA
+            _cache["valor"] = (None, f"error: {e}")
+        _cache["clave"] = clave
+    return _cache["valor"]
+
 def resumen(r, ruta):
     d, h = config.get("temporizador.desde")[:2], config.get("temporizador.hasta")[:2]
     min_noche = len(config.horas_timer()) * 60

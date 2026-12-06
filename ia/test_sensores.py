@@ -63,3 +63,13 @@ else:
     print("serie real: no está (se salta el caso 4)")
 
 print("test_sensores: OK")
+
+# 5) 🆕 B3: con la columna arOk manda la placa; sin ella, se adivina por si varía
+f1 = serie([21.0] * 10)
+for f in f1: f.update(arriba_T="23.0", arriba_HR="70.0", arOk="1")
+assert S.arriba_real(filas=f1) is True                   # fijo pero la placa dice que es real
+for f in f1: f["arOk"] = "0"
+assert S.arriba_real(filas=f1) is False
+for f in f1: del f["arOk"]
+assert S.arriba_real(filas=f1) is False                  # sin columna y sin variar: relleno
+print("test_sensores (arOk): OK")

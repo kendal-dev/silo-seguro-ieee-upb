@@ -6,7 +6,7 @@
 import asyncio, json, sys
 import websockets
 from websockets.asyncio.server import serve, broadcast
-import plan, decisiones, config
+import plan, decisiones, config, ahorro_serie
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -50,6 +50,10 @@ def recalcular(vivo=None):
             p["decisiones"] = decisiones.construir(p, vivo, historial=historial)
         except Exception as e:                  # decisiones roto no tumba el plan
             p["decisiones"] = {"error": str(e)}
+        try:                                    # 🆕 05/12 (B4): lo de anoche, o null si la noche no está completa
+            p["anoche"], p["anoche_motivo"] = ahorro_serie.anoche_cacheado()
+        except Exception as e:
+            p["anoche"], p["anoche_motivo"] = None, f"error: {e}"
         ultimo = json.dumps(p, ensure_ascii=False)
     except (SystemExit, Exception) as e:        # un pronóstico vencido no tumba el servidor
         ultimo = json.dumps({"error": str(e)}, ensure_ascii=False)

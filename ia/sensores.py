@@ -141,6 +141,12 @@ def arriba_real(filas=None, minutos=None):
     Sin sensor el firmware manda un relleno fijo (23.0 / 70.0): un valor que no cambia no es una medición."""
     filas = leer_serie() if filas is None else filas
     minutos = config.get("punto_caliente.arriba_real_min") if minutos is None else minutos
+    # 🆕 05/12 (B3): si el CSV trae arOk (la placa dice si leyó bien en los últimos 30 s), manda eso
+    for r in reversed(filas):
+        ok = str(r.get("arOk") or "").strip()
+        if ok in ("0", "1"):
+            return ok == "1"
+        break
     vistos, fin = set(), None
     for r in reversed(filas):
         try:
