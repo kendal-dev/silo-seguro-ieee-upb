@@ -33,8 +33,14 @@ h1{font-size:17px;margin:0;letter-spacing:.02em}h1 small{display:block;font-size
 #leyenda{position:absolute;left:10px;bottom:10px;font-size:11px;color:var(--muted);background:#071a22cc;border-radius:6px;padding:4px 8px;display:flex;gap:6px;align-items:center}
 #leyenda i{display:inline-block;width:80px;height:8px;border-radius:4px;background:linear-gradient(90deg,#45e08e 0%,#45e08e 30%,#ffc94d 62%,#ff5a6a 85%)}
 #demoTag{position:absolute;right:10px;top:10px;background:var(--gold);color:#221a00;font-weight:700;font-size:12px;border-radius:6px;padding:3px 8px;display:none}
+/* 🆕 05/12: cartel ámbar si el 8081 no es la placa (servidor_falso.py manda "origen"). Mismos colores que el cartel del tablero */
+#origenTag{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:calc(100% - 20px);text-align:center;background:#3a2a00;color:#ffd36a;
+ border:2px solid var(--gold);border-radius:10px;padding:6px 18px;font-weight:800;font-size:20px;letter-spacing:.04em;box-shadow:0 0 0 4px #ffc94d33;display:none}
+.chip.rep{color:#ffd36a;border-color:#7a6524}.chip.rep::before{color:var(--gold)}
+@media(min-width:821px){#vista.noVivo #banner{top:64px}}
 @media(max-width:820px){html,body{overflow:auto;height:auto}#app{display:block;height:auto}#vista{height:62vh;min-height:340px}#panel{border-left:0;border-top:1px solid var(--line)}
- #cam{width:104px}#banner{font-size:16px;padding:6px 14px;top:auto;bottom:44px}.lbl{font-size:10.5px;padding:1px 5px}.lbl small{font-size:9.5px}}
+ #cam{width:104px}#banner{font-size:16px;padding:6px 14px;top:auto;bottom:44px}.lbl{font-size:10.5px;padding:1px 5px}.lbl small{font-size:9.5px}
+ #origenTag{left:auto;right:10px;top:10px;transform:none;max-width:calc(100% - 130px);font-size:14px;padding:4px 10px}}
 </style></head><body>
 <div id="app">
 <div id="vista"><canvas id="c" aria-label="Gemelo digital 3D de la maqueta del silo"></canvas>
@@ -42,6 +48,7 @@ h1{font-size:17px;margin:0;letter-spacing:.02em}h1 small{display:block;font-size
  <div id="banner" role="alert">⚠ PERSONA DENTRO</div>
  <div id="cam" hidden><img id="camImg" alt="Foto de la cámara"><div id="camTxt">Cámara</div></div>
  <div id="demoTag">DEMO · simulación, no es la placa</div>
+ <div id="origenTag" role="status" aria-live="polite"></div>
  <div id="leyenda">humedad <span>60</span><i></i><span>70 %+</span></div>
  <div id="escala">Escala real en cm · arrastrá para girar</div>
 </div>
@@ -1238,7 +1245,15 @@ const TXT={estable:['Todo bien','El grano está seco. El ventilador descansa.','
  persona:['PERSONA DENTRO','Ventilador en 0 hasta que la cámara deje de verla.','roj'],manual:['Modo manual','Vuelve solo a automático a los 2 minutos.','amb'],sonda:['Alarma de temperatura','Ventilador apagado y alarma sonando.','roj']};
 function sensorLbl(o,a,name,gris){const c=gris?'#7d8b91':'#'+hrColor(a&&a.HR).getHexString();o.e.style.setProperty('--c',c);
  o.e.innerHTML=gris?name+'<small>'+(esRelleno(a)?'sin sensor (valor de relleno)':'sin dato')+'</small>':name+': '+f1(a.T)+' °C · '+r0(a.HR)+' %'+'<small>DHT22</small>'}
-function aplicar(){const d=D||{},ab=d.abajo||{},ar=d.arriba||{},af=d.afuera||{};
+/* 🆕 05/12: servidor_falso.py marca lo que no es la placa: "origen":"repeticion" (+ "repHora") o "simulado".
+   La placa real no manda "origen": con su primer dato el cartel desaparece. Mismo criterio que tablero.html y el Quest */
+function origenNoVivo(d){const o=d&&d.origen;return o==='repeticion'||o==='simulado'?o:''}
+function marcaOrigen(){const o=origenNoVivo(D),e=$('origenTag');
+ const t=o==='repeticion'?'REPETICIÓN '+String(D.repHora||'?').slice(0,5)+' (no es en vivo)':o==='simulado'?'SIMULADO (no es la placa)':'';
+ e.style.display=t?'block':'none';if(e.textContent!==t)e.textContent=t;
+ e.title=o==='repeticion'?'servidor_falso.py repite lo que midió la placa':o==='simulado'?'servidor_falso.py inventa los datos':'';
+ $('vista').classList.toggle('noVivo',!!t)}
+function aplicar(){marcaOrigen();const d=D||{},ab=d.abajo||{},ar=d.arriba||{},af=d.afuera||{};
  const arGris=d.arOk===0||!ar||esRelleno(ar)||!fin(ar.HR),abGris=d.abOk===0||!fin(ab.HR);   // 🆕 05/12 15:30: abOk/arOk del firmware
  sensorLbl(lb.abajo,ab,'Abajo',abGris);sensorLbl(lb.arriba,ar,'Arriba',arGris);
  sensorLbl(lb.afuera,af,d.afFuente==='clima'?'Afuera · clima Santa Cruz':'Afuera',!fin(af.HR));
@@ -1274,7 +1289,8 @@ function conectar(url,nombre,chipId,onmsg,oncae){let ws=null;
   ws.onclose=()=>{chip(chipId,'',nombre+': sin conexión');oncae&&oncae();retry()};ws.onerror=()=>{}};
  const retry=()=>{if(ws){ws.onclose=ws.onerror=ws.onmessage=ws.onopen=null;try{ws.close()}catch(e){}}ws=null;setTimeout(go,5000)};go()}
 if(!DEMO){
- conectar(URL_ESP,'placa','chPlaca',j=>{if(j&&typeof j==='object'&&(j.abajo||j.estado)){D=j;lastPlaca=Date.now();chip('chPlaca','on','placa: conectada');aplicar()}},()=>{});
+ conectar(URL_ESP,'placa','chPlaca',j=>{if(j&&typeof j==='object'&&(j.abajo||j.estado)){D=j;lastPlaca=Date.now();
+  const o=origenNoVivo(j);chip('chPlaca',o?'on rep':'on',o==='repeticion'?'placa: repetición':o==='simulado'?'placa: simulado':'placa: conectada');aplicar()}},()=>{});   // 🆕 05/12: el chip también avisa
  conectar(URL_IA,'IA','chIA',j=>{const d=j&&j.decisiones?j.decisiones:(j&&(j.recomendacion||j.riesgo||j.punto_caliente)?j:null);if(d){DEC=d;aplicarIA()}},()=>{DEC=null;aplicarIA()});
  conectar(URL_V,'cámara','chCam',j=>{if(j&&typeof j==='object'&&j.crudo!=='ERROR'){VIS=j;aplicarVis()}},()=>{VIS=null;aplicarVis()});
  const T0=Date.now();setInterval(()=>{if(D&&Date.now()-lastPlaca>15000){D=null;aplicar()}if(Date.now()-Math.max(lastPlaca,T0)>15000&&/on/.test($('chPlaca').className))chip('chPlaca','','placa: puente abierto, sin lecturas')},3000);
