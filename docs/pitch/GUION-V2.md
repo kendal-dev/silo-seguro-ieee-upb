@@ -32,7 +32,7 @@ Somos SekaiXR Labs. Yo integro la IA y la realidad mixta, y uno todo el sistema.
 
 ## 2:45–3:00 · Pedido
 
-Hoy tenemos el prototipo integrado: placa, tablero, visor e IA. Lo que sigue es medirlo en serio: buscamos acceso a un silo real o a un banco de pruebas para medir el ahorro. Menos rondas a ciegas, menos energía perdida, cero personas en riesgo.
+Hoy, en veintiocho horas, tenemos una maqueta funcional: placa, tablero, visor e IA. Lo que sigue es llevarla a un silo real: buscamos acceso a un silo o a un banco de pruebas para medir el ahorro. Menos rondas a ciegas, menos energía perdida, cero personas en riesgo.
 
 ## Bucle (después de 3:00)
 

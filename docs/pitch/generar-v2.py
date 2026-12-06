@@ -22,7 +22,7 @@ if "@@" in html.replace("@@MODEL@@", ""):
 html = html.replace("@@MODEL@@", base64.b64encode(modelo.encode()).decode())
 (BASE / "pitch-v2.html").write_text(html, encoding="utf-8")
 
-partes = re.findall(r'<section id="s\d" data-time="(\d+)" data-label="([^"]+)">.*?<aside hidden>(.*?)</aside></section>', tpl, re.S)
+partes = re.findall(r'<section id="s\d" data-time="(\d+)" data-label="([^"]+)"[^>]*>.*?<aside hidden>(.*?)</aside></section>', tpl, re.S)
 seg, out = 0, ["# Silo Inteligente · Pitch v2 (dom 06/12)", "Daniel · 3:00 · después, la lámina 8 en bucle durante las preguntas"]
 reloj = lambda n: f"{n//60}:{n%60:02d}"
 for dur, nom, voz in partes:
