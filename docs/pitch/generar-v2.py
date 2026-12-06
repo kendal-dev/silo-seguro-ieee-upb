@@ -16,6 +16,7 @@ portada = "maqueta-v3-portada.png" if (BASE / "maqueta-v3-portada.png").exists()
 html = tpl.replace("@@COVER@@", "data:image/png;base64," + b64(portada))
 html = html.replace("@@ACOPIO@@", "data:image/jpeg;base64," + b64("foto-acopio-soya.jpg"))
 html = html.replace("@@PLACA@@", "data:image/jpeg;base64," + b64("foto-placa-puerta.jpg"))
+html = html.replace("@@CUADERNO@@", "data:image/jpeg;base64," + b64("foto-cuaderno-quest.jpg"))
 if "@@" in html.replace("@@MODEL@@", ""):
     raise ValueError("Quedó un marcador @@ sin reemplazar")
 html = html.replace("@@MODEL@@", base64.b64encode(modelo.encode()).decode())
