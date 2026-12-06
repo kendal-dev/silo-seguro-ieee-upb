@@ -68,7 +68,7 @@ nav button.extra{border-style:dashed;border-color:#ba7517}
 </header>
 <p class="aviso"><strong>Siempre:</strong> desenchufá el USB (y, desde la etapa 9, la fuente del ventilador: el broche de la batería o el cargador) antes de mover cables. Las dos patas de una pieza <em>nunca</em> van en la misma columna (número). Lo nuevo de cada etapa titila en el dibujo.</p>
 <section class="mapa" aria-label="Mapa de etapas hasta la demo">
-  <div class="clave ancho"><h3>🆕 Hoy, dom 06/12 · lo último</h3><a href="#18">18</a> <strong>La puerta de verdad:</strong> el fin de carrera en el borde del balde reemplaza al pulsador. La tapa cerrada aprieta la palanquita. <strong>Montarlo ya; conectarlo a D23 después de las 06:00</strong> (con el firmware nuevo), para no cortar la noche medida. Las resistencias de 33 kΩ y 47 kΩ eran del divisor viejo (12 V por la puerta): con el fin de carrera a 3V3 no van, quedan de repuesto. <a href="#19">19</a> <strong>Todo junto:</strong> la placa como queda para la demo (DHT22, LEDs, buzzer, puerta, servo, pantalla y ventilador en la chica), para revisar cable por cable. 🔴 <a href="#20">20</a> <strong>Sin transistor (no hay TIP31C):</strong> la puerta corta los 12 V del ventilador por cable y la placa la lee por un divisor de 33 kΩ y 10 kΩ. Es el armado de hoy. 🆕 <a href="#21">21</a> <strong>LED de la orden:</strong> en D5, prende cuando la placa ventilaría.</div>
+  <div class="clave ancho"><h3>🆕 Hoy, dom 06/12 · lo último</h3><a href="#18">18</a> <strong>La puerta de verdad:</strong> el fin de carrera en el borde del balde reemplaza al pulsador. La tapa cerrada aprieta la palanquita. <strong>Montarlo ya; conectarlo a D23 después de las 06:00</strong> (con el firmware nuevo), para no cortar la noche medida. Las resistencias de 33 kΩ y 47 kΩ eran del divisor viejo (12 V por la puerta): con el fin de carrera a 3V3 no van, quedan de repuesto. <a href="#19">19</a> <strong>Todo junto:</strong> la placa como queda para la demo (DHT22, LEDs, buzzer, puerta, servo, pantalla y ventilador en la chica), para revisar cable por cable. 🔴 <a href="#20">20</a> <strong>Sin transistor (no hay TIP31C):</strong> la puerta corta los 12 V del ventilador por cable y la placa la lee por un divisor de 33 kΩ y 10 kΩ. Es el armado de hoy. 🆕 <a href="#21">21</a> <strong>LED de la orden:</strong> en D5, prende cuando la placa ventilaría. 🧪 <strong>Antes de los 12 V, las pruebas:</strong> <a href="#22">22</a> el LED de la orden · <a href="#23">23</a> la puerta con un LED a 3,3 V · <a href="#24">24</a> la puerta con un LED a 12 V.</div>
   <div class="hecho"><h3>Hecho (04/12)</h3>Etapas <a href="#1">1</a>–<a href="#5">5</a>: los dos LEDs, el buzzer y la puerta, probados por el cable USB.</div>
   <div class="clave"><h3>Antes de la final · sí o sí</h3><a href="#6">6</a> DHT22 <strong>abajo</strong> (D4) · el tablero por el puente USB · el Quest en el WiFi SiloSeguro · el video de respaldo grabado.</div>
   <div><h3>Deseable, en este orden</h3><a href="#7">7</a> DHT22 <strong>afuera</strong>: sin él, el «se niega» no se puede mostrar de verdad · <a href="#8">8</a> DHT22 arriba · <a href="#9">9</a> ventilador de 12 V (TIP31C y batería de 9 V, en una protoboard chica): si a las 21:00 no anda, se desenchufa.</div>
@@ -352,7 +352,38 @@ const ETAPAS = [
    "Cable de <b class='k'>a43</b> a la línea <b class='k'>−</b>.",
    "Pegale al lado un papelito: «VENTILADOR (orden de la placa)»."],
   prueba:"Enchufá el USB. En «NO VENTILA» o «ESTABLE» el LED está apagado. Tablero → deslizador al 100 % → Manual: prende fuerte y la pantalla dice «MANUAL 100%» (eso sirve para el C7). Con el manual andando, abrí la tapa: el LED se apaga junto con el ventilador real, «PUERTA 0%», LED rojo y pitido. A los 2 min el manual vuelve solo a automático y el LED se apaga. En la demo: «este LED es la orden de la placa al ventilador; en planta va a un contactor. En la maqueta, el ventilador lo corta la puerta por cable».",
-  falla:"No prende nunca, ni en Manual 100 %: el LED está al revés (la larga en e39) o falta el cable a43 → −. Prende siempre: el LED quedó en otra columna unido a la línea +. Prende tenue en automático: es el % que manda la placa; al ventilar va al 100 % (firmware con POT_MIN 100, cuando se cargue)."}
+  falla:"No prende nunca, ni en Manual 100 %: el LED está al revés (la larga en e39) o falta el cable a43 → −. Prende siempre: el LED quedó en otra columna unido a la línea +. Prende tenue en automático: es el % que manda la placa; al ventilar va al 100 % (firmware con POT_MIN 100, cuando se cargue)."},
+ {t:"Etapa 22 · Prueba 1: el LED de la orden (solo USB)", abajo:true, m:"🆕 06/12 07:00. La prueba más fácil y sin ningún riesgo: solo el USB, sin la fuente. Es el LED de la etapa 21: tiene que prender cuando la placa ventilaría.",
+  partes:["esp","gnd","v3","verde","rojo","buz","dhtAb","dhtAf","dhtAr","ledFan"],nuevo:["ledFan"],
+  pasos:["Desenchufá el USB.",
+   "Cable de <b class='k'>b8</b> (D5) a <b class='k'>b39</b>.",
+   "LED: pata <strong>larga en <b class='k'>e39</b></strong>, corta en <b class='k'>e40</b>.",
+   "Resistencia de <strong>220 Ω</strong> de <b class='k'>d40</b> a <b class='k'>d43</b>.",
+   "Cable de <b class='k'>a43</b> a la línea <b class='k'>−</b>."],
+  prueba:"Enchufá el USB: el LED APAGADO (la placa está en «no ventila»). Tablero → deslizador al 100 % → Manual: el LED PRENDE y la pantalla dice «MANUAL 100%». A los 2 min vuelve solo a automático y se apaga. Avisale a Claude: mira lo que manda la placa.",
+  falla:"No prende ni en Manual 100 %: el LED al revés (la larga en e39) o falta el cable a43 → −. Prende siempre: el LED está en otra columna unido a la línea +."},
+ {t:"Etapa 23 · Prueba 2: la puerta con un LED, a 3,3 V", abajo:true, m:"🆕 06/12 07:00. El circuito de la etapa 20, pero con los 3,3 V del USB en lugar de los 12 V y un LED en lugar del ventilador. Si algo está mal conectado, con 3,3 V no se quema nada. Con 3,3 V la 33 kΩ dejaría muy poca tensión en D23: en esta prueba va un cable en su lugar.",
+  partes:["esp","gnd","v3","verde","rojo","buz","dhtAb","dhtAf","dhtAr","prueba3v"],nuevo:["prueba3v"],
+  pasos:["Desenchufá el USB. La fuente de 12 V NO se usa en esta prueba.",
+   "Fin de carrera: <b class='k'>C</b> a la <strong>línea + de la grande (3V3)</strong>, solo para esta prueba · <b class='k'>NO</b> a <b class='k'>e5</b> de la chica.",
+   "LED de prueba: pata <strong>larga en <b class='k'>d5</b></strong>, corta en <b class='k'>d6</b>.",
+   "Resistencia de <strong>220 Ω</strong> de <b class='k'>c6</b> a <b class='k'>c9</b>.",
+   "Un <strong>cable</strong> de <b class='k'>b5</b> a <b class='k'>b7</b> (en lugar de la 33 kΩ).",
+   "Cable de <b class='k'>a7</b> de la chica a <b class='k'>a33</b> de la grande (D23). La 10 kΩ de d33 a d37 queda.",
+   "Cable de <b class='k'>a9</b> de la chica a la línea <b class='k'>−</b> de la grande (GND común)."],
+  prueba:"Enchufá el USB. Tapa CERRADA: el LED de prueba prende y la placa dice «puerta cerrada». Tapa ABIERTA: el LED se apaga, «PUERTA 0%», LED rojo y pitido. Abrí y cerrá 2 o 3 veces y avisale a Claude: corre mirar_puerta.py y te dice qué leyó la placa.",
+  falla:"Con la tapa cerrada el LED no prende: la tapa no aprieta la palanquita, C no llega a la línea +, o el LED al revés. El LED prende pero la placa dice «abierta»: falta el cable b5-b7 o el a7 → a33. Al revés (prende con la tapa abierta): está en NC, pasalo a NO."},
+ {t:"Etapa 24 · Prueba 3: la puerta con un LED, a 12 V", abajo:true, m:"🆕 06/12 07:00. Ya con la fuente de 12 V, pero todavía con un LED en lugar del ventilador. 🔴 Antes de conectar la fuente: C sale de la línea de 3V3 y va a e12. Si queda unido a los dos, los 12 V entran a la línea de 3V3 y queman el ESP32.",
+  partes:["esp","gnd","v3","verde","rojo","buz","dhtAb","dhtAf","dhtAr","prueba12"],nuevo:["prueba12"],
+  pasos:["Desenchufá el USB.",
+   "🔴 Sacá <b class='k'>C</b> de la línea + de la grande y ponelo en <b class='k'>e12</b> de la chica.",
+   "Sacá el cable <b class='k'>b5-b7</b> y poné la <strong>33 kΩ</strong> (naranja-naranja-naranja) de <b class='k'>b5</b> a <b class='k'>b7</b>.",
+   "Cambiá la 220 Ω del LED por una de <strong>1 kΩ</strong> (marrón-negro-rojo) de <b class='k'>c6</b> a <b class='k'>c9</b>: con 12 V la 220 Ω quema el LED. Sin 1 kΩ, una de 10 kΩ (prende tenue).",
+   "Fuente de 12 V: <strong>+ a <b class='k'>a12</b></strong> · <strong>− a <b class='k'>b9</b></strong>. Todavía SIN el USB.",
+   "Tapa cerrada: el LED prende · abierta: se apaga.",
+   "Multímetro en V DC de <b class='k'>a33</b> a GND: ≈ <strong>2,8 V</strong> cerrada · <strong>0</strong> abierta. 🔴 Más de 3,3 V: desenchufá ya."],
+  prueba:"Recién con a33 ≈ 2,8 V enchufá el USB y repetí lo de la tapa: cerrada = LED prendido y «puerta cerrada» · abierta = LED apagado, «PUERTA 0%», LED rojo y pitido. Si todo anda: sacá el LED de prueba y su 1 kΩ, y poné el ventilador (rojo d5, negro d9) y el diodo de c9 a c5 con la raya en la 5. Eso es la etapa 20.",
+  falla:"a33 da 0 con la tapa cerrada: falta la 33 kΩ o el cable a7 → a33. a33 da más de 3,3 V: la 10 kΩ de d33-d37 no llega a GND (desenchufá). El LED no prende con la tapa cerrada: falta el + en a12 o el − en b9, o el LED al revés. La placa dice «abierta» con a33 ≈ 2,8 V: avisale a Claude."}
 ];
 const X=c=>50+(c-1)*15, ns="http://www.w3.org/2000/svg";
 const R={j:50,i:64,h:78,g:92,f:106,e:136,d:150,c:164,b:178,a:192};
@@ -516,6 +547,63 @@ const DIB={
   el("path",{d:`M${X(40)} ${R.d} H${X(43)}`,stroke:"#888780","stroke-width":1.6},g);
   el("rect",{x:X(40)+9,y:R.d-5,width:27,height:10,rx:3,fill:"#fac775",stroke:"#854f0b"},g);
   cable(`M${X(43)} ${R.a} V${MENOS}`,"#5f5e5a",g);},
+ // 🆕 06/12 07:00: PRUEBAS antes de los 12 V. Un LED en lugar del ventilador. doce=false: los 3,3 V del USB (C a la
+ //    línea + de la grande y un cable en lugar de la 33 kΩ) · doce=true: la fuente de 12 V (C a e12, la 33 kΩ, LED con 1 kΩ).
+ pruebaPuerta(g,doce){
+  const MX=c=>402+(c-1)*15, MR={e:400,d:418,c:436,b:454,a:472};
+  el("path",{d:`M${X(33)} ${R.d} H${X(37)}`,stroke:"#888780","stroke-width":1.6},g);
+  el("rect",{x:X(34)+4,y:R.d-5,width:24,height:10,rx:3,fill:"#b5d4f4",stroke:"#185fa5"},g);
+  cable(`M${X(37)} ${R.a} V${MENOS}`,"#5f5e5a",g);
+  txt(X(35),R.d-10,"10 kΩ",{"font-size":9.5,fill:"#185fa5"},g);
+  el("rect",{x:384,y:388,width:272,height:96,rx:6,fill:"#faf8f3",stroke:"#d9d3c5"},g);
+  for(let c=1;c<=17;c++)for(const r in MR)el("circle",{cx:MX(c),cy:MR[r],r:2.3,fill:"#cfc8b8"},g);
+  for(const r in MR)txt(393,MR[r]+3.5,r,{"font-size":9},g);
+  [5,6,7,9,12].forEach(c=>txt(MX(c),496,c,{"font-size":9},g));
+  txt(386,374,"PROTOBOARD CHICA",{"text-anchor":"start",fill:"#1f2a2e","font-size":11,"font-weight":600},g);
+  cable(`M${X(22)} ${MENOS} L${X(22)-7.5} ${MENOS+8} V508 H${MX(9)} V${MR.a}`,"#5f5e5a",g);
+  punta(g,X(22),MENOS,"#3d3d3a");punta(g,MX(9),MR.a,"#3d3d3a");
+  cable(`M${MX(7)} ${MR.a} V516 H372 V286 H${X(33)+7.5} V${R.a+8} L${X(33)} ${R.a}`,"#7f77dd",g);
+  punta(g,MX(7),MR.a,"#7f77dd");punta(g,X(33),R.a,"#7f77dd");
+  if(doce){
+   el("path",{d:`M${MX(5)} ${MR.b} H${MX(7)}`,stroke:"#888780","stroke-width":1.6},g);
+   el("rect",{x:(MX(5)+MX(7))/2-11,y:MR.b-5,width:22,height:10,rx:3,fill:"#f29a3a",stroke:"#a35a0b"},g);
+   punta(g,MX(5),MR.b,"#a35a0b");punta(g,MX(7),MR.b,"#a35a0b");
+   txt((MX(5)+MX(7))/2,MR.b+15,"33 kΩ",{"font-size":9,fill:"#a35a0b"},g);
+  } else {
+   cable(`M${MX(5)} ${MR.b} Q${MX(6)} ${MR.b+14} ${MX(7)} ${MR.b}`,"#7f77dd",g);
+   punta(g,MX(5),MR.b,"#7f77dd");punta(g,MX(7),MR.b,"#7f77dd");
+   txt(MX(6),MR.b+20,"cable",{"font-size":9,fill:"#5b52c4"},g);
+  }
+  // LED de prueba en lugar del ventilador: larga d5, corta d6 · resistencia de c6 a c9
+  el("path",{d:`M${MX(5)} ${MR.d} V${MR.e+2} M${MX(6)} ${MR.d} V${MR.e+4}`,stroke:"#888780","stroke-width":1.6},g);
+  el("circle",{cx:(MX(5)+MX(6))/2,cy:MR.e-6,r:7,fill:"#ff8a8a",stroke:"#a32d2d"},g);
+  txt((MX(5)+MX(6))/2-12,MR.e-8,"larga",{"text-anchor":"end","font-size":8.5,fill:"#a32d2d"},g);
+  punta(g,MX(5),MR.d,"#a32d2d");punta(g,MX(6),MR.d,"#a32d2d");
+  el("path",{d:`M${MX(6)} ${MR.c} H${MX(9)}`,stroke:"#888780","stroke-width":1.6},g);
+  el("rect",{x:(MX(6)+MX(9))/2-14,y:MR.c-5,width:28,height:10,rx:3,fill:doce?"#c9a3d9":"#fac775",stroke:"#854f0b"},g);
+  punta(g,MX(6),MR.c,"#854f0b");punta(g,MX(9),MR.c,"#854f0b");
+  txt((MX(6)+MX(9))/2,MR.c-9,doce?"1 kΩ":"220 Ω",{"font-size":9,fill:"#854f0b"},g);
+  // fin de carrera
+  el("rect",{x:490,y:305,width:62,height:34,rx:4,fill:"#2c2c2a"},g);
+  [505,520,535].forEach(x=>el("rect",{x:x-2,y:339,width:4,height:6,fill:"#b4b2a9"},g));
+  [["NO",505],["NC",520],["C",535]].forEach(([s,x])=>txt(x,325,s,{fill:"#fff","font-size":9.5},g));
+  txt(484,326,"FIN DE CARRERA",{"text-anchor":"end",fill:"#1f2a2e","font-size":10,"font-weight":600},g);
+  cable(`M505 345 V360 H${MX(5)} V${MR.e}`,"#e24b4a",g);punta(g,MX(5),MR.e,"#e24b4a");
+  if(doce){
+   cable(`M535 345 V366 H${MX(12)} V${MR.e}`,"#e24b4a",g);punta(g,MX(12),MR.e,"#e24b4a");
+   const bx=672,by=440;
+   cable(`M${bx} 446 H${MX(9)+7.5} L${MX(9)} ${MR.b}`,"#3d3d3a",g);punta(g,MX(9),MR.b,"#3d3d3a");
+   cable(`M${bx} 452 L${bx-10} 463 H${MX(12)+7.5} L${MX(12)} ${MR.a}`,"#e24b4a",g);punta(g,MX(12),MR.a,"#e24b4a");
+   el("rect",{x:bx,y:by,width:38,height:58,rx:5,fill:"#2c2c2a"},g);
+   txt(bx+19,by+24,"12 V",{fill:"#fff","font-size":13,"font-weight":700},g);
+   txt(bx+19,by+40,"⎓ DC",{fill:"#b4b2a9","font-size":10},g);
+   txt(712,534,"PRUEBA 3 · 12 V: C en e12 (nada a la línea de 3V3) · 33 kΩ · LED con 1 kΩ · medir a33 antes del USB",{"text-anchor":"end",fill:"#a32d2d","font-size":11,"font-weight":600},g);
+  } else {
+   cable(`M535 345 V352 H${X(36)+7.5} V${MAS+8} L${X(36)} ${MAS}`,"#e24b4a",g);punta(g,X(36),MAS,"#e24b4a");
+  txt(712,534,"PRUEBA 2 · sin la fuente: C a la línea + (3V3) · un cable en lugar de la 33 kΩ · LED con 220 Ω",{"text-anchor":"end",fill:"#a32d2d","font-size":11,"font-weight":600},g);
+  }},
+ prueba3v(g){DIB.pruebaPuerta(g,false);},
+ prueba12(g){DIB.pruebaPuerta(g,true);},
  cierre(g){cable(`M${X(15)} ${R.a} V${MENOS-6} L${X(15)+7.5} ${MENOS} V${MAS-6} L${X(15)} ${MAS}`,"#e24b4a",g);},
  dhtAb(g){dht(g,72.5,5,270,"ABAJO · D4","#e0a800");},
  dhtAr(g){dht(g,177.5,6,278,"ARRIBA · RX2","#c77c02");},
@@ -684,7 +772,7 @@ const nav=document.getElementById("nav");
 ETAPAS.forEach((e,k)=>{const b=document.createElement("button");b.textContent=(k+1)+". "+e.t.split("· ")[1];if(k>=10)b.classList.add("extra");b.onclick=()=>ir(k);nav.appendChild(b);});
 function ir(k){i=k;const e=ETAPAS[k];EXT=k>=10&&!e.abajo;const fuera=e.partes.some(p=>p==="servo"||p==="lcd"||p==="peri"||p==="hx");
  // 🆕 06/12: la etapa 19 (todo junto) tiene la mitad de arriba (servo, pantalla) Y el ventilador abajo: el dibujo va de -170 a 545
- const conFan=e.partes.includes("fan")||e.partes.includes("fanP");   // 🆕 06/12: fanP = el ventilador por la puerta (etapa 20)
+ const conFan=["fan","fanP","prueba3v","prueba12"].some(p=>e.partes.includes(p));   // 🆕 06/12: fanP = el ventilador por la puerta (etapa 20)
  svg.setAttribute("viewBox",!EXT?(conFan?"8 28 712 516":"8 28 712 352"):fuera?(conFan?"8 -170 712 715":"8 -170 712 550"):"8 -14 712 394");base();
  // 🆕 en las etapas extra, lo de abajo (ya probado) queda más tenue para que se lea la mitad de arriba
  e.partes.forEach(p=>{const g=el("g",e.nuevo.includes(p)?{class:"nuevo"}:{opacity:e.nuevo.length?(EXT&&ABAJO.has(p)?0.3:0.55):1});DIB[p](g);});
