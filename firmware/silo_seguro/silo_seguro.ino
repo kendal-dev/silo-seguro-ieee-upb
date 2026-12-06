@@ -67,6 +67,12 @@ const char* CLAVE = "";
 //    PLAN_B_BUZ_D5 1 (solo con PLAN_B): el buzzer pasivo va en D5, en el lugar del LED de la etapa 9; el PWM del
 //    ventilador deja de salir (no hay ventilador para el IEEE: el % sigue en el tablero y en el JSON).
 #define PLAN_B        0
+// 🆕 06/12 (etapa 2b): POTENCIA_VARIABLE 1 → al ventilar, la potencia sube con cuánto seca el aire de afuera
+//    (margen = agua del aire de adentro − agua del de afuera, en g/m³): 1 g/m³ → POT_MIN %, 4 g/m³ o más → 100 %,
+//    en pasos de 10. 0 → como hasta el 05/12: siempre 80 %. Las paradas (puerta, persona, sonda) siguen ganando.
+//    Si a POT_MIN el ventilador no arranca, subir POT_MIN. Sin probar en la placa al escribirlo (01:30 del 06/12).
+#define POTENCIA_VARIABLE 1
+#define POT_MIN       50
 #define RGB_ANODO     0   // 1 = LED RGB de ÁNODO común (pata larga a 3V3): invierte los colores
 #define PLAN_B_BUZ_D5 0
 #if PLAN_B
@@ -382,6 +388,18 @@ void leer() {
   puerta = digitalRead(PIN_PUERTA) == LOW;   // sin tensión después de la puerta = abierta
 }
 
+// 🆕 06/12: cuánta potencia usar cuando conviene ventilar (ver POTENCIA_VARIABLE arriba)
+int potenciaVentilar() {
+#if POTENCIA_VARIABLE
+  float margen = AH(ab.T, ab.HR) - AH(af.T, af.HR);              // > 1 g/m³ si ya pasó «sirve»
+  float p = POT_MIN + (margen - 1.0f) * (100.0f - POT_MIN) / 3.0f;
+  int d = (int)(p / 10.0f + 0.5f) * 10;                          // pasos de 10 %
+  return constrain(d, POT_MIN, 100);
+#else
+  return 80;
+#endif
+}
+
 void decidir() {
   bool ventilaba = strcmp(estado, "ventilando") == 0;
   // 🆕 05/12 15:30: solo con lecturas frescas. Sin abajo no ventila sola; sin arriba no usa la diferencia de capas.
@@ -402,7 +420,7 @@ void decidir() {
   else if (persona)         { estado = "persona";    duty = 0; }   // 🆕 05/12: la cámara vio a alguien adentro
   else if (sondaAlta >= 0)  { estado = "sonda";      duty = 0; }
   else if (manual)          { estado = "manual";     duty = dutyManual; }
-  else if (necesita && sirve){ estado = "ventilando"; duty = 80; }
+  else if (necesita && sirve){ estado = "ventilando"; duty = potenciaVentilar(); }
   else if (necesita)        { estado = "bloqueado";  duty = 0; }
   else                      { estado = "estable";    duty = 0; }
   pwm(duty);
