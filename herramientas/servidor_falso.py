@@ -116,7 +116,7 @@ def lectura():
     arriba = {"T": abajo["T"] + 1.0, "HR": abajo["HR"] - 2.0}
     ds = [round(abajo["T"] + i * 0.35 + (2.5 if 10 <= s < 20 and i < 2 else 0), 2) for i in range(4)]
 
-    ventilaba = estado["ultimo_est"] == "ventilando"
+    ventilaba = estado["ultimo_est"] in ("ventilando", "bloqueado")   # 🆕 06/12: histéresis también bloqueado, como el firmware
     necesita = abajo["HR"] > (67 if ventilaba else 70) or (arriba["T"] - abajo["T"]) > 4
     sirve = ah(afuera["T"], afuera["HR"]) < ah(abajo["T"], abajo["HR"]) - 1 and abajo["T"] > rocio(afuera["T"], afuera["HR"]) + 2
     if estado["modo"] == "manual" and time.time() > estado["manual_hasta"]:

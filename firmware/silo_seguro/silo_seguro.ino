@@ -416,8 +416,11 @@ int potenciaVentilar() {
 
 void decidir() {
   bool ventilaba = strcmp(estado, "ventilando") == 0;
+  // 🆕 06/12 05:10: la histéresis vale también estando BLOQUEADO. Con abajo en 69,9-70,2 % la placa saltaba
+  //    estable ↔ bloqueado cada 2-4 s (serie 04:39-04:55): LED verde/rojo parpadeando. Ahora sale recién con < 67 %.
+  bool necesitaba = ventilaba || strcmp(estado, "bloqueado") == 0;
   // 🆕 05/12 15:30: solo con lecturas frescas. Sin abajo no ventila sola; sin arriba no usa la diferencia de capas.
-  bool necesita = abOk() && (ab.HR > (ventilaba ? 67 : 70) || (arOk() && (ar.T - ab.T) > 4));   // histéresis de 3 puntos
+  bool necesita = abOk() && (ab.HR > (necesitaba ? 67 : 70) || (arOk() && (ar.T - ab.T) > 4));   // histéresis de 3 puntos
   bool sirve = abOk() && afueraConfiable() && AH(af.T, af.HR) < AH(ab.T, ab.HR) - 1 && ab.T > rocio(af.T, af.HR) + 2;   // 🆕 05/12: sin dato de afuera, no
   if (manual && millis() > manualHasta) manual = false;                 // el manual vuelve solo a automático
   // alarma por sonda, con histéresis de 1 °C

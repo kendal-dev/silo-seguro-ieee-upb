@@ -56,7 +56,7 @@ def calcular(minutos, potencia_w=None):
         necesita = necesita_ventilar(v["abajo_HR"], v["abajo_T"], arriba_T, ventilaba)
         sirve = aire_sirve(v["abajo_T"], v["abajo_HR"], v["afuera_T"], v["afuera_HR"])
         ventila = necesita and sirve
-        ventilaba = ventila
+        ventilaba = necesita   # 🆕 06/12 05:20: como el firmware nuevo, la histéresis 70/67 vale también bloqueado
         regla += ventila
         est = "manual" if v.get("modo") == "manual" or v.get("estado") == "manual" else v.get("estado", "")
         if est in placa:
