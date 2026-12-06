@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silo Seguro · diagrama completo (06/12)</title>
+<style>
+:root{--tinta:#1f2a2e;--gris:#6b7478;--linea:#d9d4c7;--papel:#fbfaf6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tinta);background:var(--papel)}
+main{max-width:1240px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin:28px 0 10px;padding-top:10px;border-top:1px solid var(--linea)}
+p.sub{color:var(--gris);margin:0 0 14px}
+figure{margin:0;background:#fff;border:1px solid var(--linea);border-radius:10px;padding:8px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border:1px solid var(--linea);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f2efe6}
+td.c{text-align:center;width:34px}
+.k{font-family:Consolas,monospace;background:#f2efe6;border-radius:4px;padding:0 4px}
+.aviso{border-left:4px solid #d2453f;background:#fff;padding:10px 14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:16px}
+@media print{body{background:#fff}.aviso,.card,figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Diagrama completo · dom 06/12</h1>
+<p class="sub">Silo Seguro · ESP32 DevKit de 30 pines con el ventilador (TIP31C y 12 V), el servo de la compuerta, la pantalla LCD, la puerta (fin de carrera), el buzzer y los dos LEDs. Los pines salen de <span class="k">firmware/silo_seguro/silo_seguro.ino</span>. Los DHT22 van abajo, como referencia.</p>
+
+<div class="aviso"><b>Tres reglas:</b> 1) <b>GND común</b>: el − del cargador de 12 V, el GND del ESP32 y todos los ⏚ son el mismo cable. 2) Los <b>12 V</b> solo tocan el ventilador y el TIP31C, nunca un pin del ESP32. 3) <b>D23 solo con 3V3</b>, y sin el viejo cable de a15 a la línea +.</div>
+
+<figure>
+<svg viewBox="0 0 1220 740" width="100%" role="img" aria-label="Diagrama de conexiones del ESP32 con todos los módulos">
+<defs>
+ <g id="gnd"><path d="M0 0 V7 M-9 7 H9 M-6 11 H6 M-3 15 H3" stroke="#3d3d3a" stroke-width="2" fill="none"/></g>
+ <g id="resH"><rect x="-14" y="-5" width="28" height="10" rx="2" fill="#fac775" stroke="#854f0b"/></g>
+ <g id="resV"><rect x="-5" y="-14" width="10" height="28" rx="2" fill="#fac775" stroke="#854f0b"/></g>
+</defs>
+<style>
+ .w{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+ .box{fill:#fff;stroke:#9a978d;stroke-width:1.5}
+ .t{font-size:14px;font-weight:700;fill:#1f2a2e}
+ .s{font-size:12px;fill:#6b7478}
+ .p{font-size:12.5px;fill:#fac775}
+ .pu{font-size:12.5px;fill:#fff;font-weight:700}
+ .tag{font-size:12px;font-weight:700}
+</style>
+
+<!-- ================= ESP32 ================= -->
+<rect x="470" y="95" width="220" height="500" rx="10" fill="#2c2c2a"/>
+<text x="580" y="122" text-anchor="middle" fill="#f1efe8" font-size="17" font-weight="700">ESP32 DevKit</text>
+<text x="580" y="140" text-anchor="middle" fill="#b4b2a9" font-size="11.5">USB abajo · 30 pines</text>
+<g>
+ <!-- izquierda -->
+ <text x="480" y="154" class="p">EN</text><text x="480" y="184" class="p">VP</text><text x="480" y="214" class="p">VN</text>
+ <text x="480" y="244" class="p">D34</text><text x="480" y="274" class="p">D35</text>
+ <text x="480" y="304" class="pu">D32</text><text x="480" y="334" class="pu">D33</text>
+ <text x="480" y="364" class="p">D25</text><text x="480" y="394" class="p">D26</text><text x="480" y="424" class="p">D27</text>
+ <text x="480" y="454" class="p">D14</text><text x="480" y="484" class="p">D12</text>
+ <text x="480" y="514" class="pu">D13</text><text x="480" y="544" class="pu">GND</text><text x="480" y="574" class="pu">VIN</text>
+ <!-- derecha -->
+ <text x="680" y="154" class="pu" text-anchor="end">D23</text><text x="680" y="184" class="pu" text-anchor="end">D22</text>
+ <text x="680" y="214" class="p" text-anchor="end">TX0</text><text x="680" y="244" class="p" text-anchor="end">RX0</text>
+ <text x="680" y="274" class="pu" text-anchor="end">D21</text><text x="680" y="304" class="pu" text-anchor="end">D19</text>
+ <text x="680" y="334" class="p" text-anchor="end">D18</text><text x="680" y="364" class="pu" text-anchor="end">D5</text>
+ <text x="680" y="394" class="pu" text-anchor="end">TX2</text><text x="680" y="424" class="pu" text-anchor="end">RX2</text>
+ <text x="680" y="454" class="pu" text-anchor="end">D4</text><text x="680" y="484" class="p" text-anchor="end">D2</text>
+ <text x="680" y="514" class="p" text-anchor="end">D15</text><text x="680" y="544" class="pu" text-anchor="end">GND</text>
+ <text x="680" y="574" class="pu" text-anchor="end">3V3</text>
+</g>
+
+<!-- alimentación del ESP32 -->
+<path class="w" d="M470 540 H448" stroke="#3d3d3a"/><use href="#gnd" x="448" y="540"/>
+<path class="w" d="M470 570 H420" stroke="#e0782a"/><text x="415" y="566" text-anchor="end" class="tag" fill="#e0782a">5 V</text>
+<text x="415" y="581" text-anchor="end" class="s">(VIN, del USB)</text>
+<path class="w" d="M690 570 H712" stroke="#d2453f"/><text x="716" y="575" class="tag" fill="#d2453f">3V3</text>
+<path class="w" d="M690 540 H706" stroke="#3d3d3a"/><use href="#gnd" x="706" y="540"/>
+
+<!-- ================= LCD ================= -->
+<rect class="box" x="150" y="255" width="190" height="120" rx="8"/>
+<text x="245" y="280" text-anchor="middle" class="t">Pantalla LCD 16×2</text>
+<text x="245" y="364" text-anchor="middle" class="s">módulo I2C (PCF8574)</text>
+<path class="w" d="M470 300 H340" stroke="#2f7fbf"/><text x="332" y="304" text-anchor="end" class="s">SDA</text>
+<path class="w" d="M470 330 H340" stroke="#5b52c4"/><text x="332" y="334" text-anchor="end" class="s">SCL</text>
+<path class="w" d="M150 295 H112" stroke="#e0782a"/><text x="108" y="299" text-anchor="end" class="tag" fill="#e0782a">5 V</text>
+<text x="158" y="299" class="s">VCC</text>
+<path class="w" d="M150 335 H122" stroke="#3d3d3a"/><use href="#gnd" x="122" y="335"/>
+<text x="158" y="339" class="s">GND</text>
+
+<!-- ================= SERVO ================= -->
+<rect class="box" x="150" y="465" width="190" height="90" rx="8"/>
+<text x="245" y="488" text-anchor="middle" class="t">Servo SG90</text>
+<text x="245" y="505" text-anchor="middle" class="s">= COMPUERTA del aire</text>
+<path class="w" d="M470 510 H340" stroke="#e08a1e"/><text x="332" y="526" text-anchor="end" class="s">naranja</text>
+<path class="w" d="M150 490 H112" stroke="#d2453f"/><text x="108" y="494" text-anchor="end" class="tag" fill="#e0782a">5 V</text>
+<text x="158" y="494" class="s">rojo</text><text x="158" y="544" class="s">marrón</text>
+<path class="w" d="M150 540 H122" stroke="#7a4a22"/><use href="#gnd" x="122" y="540"/>
+
+<!-- ================= PUERTA (D23) ================= -->
+<rect class="box" x="860" y="52" width="260" height="104" rx="8"/>
+<text x="1112" y="70" text-anchor="end" class="t">Puerta · fin de carrera</text>
+<path class="w" d="M690 150 H780 V105 H955" stroke="#7f77dd"/>
+<circle cx="900" cy="105" r="3.5" fill="#7f77dd"/>
+<path class="w" d="M900 105 V113" stroke="#7f77dd"/><use href="#resV" x="900" y="125"/>
+<text x="910" y="129" class="s">10 kΩ</text>
+<path class="w" d="M900 139 V140" stroke="#3d3d3a"/><use href="#gnd" x="900" y="139"/>
+<circle cx="960" cy="105" r="4.5" fill="#fff" stroke="#3d3d3a" stroke-width="2"/>
+<circle cx="1010" cy="105" r="4.5" fill="#fff" stroke="#3d3d3a" stroke-width="2"/>
+<path d="M1006 102 L966 88" stroke="#3d3d3a" stroke-width="2.5"/>
+<text x="960" y="128" text-anchor="middle" class="s">NO</text><text x="1010" y="128" text-anchor="middle" class="s">C</text>
+<path class="w" d="M1015 105 H1062" stroke="#d2453f"/><text x="1066" y="110" class="tag" fill="#d2453f">3V3</text>
+<text x="1112" y="148" text-anchor="end" class="s">NC libre · tapa cerrada = apretado</text>
+
+<!-- ================= BUZZER (D22) ================= -->
+<rect class="box" x="860" y="165" width="260" height="62" rx="8"/>
+<text x="1112" y="183" text-anchor="end" class="t">Buzzer activo</text>
+<path class="w" d="M690 180 H800 V200 H946" stroke="#2c2c2a"/>
+<circle cx="960" cy="200" r="14" fill="#2c2c2a"/><text x="941" y="194" class="s" text-anchor="end">+</text>
+<path class="w" d="M974 200 H1000" stroke="#3d3d3a"/><use href="#gnd" x="1000" y="200"/>
+<text x="1112" y="221" text-anchor="end" class="s">sin resistencia</text>
+
+<!-- ================= LED ROJO (D21) ================= -->
+<rect class="box" x="860" y="238" width="260" height="62" rx="8"/>
+<text x="1112" y="256" text-anchor="end" class="t">LED rojo</text>
+<path class="w" d="M690 270 H881" stroke="#d2453f"/><use href="#resH" x="895" y="270"/>
+<text x="895" y="292" text-anchor="middle" class="s">220 Ω</text>
+<path class="w" d="M909 270 H950" stroke="#d2453f"/>
+<path d="M950 260 L950 280 L968 270 Z" fill="#e24b4a" stroke="#a32d2d"/><path d="M969 259 V281" stroke="#a32d2d" stroke-width="2.5"/>
+<path class="w" d="M969 270 H1000" stroke="#3d3d3a"/><use href="#gnd" x="1000" y="270"/>
+<text x="1112" y="296" text-anchor="end" class="s">pata larga a D21</text>
+
+<!-- ================= LED VERDE (D19) ================= -->
+<rect class="box" x="860" y="312" width="260" height="62" rx="8"/>
+<text x="1112" y="330" text-anchor="end" class="t">LED verde</text>
+<path class="w" d="M690 300 H820 V345 H881" stroke="#3f8f3a"/><use href="#resH" x="895" y="345"/>
+<text x="895" y="367" text-anchor="middle" class="s">220 Ω</text>
+<path class="w" d="M909 345 H950" stroke="#3f8f3a"/>
+<path d="M950 335 L950 355 L968 345 Z" fill="#97c459" stroke="#3b6d11"/><path d="M969 334 V356" stroke="#3b6d11" stroke-width="2.5"/>
+<path class="w" d="M969 345 H1000" stroke="#3d3d3a"/><use href="#gnd" x="1000" y="345"/>
+<text x="1112" y="370" text-anchor="end" class="s">pata larga a D19</text>
+
+<!-- ================= VENTILADOR (D5) ================= -->
+<rect class="box" x="860" y="386" width="260" height="206" rx="8" style="fill:#fffaf0;stroke:#c98a00"/>
+<text x="870" y="404" class="t">Ventilador 12 V</text>
+
+<path class="w" d="M690 360 H840 V445 H881" stroke="#c98a00"/><use href="#resH" x="895" y="445"/>
+<text x="895" y="436" text-anchor="middle" class="s">220 Ω</text>
+<path class="w" d="M909 445 H935" stroke="#c98a00"/>
+<circle cx="920" cy="445" r="3.5" fill="#c98a00"/>
+<path class="w" d="M920 445 V466" stroke="#c98a00"/><use href="#resV" x="920" y="480"/>
+<text x="902" y="484" text-anchor="end" class="s">10 kΩ</text>
+<use href="#gnd" x="920" y="494"/>
+<!-- TIP31C -->
+<rect x="935" y="428" width="36" height="40" rx="3" fill="#3d3d3a"/>
+<text x="953" y="452" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">TIP31C</text>
+<text x="931" y="440" text-anchor="end" class="s">B</text><text x="960" y="424" class="s">C</text><text x="960" y="480" class="s">E</text>
+<path class="w" d="M953 428 V412 H1010 V470 H1036" stroke="#2c2c2a"/>
+<path class="w" d="M953 468 V500" stroke="#3d3d3a"/><use href="#gnd" x="953" y="500"/>
+<!-- ventilador -->
+<circle cx="1058" cy="470" r="22" fill="#fff" stroke="#2f7fbf" stroke-width="2.5"/>
+<path d="M1058 470 l-9 -12 M1058 470 l14 -3 M1058 470 l-4 14" stroke="#2f7fbf" stroke-width="3" stroke-linecap="round"/>
+<text x="1040" y="507" text-anchor="middle" class="s">negro</text>
+<path class="w" d="M1080 470 H1100" stroke="#d2453f"/><text x="1093" y="492" text-anchor="end" class="s">rojo</text>
+<path class="w" d="M1100 470 V430" stroke="#d2453f"/><text x="1100" y="425" text-anchor="middle" class="tag" fill="#d2453f">+12 V</text>
+<!-- diodo en paralelo -->
+<path class="w" d="M1010 470 V530 H1044" stroke="#6b7478"/>
+<path d="M1044 520 L1044 540 L1062 530 Z" fill="#6b7478"/><path d="M1063 519 V541" stroke="#2c2c2a" stroke-width="3"/>
+<path class="w" d="M1063 530 H1100 V470" stroke="#6b7478"/>
+<text x="1053" y="556" text-anchor="middle" class="s">1N4007 · raya al +12 V</text>
+<text x="990" y="582" text-anchor="middle" class="s">cargador 12 V: + al rojo · − a ⏚</text>
+
+<!-- ================= DHT22 (referencia) ================= -->
+<path class="w" d="M690 390 H790 V612 H1160 V640" stroke="#d4b106"/>
+<path class="w" d="M690 420 H775 V622 H1040 V640" stroke="#c77c02"/>
+<path class="w" d="M690 450 H760 V632 H930 V640" stroke="#e0a800"/>
+<rect class="box" x="880" y="640" width="100" height="62" rx="6"/><text x="930" y="660" text-anchor="middle" class="t" font-size="13">DHT22 abajo</text><text x="930" y="676" text-anchor="middle" class="s">D4</text><text x="930" y="692" text-anchor="middle" class="s">+ 3V3 · − ⏚</text>
+<rect class="box" x="990" y="640" width="100" height="62" rx="6"/><text x="1040" y="660" text-anchor="middle" class="t" font-size="13">DHT22 arriba</text><text x="1040" y="676" text-anchor="middle" class="s">RX2 (D16)</text><text x="1040" y="692" text-anchor="middle" class="s">+ 3V3 · − ⏚</text>
+<rect class="box" x="1110" y="640" width="100" height="62" rx="6"/><text x="1160" y="660" text-anchor="middle" class="t" font-size="13">DHT22 afuera</text><text x="1160" y="676" text-anchor="middle" class="s">TX2 (D17)</text><text x="1160" y="692" text-anchor="middle" class="s">+ 3V3 · − ⏚</text>
+
+<!-- leyenda -->
+<g transform="translate(40 620)">
+ <text x="0" y="0" class="t">Cómo se lee</text>
+ <use href="#gnd" x="10" y="14"/><text x="30" y="26" class="s">⏚ = GND común (todos el mismo cable)</text>
+ <text x="0" y="52" class="tag" fill="#e0782a">5 V</text><text x="30" y="52" class="s">= VIN del ESP32 (USB): pantalla y servo</text>
+ <text x="0" y="74" class="tag" fill="#d2453f">3V3</text><text x="30" y="74" class="s">= 3V3 del ESP32: puerta y DHT22</text>
+ <text x="0" y="96" class="tag" fill="#d2453f">+12 V</text><text x="44" y="96" class="s">= cargador: solo el ventilador</text>
+</g>
+</svg>
+</figure>
+
+<h2>Cable por cable</h2>
+<table>
+<tr><th>Pieza</th><th>Pata o cable</th><th>Va a</th><th>Nota</th><th>✔</th></tr>
+<tr><td rowspan="5"><b>Ventilador</b><br>(protoboard chica)</td><td>D5</td><td>220 Ω → B del TIP31C</td><td>Con 1 kΩ gira flojo: 220 Ω</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>B del TIP31C</td><td>10 kΩ → ⏚</td><td>Lo mantiene apagado al arrancar</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>C del TIP31C</td><td>cable negro del ventilador</td><td>TIP31C de frente: B · C · E</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>E del TIP31C</td><td>⏚ y − del cargador</td><td><b>GND común</b> con el ESP32</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>Rojo del ventilador · diodo</td><td>+12 V · 1N4007 en paralelo al ventilador</td><td>Raya del diodo al +12 V</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td rowspan="3"><b>Servo SG90</b> (compuerta)</td><td>Naranja</td><td>D13</td><td>No D18: ese es el cable de las DS18B20</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>Rojo</td><td>5 V (VIN)</td><td>Si el ESP32 se reinicia al moverse: batería de 6 V con GND común</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>Marrón</td><td>⏚</td><td></td><td class="c"><input type="checkbox"></td></tr>
+<tr><td rowspan="4"><b>Pantalla LCD</b> I2C</td><td>SDA</td><td>D32</td><td>El firmware busca la dirección sola (0x20-0x27 / 0x38-0x3F)</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>SCL</td><td>D33</td><td></td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>VCC</td><td>5 V (VIN)</td><td>Así está en el firmware y en la etapa 13</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>GND</td><td>⏚</td><td></td><td class="c"><input type="checkbox"></td></tr>
+<tr><td rowspan="4"><b>Puerta</b> (fin de carrera)</td><td>C (común)</td><td>3V3</td><td>Nunca VIN ni 12 V</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>NO</td><td>D23</td><td>La tapa cerrada aprieta la palanquita</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>10 kΩ</td><td>D23 → ⏚</td><td>Cable suelto = «abierta» = frena (falla segura)</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>NC</td><td>libre</td><td>Sacar el viejo cable de a15 a la línea +</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td rowspan="2"><b>Buzzer activo</b></td><td>+ (pata larga)</td><td>D22</td><td>Sin resistencia</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>−</td><td>⏚</td><td></td><td class="c"><input type="checkbox"></td></tr>
+<tr><td><b>LED rojo</b></td><td>pata larga · pata corta</td><td>D21 por 220 Ω · ⏚</td><td>Rojo = bloqueado, puerta o alarma</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td><b>LED verde</b></td><td>pata larga · pata corta</td><td>D19 por 220 Ω · ⏚</td><td>Verde = estable, ventilando o manual</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td><b>DHT22</b> (ya andan)</td><td>datos · + · −</td><td>abajo D4 · arriba RX2 (D16) · afuera TX2 (D17) · 3V3 · ⏚</td><td>10 kΩ de datos a 3V3 solo si es el sensor suelto de 4 patas</td><td class="c"><input type="checkbox"></td></tr>
+</table>
+
+<h2>Qué tenés que ver al enchufar</h2>
+<div class="grid">
+<div class="card"><h3>Al arrancar (3 s)</h3>La pantalla prende y muestra el estado · el servo va a 0° (compuerta cerrada) · el ventilador queda <b>quieto</b> · un LED prendido según el estado.</div>
+<div class="card"><h3>Tapa abierta</h3>«PUERTA 0%» en la pantalla · LED rojo · un pitido · ventilador a 0 · compuerta a 0°.</div>
+<div class="card"><h3>Tablero → Manual 100 %</h3>«MANUAL 100%» · LED verde · el ventilador gira (vuelve solo a automático a los 2 min).</div>
+<div class="card"><h3>Tablero → Abrir compuerta</h3>El servo va a 90° y vuelve solo a 0° a los 30 s. Con la tapa abierta, no se abre.</div>
+</div>
+
+<p class="sub" style="margin-top:22px">Fuente: <span class="k">silo_seguro.ino</span> (pines 4, 5, 13, 16, 17, 19, 21, 22, 23, 32, 33) · <span class="k">TRASPASO-1440.md</span> (TIP31C, 220 Ω, 10 kΩ, 1N4007, GND común) · etapas 9, 12, 13 y 18 de <span class="k">armado-por-etapas.html</span>. Los extras (LED RGB, buzzer pasivo, perilla, varilla) no están dibujados: son opcionales.</p>
+</main>
+</body>
+</html>
