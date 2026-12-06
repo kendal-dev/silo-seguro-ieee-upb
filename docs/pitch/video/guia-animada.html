@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silo Inteligente · guía animada de las 6 tomas (borrador)</title>
+<style>
+:root{--bg:#07131c;--card:#0d2230;--line:#24465b;--txt:#e6f2f8;--mut:#93b3c4;--acc:#4de1ff;--oro:#ffc94d;--ok:#45e08e;--rojo:#ff5a6a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+header{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header small{color:var(--mut)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tabs button{background:#0f2a3a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700}
+.tabs button.on{background:var(--oro);color:#1b1300;border-color:var(--oro)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;padding:18px 22px}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.stage{background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+.stage svg{display:block;width:100%;height:auto}
+.ctrl{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border-top:1px solid var(--line)}
+.ctrl button{background:var(--acc);color:#02222b;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer}
+.bar{flex:1;height:8px;background:#163447;border-radius:6px;position:relative;cursor:pointer}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--oro);border-radius:6px}
+.bar b{position:absolute;top:-4px;width:2px;height:16px;background:#ffffff55}
+.reloj{font-variant-numeric:tabular-nums;color:var(--mut);min-width:86px;text-align:right}
+aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+aside h2{margin:0 0 4px;font-size:20px}aside .file{font-family:Consolas,monospace;color:var(--oro)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0 14px;font-size:14px}.meta dt{color:var(--mut)}.meta dd{margin:0}
+ol.pasos{padding-left:0;list-style:none;margin:0}
+ol.pasos li{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:7px 8px;border-radius:8px;border:1px solid transparent;margin-bottom:4px}
+ol.pasos li span{color:var(--mut);font-variant-numeric:tabular-nums}
+ol.pasos li.on{background:#14394d;border-color:var(--acc)}
+h3{font-size:14px;color:var(--acc);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+ul.chk{margin:0;padding-left:18px}ul.chk li{margin:3px 0}
+.aviso{background:#3a1d22;border:1px solid #7a2f3a;border-radius:8px;padding:8px 10px;margin-top:12px;font-size:14px}
+.nota{color:var(--mut);font-size:13px;padding:0 22px 22px}
+</style></head><body>
+<header><div><h1>Guía animada de las 6 tomas · borrador</h1>
+<small>Silo Inteligente · IEEE UPB 4.0 · dom 06/12 · es una guía para grabar, no un clip: en el pitch van los videos reales</small></div>
+<nav class="tabs" id="tabs"></nav></header>
+<main>
+<section><div class="stage"><svg id="sv" viewBox="0 0 640 360"></svg>
+<div class="ctrl"><button id="play">Pausa</button><div class="bar" id="bar"><i id="prog"></i></div><span class="reloj" id="reloj"></span></div></div></section>
+<aside id="info"></aside>
+</main>
+<p class="nota">Reglas para todas: celular horizontal · lente limpia · dedo sobre lo importante hasta «AE/AF bloqueado» · nada de ventana atrás ·
+3 s quieto al empezar y al terminar (se recortan) · movimientos lentos, codos pegados o celular apoyado · sin caras · nunca la clave WiFi en pantalla.
+Guía escrita: <code>GUIA-TOMAS.md</code>. Las líneas punteadas amarillas son el cuadro de la cámara; la parte gris de afuera es lo que queda fuera del clip.</p>
+<script>
+const NS="http://www.w3.org/2000/svg";
+const L=(a,b,k)=>a+(b-a)*k, C=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), E=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+const seg=(t,a,b)=>E(C((t-a)/(b-a)));   // 0→1 entre a y b, con suavizado
+function el(tag,at={},txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;return e}
+function g(p,at={}){const e=el("g",at);p.appendChild(e);return e}
+function add(p,tag,at,txt){const e=el(tag,at,txt);p.appendChild(e);return e}
+
+// ── piezas que se repiten ──
+function lcd(p,x,y,w,id){const G=g(p,{transform:`translate(${x},${y})`});
+  add(G,"rect",{x:-6,y:-6,width:w+12,height:w*0.36+12,rx:4,fill:"#1a1f24"});
+  add(G,"rect",{x:0,y:0,width:w,height:w*0.36,rx:2,fill:"#2a7fd6"});
+  const a=add(G,"text",{x:8,y:w*0.15,fill:"#e8f6ff","font-family":"Consolas,monospace","font-size":w*0.11,"font-weight":700,id:id+"1"},"BLOQUEADO 0%");
+  const b=add(G,"text",{x:8,y:w*0.29,fill:"#e8f6ff","font-family":"Consolas,monospace","font-size":w*0.11,"font-weight":700,id:id+"2"},"Ab 76% Af 78%");
+  return {G,a,b}}
+function esp32(p,x,y,s=1){const G=g(p,{transform:`translate(${x},${y}) scale(${s})`});
+  add(G,"rect",{x:0,y:0,width:150,height:64,rx:4,fill:"#1b3d8a",stroke:"#0b1f4a"});
+  add(G,"rect",{x:46,y:12,width:58,height:40,rx:2,fill:"#c8ccd2"});add(G,"text",{x:75,y:37,"text-anchor":"middle","font-size":10,fill:"#333","font-weight":700},"ESP32");
+  for(let i=0;i<15;i++){add(G,"rect",{x:6+i*9.5,y:-5,width:4,height:6,fill:"#d4b44a"});add(G,"rect",{x:6+i*9.5,y:63,width:4,height:6,fill:"#d4b44a"})}
+  add(G,"circle",{cx:20,cy:32,r:3,fill:"#ff3030",id:"espLed"});return G}
+function marco(p,x,y,w,h){add(p,"rect",{x,y,width:w,height:h,fill:"none",stroke:"#ffc94d","stroke-width":2,"stroke-dasharray":"8 6"});
+  const r=add(p,"circle",{cx:x+18,cy:y+18,r:6,fill:"#ff3b3b",class:"rec"});add(p,"text",{x:x+30,y:y+23,fill:"#fff","font-size":13,"font-weight":700},"REC");return r}
+function cartel(p,x,y,txt,col="#ffc94d"){const G=g(p,{});const t=add(G,"text",{x,y,fill:col,"font-size":14,"font-weight":800,"text-anchor":"middle"},txt);return G}
+function sombraFuera(p){ // oscurece lo que queda fuera del cuadro 16:9 central (40,22 → 600,337)
+  add(p,"path",{d:"M0 0H640V360H0Z M40 22V337H600V22Z","fill-rule":"evenodd",fill:"#000",opacity:.55})}
+
+// ── las 6 tomas ──
+const TOMAS=[
+{id:"C4",file:"C4-placa.mp4",tit:"La placa mide",dur:12,final:"6 s",
+ plano:"Celular desde arriba, a 45°, a 25 cm de la pantalla LCD",mov:"3 s quieto → paneo lento hacia la ESP32 (3 s) → quieto",
+ pasos:[[0,1.5,"Tocá y mantené el dedo sobre la LCD: «AE/AF bloqueado»"],[0,3,"Quieto: que se lea BLOQUEADO 0 % · Ab · Af"],[3,6,"Paneo lento de costado hacia la ESP32 (como sobre un riel)"],[6,9,"Quieto sobre la ESP32 y los cables"],[9,12,"3 s de más quieto (se recortan) → parar"]],
+ ver:["BLOQUEADO 0 % legible","Los % de Ab y Af","La ESP32 con su LED","Nítido, sin brillo en la LCD"],
+ error:"Si la LCD hace reflejo blanco, inclinate un poco hacia un costado.",
+ build(s){const W=g(s,{id:"mundo"});add(W,"rect",{x:-200,y:-100,width:1200,height:700,fill:"#c9a878"});
+   for(let i=0;i<14;i++)add(W,"line",{x1:-200,y1:-60+i*50,x2:1000,y2:-60+i*50,stroke:"#b8966a","stroke-width":1});
+   add(W,"rect",{x:60,y:150,width:420,height:170,rx:6,fill:"#f2f2ee",stroke:"#cfcfc8"});
+   for(let i=0;i<40;i++)add(W,"circle",{cx:72+i*10,cy:160,r:1.6,fill:"#bbb"});
+   this.l=lcd(W,120,70,240,"c4lcd");esp32(W,420,190,1.3);
+   add(W,"path",{d:"M300 140C330 200 380 230 430 230",stroke:"#e33",fill:"none","stroke-width":3});add(W,"path",{d:"M320 140C360 210 400 240 450 245",stroke:"#222",fill:"none","stroke-width":3});
+   this.foco=add(s,"rect",{x:0,y:0,width:90,height:60,fill:"none",stroke:"#ffd400","stroke-width":2});
+   this.focoT=add(s,"text",{x:0,y:0,fill:"#ffd400","font-size":12,"font-weight":700},"AE/AF BLOQUEADO");
+   sombraFuera(s);this.rec=marco(s,40,22,560,315)},
+ draw(t){const k=seg(t,3,6);document.getElementById("mundo").setAttribute("transform",`translate(${L(40,-250,k)},${L(20,-10,k)}) scale(1.15)`);
+   this.l.b.textContent=Math.floor(t*1.3)%2?"Ab 77% Af 78%":"Ab 76% Af 78%";
+   const f=t<1.6;this.foco.setAttribute("opacity",f?1:0);this.focoT.setAttribute("opacity",f?1:0);
+   this.foco.setAttribute("x",230);this.foco.setAttribute("y",120);this.focoT.setAttribute("x",228);this.focoT.setAttribute("y",112)}},
+
+{id:"C1",file:"C1-tablero.mp4",tit:"El tablero dice por qué",dur:10,final:"6 s",
+ plano:"Grabación de pantalla (Win+Alt+R), tablero a pantalla completa (F11)",mov:"2 s quieto → el mouse va despacio al «¿Por qué?» → se queda encima",
+ pasos:[[0,1,"Win+Alt+R (graba la pantalla) · sin notificaciones"],[0,2,"Quieto: NO VENTILA y los 3 valores"],[2,4,"El mouse va despacio hasta «¿Por qué?»"],[4,8,"Se queda encima: que se lea el motivo completo"],[8,10,"Quieto → Win+Alt+R para parar"]],
+ ver:["«NO VENTILA» arriba","Abajo · Arriba · Afuera con sus %","El motivo: el aire de afuera mojaría el grano","Que no diga MODO PRUEBA"],
+ error:"Si aparece «MODO PRUEBA», esperá 30 s a que vuelva solo a automático.",
+ build(s){add(s,"rect",{width:640,height:360,fill:"#0b1d2a"});add(s,"rect",{width:640,height:28,fill:"#102a3a"});
+   add(s,"text",{x:14,y:19,fill:"#cfe",  "font-size":13,"font-weight":800},"Silo Seguro · cuaderno del operador");
+   add(s,"rect",{x:24,y:44,width:592,height:62,rx:8,fill:"#3a2a10",stroke:"#ffc94d"});
+   add(s,"text",{x:44,y:84,fill:"#ffc94d","font-size":26,"font-weight":900},"NO VENTILA");
+   add(s,"text",{x:220,y:82,fill:"#ffe9b0","font-size":14},"el aire de afuera mojaría el grano");
+   [["ABAJO","24,6 °C 78 %"],["ARRIBA","24,9 °C 79 %"],["AFUERA","24,6 °C 80 %"]].forEach(([n,v],i)=>{const x=24+i*200;
+     add(s,"rect",{x,y:120,width:190,height:66,rx:8,fill:"#102a3a",stroke:"#24465b"});add(s,"text",{x:x+12,y:142,fill:"#93b3c4","font-size":12,"font-weight":700},n);add(s,"text",{x:x+12,y:172,fill:"#fff","font-size":22,"font-weight":800},v)});
+   this.pq=add(s,"rect",{x:24,y:200,width:592,height:56,rx:8,fill:"#102a3a",stroke:"#24465b"});
+   add(s,"text",{x:40,y:224,fill:"#4de1ff","font-size":14,"font-weight":800},"¿Por qué?");
+   this.mot=add(s,"text",{x:40,y:246,fill:"#e6f2f8","font-size":13,opacity:0},"Afuera hay más agua (17,7 g/m³) que en el grano (17,0): lo mojaría. La placa se niega.");
+   for(let i=0;i<3;i++)add(s,"rect",{x:24+i*200,y:270,width:190,height:60,rx:8,fill:"#0f2533",stroke:"#1c3a4d"});
+   this.mouse=add(s,"path",{d:"M0 0L0 18L5 13L9 21L12 20L8 12L15 12Z",fill:"#fff",stroke:"#000","stroke-width":1});
+   this.rec=marco(s,6,4,628,352)},
+ draw(t){const k=seg(t,2,4);const x=L(560,96,k),y=L(320,226,k);this.mouse.setAttribute("transform",`translate(${x},${y})`);
+   const on=t>=4;this.pq.setAttribute("stroke",on?"#4de1ff":"#24465b");this.mot.setAttribute("opacity",C((t-4)/.6))}},
+
+{id:"C8",file:"C8-quest.mp4",tit:"Rayos X sin entrar al silo",dur:12,final:"7 s",
+ plano:"Grabación del propio Quest: botón de Meta → Cámara → Grabar video",mov:"3 s quieto de frente → medio paso al costado, muy lento → volver",
+ pasos:[[0,1.5,"Botón de Meta → Cámara → Grabar (esperá la cuenta)"],[0,3,"Quieto de frente: el gemelo sobre el balde"],[3,7,"Medio paso al costado, muy lento: se ven las capas"],[7,10,"Volver al frente y mirar los valores y el panel de la IA"],[10,12,"Botón de Meta → Detener · avisá a Claude para bajarlo"]],
+ ver:["Las capas amarillas dentro del balde","Medidores: adentro a la izquierda, afuera a la derecha","El arco del clima con sol y gotas","El panel de la IA con datos (no «SIN CONEXIÓN»)"],
+ error:"Antes: Claude tiene que pasar los puertos (adb reverse). Si dice «Buscando la IA», avisale.",
+ build(s){add(s,"rect",{width:640,height:360,fill:"#5d5850"});add(s,"rect",{y:250,width:640,height:110,fill:"#d9d6cf"});
+   const W=g(s,{id:"c8m"});
+   // balde real + gemelo
+   add(W,"rect",{x:270,y:200,width:100,height:70,rx:6,fill:"#c9b08a"});add(W,"path",{d:"M282 200L292 130H348L358 200Z",fill:"#ffffff22",stroke:"#ffffff66"});
+   this.capas=[0,1,2,3,4].map(i=>add(W,"ellipse",{cx:320,cy:190-i*14,rx:42-i*1.5,ry:7,fill:"#d9c95a",opacity:.75}));
+   [["Arriba","25,2 °C","80 %",190,150],["Abajo","25,0 °C","78 %",190,205]].forEach(([n,a,b,x,y])=>{add(W,"rect",{x,y,width:62,height:44,fill:"#5a4520",stroke:"#ffc94d","stroke-width":1.5});add(W,"text",{x:x+31,y:y+13,"text-anchor":"middle",fill:"#fff","font-size":9},n);add(W,"text",{x:x+31,y:y+27,"text-anchor":"middle",fill:"#fff","font-size":11,"font-weight":700},a);add(W,"text",{x:x+31,y:y+40,"text-anchor":"middle",fill:"#fff","font-size":11,"font-weight":700},b)});
+   add(W,"rect",{x:392,y:150,width:62,height:44,fill:"#5a4520",stroke:"#ffc94d","stroke-width":1.5});add(W,"text",{x:423,y:163,"text-anchor":"middle",fill:"#fff","font-size":9},"Afuera");add(W,"text",{x:423,y:177,"text-anchor":"middle",fill:"#fff","font-size":11,"font-weight":700},"25,1 °C");add(W,"text",{x:423,y:190,"text-anchor":"middle",fill:"#fff","font-size":11,"font-weight":700},"80 %");
+   for(let i=0;i<24;i++){const a=Math.PI*(1-i/23);add(W,"circle",{cx:320+Math.cos(a)*110,cy:95-Math.sin(a)*40,r:4,fill:"#a8c4d4",class:"bolita"})}
+   add(W,"circle",{cx:196,cy:80,r:10,fill:"#ffc94d"});this.gotas=[0,1,2,3,4].map(i=>add(W,"circle",{cx:188+i*4,cy:95,r:2,fill:"#5bb4ff"}));
+   add(W,"rect",{x:250,y:20,width:140,height:24,fill:"#2a4a5e",stroke:"#9fc0ce"});add(W,"text",{x:320,y:36,"text-anchor":"middle",fill:"#fff","font-size":10},"Plan de secado · próximas 24 h");
+   add(W,"rect",{x:40,y:60,width:120,height:90,rx:4,fill:"#0d2533",stroke:"#4de1ff"});add(W,"text",{x:48,y:76,fill:"#fff","font-size":9,"font-weight":700},"CONSOLA DEL SILO");
+   [0,1,2].forEach(i=>{add(W,"rect",{x:48,y:86+i*14,width:104,height:8,fill:"#163447"});add(W,"rect",{x:48,y:86+i*14,width:[78,80,82][i],height:8,fill:i<2?"#ffc94d":"#5bb4ff"})});
+   add(W,"rect",{x:480,y:60,width:120,height:70,rx:4,fill:"#2a4a5e",stroke:"#9fc0ce"});add(W,"text",{x:488,y:78,fill:"#ffc94d","font-size":10,"font-weight":700},"Riesgo AMARILLO");add(W,"text",{x:488,y:94,fill:"#fff","font-size":9},"No fuerces el ventilador:");add(W,"text",{x:488,y:106,fill:"#fff","font-size":9},"afuera no seca");
+   add(W,"circle",{cx:250,cy:285,r:8,fill:"#2fd08a"});add(W,"rect",{x:238,y:293,width:24,height:18,fill:"#24465b"});
+   // viñeta del visor
+   add(s,"path",{d:"M0 0H640V360H0Z M60 30Q320 -10 580 30Q660 180 580 330Q320 370 60 330Q-20 180 60 30Z","fill-rule":"evenodd",fill:"#000"});
+   this.menu=g(s,{});add(this.menu,"rect",{x:220,y:140,width:200,height:70,rx:10,fill:"#1d1d1f",stroke:"#666"});add(this.menu,"text",{x:320,y:168,"text-anchor":"middle",fill:"#fff","font-size":13,"font-weight":700},"Cámara → Grabar video");add(this.menu,"text",{x:320,y:190,"text-anchor":"middle",fill:"#aaa","font-size":11},"3 · 2 · 1");
+   this.rec=marco(s,60,30,520,300)},
+ draw(t){const k=seg(t,3,7)-seg(t,7,10);document.getElementById("c8m").setAttribute("transform",`translate(${L(0,-60,k)},${L(0,6,k)})`);
+   this.capas.forEach((c,i)=>c.setAttribute("cx",320+k*(i-2)*6));
+   this.gotas.forEach((d,i)=>d.setAttribute("cy",95+((t*30+i*9)%30)));
+   document.querySelectorAll(".bolita").forEach((b,i)=>b.setAttribute("transform",`translate(0,${Math.sin(t*2-i*.45)*2.5})`));
+   this.menu.setAttribute("opacity",t<1.5?1:0)}},
+
+{id:"C7",file:"C7-ventila.mp4",tit:"Ventila en modo manual",dur:13,final:"8 s",
+ plano:"Celular de costado, del lado del ventilador, a 40 cm, a la altura de la mesa",mov:"Quieto todo el clip (celular apoyado)",
+ pasos:[[0,3,"Quieto: el ventilador, el balde y la LCD en cuadro"],[3,4,"Decile «ya» a Claude: manda Manual 100 %"],[4,6,"La LCD pasa a «MANUAL 100%»"],[4.5,9,"El ventilador arranca y gira · la compuerta se abre"],[9,13,"Quieto mientras gira → parar"]],
+ ver:["La LCD: MANUAL 100%","El ventilador girando","La compuerta (servo) abierta","En el pitch se dice «en modo manual»"],
+ error:"Depende de la puerta (etapa 20): el ventilador gira por la tapa cerrada. El LED de la orden NO va (no prendió con D18).",
+ build(s){add(s,"rect",{width:640,height:360,fill:"#d8d2c6"});add(s,"rect",{y:280,width:640,height:80,fill:"#bfb6a5"});
+   add(s,"rect",{x:120,y:205,width:250,height:80,fill:"#c39a62",stroke:"#8a6a3c"});
+   add(s,"path",{d:"M160 205L175 70H315L330 205Z",fill:"#ffffff30",stroke:"#ffffff90","stroke-width":2});
+   add(s,"path",{d:"M178 120H312L325 200H165Z",fill:"#e8d39a"});for(let i=0;i<60;i++)add(s,"circle",{cx:175+(i*37)%148,cy:125+((i*53)%70),r:3,fill:"#f3e2b0"});
+   add(s,"rect",{x:168,y:62,width:154,height:10,rx:3,fill:"#2b2b2b"});
+   // ventilador en el costado de la caja
+   add(s,"rect",{x:88,y:220,width:44,height:44,rx:4,fill:"#222"});this.aspas=g(s,{transform:"translate(110,242)"});
+   for(let i=0;i<5;i++)add(this.aspas,"path",{d:"M0 0Q6 -16 2 -18Q-6 -12 0 0Z",fill:"#666",transform:`rotate(${i*72})`});add(this.aspas,"circle",{r:4,fill:"#999"});
+   // compuerta (servo)
+   add(s,"rect",{x:330,y:240,width:22,height:16,fill:"#2f6bff"});this.flap=add(s,"rect",{x:338,y:226,width:4,height:16,fill:"#eee",transform:"rotate(0 340 242)"});
+   this.l=lcd(s,430,170,170,"c7lcd");esp32(s,420,250,.9);
+   this.ya=g(s,{});add(this.ya,"rect",{x:250,y:30,width:140,height:40,rx:20,fill:"#fff"});add(this.ya,"text",{x:320,y:57,"text-anchor":"middle","font-size":18,"font-weight":900,fill:"#111"},"«¡YA!»");
+   this.rec=marco(s,40,22,560,315)},
+ draw(t){const on=t>=4;this.l.a.textContent=on?"MANUAL 100%":"BLOQUEADO 0%";this.l.b.textContent=on?"Ab 78% Af 80%":"Ab 76% Af 78%";
+   const v=on?C((t-4.5)/1.5):0;this.ang=(this.ang||0)+v*25;this.aspas.setAttribute("transform",`translate(110,242) rotate(${this.ang})`);
+   this.flap.setAttribute("transform",`rotate(${-90*seg(t,5,6)} 340 242)`);this.ya.setAttribute("opacity",t>=3&&t<4.3?1:0)}},
+
+{id:"C2",file:"C2-ia.mp4",tit:"La IA predice la humedad",dur:10,final:"7 s",
+ plano:"Grabación de pantalla: el tablero → Alt+Tab → la ventana «IA - prediccion»",mov:"4 s la curva · Alt+Tab · 3 s la tabla (letra grande)",
+ pasos:[[0,4,"La curva de la predicción de 6 h en el tablero"],[4,5,"Alt+Tab a la ventana «IA - prediccion»"],[5,9,"La tabla: recta · promedio 3 h · persistencia (gana promedio 3 h)"],[9,10,"Quieto → Win+Alt+R para parar"]],
+ ver:["La curva de 6 h con «ahora»","La tabla de 3 filas","«promedio 3 h» en la columna gana","Letra grande (Ctrl + rueda)"],
+ error:"Si la terminal está chica, agrandá la letra antes de grabar: en el proyector se lee mal.",
+ build(s){add(s,"rect",{width:640,height:360,fill:"#0b1d2a"});
+   this.tab=g(s,{});add(this.tab,"text",{x:24,y:40,fill:"#4de1ff","font-size":16,"font-weight":800},"Humedad del grano en 6 h (IA)");
+   add(this.tab,"path",{d:"M60 300H600M60 70V300",stroke:"#46708f"});
+   this.curva=add(this.tab,"path",{d:"M60 150C200 156 300 175 420 182S560 196 600 200",stroke:"#6fd3ee","stroke-width":4,fill:"none","stroke-dasharray":700,"stroke-dashoffset":700});
+   add(this.tab,"text",{x:66,y:140,fill:"#cfe","font-size":13},"ahora 78 %");add(this.tab,"text",{x:560,y:190,fill:"#cfe","font-size":13},"+6 h");
+   this.term=g(s,{opacity:0});add(this.term,"rect",{width:640,height:360,fill:"#0c0c0c"});add(this.term,"rect",{width:640,height:24,fill:"#1f1f1f"});add(this.term,"text",{x:12,y:16,fill:"#ccc","font-size":12},"IA - prediccion");
+   this.lin=["PS> python validar_prediccion.py --resumen","¿Qué método predice mejor la humedad del grano?","  dentro de   recta  promedio 3 h  persistencia  gana","  30 min       1.86      0.61          0.81       promedio 3 h","  60 min       4.32      0.80          1.32       promedio 3 h","  120 min     10.81      0.50          2.44       promedio 3 h"].map((x,i)=>add(this.term,"text",{x:16,y:62+i*30,fill:i==0?"#f0f0f0":i>2?"#7dffa8":"#d0d0d0","font-family":"Consolas,monospace","font-size":15,style:"white-space:pre","xml:space":"preserve"},x));
+   this.alt=g(s,{opacity:0});add(this.alt,"rect",{x:170,y:130,width:300,height:90,rx:10,fill:"#2b2b2b",stroke:"#888"});add(this.alt,"text",{x:320,y:182,"text-anchor":"middle",fill:"#fff","font-size":18,"font-weight":800},"Alt + Tab");
+   this.rec=marco(s,6,4,628,352)},
+ draw(t){this.curva.setAttribute("stroke-dashoffset",700*(1-seg(t,0.3,3.2)));
+   const sw=t>=5;this.tab.setAttribute("opacity",sw?0:1);this.term.setAttribute("opacity",sw?1:0);this.alt.setAttribute("opacity",t>=4&&t<5?1:0);
+   this.lin.forEach((x,i)=>x.setAttribute("opacity",C((t-5-i*.35)/.3)))}},
+
+{id:"C6",file:"C6-puerta.mp4",tit:"⭐ Puerta abierta: ventilador en 0 %",dur:13,final:"8 s",
+ plano:"Celular apoyado, de frente, a 40-50 cm: la tapa, la LCD y el LED rojo en el mismo cuadro",mov:"Quieto. La mano entra de costado, sin tapar la LCD",
+ pasos:[[0,2,"Ventilador girando, LED verde, tapa cerrada"],[2,4,"Levantá la tapa despacio (la mano de costado)"],[4,5,"LCD «PUERTA 0%» · LED rojo · pitido"],[4,7,"El ventilador se para solo (por el cable)"],[8,10,"Bajá la tapa"],[10,13,"Vuelve el LED verde → quieto → parar"]],
+ ver:["PUERTA 0% en la LCD","LED rojo prendido","El pitido (aunque el clip va mudo)","El ventilador que se para"],
+ error:"Antes hay que probar la puerta (etapa 20): la placa marcó «puerta 0» con la tapa puesta. Es el clip más importante.",
+ build(s){add(s,"rect",{width:640,height:360,fill:"#d8d2c6"});add(s,"rect",{y:285,width:640,height:75,fill:"#bfb6a5"});
+   add(s,"rect",{x:170,y:215,width:220,height:75,fill:"#c39a62",stroke:"#8a6a3c"});
+   add(s,"path",{d:"M200 215L212 95H348L360 215Z",fill:"#ffffff30",stroke:"#ffffff90","stroke-width":2});
+   add(s,"path",{d:"M214 140H346L356 210H204Z",fill:"#e8d39a"});
+   this.tapa=add(s,"rect",{x:204,y:84,width:152,height:11,rx:3,fill:"#2b2b2b"});
+   this.mano=g(s,{});add(this.mano,"ellipse",{cx:0,cy:0,rx:26,ry:14,fill:"#d6a77c"});add(this.mano,"rect",{x:-60,y:-9,width:40,height:18,fill:"#1d2b4a"});
+   add(s,"rect",{x:140,y:228,width:38,height:38,rx:4,fill:"#222"});this.aspas=g(s,{});for(let i=0;i<5;i++)add(this.aspas,"path",{d:"M0 0Q5 -14 2 -16Q-5 -10 0 0Z",fill:"#666",transform:`rotate(${i*72})`});
+   this.l=lcd(s,420,180,170,"c6lcd");
+   this.ledV=add(s,"circle",{cx:440,cy:270,r:8,fill:"#45e08e"});this.ledR=add(s,"circle",{cx:470,cy:270,r:8,fill:"#5a2228"});
+   add(s,"circle",{cx:510,cy:270,r:11,fill:"#111"});this.son=g(s,{});[0,1,2].forEach(i=>add(this.son,"path",{d:`M${524+i*8} ${258-i*3}q8 12 0 24`,stroke:"#ff5a6a","stroke-width":2.5,fill:"none"}));
+   this.rec=marco(s,40,22,560,315)},
+ draw(t){const sube=seg(t,2,4)-seg(t,8,10);this.tapa.setAttribute("transform",`translate(${sube*40},${-sube*70}) rotate(${-sube*25} 280 90)`);
+   const vm=t>1.5&&t<10.5;this.mano.setAttribute("opacity",vm?1:0);this.mano.setAttribute("transform",`translate(${L(110,330,seg(t,1.5,2.2))+sube*40},${90-sube*70})`);
+   const abierta=t>=4&&t<10;this.l.a.textContent=abierta?"PUERTA 0%":"ESTABLE 0%";
+   this.ledV.setAttribute("fill",abierta?"#1c4a33":"#45e08e");this.ledR.setAttribute("fill",abierta?"#ff5a6a":"#5a2228");
+   this.son.setAttribute("opacity",t>=4&&t<5.2?(Math.floor(t*8)%2?1:.3):0);
+   const v=abierta?1-C((t-4)/2.5):(t<4?1:C((t-10)/1.5));this.ang=(this.ang||0)+v*25;this.aspas.setAttribute("transform",`translate(159,247) rotate(${this.ang})`)}}
+];
+
+// ── reproductor ──
+const sv=document.getElementById("sv"),info=document.getElementById("info"),tabs=document.getElementById("tabs");
+let actual=0,t0=performance.now(),pausa=false,tp=0,dur=1,T=null;
+function elegir(i){actual=i;T=TOMAS[i];sv.innerHTML="";T.ang=0;T.build(sv);dur=T.dur;t0=performance.now();tp=0;
+  [...tabs.children].forEach((b,j)=>b.classList.toggle("on",j===i));
+  info.innerHTML=`<h2>${T.id} · ${T.tit}</h2><div class="file">${T.file} · clip final ≈ ${T.final}</div>
+  <dl class="meta"><dt>Plano</dt><dd>${T.plano}</dd><dt>Movimiento</dt><dd>${T.mov}</dd><dt>Bruto</dt><dd>${T.dur} s (se recorta)</dd></dl>
+  <ol class="pasos">${T.pasos.map(p=>`<li><span>${p[0]}-${p[1]} s</span><div>${p[2]}</div></li>`).join("")}</ol>
+  <h3>Tiene que verse</h3><ul class="chk">${T.ver.map(v=>`<li>${v}</li>`).join("")}</ul><div class="aviso">⚠ ${T.error}</div>`;
+  const bar=document.getElementById("bar");bar.querySelectorAll("b").forEach(b=>b.remove());
+  T.pasos.forEach(p=>{const b=document.createElement("b");b.style.left=(p[0]/dur*100)+"%";bar.appendChild(b)});
+  location.hash=T.id}
+TOMAS.forEach((x,i)=>{const b=document.createElement("button");b.textContent=`${i+1} · ${x.id}`;b.onclick=()=>elegir(i);tabs.appendChild(b)});
+document.getElementById("play").onclick=e=>{pausa=!pausa;e.target.textContent=pausa?"Seguir":"Pausa";if(!pausa)t0=performance.now()-tp*1000};
+document.getElementById("bar").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();tp=C((e.clientX-r.left)/r.width)*dur;t0=performance.now()-tp*1000};
+addEventListener("keydown",e=>{if(e.key==="ArrowRight")elegir((actual+1)%6);if(e.key==="ArrowLeft")elegir((actual+5)%6);if(e.key===" "){e.preventDefault();document.getElementById("play").click()}});
+function tick(now){if(!pausa)tp=((now-t0)/1000)%dur;T.draw(tp);
+  document.getElementById("prog").style.width=(tp/dur*100)+"%";document.getElementById("reloj").textContent=tp.toFixed(1)+" / "+dur+" s";
+  info.querySelectorAll("ol.pasos li").forEach((li,i)=>{const p=T.pasos[i];li.classList.toggle("on",tp>=p[0]&&tp<p[1])});
+  const r=sv.querySelector(".rec");if(r)r.setAttribute("opacity",Math.floor(now/500)%2?1:.25);
+  requestAnimationFrame(tick)}
+const ini=TOMAS.findIndex(x=>"#"+x.id===location.hash);elegir(ini>=0?ini:0);requestAnimationFrame(tick);
+</script></body></html>
