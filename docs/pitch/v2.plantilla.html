@@ -1,0 +1,331 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Silo Inteligente · Pitch (v2, dom 06/12)</title>
+<style>
+:root{--navy:#061a35;--blue:#0a3974;--cyan:#56defa;--gold:#ffce58;--mint:#5ff0a8;--coral:#ff8a7a;--violet:#b9a0ff;--white:#fbfbf5;--ink:#d2e8fa;--line:#467497;--mon:#56defa;--ene:#ffce58;--seg:#ff8a7a}
+*{box-sizing:border-box}html,body{margin:0;background:#030f20;color:var(--white);font:clamp(12px,1.65vw,25px)/1.35 "Segoe UI",Arial,sans-serif}body{min-height:100vh;display:grid;place-items:center}
+main{position:relative;width:min(100vw,177.77vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:var(--navy)}
+section{position:absolute;inset:0;padding:4cqw 5.6cqw 6.4cqw;display:none;isolation:isolate;background:radial-gradient(ellipse at 92% 5%,#104a85 0,transparent 60%),radial-gradient(ellipse at 5% 100%,#0d3b4f 0,transparent 55%),linear-gradient(112deg,#061830 6%,#092c59 100%)}
+section::before{content:"";position:absolute;z-index:-1;inset:0;background-image:linear-gradient(#75ccff0a 1px,transparent 1px),linear-gradient(90deg,#75ccff0a 1px,transparent 1px);background-size:3.15cqw 3.15cqw;mask-image:linear-gradient(100deg,transparent 12%,#000 90%);pointer-events:none}
+section.active{display:block}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
+h2{font-size:4.1cqw;margin:1.1cqw 0 1.8cqw}p{font-size:2cqw;color:var(--ink)}
+.tag{color:var(--cyan);font-size:1.3cqw;letter-spacing:.12em;text-transform:uppercase;font-weight:650;display:flex;align-items:center;gap:.85cqw}
+.tag::before{content:"";width:2.8cqw;height:.27cqw;background:var(--gold)}
+.foot{position:absolute;bottom:6.6%;left:5.6%;right:5.6%;font-size:1.15cqw;color:#a9c4d8}
+.foot a{color:inherit}
+[data-at]{opacity:0;transform:translateY(1cqw);transition:opacity .6s ease,transform .6s ease}[data-at].on{opacity:1;transform:none}
+.badge{display:inline-block;font-size:1.05cqw;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.15cqw .7cqw;border-radius:2cqw;border:1px solid}
+.b-med{color:#7ff5b5;border-color:#3fa874;background:#0f3a2a}.b-ref{color:#9fd8ff;border-color:#4a86b0;background:#0c2c47}.b-pro{color:#ffd98a;border-color:#a8873d;background:#3a2c0d}.b-sim{color:#d9c8ff;border-color:#7c66c2;background:#251a46}
+.eje-mon{--c:var(--mon)}.eje-ene{--c:var(--ene)}.eje-seg{--c:var(--seg)}
+/* el escenario 3D (uno solo: se mueve a la casilla .slot de cada lámina) */
+#stage{position:absolute;z-index:2;display:none;border:0;background:transparent;border-radius:1cqw;overflow:hidden;transition:opacity .4s}
+#stage.on{display:block}#stage iframe{width:100%;height:100%;border:0;background:transparent;display:block}
+.slot{position:absolute}
+/* nav */
+nav{position:absolute;z-index:5;bottom:0;left:0;right:0;display:flex;gap:.45cqw;align-items:center;padding:.6cqw 2.2cqw;opacity:.25;transition:opacity .3s}nav:hover{opacity:1}
+nav button{border:0;color:white;background:#173f66;border-radius:.3cqw;padding:.35cqw .9cqw;cursor:pointer;font:inherit;font-size:1.15cqw}
+nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:absolute;bottom:0;height:3px;left:0;background:var(--gold)}
+dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;padding:2rem;border-radius:12px}dialog p{font-size:1rem}dialog button{font-size:1rem;margin-top:1rem}
+
+/* 1 · gancho */
+.cover-title{font-size:8cqw;font-weight:780;letter-spacing:-.06em;line-height:.92;margin:3.6cqw 0 2cqw;width:48%}
+.cover-title span{color:var(--gold);display:block}
+.cover-phrase{font-size:2.75cqw;max-width:44%;line-height:1.2;color:#fff;font-weight:600}
+.cover-phrase b{color:var(--mint)}
+.ejes{display:flex;gap:1cqw;margin-top:3cqw;flex-wrap:wrap;max-width:46%}
+.ejes span{display:flex;align-items:center;gap:.6cqw;font-size:1.45cqw;font-weight:650;padding:.5cqw 1.1cqw;border-radius:3cqw;border:2px solid var(--c);color:var(--c);background:#04142899}
+.ejes svg{width:1.8cqw;height:1.8cqw}
+#s1 .slot{right:1%;top:5%;width:53%;height:80%}
+.slotcap{position:absolute;font-size:1.15cqw;color:#a9c4d8}
+
+/* 2 · problema */
+.dolor{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;width:64%}
+.dolor article{border-top:.45cqw solid var(--c);background:linear-gradient(180deg,#0b2d52ee,#071f3cdd);border-radius:.6cqw;padding:1.3cqw 1.4cqw 1.5cqw;min-height:24cqw;position:relative}
+.dolor h3{font-size:1.25cqw;letter-spacing:.08em;text-transform:uppercase;color:var(--c);margin-bottom:.8cqw}
+.dolor strong{display:block;font-size:2.15cqw;line-height:1.15;margin-bottom:1cqw}
+.dolor .num{font-size:4.4cqw;font-weight:800;color:var(--c);letter-spacing:-.04em;line-height:1}
+.dolor .num small{font-size:1.6cqw;font-weight:650}
+.dolor p{font-size:1.45cqw;margin-top:.4cqw}
+.dolor svg.ic{position:absolute;right:1.1cqw;top:1.1cqw;width:3cqw;height:3cqw;color:var(--c);opacity:.85}
+.escala{position:absolute;right:5.6%;top:16%;width:27%;height:58%;border-radius:.8cqw;overflow:hidden;border:1px solid #4e88ab;margin:0}
+.escala img{width:100%;height:100%;object-fit:cover}.escala::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#041329f5 12%,#04132955 55%,transparent 80%)}
+.escala figcaption{position:absolute;z-index:1;left:1.4cqw;right:1.4cqw;bottom:1.3cqw}
+.escala b{display:block;font-size:6.6cqw;line-height:.95;color:var(--gold);letter-spacing:-.05em}.escala span{font-size:1.55cqw;color:#fff}
+.cred{position:absolute;z-index:1;top:.6cqw;right:.6cqw;background:#041329cc;color:#d8e6f0;font-size:.9cqw;padding:.15cqw .5cqw;border-radius:.3cqw}
+
+/* 3 · solución (demo) */
+.sol-head{display:flex;align-items:flex-end;justify-content:space-between;gap:2cqw;margin:.8cqw 0 1.2cqw}
+.sol-head h2{margin:0;font-size:3.6cqw}
+.ejebar{display:flex;gap:.6cqw}.ejebar b{font-size:1.25cqw;padding:.4cqw 1cqw;border-radius:.4cqw;border:2px solid var(--c);color:var(--c);opacity:.35;transition:all .4s}.ejebar b.on{opacity:1;background:var(--c);color:#061a35}
+.screen{position:absolute;left:5.6%;top:23%;width:60%;height:62%;border-radius:1cqw;overflow:hidden;border:2px solid #3e78a0;background:#0a223b;box-shadow:0 1cqw 3cqw #0008}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:3}
+.screen video.on{display:block}
+.screen .eje-tit{position:absolute;z-index:4;left:0;right:0;top:0;padding:.7cqw 1.2cqw;font-size:1.5cqw;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,var(--c),transparent 85%);color:#061a35}
+.screen .cap{position:absolute;z-index:4;left:1.2cqw;bottom:1cqw;right:1.2cqw;font-size:1.9cqw;font-weight:700;text-shadow:0 2px 8px #000}
+.screen .cap small{display:block;font-size:1.25cqw;font-weight:500;color:#d6ecff}
+.screen .kind{position:absolute;z-index:4;right:1cqw;top:3.4cqw}
+#s3 .slot{left:5.6%;top:23%;width:60%;height:62%}
+.ov{position:absolute;z-index:4;opacity:0;transition:opacity .5s, transform .5s;transform:translateY(.8cqw);pointer-events:none}.ov.on{opacity:1;transform:none}
+.ov-card{background:#071a30ee;border:1px solid #5aa9d6;border-radius:.7cqw;padding:.8cqw 1cqw;font-size:1.3cqw}
+.ov-card b{color:var(--gold)}
+.lado{position:absolute;right:5.6%;top:23%;width:27%;display:flex;flex-direction:column;gap:1cqw}
+.lado li{list-style:none;border-left:.35cqw solid var(--c);padding:.5cqw .9cqw;background:#08223dcc;border-radius:.3cqw;font-size:1.45cqw;opacity:.4;transition:opacity .4s}
+.lado li.on{opacity:1}.lado li b{display:block;font-size:1.05cqw;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.lado ul{margin:0;padding:0;display:flex;flex-direction:column;gap:.7cqw}
+.real{position:absolute;z-index:5;left:49%;top:31%;width:15%;border:2px solid #fff;border-radius:.5cqw;overflow:hidden;margin:0;transform:rotate(2deg)}
+.real img{width:100%;display:block}.real figcaption{font-size:.9cqw;background:#000a;padding:.2cqw .4cqw}
+/* overlays de las animaciones */
+.sens{display:flex;gap:.6cqw}.sens span{background:#071a30ee;border:1px solid #5aa9d6;border-radius:.5cqw;padding:.4cqw .8cqw;font-size:1.3cqw}.sens b{color:var(--mint)}
+.dash{width:17cqw}.dash .row{display:flex;justify-content:space-between;margin:.25cqw 0}.dash .bar{height:.6cqw;border-radius:1cqw;background:#1b3d5c;overflow:hidden;margin:.2cqw 0 .5cqw}.dash .bar i{display:block;height:100%;background:var(--c,#56defa);animation:grow 2.4s ease-out infinite alternate}
+@keyframes grow{from{width:30%}to{width:85%}}
+.xr{width:24cqw;height:15cqw;display:flex;gap:1cqw;align-items:center}
+.xr svg{height:100%}
+.sweep{animation:sweep 2.2s linear infinite}@keyframes sweep{from{transform:translateY(0)}to{transform:translateY(100px)}}
+.pred{width:22cqw}.pred svg{width:100%}.pred path.l{stroke-dasharray:400;stroke-dashoffset:400;animation:dibuja 3s ease-out forwards infinite}
+@keyframes dibuja{to{stroke-dashoffset:0}}
+.vision{width:18cqw;height:13cqw;border:2px dashed #ff8a7a;border-radius:.6cqw;position:relative;background:#1a0d12aa}
+.vision i{position:absolute;left:38%;top:28%;width:24%;height:56%;border:3px solid #ff5a6a;animation:blink .8s steps(2) infinite}
+.vision span{position:absolute;bottom:.4cqw;left:.6cqw;font-size:1.2cqw;font-weight:800;color:#ff8a7a}
+@keyframes blink{50%{border-color:transparent}}
+.gauge{width:14cqw}
+
+/* 4 · beneficios */
+.ben{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw}
+.ben article{border-radius:.8cqw;background:linear-gradient(180deg,#0b2d52f2,#071f3cee);border:1px solid #2c5b80;overflow:hidden}
+.ben header{background:var(--c);color:#061a35;padding:.8cqw 1.2cqw;display:flex;align-items:center;gap:.8cqw}
+.ben header svg{width:2.4cqw;height:2.4cqw}.ben header h3{font-size:1.65cqw;line-height:1.1}
+.ben .it{padding:1cqw 1.2cqw;border-top:1px solid #234b6c;min-height:13cqw}
+.ben .it:first-of-type{border-top:0}
+.ben strong{display:block;font-size:1.8cqw;line-height:1.15}
+.ben .m{display:block;font-size:2.7cqw;font-weight:800;color:var(--c);letter-spacing:-.03em;margin:.4cqw 0 .2cqw;line-height:1.05}
+.ben .m small{font-size:1.3cqw;font-weight:600;color:var(--ink);letter-spacing:0}
+.ben p{font-size:1.25cqw}
+
+/* 4b · costos */
+.cost{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:1.6cqw;align-items:stretch}
+.cost article{border-radius:.8cqw;padding:1.4cqw;background:#0b2d52ee;border:1px solid #2c5b80;position:relative}
+.cost h3{font-size:1.3cqw;text-transform:uppercase;letter-spacing:.08em;color:#9fc6e0;margin-bottom:.6cqw}
+.cost .big{font-size:4.6cqw;font-weight:800;letter-spacing:-.04em;line-height:1;color:#fff}
+.cost .big small{font-size:1.7cqw;font-weight:600}
+.cost .ours .big{color:var(--mint)}.cost .theirs .big{color:#ff9d8f}
+.cost p{font-size:1.4cqw;margin-top:.6cqw}
+.cost .neg{background:linear-gradient(160deg,#18406b,#0b2d52);border-color:var(--gold)}
+.cost .neg ul{margin:.4cqw 0 0;padding:0;list-style:none}.cost .neg li{font-size:1.5cqw;margin:.5cqw 0;display:flex;gap:.6cqw;align-items:baseline}
+.cost .neg li b{color:var(--gold);font-size:2.1cqw;min-width:9cqw}
+.payback{margin-top:1.6cqw;display:flex;align-items:center;gap:1.4cqw;background:#0f3a2acc;border:1px solid #3fa874;border-radius:.8cqw;padding:1cqw 1.4cqw}
+.payback b{font-size:3.4cqw;color:var(--mint);letter-spacing:-.03em}.payback span{font-size:1.55cqw}
+
+/* 5 · competencia */
+.tabla{width:100%;border-collapse:separate;border-spacing:0 .45cqw;font-size:1.55cqw}
+.tabla th{font-size:1.3cqw;text-transform:uppercase;letter-spacing:.07em;color:#9fc6e0;text-align:left;padding:.3cqw 1cqw}
+.tabla th.us{color:var(--mint);font-size:1.6cqw}
+.tabla td{background:#0b2d52d9;padding:.7cqw 1cqw}.tabla td:first-child{border-radius:.5cqw 0 0 .5cqw;font-weight:650;display:flex;gap:.8cqw;align-items:center}.tabla td:last-child{border-radius:0 .5cqw .5cqw 0}
+.tabla td svg{width:2cqw;height:2cqw;color:var(--c,#56defa);flex:none}
+.tabla td.us{background:#0f3a2ad9;color:#bff7d7;font-weight:650}
+.tabla .y{color:var(--mint);font-weight:800}.tabla .n{color:#ff9d8f;font-weight:800}.tabla .q{color:#9fb3c4}
+
+/* 6 · equipo */
+.team{display:grid;grid-template-columns:1.18fr 1fr 1fr 1fr;gap:1.4cqw;align-items:end}
+.team article{border-radius:.9cqw;background:linear-gradient(180deg,#0f3561,#0a2747);border:1px solid #2f6690;padding:1.5cqw 1.3cqw;min-height:26cqw}
+.team article.lead{border:2px solid var(--gold);min-height:29cqw;box-shadow:0 0 2.4cqw #ffce5833}
+.team .av{width:5cqw;height:5cqw;border-radius:50%;display:grid;place-items:center;font-size:2.6cqw;background:#061a35;border:2px solid var(--c);margin-bottom:.8cqw}
+.team strong{display:block;font-size:2.3cqw}.team .rol{display:block;font-size:1.5cqw;color:var(--c);font-weight:650;line-height:1.2;margin:.3cqw 0 1cqw}
+.team ul{margin:0;padding:0;list-style:none}.team li{font-size:1.45cqw;margin:.55cqw 0;display:flex;gap:.6cqw;align-items:center}.team li i{font-style:normal;font-size:1.7cqw}
+
+/* 7 · pedido */
+.road{display:flex;align-items:stretch;gap:1.2cqw;margin-top:1cqw}
+.road div{flex:1;border-radius:.7cqw;padding:1.1cqw 1.3cqw;background:#0b2d52e6;border:1px solid #2c5b80}
+.road small{display:block;font-size:1.1cqw;text-transform:uppercase;letter-spacing:.08em;color:#9fc6e0}.road strong{display:block;font-size:1.75cqw;line-height:1.2;margin-top:.3cqw}
+.road .hoy{border-color:#3fa874;background:#0f3a2ae6}.road .hoy strong{color:#bff7d7}.road .sig{border:2px solid var(--gold)}
+.road i{align-self:center;font-style:normal;color:var(--gold);font-size:2.6cqw}
+.ask{font-size:3.9cqw;margin:2.6cqw 0 1.4cqw;max-width:58%}#s8 .slot{right:1%;top:24%;width:40%;height:70%}.ask em{color:var(--gold);font-style:normal}
+.closing{font-size:2.5cqw;color:#fff;font-weight:650;max-width:56%;line-height:1.25}.closing span{color:var(--mint)}
+
+/* 8 · bucle */
+#s9 .slot{left:3%;top:4%;width:62%;height:90%}
+.loopside{position:absolute;right:4.5%;top:7%;width:31%}
+.loopside .ejet{font-size:1.45cqw;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--c);border-bottom:.3cqw solid var(--c);padding-bottom:.4cqw}
+.loopside h2{font-size:3cqw;margin:1cqw 0 1.4cqw}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:.7cqw}.vals div{background:#0b2d52e6;border:1px solid #2c5b80;border-radius:.5cqw;padding:.6cqw .7cqw;text-align:center}.vals small{display:block;font-size:1cqw;color:#9fc6e0;text-transform:uppercase}.vals b{font-size:2.3cqw}
+.dec{margin-top:1.2cqw;font-size:1.6cqw;padding:.8cqw 1cqw;border-radius:.5cqw;background:#0b2d52e6;border-left:.4cqw solid var(--c)}
+.dots{display:flex;gap:.5cqw;margin-top:1.4cqw}.dots i{width:2.2cqw;height:.5cqw;border-radius:1cqw;background:#2a4f6f}.dots i.on{background:var(--gold)}
+#s9 .ovbox{position:absolute;left:5%;bottom:9%;z-index:4}
+@media print{nav,dialog,#stage{display:none!important}body{display:block}main{width:1280px;height:auto;aspect-ratio:auto;overflow:visible}section{display:block!important;position:relative;width:1280px;height:720px;break-after:page}[data-at]{opacity:1!important;transform:none!important}.ov{opacity:1!important}*{animation:none!important;transition:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:1280px 720px;margin:0}.slot{background:url(@@COVER@@) center/contain no-repeat}}
+</style><main>
+<!-- iconos de los ejes -->
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-mon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 24h26M6 20l6-7 5 4 8-10"/><circle cx="25" cy="7" r="2.2"/></symbol>
+<symbol id="i-ene" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M18 3 7 18h8l-2 11 12-16h-8z"/></symbol>
+<symbol id="i-seg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 3 5 7v8c0 7 5 12 11 14 6-2 11-7 11-14V7z"/><path d="m11 16 4 4 7-8"/></symbol>
+<symbol id="i-chip" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="16" height="16" rx="2"/><path d="M12 3v5m8-5v5m-8 16v5m8-5v5M3 12h5m-5 8h5m16-8h5m-5 8h5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16s5-9 14-9 14 9 14 9-5 9-14 9S2 16 2 16Z"/><circle cx="16" cy="16" r="4"/></symbol>
+<symbol id="i-vr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10h24l1 10-5 3-6-4h-4l-6 4-5-3z"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a17 17 0 0 1 24 0M8 17a11 11 0 0 1 16 0M12 22a5 5 0 0 1 8 0"/><path d="m4 4 24 24"/></symbol>
+<symbol id="i-msg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 6h24v15H13l-6 5v-5H4z"/><path d="M9 12h14M9 16h9"/></symbol>
+<symbol id="i-coin" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="12"/><path d="M20 11.5c-1-1.2-2.4-1.6-4-1.6-2.2 0-3.6 1.1-3.6 2.7 0 3.8 7.6 2 7.6 6 0 1.7-1.6 2.9-4 2.9-1.7 0-3.2-.6-4.2-1.8M16 7v3m0 12v3"/></symbol>
+</defs></svg>
+
+<section id="s1" data-time="15" data-label="Gancho"><div class="tag">SekaiXR Labs · IEEE UPB Hackathon 4.0</div>
+<h1 class="cover-title">Silo <span>Inteligente</span></h1>
+<p class="cover-phrase" data-at="2">Decide <b>cuándo airear</b>, <b>a qué potencia</b>, y te deja <b>ver adentro sin entrar</b>.</p>
+<div class="ejes"><span class="eje-mon" data-at="7"><svg><use href="#i-mon"/></svg>Monitoreo y control</span><span class="eje-ene" data-at="8.5"><svg><use href="#i-ene"/></svg>Eficiencia energética</span><span class="eje-seg" data-at="10"><svg><use href="#i-seg"/></svg>Seguridad industrial</span></div>
+<div class="slot" data-vista="terminada" data-estado="ventila" data-giro="1" data-cam="30,30,56,-4,12,0"></div>
+<aside hidden>Esto es Silo Inteligente: un silo que decide cuándo airear, a qué potencia, y que te deja ver adentro sin entrar. Lo construimos para tres ejes: monitoreo y control, eficiencia energética y seguridad industrial.</aside></section>
+
+<section id="s2" data-time="25" data-label="Problema"><div class="tag">El dolor en el acopio</div><h2>Hoy el operario decide a ciegas</h2>
+<div class="dolor">
+<article class="eje-mon" data-at="1.5"><svg class="ic"><use href="#i-mon"/></svg><h3>Monitoreo</h3><strong>Una lectura por ronda</strong><span class="num">1<small> vez</small></span><p>Mide cuando pasa. Entre ronda y ronda el aire de afuera cambia y nadie lo ve.</p></article>
+<article class="eje-ene" data-at="7"><svg class="ic"><use href="#i-ene"/></svg><h3>Energía y grano</h3><strong>Ventilar a destiempo moja el grano y gasta luz</strong><span class="num">USD 16.700</span><p>de grano en riesgo por campaña en un silo de 5.000 t <span class="badge b-pro">estimado</span></p></article>
+<article class="eje-seg" data-at="13"><svg class="ic"><use href="#i-seg"/></svg><h3>Seguridad</h3><strong>Entrar al silo o abrirlo con el ventilador andando es peligroso</strong><span class="num">21 <small>atrapados · 6 muertos</small></span><p>en un solo año, en silos de grano de EE. UU.</p></article>
+</div>
+<figure class="escala" data-at="18"><img src="@@ACOPIO@@" alt="Silos de acopio junto a un campo de soya"><span class="cred">Foto: Yenia Rivarola · dominio público</span><figcaption><b>85 %</b><span>de la capacidad de almacenamiento de granos de Bolivia está en Santa Cruz: 381 silos.</span></figcaption></figure>
+<div class="foot">Fuentes: MDPyEP, Programa de almacenamiento de alimentos, pág. 4 (datos a 2021) · USD 16.700: 1,17 % de pérdida poscosecha × 52 % en el almacenamiento (ESALQ-LOG, Brasil, 2020) × USD 545/t (MDPyEP, feb 2025); supone que Bolivia pierde como Brasil · Purdue, Summary of Agricultural Confined Space Injuries (2025) · La ronda: el mentor de silos de soya</div>
+<aside hidden>Hoy el operario decide a ciegas. Mide una vez por ronda, y entre ronda y ronda el aire de afuera cambia. Si ventila en el momento equivocado, moja el grano y gasta energía: en un silo de cinco mil toneladas hay unos dieciséis mil dólares de grano en riesgo por campaña. Y abrir o entrar a un silo con el ventilador andando es peligroso: en un solo año hubo veintiún atrapados y seis muertos en silos de Estados Unidos. Y esto pasa acá: Santa Cruz tiene el ochenta y cinco por ciento de los silos de Bolivia.</aside></section>
+
+<section id="s3" data-time="50" data-label="Solución"><div class="tag">Demo · la maqueta, el tablero, el visor y la IA</div>
+<div class="sol-head"><h2>Así trabaja Silo Inteligente</h2><div class="ejebar"><b class="eje-mon" data-e="0">Monitoreo</b><b class="eje-ene" data-e="1">Energía</b><b class="eje-seg" data-e="2">Seguridad</b></div></div>
+<div class="screen" id="screen"><video id="vid" muted playsinline preload="auto"></video><div class="eje-tit" id="ejeTit"></div><span class="kind badge" id="kind"></span>
+<div class="ov" id="ov-sens" style="left:1.2cqw;top:3.8cqw"><div class="sens"><span>Abajo <b>74 %</b></span><span>Arriba <b>71 %</b></span><span>Afuera <b>55 %</b></span></div></div>
+<div class="ov" id="ov-dash" style="right:1.2cqw;top:3.8cqw"><div class="ov-card dash"><div class="row"><b>Tablero</b><span>en vivo</span></div><div>Agua adentro</div><div class="bar" style="--c:#ffce58"><i></i></div><div>Agua afuera</div><div class="bar"><i style="animation-direction:alternate-reverse"></i></div><div><b>¿Por qué?</b> el aire de afuera trae menos agua: conviene ventilar</div></div></div>
+<div class="ov" id="ov-xr" style="right:1.2cqw;top:3.8cqw"><div class="ov-card xr"><svg viewBox="0 0 90 120"><circle cx="45" cy="24" r="14" fill="#d9b48f"/><rect x="27" y="17" width="36" height="13" rx="5" fill="#eef2f4"/><rect x="31" y="20" width="28" height="7" rx="3" fill="#1d2b3a"/><path d="M18 118V72q0-26 27-26t27 26v46z" fill="#2f6bff"/></svg><svg viewBox="0 0 110 130"><defs><clipPath id="xc"><path d="M15 25 55 5l40 20v90l-40 12-40-12z"/></clipPath></defs><g clip-path="url(#xc)"><rect width="110" height="130" fill="#13304f"/><rect y="40" width="110" height="26" fill="#4c93fd"/><rect y="66" width="110" height="26" fill="#58c4b6"/><rect y="92" width="110" height="30" fill="#e9ad61"/><rect class="sweep" y="0" width="110" height="5" fill="#a1f7ff"/></g><path d="M15 25 55 5l40 20v90l-40 12-40-12z" fill="none" stroke="#addefa" stroke-width="2"/><g font-size="11" font-weight="700" fill="#fff"><text x="62" y="56">71 %</text><text x="62" y="82">73 %</text><text x="62" y="110">74 %</text></g></svg></div><div style="font-size:1.2cqw;margin-top:.3cqw">Rayos X en el Meta Quest 3</div></div>
+<div class="ov" id="ov-pot" style="right:1.2cqw;top:3.8cqw"><div class="ov-card gauge"><b>Potencia</b><svg viewBox="0 0 120 70"><path d="M10 62a50 50 0 0 1 100 0" stroke="#1b3d5c" stroke-width="12" fill="none"/><path d="M10 62a50 50 0 0 1 100 0" stroke="#ffce58" stroke-width="12" fill="none" stroke-dasharray="157" stroke-dashoffset="47"><animate attributeName="stroke-dashoffset" values="80;20;80" dur="4s" repeatCount="indefinite"/></path></svg><div>50-100 % según cuánto seca el aire</div></div></div>
+<div class="ov" id="ov-pred" style="right:1.2cqw;top:3.8cqw"><div class="ov-card pred"><b>La IA predice</b> la humedad del grano, próximas 6 h<svg viewBox="0 0 220 90"><path d="M10 80H210M10 10V80" stroke="#46708f"/><path d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#56defa66" stroke-width="16" fill="none"/><path class="l" d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#56defa" stroke-width="3" fill="none"/><text x="12" y="34" fill="#cfe" font-size="10">74 %</text><text x="186" y="58" fill="#cfe" font-size="10">+6 h</text></svg><span class="badge b-med">corre en la laptop</span></div></div>
+<div class="ov" id="ov-vis" style="right:1.2cqw;top:3.8cqw"><div class="vision"><i></i><span>PERSONA → FRENA</span></div><div style="font-size:1.2cqw;margin-top:.3cqw">Visión con IA en la laptop: solo puede frenar</div></div>
+<div class="cap" id="cap"></div></div>
+<div class="slot" id="slot3" data-vista="terminada" data-estado="estable" data-giro="1" data-cam="30,30,54,-3,14,0"></div>
+<div class="lado"><ul id="pasos3"></ul></div>
+<figure class="real" data-at="36"><img src="@@PLACA@@" alt="Foto real de la placa: la pantalla dice PUERTA, 0 %"><figcaption>Foto real de la placa · PUERTA 0 %</figcaption></figure>
+<aside hidden>Primero, monitoreo: tres sensores miden el grano abajo, arriba y el aire de afuera, y el tablero dice en vivo por qué decide. Con el Meta Quest 3, el operario ve el silo por dentro con rayos X, capa por capa, sin entrar. Segundo, energía: la placa ventila solo cuando el aire de afuera seca, y elige la potencia según cuánto seca; mientras, la IA predice la humedad del grano para las próximas seis horas. Tercero, seguridad: si se abre la puerta, el ventilador baja a cero, y si la cámara ve a una persona adentro, la IA frena. La IA puede frenar, nunca prender.</aside></section>
+
+<section id="s4" data-time="25" data-label="Beneficios"><div class="tag">Lo que gana la planta</div><h2>Dos beneficios por eje</h2>
+<div class="ben">
+<article class="eje-mon" data-at="1"><header><svg><use href="#i-mon"/></svg><h3>Monitoreo y control de procesos</h3></header>
+<div class="it"><strong>Vigila siempre, no por ronda</strong><span class="m">cada 2 s <small>contra 1 vez por ronda</small></span><span class="badge b-med">en la placa</span></div>
+<div class="it"><strong>Cada decisión con su porqué</strong><span class="m">3 pantallas <small>placa · tablero · visor</small></span><span class="badge b-med">en el prototipo</span></div></article>
+<article class="eje-ene" data-at="8"><header><svg><use href="#i-ene"/></svg><h3>Eficiencia energética en planta</h3></header>
+<div class="it"><strong>Ventila solo cuando el aire seca</strong><span class="m">20-60 % <small>menos horas de ventilador</small></span><span class="badge b-ref">control automático · Clemson</span></div>
+<div class="it"><strong>Potencia justa, no siempre 100 %</strong><span class="m">50-100 % <small>según cuánto seca el aire</small></span><span class="badge b-med">en el firmware</span></div></article>
+<article class="eje-seg" data-at="15"><header><svg><use href="#i-seg"/></svg><h3>Seguridad industrial inteligente</h3></header>
+<div class="it"><strong>Puerta abierta, ventilador en 0 %</strong><span class="m">0 % <small>medido en la placa</small></span><span class="badge b-med">foto del 05/12</span></div>
+<div class="it"><strong>Ve a una persona y frena</strong><span class="m">solo frena <small>la IA nunca prende</small></span><span class="badge b-med">freno probado en la placa</span></div></article>
+</div>
+<div class="foot">20-60 %: Clemson University, extensión agrícola (control automático de aireación) · el ahorro de nuestra regla se mide en el piloto</div>
+<aside hidden>¿Qué gana la planta? En monitoreo, vigila cada dos segundos en lugar de una vez por ronda, y cada decisión dice por qué. En energía, ventila solo cuando el aire seca: el control automático reduce entre veinte y sesenta por ciento las horas de ventilador, y además nuestra placa usa la potencia justa, no siempre el cien. Y en seguridad: con la puerta abierta el ventilador queda en cero, medido en nuestra placa, y si hay una persona adentro, frena.</aside></section>
+
+<section id="s5" data-time="20" data-label="Costos"><div class="tag">Costos y modelo de negocio</div><h2>Mucho menos que un sistema comercial</h2>
+<div class="cost">
+<article class="theirs" data-at="1"><h3>Sistema comercial</h3><div class="big">USD 10.000</div><p>por silo, más USD 200 por año</p><span class="badge b-ref">GSI GrainVue · Farm Progress</span></article>
+<article class="ours" data-at="4"><h3>Nuestra maqueta</h3><div class="big">Bs 362</div><p>en materiales con precio: ESP32, 3 sensores, ventilador y protoboards · el servo y la pantalla fueron prestados</p><span class="badge b-med">lo que costó</span></article>
+<article class="neg" data-at="7"><h3>Cómo cobramos</h3><ul><li><b>&lt; USD 3.000</b>instalación por silo</li><li><b>USD 25/mes</b>monitoreo, IA y vista XR</li><li><b>38 silos</b>el 10 % de Santa Cruz = USD 114.000 + USD 11.400/año</li></ul><span class="badge b-pro">precio propuesto · a validar</span></article>
+</div>
+<div class="payback" data-at="13"><b>18 %</b><span>Al acopio le alcanza con salvar el 18 % del grano en riesgo de una campaña para pagar la instalación.</span></div>
+<div class="foot">USD 3.000 ÷ USD 16.700 de grano en riesgo por campaña (estimado de la lámina 2) · costos de planta por cotizar: sondas en cable, tablero eléctrico e instalación</div>
+<aside hidden>¿Cuánto cuesta? Un sistema comercial ronda los diez mil dólares por silo, más doscientos por año. Nuestra maqueta costó trescientos sesenta y dos bolivianos en materiales. Proponemos cobrar menos de tres mil dólares de instalación por silo y veinticinco dólares al mes por el monitoreo, la IA y la vista en realidad mixta. Con el diez por ciento de los silos de Santa Cruz son ciento catorce mil dólares, más once mil por año. Y al acopio le alcanza con salvar el dieciocho por ciento del grano en riesgo de una campaña para pagarlo.</aside></section>
+
+<section id="s6" data-time="17" data-label="Competencia"><div class="tag">Lo que ya existe y lo nuestro</div><h2>Lo que nadie más junta</h2>
+<table class="tabla"><thead><tr><th></th><th>AGI · OPI · GSI</th><th class="us">Silo Inteligente</th></tr></thead><tbody>
+<tr data-at="1"><td class="eje-mon"><svg><use href="#i-mon"/></svg>Ventila según el aire de afuera</td><td class="y">✓</td><td class="us">✓ y elige la potencia</td></tr>
+<tr data-at="3.5"><td class="eje-mon"><svg><use href="#i-msg"/></svg>Dice por qué decide</td><td class="q">no lo encontramos</td><td class="us">✓ placa, tablero y visor</td></tr>
+<tr data-at="6"><td class="eje-ene"><svg><use href="#i-wifi"/></svg>Sin suscripción obligatoria: decide en el silo</td><td class="n">pago anual (GSI, OPI)</td><td class="us">✓ en el ESP32</td></tr>
+<tr data-at="8.5"><td class="eje-seg"><svg><use href="#i-seg"/></svg>Puerta abierta o persona adentro: frena</td><td class="q">no lo encontramos</td><td class="us">✓ puerta y visión con IA</td></tr>
+<tr data-at="11"><td class="eje-mon"><svg><use href="#i-vr"/></svg>Ver adentro en realidad mixta</td><td class="n">✗</td><td class="us">✓ rayos X en el Quest 3</td></tr>
+<tr data-at="13.5"><td class="eje-ene"><svg><use href="#i-coin"/></svg>Costo por silo</td><td class="n">≈ USD 10.000</td><td class="us">&lt; USD 3.000 (propuesto)</td></tr>
+</tbody></table>
+<div class="foot">AGI BinManager · OPI Integris · GSI GrainVue: según su información pública · «no lo encontramos» = no aparece en lo que publican</div>
+<aside hidden>Ventilar según el aire de afuera ya existe: lo venden AGI, OPI y GSI, y cuestan unos diez mil dólares por silo. Lo nuestro junta lo que no encontramos en ninguno: dice por qué decide, decide solo sin internet, frena si se abre la puerta o hay una persona adentro, y deja ver el silo por dentro en realidad mixta. Por menos de un tercio del precio.</aside></section>
+
+<section id="s7" data-time="13" data-label="Equipo"><div class="tag">SekaiXR Labs</div><h2>Un equipo, cuatro especialidades</h2>
+<div class="team">
+<article class="lead eje-ene" data-at="0.5"><div class="av">🥽</div><strong>Daniel Lozano</strong><span class="rol">Integración de IA y realidad mixta</span><ul><li><i>🧠</i>IA aplicada</li><li><i>🥽</i>Apps inmersivas</li><li><i>🔗</i>Integra todo el sistema</li></ul></article>
+<article class="eje-mon" data-at="4"><div class="av">⚡</div><strong>Denzel</strong><span class="rol">Electrónica, firmware y modelo de negocio</span><ul><li><i>🔌</i>Circuitos</li><li><i>💾</i>Firmware</li><li><i>💰</i>Números del negocio</li></ul></article>
+<article class="eje-mon" data-at="6.5"><div class="av">💻</div><strong>José Miguel</strong><span class="rol">Desarrollador full stack</span><ul><li><i>🗄️</i>Backend y datos</li><li><i>📊</i>Dashboards</li><li><i>🎨</i>Diseño y maqueta</li></ul></article>
+<article class="eje-seg" data-at="9"><div class="av">🔎</div><strong>Orlando</strong><span class="rol">Investigación y control de procesos</span><ul><li><i>🔍</i>Investigación del problema</li><li><i>⚙️</i>Control de procesos</li><li><i>✅</i>Validación de datos</li></ul></article>
+</div>
+<aside hidden>Somos SekaiXR Labs. Yo integro la IA y la realidad mixta, y uno todo el sistema. Denzel, la electrónica, el firmware y el modelo de negocio. José Miguel, el backend y los dashboards. Y Orlando, la investigación del problema, el control de procesos y la validación de los datos.</aside></section>
+
+<section id="s8" data-time="15" data-label="Pedido"><div class="tag">Lo que sigue</div>
+<div class="road"><div class="hoy" data-at="0.3"><small>Hoy</small><strong>Prototipo integrado ✓<br>placa · tablero · visor · IA</strong></div><i data-at="1.5">→</i><div class="sig" data-at="1.5"><small>Siguiente</small><strong>Un silo real o un banco de pruebas</strong></div><i data-at="3">→</i><div data-at="3"><small>Ahí medimos</small><strong>Horas de ventilador, energía y humedad del grano</strong></div></div>
+<h1 class="ask" data-at="5">Buscamos acceso a <em>un silo real o a un banco de pruebas</em> para medir el ahorro.</h1>
+<div class="slot" data-vista="explosion" data-estado="ventila" data-giro="1" data-cam="40,62,110,-2,33,0"></div>
+<p class="closing" data-at="10">Menos rondas a ciegas, menos energía perdida, <span>cero personas en riesgo.</span></p>
+<aside hidden>Hoy tenemos el prototipo integrado: placa, tablero, visor e IA. Lo que sigue es medirlo en serio: buscamos acceso a un silo real o a un banco de pruebas para medir el ahorro. Menos rondas a ciegas, menos energía perdida, cero personas en riesgo.</aside></section>
+
+<section id="s9" data-label="Bucle"><div class="slot" data-vista="terminada" data-estado="bloqueado" data-giro="1" data-cam="30,28,52,-3,10,0"></div>
+<div class="loopside"><div class="ejet" id="lEje"></div><h2 id="lTit"></h2>
+<div class="vals"><div><small>Abajo</small><b id="vAb"></b></div><div><small>Arriba</small><b id="vAr"></b></div><div><small>Afuera</small><b id="vAf"></b></div></div>
+<div class="dec" id="lDec"></div><div class="dots" id="lDots"></div><p style="font-size:1.05cqw;margin-top:1cqw;color:#9fb3c4">Simulación de la maqueta · valores de ejemplo · Silo Inteligente · SekaiXR Labs</p></div>
+<div class="ovbox"><div class="ov" id="l-pred"><div class="ov-card pred"><b>La IA predice</b> la humedad del grano, 6 h<svg viewBox="0 0 220 90"><path d="M10 80H210M10 10V80" stroke="#46708f"/><path class="l" d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#56defa" stroke-width="3" fill="none"/></svg></div></div><div class="ov" id="l-vis"><div class="vision"><i></i><span>PERSONA → FRENA</span></div></div></div>
+<aside hidden>Queda en bucle durante las preguntas: los tres ejes en la maqueta.</aside></section>
+
+<div id="stage"><iframe id="model" title="Maqueta 3D de Silo Inteligente" tabindex="-1"></iframe></div>
+<nav><output></output><button id="prev" aria-label="Anterior">←</button><button id="play">Iniciar 3:00</button><button id="next" aria-label="Siguiente">→</button><button id="loop">Bucle</button><button id="notes">Guion</button><button id="full">Pantalla completa</button><div class="track"></div></nav></main>
+<dialog><h3></h3><p></p><button>Cerrar</button></dialog>
+<script>
+const modelData='@@MODEL@@',$=q=>document.querySelector(q),model=$('#model'),stage=$('#stage'),mainEl=$('main');
+const slides=[...document.querySelectorAll('section')],timed=slides.filter(s=>s.dataset.time),loopS=$('#s9');
+const starts=[0];for(const s of timed)starts.push(starts.at(-1)+Number(s.dataset.time));const end=starts.at(-1);
+// ── lámina 3: la secuencia de la demo. Si el clip existe en video/, se ve el video; si no, la maqueta 3D con su animación.
+// Daniel: poné acá la duración real de cada clip (segundos) y el pitch se ajusta (el total de la lámina es data-time="50").
+const DEMO=[
+ {at:0, e:0,t:'Mide adentro y afuera',s:'3 sensores: abajo, arriba y afuera',clip:'C4-placa.mp4',estado:'estable',ov:'ov-sens'},
+ {at:6, e:0,t:'El tablero dice por qué',s:'Cada decisión con su motivo, en vivo',clip:'C1-tablero.mp4',estado:'estable',ov:'ov-dash'},
+ {at:12,e:0,t:'Rayos X sin entrar al silo',s:'El operario ve las capas y los 3 valores en el Quest 3',clip:'C8-quest.mp4',estado:'estable',ov:'ov-xr',vista:'explosion'},
+ {at:19,e:1,t:'Ventila solo si el aire seca',s:'La compuerta abre y el aire sube por el grano',clip:'C7-ventila.mp4',estado:'ventila',ov:'ov-pot',pot:80},
+ {at:27,e:1,t:'La IA predice la humedad',s:'Próximas 6 h, con la serie de la placa',clip:'C2-ia.mp4',estado:'ventila',ov:'ov-pred',pot:60},
+ {at:34,e:2,t:'Puerta abierta: ventilador en 0 %',s:'LED rojo, alarma, compuerta cerrada',clip:'C6-puerta.mp4',estado:'puerta',ov:''},
+ {at:42,e:2,t:'Persona adentro: la IA frena',s:'La visión solo puede frenar, nunca prender',clip:'C9-persona.mp4',estado:'persona',ov:'ov-vis'}];
+const EJES=[{n:'Monitoreo y control de procesos',c:'var(--mon)'},{n:'Eficiencia energética',c:'var(--ene)'},{n:'Seguridad industrial',c:'var(--seg)'}];
+$('#pasos3').innerHTML=DEMO.map((d,i)=>'<li class="'+['eje-mon','eje-ene','eje-seg'][d.e]+'" data-i="'+i+'"><b>'+EJES[d.e].n.split(' ')[0]+'</b>'+d.t+'</li>').join('');
+const LOOP=[
+ {e:0,t:'Aire de afuera húmedo: no ventila',estado:'bloqueado',v:['74 %','71 %','88 %'],d:'El aire de afuera trae más agua que el del grano: lo mojaría. La placa se niega.'},
+ {e:0,t:'Aire de afuera seco: ventila',estado:'ventila',pot:80,v:['74 %','71 %','55 %'],d:'El aire de afuera seca: la compuerta abre y el ventilador empuja el aire por el grano.'},
+ {e:1,t:'Seca poco: potencia baja',estado:'ventila',pot:50,v:['72 %','70 %','66 %'],d:'Margen chico: ventila al 50 %, no al 100 %. Más seco afuera, más potencia.'},
+ {e:1,t:'La IA predice la humedad del grano',estado:'ventila',pot:70,v:['72 %','70 %','60 %'],d:'Con la serie de la placa, la IA estima la humedad de las próximas 6 horas.',ov:'l-pred'},
+ {e:2,t:'Puerta abierta: ventilador en 0 %',estado:'puerta',v:['64 %','—','77 %'],d:'Se abre la tapa: la orden al ventilador baja a cero, LED rojo y alarma.'},
+ {e:2,t:'Persona adentro: frena',estado:'persona',v:['64 %','—','77 %'],d:'La cámara ve a alguien: la IA pide freno. Puede frenar, nunca prender.',ov:'l-vis'}];
+const LOOP_S=8,TODO=/[?&]todo=1/.test(location.search);   // ?todo=1 muestra cada lámina completa (para revisar)
+let elapsed=0,running=false,origin=0,scene=-1,manual=true,manualStart=performance.now(),loaded=false,inLoop=false,loopT0=0,dIdx=-1,lIdx=-1,last={};
+function send(m){if(loaded&&model.contentWindow){model.contentWindow.postMessage(Object.assign({silo3:1},m),'*')}}
+function ensureModel(){if(!model.srcdoc)model.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(modelData),c=>c.charCodeAt(0)))}
+model.onload=()=>{if(!model.srcdoc)return;loaded=true;place();if(last.m)send(last.m)};
+function place(){const sec=slides.find(s=>s.classList.contains('active'));const slot=sec&&sec.querySelector('.slot');if(!slot||slot.dataset.hide==='1'){stage.classList.remove('on');return}
+ const r=slot.getBoundingClientRect(),mr=mainEl.getBoundingClientRect();Object.assign(stage.style,{left:(r.left-mr.left)+'px',top:(r.top-mr.top)+'px',width:r.width+'px',height:r.height+'px'});stage.classList.add('on');ensureModel()}
+addEventListener('resize',place);
+function model3(m){m.grid=false;last.m=m;send(m)}
+function activate(sec){slides.forEach(s=>s.classList.toggle('active',s===sec));const slot=sec.querySelector('.slot');
+ if(slot){place();const c=slot.dataset.cam?slot.dataset.cam.split(',').map(Number):[30,32,60,-2,9,0];model3({estado:slot.dataset.estado,vista:slot.dataset.vista||'terminada',giro:slot.dataset.giro==='1',etiq:false,cam:{p:c.slice(0,3),t:c.slice(3)}})}else stage.classList.remove('on');
+ dIdx=-1;lIdx=-1}
+function show(t){elapsed=Math.min(end,Math.max(0,t));const i=timed.findIndex((_,j)=>elapsed<starts[j+1]);const n=i<0?timed.length-1:i;
+ if(n!==scene||inLoop){inLoop=false;scene=n;manualStart=performance.now();activate(timed[n]);history.replaceState(null,'','#'+(n+1))}
+ const local=TODO?999:(running||!manual)?elapsed-starts[n]:(elapsed-starts[n]+(performance.now()-manualStart)/1000);
+ timed[n].querySelectorAll('[data-at]').forEach(el=>el.classList.toggle('on',local>=Number(el.dataset.at)));
+ if(timed[n].id==='s3')demo(TODO?0:local);
+ const sec=Math.floor(elapsed);$('output').textContent=(n+1)+' / '+timed.length+' · '+timed[n].dataset.label+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');$('.track').style.width=elapsed/end*100+'%'}
+const vid=$('#vid');let vidOk={};
+vid.addEventListener('loadeddata',()=>{vidOk[vid.dataset.clip]=true;vid.classList.add('on');$('#slot3').dataset.hide='1';stage.classList.remove('on');$('#kind').textContent='video real';$('#kind').className='kind badge b-med';vid.play().catch(()=>{})});
+vid.addEventListener('error',()=>{vidOk[vid.dataset.clip]=false;vid.classList.remove('on');$('#slot3').dataset.hide='0';place()});
+function demo(local){const k=DEMO.filter(d=>local>=d.at).length-1;if(k===dIdx||k<0)return;dIdx=k;const d=DEMO[k];
+ const sc=$('#screen');sc.style.setProperty('--c',EJES[d.e].c);$('#ejeTit').textContent=EJES[d.e].n;$('#cap').innerHTML=d.t+'<small>'+d.s+'</small>';
+ document.querySelectorAll('#s3 .ejebar b').forEach((b,i)=>b.classList.toggle('on',i===d.e));
+ document.querySelectorAll('#pasos3 li').forEach((li,i)=>li.classList.toggle('on',i===k));
+ document.querySelectorAll('#screen .ov').forEach(o=>o.classList.toggle('on',o.id===d.ov));
+ $('#kind').textContent='simulación 3D';$('#kind').className='kind badge b-sim';
+ vid.classList.remove('on');$('#slot3').dataset.hide='0';place();
+ model3({estado:d.estado,vista:d.vista||'terminada',giro:true,etiq:false,pot:d.pot||null,cam:d.vista==='explosion'?{p:[54,86,152],t:[-2,40,0]}:{p:[30,30,54],t:[-3,14,0]}});
+ if(vidOk[d.clip]!==false){vid.dataset.clip=d.clip;vid.src='video/'+d.clip;vid.load()}}
+function loopTick(){const t=(performance.now()-loopT0)/1000,k=Math.floor(t/LOOP_S)%LOOP.length;if(k===lIdx)return;lIdx=k;const L=LOOP[k];
+ loopS.style.setProperty('--c',EJES[L.e].c);$('#lEje').textContent=EJES[L.e].n;$('#lTit').textContent=L.t;$('#vAb').textContent=L.v[0];$('#vAr').textContent=L.v[1];$('#vAf').textContent=L.v[2];$('#lDec').textContent=L.d;
+ $('#lDots').innerHTML=LOOP.map((_,i)=>'<i class="'+(i===k?'on':'')+'"></i>').join('');
+ document.querySelectorAll('#s9 .ov').forEach(o=>o.classList.toggle('on',o.id===L.ov));
+ model3({estado:L.estado,vista:'terminada',giro:true,etiq:false,pot:L.pot||null})}
+function startLoop(){running=false;inLoop=true;scene=-1;loopT0=performance.now();activate(loopS);$('output').textContent='Bucle · los 3 ejes';$('#play').textContent='Repetir 3:00';history.replaceState(null,'','#bucle')}
+function setRun(v){manual=false;running=v;origin=performance.now()-elapsed*1000;manualStart=performance.now();$('#play').textContent=v?'Pausar':elapsed===end?'Repetir 3:00':elapsed?'Continuar':'Iniciar 3:00'}
+function play(){if(inLoop||elapsed===end){inLoop=false;show(0)}setRun(!running)}
+function go(i){if(i>=timed.length){startLoop();return}manual=!running;inLoop=false;scene=-1;show(starts[Math.max(0,Math.min(timed.length-1,i))]);origin=performance.now()-elapsed*1000}
+function tick(){if(inLoop)loopTick();else if(running){show((performance.now()-origin)/1000);if(elapsed>=end){setRun(false);startLoop()}}else show(elapsed);requestAnimationFrame(tick)}
+const dialog=$('dialog');function notes(){if(running)setRun(false);const s=inLoop?loopS:timed[scene];dialog.querySelector('h3').textContent=s.dataset.label;dialog.querySelector('p').textContent=s.querySelector('aside').textContent;dialog.showModal()}
+$('#prev').onclick=()=>go(inLoop?timed.length-1:scene-1);$('#next').onclick=()=>go(inLoop?timed.length:scene+1);$('#play').onclick=play;$('#loop').onclick=startLoop;$('#notes').onclick=notes;dialog.querySelector('button').onclick=()=>dialog.close();
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.addEventListener('fullscreenchange',()=>setTimeout(place,80));
+onkeydown=e=>{if(dialog.open)return;if(['ArrowRight','PageDown','ArrowLeft','PageUp',' ','Home','End','n','b'].includes(e.key)){e.preventDefault();if(e.key===' ')play();else if(e.key==='n')notes();else if(e.key==='b')startLoop();else go(e.key==='Home'?0:e.key==='End'?timed.length:(inLoop?timed.length:scene)+(['ArrowRight','PageDown'].includes(e.key)?1:-1))}};
+if(location.hash==='#bucle')startLoop();else go((Number(location.hash.slice(1))||1)-1);requestAnimationFrame(tick);
+</script></html>
