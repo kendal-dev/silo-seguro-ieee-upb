@@ -35,12 +35,20 @@ Todo lo demás. El detalle, con hora, en [`BITACORA.md`](BITACORA.md).
 ## Cómo usamos la IA
 
 Usamos IA (Claude y ChatGPT) como apoyo para investigar, escribir y revisar código, revisar el pitch y preparar
-materiales, siempre dirigida por el equipo. Cada integrante sabe explicar su parte: Denzel el firmware,
-Luis Miguel el tablero, Daniel el visor y la regla de control.
+materiales, siempre dirigida por el equipo. Cada integrante sabe explicar su parte: Denzel el firmware y la placa,
+José Miguel la maqueta y el tablero, Daniel el visor, la IA y la regla de control.
 
-Dentro del producto no corre ningún modelo de lenguaje. La decisión de ventilar es una regla física
-(fórmula de Magnus). Encima va un aviso temprano por tendencia (regresión lineal sobre la serie de los sensores),
-que solo informa y nunca prende el ventilador.
+**La decisión de ventilar es una regla física** (fórmula de Magnus) que corre en el ESP32. Encima, en la laptop y
+sin internet, van dos modelos locales que **solo informan o frenan, nunca prenden el ventilador**:
+
+- **qwen2.5:3b** (Ollama) escribe la explicación en palabras. Cada cifra que escribe se valida contra los datos; si
+  inventa una o tarda más de 8 s, se usa una plantilla.
+- **qwen2.5vl:3b** (Ollama) mira la cámara y, si ve a una persona dentro del silo, frena el ventilador.
+
+Además hay un aviso temprano por tendencia (regresión lineal sobre la serie de los sensores) que solo informa.
+
+🗄️ Hasta las 21:05 del 05/12 decía: «Dentro del producto no corre ningún modelo de lenguaje». Dejó de ser cierto el
+05/12, con la explicación de Ollama en `ia/decisiones.py` y con la cámara (12:45, ver la bitácora). También decía «Luis Miguel el tablero».
 
 ## Librerías y fuentes
 

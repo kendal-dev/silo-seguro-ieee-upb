@@ -21,3 +21,26 @@ Un renglón por paso que funciona o que falla, con la hora real. Se escribe en e
 | sáb 05/12 | 11:49 | Denzel | Pantalla LCD andando: muestra el estado y las lecturas | ✅ |
 | sáb 05/12 | 12:45 | Daniel + Claude | Visión: cámara + qwen2.5vl:3b local ve si hay una persona dentro del silo y frena el ventilador · firmware cargado | ✅ orden persona probada con la placa real · ~2,9 s por foto · ⬜ sin probar con el balde y el muñequito |
 | sáb 05/12 | 12:45 | Daniel + Claude | Quest: panel de decisiones al lado del silo · IA con historial de decisiones | ✅ compila · ⬜ sin ver en el visor |
+
+🔧 Las filas de abajo se pasaron a las 21:05 **desde el historial de commits** (la hora es la del commit), porque la
+bitácora no se escribió en el momento durante la tarde. El detalle de cada una está en `git log`.
+
+| Día | Hora | Quién | Qué | Resultado |
+|---|---|---|---|---|
+| sáb 05/12 | 13:19 | Daniel + Claude | IA: el punto caliente pide una subida real (≥ 0,5 °C) · el validador rechaza explicaciones que confunden abajo con afuera · ahorro con lo medido contra un temporizador de 22 a 06 | ✅ tests OK |
+| sáb 05/12 | 13:19 | Daniel + Claude | Pitch: guion de 3:00 con los ejes 01, 03 y 04, la cámara y el XR · 14 láminas | ✅ |
+| sáb 05/12 | 13:42 | Daniel + Claude | IA: toda la configuración en `config.json` con recarga en caliente · Quest: estilo visual único | ✅ tests OK · ✅ compila |
+| sáb 05/12 | 14:03 | Daniel + Claude | Gemelo digital en el navegador · Quest: palanca, silo calibrado sobre el balde · IA: predicción de la HR del grano contra la persistencia · diagnóstico de 15 s | ✅ · la predicción no le gana a la persistencia (se dice así) |
+| sáb 05/12 | 14:47 | Denzel + Claude | Circuito: el ventilador con el TIP31C | ✅ documentado |
+| sáb 05/12 | 15:31 | Denzel + Claude | Firmware: cada DHT22 vence a los 30 s sin lectura (`abOk`/`arOk`) · tablero, gemelo y Quest lo muestran «sin dato» | ✅ firmware cargado |
+| sáb 05/12 | 16:33 | Daniel + Claude | Tablero: pestañas Silo · Pruebas · Navidad · firmware con la orden `lcd` | ✅ LCD probada |
+| sáb 05/12 | 16:51 | Daniel + Claude | Finanzas: materiales, costo en un silo real, cómo lo ofrecemos y ahorros | ✅ · ⬜ faltan precios pagados |
+| sáb 05/12 | 17:00 | Denzel + Claude | Firmware: el servo y el ventilador separados | ✅ probado con la placa |
+| sáb 05/12 | 17:44 | — | **La placa deja de mandar datos** (última fila de la serie: 17:44:06) | ⬜ sin datos a las 21:05 · lo ve Denzel |
+| sáb 05/12 | 18:06 | Daniel + Claude | Quest: un solo panel de mano (ventilador y compuerta) · atajo Ctrl+Alt+4 | ✅ compila |
+| sáb 05/12 | 19:06 | Daniel + Claude | Hoja para la charla con el mentor de silos de soya · 19:49 esquema eléctrico, proceso y XR en la ronda (lo que pidió) | ✅ |
+| sáb 05/12 | 20:02 | Daniel + Claude | Quest: tarjeta de ronda del operario · 20:10 consola del silo que sigue la vista, con sombra de los dedos | ✅ compila · ⬜ sin ver en el visor |
+| sáb 05/12 | 20:23 | Daniel + Claude | Maqueta 3D v2 por etapas (con el ventilador) para José Miguel · mensajes para el mentor de soya (los manda Orlando) | ✅ |
+| sáb 05/12 | 20:26 | Daniel + Claude | IA: el punto caliente se pausa con la puerta abierta (las 29 alertas eran manos) · vigila cada sonda y dice dónde · el 8082 manda «anoche» | ✅ tests OK |
+| sáb 05/12 | 20:44 | Daniel + Claude | Repetición honesta de la serie medida: todo lo marca REPETICIÓN o SIMULADO y `registrar.py` no lo guarda | ✅ probado en el tablero |
+| sáb 05/12 | 20:55 | Daniel + Claude (3 agentes) | La ronda del visor llega a la laptop · panel de la IA con lo medido anoche y dónde está el punto caliente · tablero con la tarjeta «Medido, no estimado» | ✅ tests OK · ✅ compila (0 errores) · ✅ tablero visto en el navegador · ⬜ sin ver en el visor |
