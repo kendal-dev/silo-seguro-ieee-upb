@@ -1035,7 +1035,7 @@ const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%
 const hora=t=>new Date(t).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 
 const TXT={estable:'Grano estable: no hace falta ventilar',ventilando:'Ventilando: el aire de afuera seca el grano',
-  bloqueado:'No ventila: el aire de afuera mojaría el grano',puerta:'Puerta abierta: ventilador cortado por cable',manual:'Control manual desde el visor',sonda:'Alarma: una sonda pasó el límite',
+  bloqueado:'No ventila: el aire de afuera mojaría el grano',puerta:'Puerta abierta: ventilador frenado',manual:'Control manual (vuelve solo a automático en 2 min)',sonda:'Alarma: una sonda pasó el límite',
   persona:'PERSONA DENTRO DEL SILO · ventilador cortado'};
 const PALABRA={estable:'ESTABLE',ventilando:'VENTILA',bloqueado:'NO VENTILA',puerta:'PUERTA ABIERTA',manual:'MANUAL',sonda:'ALARMA',persona:'PERSONA DENTRO'};
 const CORTO={estable:'Estable',ventilando:'Ventila',bloqueado:'No ventila',puerta:'Puerta',manual:'Manual',sonda:'Sonda',persona:'Persona'};

@@ -16,13 +16,13 @@ En 2:00 entran 3 o 4 preguntas. Si no se sabe algo: «No lo sabemos todavía; es
 | 7 | ¿Qué tiene de original? | Tres cosas juntas: decidir por el agua real del aire, la puerta que manda sobre todo y ver el interior del silo en el visor. |
 | 8 | ¿Quién lo compraría en Santa Cruz? | Acopios medianos de soya y otros granos. Todavía no hay cliente confirmado: por eso pedimos un piloto de cuatro semanas con un responsable de planta. |
 | 9 | ¿Para qué el Quest, si existe el celular? | El día a día va en el tablero, en el celular. El visor, uno por planta: ver las capas y entrenar sin entrar al silo. |
-| 10 | ¿Y si se cuelga el ESP32 con el ventilador prendido? | La puerta corta la corriente del motor por cable, sin pasar por el código. Eso no depende de la placa. |
+| 10 | ¿Y si se cuelga el ESP32 con el ventilador prendido? | En la maqueta, la puerta la lee el código: si se cuelga, no frena. En planta, el interruptor de puerta va en serie con el motor, por cable. |
 | 11 | ¿Un DHT22 aguanta el polvo de un silo? | No. Es el sensor de la maqueta. En planta van sondas industriales selladas; la regla de decisión es la misma. |
 | 12 | ¿Qué trajeron hecho y qué hicieron acá? | Trajimos un ensayo, declarado en el repositorio con commits marcados. Lo demás, acá, con hora en la bitácora. La IA nos ayudó a programar. |
 
 ## Notas para Daniel
 
-- **#10:** actualizado el sáb 05/12: la puerta corta por cable (probado). ⬜ Si el domingo algo cambió, volver a «en la maqueta lo hace el código; en planta, por cable».
+- **#10:** 🔧 dom 06/12 05:15: vuelve a «en la maqueta lo hace el código; en planta, por cable». El fin de carrera va de 3V3 a D23 y el ventilador lo maneja D5 por el TIP31C: la puerta frena **por código**. 🗄️ Decía (sáb 05/12): «La puerta corta la corriente del motor por cable, sin pasar por el código. Eso no depende de la placa.»
 - **#3 y #4:** decir solo lo que corre el domingo. Si la IA de decisiones no corre, en #3: «Dentro del silo, la decisión es una regla física, a propósito.»
 - **#1:** no decir precios en dólares ni el precio de un sistema comercial: no están verificados.
 - **#6:** no nombrar marcas salvo que el jurado las nombre primero.
@@ -34,12 +34,12 @@ Misma regla: 25 palabras o menos, honestas. Datos de `RESPUESTAS-MENTORES.md` y 
 
 | # | Pregunta | Respuesta |
 |---|---|---|
-| 13 | ¿Y si la cámara se equivoca y no ve a alguien? | Puede pasar. Por eso es la segunda defensa: la primera es el cable de la puerta, que no depende de ningún modelo. |
+| 13 | ¿Y si la cámara se equivoca y no ve a alguien? | Puede pasar. Por eso es la segunda defensa: la primera es la puerta, una regla fija que no depende de ningún modelo. |
 | 14 | ¿Y si ve una persona donde no hay? | Frena el ventilador sin motivo. Es el error barato: se pierde un rato de ventilación, nunca se arriesga a nadie. |
 | 15 | ¿Cuánto tarda en frenar? | Unos 2,9 segundos por foto, medido hoy, en la laptop. ⬜ No medimos todavía cuántas veces la ve sobre diez. |
 | 16 | ¿Y la privacidad? | El modelo corre en la laptop, sin internet. La foto no sale de ahí. Guarda solo la última, y la pisa con la siguiente. |
 | 17 | ¿Por qué una cámara y no un sensor de presencia? | Un sensor de movimiento no ve a alguien quieto, hundido en el grano. Igual, en planta se pueden poner los dos. La cámara no reemplaza nada. |
-| 18 | ¿El «afuera» es un sensor? | No. En la maqueta, afuera es el clima real de Santa Cruz que la laptop le manda a la placa cada minuto. En planta va una sonda afuera. |
+| 18 | ¿El «afuera» es un sensor? | Sí: un DHT22 fuera de la maqueta, el aire de la sala. Si se cae, la laptop le manda el clima real de Santa Cruz. En planta, una sonda afuera. |
 | 19 | ¿La IA decide cuándo ventilar? | No. Decide la fórmula de Magnus en la placa. La IA ayuda al operador: muestra riesgo, ahorro y explica el porqué, revisado contra los números. |
 | 20 | ¿De dónde sale el ahorro? | Comparamos contra un temporizador a ciegas de 8 horas cada noche, con un ventilador de planta supuesto de 7,5 HP. ⬜ [N h · N kWh] de anoche. |
 | 21 | ¿Es viable en un acopio real? | La regla sí, ya la usan equipos comerciales. Cambian las piezas: sondas selladas, contactor del motor, cable de puerta. Un comercial ronda 10.000 dólares por silo. |

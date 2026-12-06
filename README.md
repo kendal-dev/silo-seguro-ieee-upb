@@ -49,11 +49,11 @@ Las carpetas se van creando a medida que se construye cada parte.
 Se repite la serie que la placa **midió de verdad** (no un guion inventado), y todo la muestra como repetición:
 
 ```
-python herramientas/servidor_falso.py --repetir ia/datos/serie-2026-12-05.csv --desde 15:40 --velocidad 5
+python herramientas/servidor_falso.py --repetir ia/datos/serie-2026-12-05.csv --desde 16:38 --velocidad 5
 ```
 
 - Cerrar antes el puente (`puente_usb.py`): los dos usan el puerto 8081.
-- El Quest dice «REPETICIÓN 15:40 (no es en vivo)», la IA empieza con «REPETICIÓN de lo que midió la placa a las…»,
+- El Quest dice «REPETICIÓN 16:38 (no es en vivo)», la IA empieza con «REPETICIÓN de lo que midió la placa a las…»,
   el tablero muestra un cartel amarillo y el visor no deja registrar rondas. `registrar.py` no guarda esos datos.
 - Decirlo en voz alta: «esto es lo que midió la placa hoy a las 15:40».
 
