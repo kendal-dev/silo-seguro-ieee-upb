@@ -17,7 +17,7 @@ using Meta.Net.NativeWebSocket;
 [Serializable] public class AhorroIA { public float horas_ahorradas = -1f; public float kwh_ahorrados = -1f; }
 [Serializable] public class HistIA { public string hora; public string estado; public string motivo; }
 // 🆕 05/12 21:00: el punto caliente (con la pausa por puerta) y «anoche» (null si la noche no está completa)
-[Serializable] public class PuntoCalienteIA { public bool alerta; public bool pausado_por_puerta; public string accion; }
+[Serializable] public class PuntoCalienteIA { public bool alerta; public bool pausado_por_puerta; public string accion; public string donde; }
 [Serializable] public class AnocheIA { public float horas_regla = -1f; public float horas_temporizador = -1f; public float horas_ahorradas = -1f; public float kwh_ahorrados = -1f; public string noche; }
 [Serializable] public class MensajeAnoche { public AnocheIA anoche; public string anoche_motivo; }
 [Serializable] public class DecisionesIA

@@ -405,8 +405,16 @@ public class PanelControl : MonoBehaviour
         }
 
         // ── gemelo ──
-        Pintar(gAbajo, abOk ? EstiloSilo.EstadoGrano(l.abajo.T, l.abajo.HR) : new Color(0.25f, 0.32f, 0.36f, 1f));
-        Pintar(gArriba, arOk ? EstiloSilo.EstadoGrano(l.arriba.T, l.arriba.HR) : new Color(0.25f, 0.32f, 0.36f, 1f));
+        // 🆕 05/12 21:20: dónde ve la IA el punto caliente → esa capa o esa sonda titila en rojo
+        var iaPc = PanelDecisiones.Fresca && PanelDecisiones.Ultima.punto_caliente != null && PanelDecisiones.Ultima.punto_caliente.alerta
+            ? (PanelDecisiones.Ultima.punto_caliente.donde ?? "abajo") : null;
+        float titila = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
+        Color capaAb = abOk ? EstiloSilo.EstadoGrano(l.abajo.T, l.abajo.HR) : new Color(0.25f, 0.32f, 0.36f, 1f);
+        Color capaAr = arOk ? EstiloSilo.EstadoGrano(l.arriba.T, l.arriba.HR) : new Color(0.25f, 0.32f, 0.36f, 1f);
+        if (iaPc == "abajo") capaAb = Color.Lerp(capaAb, EstiloSilo.Rojo, titila);
+        if (iaPc == "arriba") capaAr = Color.Lerp(capaAr, EstiloSilo.Rojo, titila);
+        Pintar(gAbajo, capaAb);
+        Pintar(gArriba, capaAr);
         Pintar(gVent, con && l.duty > 0 ? EstiloSilo.Cian : EstiloSilo.Gris);
         Pintar(gPuerta, !con ? EstiloSilo.Gris : puerta ? EstiloSilo.Rojo : EstiloSilo.Verde);
         Pintar(gComp, con && l.compuerta > 10 ? EstiloSilo.Cian : EstiloSilo.Gris);
@@ -415,6 +423,7 @@ public class PanelControl : MonoBehaviour
             Color c = new Color(0.30f, 0.36f, 0.40f, 1f);
             if (con && l.ds != null && i < l.ds.Length && SondaOk(l.ds[i]))
                 c = l.ds[i] > lim ? EstiloSilo.Rojo : l.ds[i] > lim - 5f ? EstiloSilo.Ambar : EstiloSilo.Verde;
+            if (iaPc == "sonda " + (i + 1)) c = Color.Lerp(c, EstiloSilo.Rojo, titila);
             Pintar(gSonda[i], c);
         }
         if (gPersona != null && gPersona.r != null)

@@ -372,6 +372,14 @@ public class RondaOperario : MonoBehaviour
         string s; Color cp;
         if (aviso != null && Time.time < avisoHasta) { s = aviso; cp = avisoColor; }
         else if (!con) { s = "Sin datos de la placa: revisá el puente USB o la WiFi SiloSeguro"; cp = EstiloSilo.Ambar; }
+        else if (PanelDecisiones.Fresca && !string.IsNullOrEmpty(PanelDecisiones.Ultima.recomendacion))
+        {   // 🆕 05/12 21:20: en la ronda, lo que aconseja la IA (o el punto caliente, primero)
+            var d = PanelDecisiones.Ultima;
+            bool pc = d.punto_caliente != null && d.punto_caliente.alerta;
+            s = "IA: " + (pc ? d.punto_caliente.accion : d.recomendacion);
+            if (s.Length > 92) s = s.Substring(0, 91).TrimEnd() + "…";
+            cp = pc ? EstiloSilo.Rojo : EstiloSilo.Cian;
+        }
         else if (hayRonda) { s = "Última ronda: " + rondaHora.ToString("HH:mm") + " · " + nRondas + " en total · se guardan en el visor"; cp = EstiloSilo.Gris; }
         else { s = "Tocá REGISTRAR RONDA con la punta del dedo al terminar de revisar el silo"; cp = EstiloSilo.Gris; }
         Poner(pie, s); pie.color = cp;
