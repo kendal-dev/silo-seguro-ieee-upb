@@ -48,6 +48,22 @@ pasos cortos, de a uno, y que Claude mande las órdenes a la placa.
   `validar_prediccion.py --resumen` (promedio 3 h gana a 30, 60 y 120 min).
 - `manual100.py` falla en la consola de Windows por la flecha «→»: correrlo con `PYTHONIOENCODING=utf-8`.
 
+## 1-ter. De 07:40 a 09:50 (hecho y subido; el visor, sin probar con el último Ctrl+Alt+4)
+- **Visor (Quest):** la IA llegaba partida (mensaje de 9 KB en 2 pedazos → «SIN CONEXIÓN»): ahora se juntan
+  (`JuntarJson` en `PlanCielo.cs`) y se busca por el cable si la placa todavía no conectó. Medidores: adentro a la
+  izquierda, afuera a la derecha, más chicos y adelante. Palanca invertida (bajarla abre y ventila al 100 %), 10 cm
+  debajo de la base y 24 cm adelante. Gemelo al 0,9. Plan del clima animado (ola, sol/luna/gotas según la IA).
+  🆕 09:15: la **ronda es la pestaña RONDA de la consola** (2 paneles flotantes: consola + IA); SILO con 3 barras de
+  humedad (raya del 70 %) y 3 fichas (¿hace falta? · ¿afuera seca? · ¿sin rocío?); panel de la IA sin el porqué
+  largo, sin historial y sin kWh. Todo compila (0 errores); falta verlo en el Quest.
+- **Pitch:** notas con N en una barra abajo (navegación normal) · guion más corto con lo importante resaltado y las
+  palabras de Daniel (1, 2, 4, 5, 7) · la portada nombra la seguridad («frena si hay peligro»), 3 ejes en columna ·
+  lámina 5 «Se paga solo» con moneda y «pusimos todo» (Bs 362 propio + ≈130 prestado = ≈490) · el 3D usa todo el
+  alto (antes, en pantallas < 900 px quedaba al 62 %) y no invade las columnas · rayos X con los colores del visor ·
+  el muñequito es un operario (casco, barbijo, chaleco reflectivo). El PDF NO se volvió a exportar.
+- **La IA (8082) se cayó a las 07:39**; levantada 07:40 (`ia/datos/_log-ia-0740.txt`).
+- ⬜ Clips: ninguno grabado (la soya no llegó). Guía: `docs/pitch/video/GUIA-TOMAS.md`.
+
 ## 2. Páginas que se hicieron esta mañana (todas en el repo y copiadas a Descargas)
 - `docs/circuito/armado-por-etapas.html`: 18 fin de carrera · 19 todo junto con TIP31C (para cuando aparezca) ·
   **20** sin transistor, la puerta corta los 12 V · **21** LED de la orden · **22-24** las 3 pruebas antes de los 12 V ·
