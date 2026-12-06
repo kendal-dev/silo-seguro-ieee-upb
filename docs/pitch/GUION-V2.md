@@ -4,35 +4,35 @@ Daniel · 3:00 · después, la lámina 8 en bucle durante las preguntas
 
 ## 0:00–0:15 · Gancho
 
-Esto es Silo Inteligente: un silo que decide cuándo airear y cuándo no, y que te deja ver adentro sin entrar. Lo construimos para tres ejes: monitoreo y control, eficiencia energética y seguridad industrial.
+Esto es **Silo Inteligente**: decide **cuándo airear y cuándo no**, y te deja **ver adentro sin entrar**. Tres ejes: monitoreo, energía y seguridad.
 
 ## 0:15–0:40 · Problema
 
-Hoy el operario decide a ciegas. Mide una vez por ronda, y entre ronda y ronda el aire de afuera cambia. Si ventila en el momento equivocado, moja el grano y gasta energía: en un silo de cinco mil toneladas hay unos dieciséis mil dólares de grano en riesgo por campaña. Y abrir o entrar a un silo con el ventilador andando es peligroso: en un solo año hubo veintiún atrapados y seis muertos en silos de Estados Unidos. Y esto pasa acá: Santa Cruz tiene el ochenta y cinco por ciento de la capacidad de almacenamiento de Bolivia.
+Hoy el operario **decide a ciegas**: mide una vez por ronda, y entre rondas el aire de afuera cambia. Si ventila mal, **moja el grano**: unos **dieciséis mil dólares** en riesgo por campaña en un silo de cinco mil toneladas. Y entrar con el ventilador andando es peligroso: **veintiún atrapados y seis muertos** en un año en Estados Unidos. Santa Cruz tiene el **ochenta y cinco por ciento** del almacenamiento de Bolivia.
 
 ## 0:40–1:30 · Solución
 
-Primero, monitoreo: tres sensores miden el grano abajo, arriba y el aire de afuera, y el tablero dice en vivo por qué decide. Con el Meta Quest 3, el operario ve el silo por dentro con rayos X, capa por capa, sin entrar. Segundo, energía: la placa ventila solo cuando el aire de afuera seca; mientras, la IA predice la humedad del grano para las próximas seis horas. Tercero, seguridad: si se abre la puerta, el ventilador baja a cero, y si la cámara ve a una persona adentro, la IA frena. La IA puede frenar, nunca prender.
+**Monitoreo:** tres sensores, abajo, arriba y afuera, y el tablero dice **por qué** decide. Con el Meta Quest 3, el operario ve el silo **por dentro, capa por capa, sin entrar**. **Energía:** la placa ventila **solo cuando el aire de afuera seca**, y la IA predice la humedad del grano a **seis horas**. **Seguridad:** si se abre la puerta, el ventilador **baja a cero**, y si la cámara ve a una persona adentro, la IA frena. **La IA puede frenar, nunca prender.**
 
 ## 1:30–1:55 · Beneficios
 
-¿Qué gana la planta? En monitoreo, vigila cada dos segundos en lugar de una vez por ronda, y cada decisión dice por qué. En energía, ventila solo cuando el aire seca: el control automático reduce entre veinte y sesenta por ciento las horas de ventilador, y anoche, en nuestra maqueta, la regla bloqueó seis horas de aire más húmedo que el grano. Y en seguridad: con la puerta abierta el ventilador queda en cero, medido en nuestra placa, y si hay una persona adentro, frena.
+¿Qué gana la planta? Vigila **cada dos segundos**, no una vez por ronda, y cada decisión dice por qué. Ventila solo cuando el aire seca: el control automático reduce **entre veinte y sesenta por ciento** las horas de ventilador, y **anoche, en nuestra maqueta, la regla bloqueó seis horas** de aire más húmedo que el grano. Y con la puerta abierta, el ventilador queda en **cero**: medido en nuestra placa.
 
 ## 1:55–2:15 · Costos
 
-¿Cuánto cuesta? Un sistema comercial ronda los diez mil dólares por silo. El nuestro, implementado, menos de tres mil, más veinticinco dólares al mes. Un tercio del precio. Y se paga solo: al acopio le alcanza con salvar el dieciocho por ciento del grano en riesgo de una campaña. Y la maqueta que ven costó unos cuatrocientos noventa bolivianos.
+Un sistema comercial ronda los **diez mil dólares** por silo. El nuestro, implementado, **menos de tres mil**, más veinticinco al mes: **un tercio del precio**. Se paga solo salvando el **dieciocho por ciento** del grano en riesgo de una campaña. La maqueta que ven costó unos **cuatrocientos noventa bolivianos**.
 
 ## 2:15–2:32 · Competencia
 
-Ventilar según el aire de afuera ya existe: lo venden AGI, OPI y GSI, y cuestan unos diez mil dólares por silo. Lo nuestro junta lo que no encontramos en ninguno: dice por qué decide, decide solo sin internet, frena si se abre la puerta o hay una persona adentro, y deja ver el silo por dentro en realidad mixta. Por menos de un tercio del precio.
+Ventilar según el aire de afuera ya existe: **AGI, OPI y GSI**, a unos diez mil dólares por silo. Ninguno junta lo nuestro: **dice por qué decide**, decide **sin internet**, **frena** si se abre la puerta o hay una persona, y deja **ver el silo por dentro en realidad mixta**. Por menos de un tercio.
 
 ## 2:32–2:45 · Equipo
 
-Somos SekaiXR Labs. Yo integro la IA y la realidad mixta, y uno todo el sistema. Denzel, la electrónica, el firmware y el modelo de negocio. José Miguel, el backend y los dashboards. Y Orlando, la investigación del problema, el control de procesos y la validación de los datos.
+Somos **SekaiXR Labs**. Yo, la IA, la realidad mixta y la integración. Denzel, la electrónica, el firmware y el negocio. José Miguel, el backend y los dashboards. Orlando, la investigación, el control de procesos y la validación de los datos.
 
 ## 2:45–3:00 · Pedido
 
-Hoy, en veintiocho horas, tenemos una maqueta funcional: placa, tablero, visor e IA. El sistema ya funciona. Danos un silo real, o un banco de pruebas, y te mostramos el ahorro. Menos rondas a ciegas, menos energía perdida, cero personas en riesgo.
+En **veintiocho horas** tenemos una maqueta funcional: placa, tablero, visor e IA. **Danos un silo real, o un banco de pruebas**, y te mostramos el ahorro. Menos rondas a ciegas, menos energía perdida, **cero personas en riesgo**.
 
 ## Bucle (después de 3:00)
 

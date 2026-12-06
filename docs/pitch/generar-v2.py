@@ -33,7 +33,7 @@ partes = re.findall(r'<section id="s\d" data-time="(\d+)" data-label="([^"]+)"[^
 seg, out = 0, ["# Silo Inteligente · Pitch v2 (dom 06/12)", "Daniel · 3:00 · después, la lámina 8 en bucle durante las preguntas"]
 reloj = lambda n: f"{n//60}:{n%60:02d}"
 for dur, nom, voz in partes:
-    out += [f"## {reloj(seg)}–{reloj(seg+int(dur))} · {nom}", voz]
+    out += [f"## {reloj(seg)}–{reloj(seg+int(dur))} · {nom}", re.sub(r"</?b>", "**", voz)]
     seg += int(dur)
 if seg != 180:
     raise ValueError(f"Los bloques suman {seg} s, no 180")
