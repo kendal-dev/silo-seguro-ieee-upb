@@ -152,7 +152,7 @@ public class PlanCielo : MonoBehaviour
         return "ws://localhost:8082";
     }
 
-    float inicioIA; volatile bool abierto;
+    float inicioIA; volatile bool abierto; string pendiente;
     async void Conectar()
     {
         inicioIA = Time.time; abierto = false;
@@ -166,8 +166,9 @@ public class PlanCielo : MonoBehaviour
 
     void Update()
     {
-        while (cola.TryDequeue(out var json))
+        while (cola.TryDequeue(out var trozo))
         {
+            var json = JuntarJson.Juntar(ref pendiente, trozo); if (json == null) continue;
             try { Aplicar(JsonUtility.FromJson<PlanIA>(json)); }
             catch (Exception e) { Debug.LogWarning("Plan IA: JSON raro " + e.Message); }
         }
@@ -233,4 +234,33 @@ public class PlanCielo : MonoBehaviour
     }
 
     void OnDestroy() { if (ws != null) { var w = ws; ws = null; _ = w.Close(); } }
+}
+
+// 06/12 08:45: el mensaje de la IA mide ~9 KB y esta copia de NativeWebSocket lo entrega en PEDAZOS (cada uno
+// llega por OnMessage). Cada pedazo solo no es JSON: el panel decía «SIN CONEXIÓN» con la IA andando.
+// Junta los pedazos hasta que las llaves cierran (contando fuera de las comillas) y recién ahí lo entrega.
+public static class JuntarJson
+{
+    public static string Juntar(ref string pendiente, string trozo)
+    {
+        string s = string.IsNullOrEmpty(pendiente) ? trozo : pendiente + trozo;
+        if (s.TrimStart().Length == 0 || s.TrimStart()[0] != '{') { pendiente = null; return null; }   // basura
+        if (Completo(s)) { pendiente = null; return s; }
+        pendiente = s.Length > 500000 ? null : s;
+        return null;
+    }
+
+    static bool Completo(string s)
+    {
+        int d = 0; bool enTexto = false, escape = false, abrio = false;
+        for (int i = 0; i < s.Length; i++)
+        {
+            char c = s[i];
+            if (enTexto) { if (escape) escape = false; else if (c == '\\') escape = true; else if (c == '"') enTexto = false; continue; }
+            if (c == '"') enTexto = true;
+            else if (c == '{') { d++; abrio = true; }
+            else if (c == '}') d--;
+        }
+        return abrio && d == 0 && !enTexto;
+    }
 }

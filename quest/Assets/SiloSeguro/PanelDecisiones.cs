@@ -185,7 +185,7 @@ public class PanelDecisiones : MonoBehaviour
         return "ws://localhost:8082";
     }
 
-    float inicioIA;
+    float inicioIA; string pendienteIA;
     async void Conectar()
     {
         inicioIA = Time.time;
@@ -245,7 +245,7 @@ public class PanelDecisiones : MonoBehaviour
         if (estadoCam != -2 && (!abiertoCam || Time.time - ultimoCam > 15f)) MostrarCamara(-2);
 
         // Esta copia de NativeWebSocket no tiene DispatchMessageQueue: los mensajes llegan a la cola y se leen acá.
-        while (cola.TryDequeue(out var json)) Leer(json);
+        while (cola.TryDequeue(out var trozo)) { var json = JuntarJson.Juntar(ref pendienteIA, trozo); if (json != null) Leer(json); }
         if (reintento > 0f && Time.time > reintento) { reintento = 0f; Conectar(); }
         // 06/12 08:15: si en 8 s no abrió (conexión colgada), se suelta y se prueba de nuevo con la dirección de ahora
         if (!abierto && reintento == 0f && Time.time - inicioIA > 8f) { var w = ws; ws = null; try { if (w != null) _ = w.Close(); } catch (Exception) { } Conectar(); }
