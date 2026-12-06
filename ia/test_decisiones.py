@@ -109,4 +109,9 @@ est7 = {"estado": "estable", "abajo": {"T": 20.0, "HR": 60}, "afuera": {"T": 25,
 assert "arriba 0,9 °C más fría que abajo" in D.por_que(est7, "sensor", ["abajo", "afuera", "arriba"]), D.por_que(est7)
 assert "-0.9" not in D.por_que(est7, "sensor", ["abajo", "afuera", "arriba"])
 
-print("test_decisiones: 7 casos OK")
+# 8) 🆕 Repetición y simulado se dicen como lo que son
+rp = dict(est7, origen="repeticion", repHora="15:49:23")
+assert D.por_que(rp, "sensor", ["abajo"]).startswith("REPETICIÓN de lo que midió la placa a las 15:49: "), D.por_que(rp)
+assert D.por_que(dict(est7, origen="simulado"), "sensor", ["abajo"]).startswith("DATOS SIMULADOS"), D.por_que(dict(est7, origen="simulado"))
+
+print("test_decisiones: 8 casos OK")

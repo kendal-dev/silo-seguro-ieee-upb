@@ -1198,10 +1198,22 @@ function anotarCambio(est,t,txt,d){
 }
 
 /* ---------- pintar una lectura ---------- */
+/* 🆕 05/12 21:45: servidor_falso.py marca lo que no es la placa: "origen":"repeticion" (+ "repHora") o "simulado" */
+function marcaOrigen(d){
+  let m=document.getElementById('marcaOrigen');
+  const o=d&&d.origen,t=o==='repeticion'?'REPETICIÓN de lo que midió la placa a las '+String(d.repHora||'?').slice(0,5)+' · no es en vivo'
+          :o==='simulado'?'DATOS SIMULADOS · servidor falso, no es la placa':'';
+  if(!t){if(m)m.hidden=true;return;}
+  if(!m){m=document.createElement('div');m.id='marcaOrigen';m.setAttribute('role','status');
+    m.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;background:#3a2a00;color:#ffd36a;border:2px solid #ffc94d;border-radius:8px;padding:6px 16px;font:700 16px/1.3 system-ui,sans-serif;box-shadow:0 4px 18px #0008;pointer-events:none';
+    document.body.appendChild(m);}
+  m.hidden=false;if(m.textContent!==t)m.textContent=t;
+}
 function mostrar(dato,repintar){
   if(!dato||typeof dato!=='object')return;
   const ahora=Date.now(),d=limpio(dato);
   if(!repintar){ultimoMsg=ahora;ultimo=dato;document.body.classList.remove('off','espera');}
+  marcaOrigen(dato);   // 🆕 05/12 21:45: repetición o simulado se ven como tales, nunca como en vivo
   const vivo=conectado||!!demo;
   const ab=d.abajo,ar=d.arriba,af=d.afuera,est=d.estado;
   const ahAb=AH(ab.T,ab.HR),ahAr=AH(ar.T,ar.HR),ahAf=AH(af.T,af.HR),dew=rocio(af.T,af.HR);

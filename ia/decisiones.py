@@ -162,6 +162,13 @@ def por_que(vivo, afs="sensor", reales=("abajo", "afuera", "arriba")):
         # Sin el 8081 el dato viene de la última fila del CSV: decirlo, no presentarlo como en vivo
         hora = fuente[4:].split("T")[-1][:5]
         return f"Sin lectura en vivo de la placa. Último dato ({hora}): " + por_que({k: v for k, v in vivo.items() if k != "_fuente"}, afs, reales)
+    origen = vivo.get("origen")
+    if origen in ("repeticion", "simulado"):
+        # 🆕 05/12 21:40: lo del servidor falso se dice como lo que es, nunca como en vivo
+        resto = por_que({k: v for k, v in vivo.items() if k != "origen"}, afs, reales)
+        if origen == "repeticion":
+            return f"REPETICIÓN de lo que midió la placa a las {str(vivo.get('repHora') or '?')[:5]}: " + resto
+        return "DATOS SIMULADOS (servidor falso, no es la placa): " + resto
     e = vivo.get("estado") or "?"
     ab, af, ar = vivo.get("abajo") or {}, vivo.get("afuera") or {}, vivo.get("arriba") or {}
     T, HR = _num(ab.get("T")), _num(ab.get("HR"))

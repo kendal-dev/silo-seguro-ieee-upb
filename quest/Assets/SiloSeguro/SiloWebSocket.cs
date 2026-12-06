@@ -18,6 +18,11 @@ using Meta.Net.NativeWebSocket;
     public int compuerta;                      // 🆕 05/12: ángulo del servo de la compuerta que informa el ESP32                         // 🆕 04/12: 1 = los LEDs los manda la prueba del visor (30 s)
     public int persona;                        // 🆕 05/12: 1 = la cámara (vision_persona.py) vio a alguien dentro; si no viene, 0
     public int abOk = 1, arOk = 1;             // 🆕 05/12 15:30: 0 = ese DHT22 no leyó bien en 30 s (firmware viejo: no viene → 1)
+    public string origen;                      // 🆕 05/12 21:40: null = la placa · "repeticion" / "simulado" = servidor_falso.py
+    public string repHora;                     // 🆕 en una repetición, la hora en que se midió esa fila
+    // Cómo decirlo en una etiqueta: null si es la placa en vivo
+    public string Marca => origen == "repeticion" ? "REPETICIÓN " + (repHora != null && repHora.Length >= 5 ? repHora.Substring(0, 5) : "")
+                         : origen == "simulado" ? "SIMULADO" : null;
 }
 
 public class SiloWebSocket : MonoBehaviour

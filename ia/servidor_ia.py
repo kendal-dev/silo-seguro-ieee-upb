@@ -44,7 +44,8 @@ def recalcular(vivo=None):
         plan.guardar(p)
         try:
             try:
-                historial.anotar(vivo, af)
+                if not (vivo or {}).get("origen"):  # 🆕 una repetición o un guion no van al historial del día
+                    historial.anotar(vivo, af)
             except Exception:
                 pass                            # el historial roto no tumba las decisiones
             p["decisiones"] = decisiones.construir(p, vivo, historial=historial)

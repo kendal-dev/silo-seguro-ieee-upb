@@ -46,6 +46,7 @@ def guardar(fila):
 async def main(url):
     os.makedirs(DATOS, exist_ok=True)
     n = 0
+    avisado = False
     while True:
         try:
             async with websockets.connect(url, open_timeout=5) as ws:
@@ -55,7 +56,15 @@ async def main(url):
                     # queda abierta sin datos y antes esperaba para siempre. Sin datos en 15 s → reconecta.
                     msg = await asyncio.wait_for(ws.recv(), 15)
                     try:
-                        guardar(plano(json.loads(msg)))
+                        d = json.loads(msg)
+                        if d.get("origen") in ("simulado", "repeticion"):
+                            # 🆕 05/12 21:40: lo del servidor falso (guion o repetición) NO es una medición
+                            if not avisado:
+                                print("Llegan datos", d["origen"], "(servidor falso): no se guardan", flush=True)
+                                avisado = True
+                            continue
+                        avisado = False
+                        guardar(plano(d))
                         n += 1
                         if n % 30 == 0:
                             print(f"  {n} filas", flush=True)

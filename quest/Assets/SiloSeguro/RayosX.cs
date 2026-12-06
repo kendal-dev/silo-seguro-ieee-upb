@@ -105,6 +105,7 @@ public class RayosX : MonoBehaviour
         // 🆕 05/12 15:30: un DHT22 sin dato (abOk/arOk = 0) no pinta: se usa el otro. Sin ninguno, gris.
         if (l.abOk == 0 && l.arOk == 0) { ultimaLectura = -999f; mostrandoSinDatos = false; return; }
         Aire ab = l.abOk == 0 ? l.arriba : l.abajo, ar = l.arOk == 0 ? l.abajo : l.arriba;
+        if (l.Marca != null) txt = l.Marca + " · " + txt;     // 🆕 05/12 21:40: nunca parece en vivo
         Pintar(ab.T, ab.HR, ar.T, ar.HR, l.ds, txt);
     }
 

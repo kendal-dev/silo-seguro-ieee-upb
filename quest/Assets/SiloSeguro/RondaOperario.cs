@@ -193,6 +193,7 @@ public class RondaOperario : MonoBehaviour
     {
         var l = L;
         if (!Conectado || !Valido(l.abajo)) { Avisar("Sin lectura de la placa: la ronda no se registró", EstiloSilo.Ambar); return; }
+        if (l.Marca != null) { Avisar(l.Marca + ": con datos que no son en vivo no se registra la ronda", EstiloSilo.Ambar); return; }
         var ahora = DateTime.Now;
         float arT = Valido(l.arriba) ? l.arriba.T : float.NaN, arHR = Valido(l.arriba) ? l.arriba.HR : float.NaN;
         nRondas++;
@@ -321,7 +322,8 @@ public class RondaOperario : MonoBehaviour
     void Pintar()
     {
         var l = L; bool con = Conectado;
-        Poner(enLinea, con ? "<color=" + EstiloSilo.HexVerde + ">•</color> " + DateTime.Now.ToString("HH:mm") : "<color=" + EstiloSilo.HexRojo + ">•</color> SIN CONEXIÓN");
+        Poner(enLinea, con && L.Marca != null ? "<color=" + EstiloSilo.HexAmbar + ">• " + L.Marca + "</color>"
+                     : con ? "<color=" + EstiloSilo.HexVerde + ">•</color> " + DateTime.Now.ToString("HH:mm") : "<color=" + EstiloSilo.HexRojo + ">•</color> SIN CONEXIÓN");
 
         var (palabra, color, porque) = EstadoPalabra(con ? l : null);
         PintarTile(tEstado, palabra, porque, color);

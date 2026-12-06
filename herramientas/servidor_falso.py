@@ -12,8 +12,14 @@
 #                                                      suelta solo si pasan 8 s sin un on:1
 #   python servidor_falso.py --persona               → 🆕 además el guion simula a alguien adentro: 4-10 s
 #                                                      (puerta cerrada: "estado":"persona") y 36-40 s (con la puerta abierta)
+#   python servidor_falso.py --repetir ia/datos/serie-2026-12-05.csv [--velocidad 5] [--desde 15:40]
+#                                                    → 🆕 05/12 21:40: REPITE la serie que midió la placa, fila por fila.
+#                                                      Para la demo si la placa falla. Cada mensaje lleva
+#                                                      "origen":"repeticion" y "repHora" (la hora en que se midió):
+#                                                      el Quest y la IA lo muestran como REPETICIÓN, nunca como en vivo.
+# 🆕 05/12 21:40: el guion inventado también va marcado: "origen":"simulado". registrar.py no guarda ninguno de los dos.
 # Imprime cada orden y lo que harían los LEDs y el buzzer de verdad.
-import asyncio, json, math, socket, sys, time
+import asyncio, csv, datetime, json, math, socket, sys, time
 import websockets
 
 try:  # que una tilde o un ° no tumben el servidor si la consola no es UTF-8
@@ -26,6 +32,54 @@ estado = {"modo": "auto", "duty_manual": 60, "manual_hasta": 0.0,
           "prueba_hasta": 0.0, "led_v": False, "led_r": False,
           "ultimo_est": "estable", "persona_hasta": 0.0}
 GUION_PERSONA = "--persona" in sys.argv
+
+def _arg(nombre, defecto=None):
+    a = sys.argv
+    return a[a.index(nombre) + 1] if nombre in a and a.index(nombre) + 1 < len(a) else defecto
+
+REPETIR = _arg("--repetir")
+VELOCIDAD = max(0.1, float(_arg("--velocidad", "1")))
+DESDE = _arg("--desde")
+PUERTO = int(_arg("--puerto", "8081"))     # 🆕 otro puerto para probar sin pisar la placa
+
+def _f(r, k, defecto=None):
+    try:
+        return float(r.get(k))
+    except (TypeError, ValueError):
+        return defecto
+
+def cargar_repeticion(ruta):
+    """Las filas de la serie medida, como mensajes del ESP32 con su hora de medición."""
+    filas = []
+    with open(ruta, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                t = datetime.datetime.fromisoformat(r["hora"])
+            except (KeyError, ValueError, TypeError):
+                continue
+            if DESDE and t.strftime("%H:%M") < DESDE:
+                continue
+            ab = {"T": _f(r, "abajo_T"), "HR": _f(r, "abajo_HR")}
+            if ab["T"] is None or ab["HR"] is None:
+                continue
+            m = {"abajo": ab, "arriba": {"T": _f(r, "arriba_T", 0.0), "HR": _f(r, "arriba_HR", 0.0)},
+                 "afuera": {"T": _f(r, "afuera_T", 0.0), "HR": _f(r, "afuera_HR", 0.0)},
+                 "ds": [_f(r, f"ds{i}", -127.0) for i in range(4)],
+                 "duty": int(_f(r, "duty", 0) or 0), "puerta": int(_f(r, "puerta", 0) or 0),
+                 "estado": r.get("estado") or "estable", "modo": r.get("modo") or "auto",
+                 "lim": 40.0, "sonda": -1, "prueba": 0, "persona": 0, "compuerta": 0,
+                 "origen": "repeticion", "repHora": t.strftime("%H:%M:%S")}
+            for k in ("abOk", "arOk"):
+                if r.get(k) not in (None, ""):
+                    m[k] = int(_f(r, k, 1))
+            if r.get("afFuente"):
+                m["afFuente"] = r["afFuente"]
+            filas.append((t, m))
+    if not filas:
+        sys.exit(f"La serie {ruta} no tiene filas válidas" + (f" desde las {DESDE}" if DESDE else ""))
+    return filas
+
+SERIE = cargar_repeticion(REPETIR) if REPETIR else None
 
 def es(t):  # presión de vapor de saturación (hPa), Magnus
     return 6.112 * math.exp(17.67 * t / (t + 243.5))
@@ -104,7 +158,7 @@ def lectura():
     return {"abajo": abajo, "arriba": arriba, "afuera": afuera, "ds": ds,
             "duty": duty, "puerta": puerta, "estado": est, "modo": estado["modo"],
             "lim": round(estado["lim"], 1), "sonda": estado["sonda"], "prueba": 1 if prueba else 0,
-            "persona": persona}
+            "persona": persona, "origen": "simulado"}
 
 def numero(cmd, clave, defecto):
     try:
@@ -163,6 +217,14 @@ async def atender(ws):
                 print("Mensaje raro:", msg, e)
     tarea = asyncio.create_task(recibir())
     try:
+        if SERIE:
+            i = 0
+            while True:                           # al terminar la serie vuelve a empezar
+                t, m = SERIE[i]
+                await ws.send(json.dumps(m))
+                i = (i + 1) % len(SERIE)
+                paso = (SERIE[i][0] - t).total_seconds() if i else 1.0
+                await asyncio.sleep(min(5.0, max(0.2, paso / VELOCIDAD)))
         while True:
             await ws.send(json.dumps(lectura()))
             await asyncio.sleep(1)
@@ -173,8 +235,11 @@ async def atender(ws):
 
 async def main():
     ip = socket.gethostbyname(socket.gethostname())
-    print(f"Servidor falso en ws://{ip}:8081  (si esa IP no es la del hotspot, mirala con ipconfig)")
-    async with websockets.serve(atender, "0.0.0.0", 8081):
+    print(f"Servidor falso en ws://{ip}:{PUERTO}  (si esa IP no es la del hotspot, mirala con ipconfig)")
+    if SERIE:
+        print(f"REPETICIÓN de {REPETIR}: {len(SERIE)} filas, de {SERIE[0][0]:%H:%M} a {SERIE[-1][0]:%H:%M}, x{VELOCIDAD:g}. "
+              "Las órdenes se imprimen pero no cambian lo medido.")
+    async with websockets.serve(atender, "0.0.0.0", PUERTO):
         await asyncio.Future()
 
 if __name__ == "__main__":

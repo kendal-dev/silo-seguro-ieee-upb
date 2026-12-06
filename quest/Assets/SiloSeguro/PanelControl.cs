@@ -370,7 +370,9 @@ public class PanelControl : MonoBehaviour
     {
         var l = L; bool con = Conectado, puerta = Puerta;
         float lim = l != null && l.lim > 0f ? l.lim : limSonda;
-        Poner(enLinea, con ? "<color=" + EstiloSilo.HexVerde + ">•</color> EN LÍNEA  " + System.DateTime.Now.ToString("HH:mm") : "<color=" + EstiloSilo.HexRojo + ">•</color> SIN CONEXIÓN");
+        string marca = con ? l.Marca : null;      // 🆕 05/12 21:40: repetición o simulado, nunca «EN LÍNEA»
+        Poner(enLinea, marca != null ? "<color=" + EstiloSilo.HexAmbar + ">• " + marca + "</color>  (no es en vivo)"
+                     : con ? "<color=" + EstiloSilo.HexVerde + ">•</color> EN LÍNEA  " + System.DateTime.Now.ToString("HH:mm") : "<color=" + EstiloSilo.HexRojo + ">•</color> SIN CONEXIÓN");
 
         bool abOk = con && Valido(l.abajo) && l.abOk != 0;
         bool arOk = con && Valido(l.arriba) && l.arOk != 0;
@@ -519,6 +521,6 @@ public class PanelControl : MonoBehaviour
         else if (LineaIA(out var sIA, out var cIA)) { s = sIA; cp = cIA; }
         else { s = "Acercá el dedo: su sombra aparece en el panel. Tocá para apretar."; cp = EstiloSilo.Gris; }
         Poner(pie, s); pie.color = cp;
-        EstiloSilo.Pintar(bordePanel, !con ? EstiloSilo.Ambar : puerta ? EstiloSilo.Rojo : EstiloSilo.Gris, mpbPanel);
+        EstiloSilo.Pintar(bordePanel, !con || L.Marca != null ? EstiloSilo.Ambar : puerta ? EstiloSilo.Rojo : EstiloSilo.Gris, mpbPanel);
     }
 }
