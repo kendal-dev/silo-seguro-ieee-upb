@@ -40,10 +40,8 @@
   if(t!=='claro')document.documentElement.classList.add('proy');})();
 </script>
 <style>
-@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url(../../decks/silo-pitch/fonts/Inter-Regular.woff2) format('woff2'),url(../../../decks/silo-pitch/fonts/Inter-Regular.woff2) format('woff2')}
-@font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url(../../decks/silo-pitch/fonts/Inter-SemiBold.woff2) format('woff2'),url(../../../decks/silo-pitch/fonts/Inter-SemiBold.woff2) format('woff2')}
-@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url(../../decks/silo-pitch/fonts/Inter-Bold.woff2) format('woff2'),url(../../../decks/silo-pitch/fonts/Inter-Bold.woff2) format('woff2')}
-@font-face{font-family:'Inter';font-weight:900;font-display:swap;src:url(../../decks/silo-pitch/fonts/Inter-Black.woff2) format('woff2'),url(../../../decks/silo-pitch/fonts/Inter-Black.woff2) format('woff2')}
+/* 🔧 05/12 (noche): sin @font-face. Pedían Inter a ../../decks/silo-pitch/fonts/, que no está en el repo: 4 errores 404.
+   Queda la letra del sistema (Inter si está instalada; si no, system-ui / Segoe UI). */
 
 :root{
   --paper:#F4F1EA; --paper2:#EAE5D9; --ink:#1B1B1B; --gray:#57534C; --line:#D9D3C7; --line2:#B0A897;
@@ -654,6 +652,24 @@ body[data-v=pruebas] .abajo .bloque,body[data-v=navidad] .abajo .bloque{padding:
 .pt-fila input[type=text]{flex:1;min-width:150px;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;text-transform:uppercase}
 .pt-nota{font-size:13px;color:var(--gray);margin-top:6px}
 @media (max-width:900px){.sens{grid-template-columns:1fr}}
+/* 🆕 05/12 (noche): el punto caliente dice dónde, el aviso de calor en pausa por la puerta y la tarjeta «Medido, no estimado» */
+.dc-alerta b span{display:inline;font-size:inherit;font-weight:inherit;color:inherit;line-height:inherit}
+.dc-pausa{flex:none;display:flex;align-items:center;gap:6px;padding:0 2px;font-size:12.5px;font-weight:600;line-height:1.3;color:var(--gray)}
+.dc-pausa[hidden]{display:none}
+.dc-pausa svg{width:12px;height:12px;flex:none}
+.abajo .bloque.medido{grid-column:2/-1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.md-l{margin:5px 0 0;font-size:14px;line-height:1.35;color:var(--ink)}
+.md-l[hidden]{display:none}
+.md-l .md-k{font-weight:700}
+.md-l .md-g{color:var(--gray)}
+.md-l b{font-weight:700;font-variant-numeric:tabular-nums}
+.md-l b.md-ok{color:var(--ok)}
+.md-l.tenue{font-size:13px;color:var(--gray)}
+.md-l .md-e{font-weight:800;letter-spacing:.02em}
+.md-l .md-e.ok{color:var(--ok)}.md-l .md-e.ojo{color:var(--accentText)}.md-l .md-e.mal{color:var(--alarm)}
+.medido.sin-ia .md-l{opacity:.5}
+@media (min-width:1700px){.md-l{font-size:16px}.md-l.tenue{font-size:15px}.dc-pausa{font-size:14px}.dc-pausa svg{width:14px;height:14px}}
+@media (max-width:720px){.abajo .bloque.medido{grid-column:auto}}
 </style>
 </head>
 <body class="espera">
@@ -876,8 +892,9 @@ body[data-v=pruebas] .abajo .bloque,body[data-v=navidad] .abajo .bloque{padding:
     </div>
     <div class="dc-alerta" id="dcAlerta" role="alert" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1z" fill="currentColor"/><path d="M12 9v5" stroke="var(--card)" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.4" fill="var(--card)"/></svg>
-      <div><b>Punto caliente</b><span id="dcAlertaTxt"></span></div>
+      <div><b>Punto caliente<span id="dcAlertaDonde"></span></b><span id="dcAlertaTxt"></span></div>
     </div>
+    <div class="dc-pausa" id="dcPausa" hidden title="Con la puerta abierta no se juzga el calentamiento: vuelve a vigilar al cerrarla"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx=".6" fill="currentColor"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".6" fill="currentColor"/></svg>Aviso de calor en pausa: la puerta está abierta</div>
     <div class="dc-g">
       <div class="dc-t dc-riesgo" id="dcRiesgo">
         <div class="dc-semaf" aria-hidden="true"><i class="s-r"></i><i class="s-a"></i><i class="s-v"></i></div>
@@ -982,6 +999,13 @@ body[data-v=pruebas] .abajo .bloque,body[data-v=navidad] .abajo .bloque{padding:
     <span class="lbl">Navidad · para jugar</span>
     <div class="pt-nota">Jingle Bells con los LEDs y el buzzer, y el juego de reflejos. No es parte de la demo.</div>
   </div>
+  <!-- 🆕 05/12 (noche): LO MEDIDO, al lado del control manual (en Silo esas dos columnas estaban vacías y el panel
+       «Decisiones» ya no tiene alto a 1280×800). Lee la raíz del JSON del 8082: "anoche" y "ultima_ronda". Solo muestra. -->
+  <div class="bloque medido sin-ia" id="medido" data-vista="silo" role="group" aria-labelledby="mdT">
+    <div class="lbl" id="mdT">Medido, no estimado</div>
+    <p class="md-l tenue" id="mdAnoche">Esperando a la IA…</p>
+    <p class="md-l tenue" id="mdRonda" hidden></p>
+  </div>
   <div class="bloque reg" data-vista="silo">
     <div class="reg-cab"><span class="lbl">Registro de cambios</span><button id="bCsv">Descargar CSV</button></div>
     <ol id="tl" aria-label="Cambios de estado con hora"><li class="vacio">Todavía no hubo cambios.</li></ol>
@@ -1028,13 +1052,21 @@ const NA='<circle cx="9" cy="9" r="7.5" fill="none" stroke="var(--gray)" stroke-
 
 /* ---------- conexión: WebSocket con reintento cada 3 s ---------- */
 let ws=null,reintento=null,cuenta=0,ultimoMsg=0,conectado=false,demo=new URLSearchParams(location.search).get('demo');
+/* 🆕 05/12 (noche): si el último dato trae "origen":"repeticion"|"simulado" (servidor_falso.py), arriba no dice «En línea» en verde */
+function origenNoVivo(){const o=ultimo&&ultimo.origen;return o==='repeticion'||o==='simulado'?o:'';}
 function pintaConn(tipo,texto){
+  const o=(tipo==='on'||tipo==='wait')&&/^En línea/.test(texto)?origenNoVivo():'';
+  if(o){texto=texto.replace(/^En línea/,o==='repeticion'?'Repetición':'Simulado');if(tipo==='on')tipo='rep';}
   const ic={on:'<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--ok)"/></svg>',
+    rep:'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.6 7.6A4.7 4.7 0 1 1 8.2 2.5" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M7 .2 11 2.6 7.4 5.4z" fill="var(--accent)"/></svg>',
     wait:'<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--gray)" stroke-width="2" stroke-dasharray="3 2.5"/></svg>',
     off:'<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" fill="var(--alarm)"/><path d="M4 4l6 6M10 4l-6 6" stroke="#fff" stroke-width="1.8"/></svg>'}[tipo];
   const c=$('conn'),h=ic+'<span>'+texto+'</span>';
   if(c.innerHTML!==h)c.innerHTML=h;
-  c.style.color=tipo==='off'?'var(--alarm)':tipo==='on'?'var(--ink)':'var(--gray)';
+  c.style.color=tipo==='off'?'var(--alarm)':tipo==='on'?'var(--ink)':tipo==='rep'?'var(--accentText)':'var(--gray)';
+  const t=!o?'':o==='repeticion'?'No es en vivo: servidor_falso.py repite lo que midió la placa'+(ultimo.repHora?' a las '+String(ultimo.repHora).slice(0,5):'')
+    :'No es la placa: datos simulados por servidor_falso.py';
+  if(c.title!==t)c.title=t;
 }
 function soltar(){if(ws){ws.onopen=ws.onclose=ws.onerror=ws.onmessage=null;try{ws.close();}catch(e){}}ws=null;}
 function conectar(){
@@ -1205,8 +1237,9 @@ function marcaOrigen(d){
           :o==='simulado'?'DATOS SIMULADOS · servidor falso, no es la placa':'';
   if(!t){if(m)m.hidden=true;return;}
   if(!m){m=document.createElement('div');m.id='marcaOrigen';m.setAttribute('role','status');
-    m.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9999;background:#3a2a00;color:#ffd36a;border:2px solid #ffc94d;border-radius:8px;padding:6px 16px;font:700 16px/1.3 system-ui,sans-serif;box-shadow:0 4px 18px #0008;pointer-events:none';
-    document.body.appendChild(m);}
+    // 🔧 05/12 (noche): va en el flujo, debajo de la barra. Fijo arriba al centro tapaba las pestañas y el indicador de conexión
+    m.style.cssText='flex:none;align-self:center;margin:8px 0 0;max-width:100%;background:#3a2a00;color:#ffd36a;border:2px solid #ffc94d;border-radius:8px;padding:4px 16px;font:700 16px/1.3 system-ui,sans-serif;text-align:center';
+    document.querySelector('header').after(m);}
   m.hidden=false;if(m.textContent!==t)m.textContent=t;
 }
 function mostrar(dato,repintar){
@@ -1214,6 +1247,7 @@ function mostrar(dato,repintar){
   const ahora=Date.now(),d=limpio(dato);
   if(!repintar){ultimoMsg=ahora;ultimo=dato;document.body.classList.remove('off','espera');}
   marcaOrigen(dato);   // 🆕 05/12 21:45: repetición o simulado se ven como tales, nunca como en vivo
+  if(!repintar&&conectado&&!demo)pintaConn('on','En línea');   // 🆕 05/12 (noche): el indicador de arriba cambia con el mismo dato, no 1 s después
   const vivo=conectado||!!demo;
   const ab=d.abajo,ar=d.arriba,af=d.afuera,est=d.estado;
   const ahAb=AH(ab.T,ab.HR),ahAr=AH(ar.T,ar.HR),ahAf=AH(af.T,af.HR),dew=rocio(af.T,af.HR);
@@ -1805,11 +1839,11 @@ if(demo&&Q.has('navidad'))setTimeout(()=>navidad(+Q.get('navidad')>1?+Q.get('nav
 'use strict';
 const g=id=>document.getElementById(id),P=new URLSearchParams(location.search);
 const URL_IA=P.get('ia')||('ws://'+(location.hostname||'localhost')+':8082');
-let ia=null,iaT=null,iaCuenta=0;
+let ia=null,iaT=null,iaCuenta=0,cfgTimer='';
 const num=(x,d)=>typeof x==='number'&&isFinite(x)?x.toLocaleString('es-BO',{maximumFractionDigits:d==null?1:d,minimumFractionDigits:0}):'—';
 const txt=(id,s)=>{const e=g(id);e.textContent=s==null?'':String(s);};
 function estado(tipo,s){const c=g('iaConn');c.className='dc-conn '+tipo;c.lastChild.textContent=s;
-  const sin=tipo!=='on'&&tipo!=='demo';g('deci').classList.toggle('sin-ia',sin);g('dcPq').classList.toggle('sin-ia',sin);}
+  const sin=tipo!=='on'&&tipo!=='demo';g('deci').classList.toggle('sin-ia',sin);g('dcPq').classList.toggle('sin-ia',sin);g('medido').classList.toggle('sin-ia',sin);}
 function min(hhmm){const m=/^(\d{1,2}):(\d{2})/.exec(hhmm||'');return m?(+m[1])*60+(+m[2]):null;}
 function linea(ventanas,ref){
   const L=g('linea24');L.querySelectorAll('.v').forEach(e=>e.remove());
@@ -1843,9 +1877,14 @@ function pinta(d){
   const en=d.energia||{};
   const a=d.ahorro||{};
   txt('dcHoras',num(a.horas_ahorradas,0));txt('dcKwh',num(a.kwh_ahorrados,2));txt('dcHum',num(a.horas_aire_humedo_evitadas,0));
-  const vs=typeof a.horas_temporizador==='number'&&typeof a.horas_regla==='number'?'Temporizador '+a.horas_temporizador+' h → regla '+a.horas_regla+' h'+(typeof en.kwh==='number'?' ('+num(en.kwh,2)+' kWh en 24 h)':'')+'.':'';
+  const vs=typeof a.horas_temporizador==='number'&&typeof a.horas_regla==='number'?'Temporizador '+num(a.horas_temporizador,2)+' h → regla '+num(a.horas_regla,2)+' h'+(typeof en.kwh==='number'?' ('+num(en.kwh,2)+' kWh en 24 h)':'')+'.':'';
   txt('dcSupA',[vs,a.supuesto,en.supuesto].filter(Boolean).join(' · '));g('dcSupA').title=g('dcSupA').textContent;
   const pc=d.punto_caliente||{};g('dcAlerta').hidden=pc.alerta!==true;txt('dcAlertaTxt',pc.accion||'Revisá la sonda más caliente.');
+  /* 🆕 05/12 (noche): dónde (decisiones.punto_caliente.donde) en el título, y la pausa por la puerta abierta */
+  const dn=pc.alerta===true&&typeof pc.donde==='string'?pc.donde.trim():'';
+  txt('dcAlertaDonde',dn?' · '+(dn==='abajo'?'capa de abajo':dn==='arriba'?'capa de arriba':dn):'');
+  g('dcPausa').hidden=pc.pausado_por_puerta!==true;
+  if(d.config&&typeof d.config.temporizador==='string')cfgTimer=d.config.temporizador;
   txt('dcPorque',d.por_que||'');txt('dcExpl',d.explicacion||'');
   const f=g('dcFuente');f.hidden=!d.explicacion_fuente;
   f.textContent=d.explicacion_fuente==='ollama'?'explicado por IA local':'explicado por regla';
@@ -1861,6 +1900,53 @@ function pinta(d){
     li.append(b,sp);hl.append(li);});
   g('dcHist').hidden=!hs.length;
 }
+/* 🆕 05/12 (noche): tarjeta «MEDIDO, NO ESTIMADO». Lee la RAÍZ del JSON del 8082, no "decisiones":
+   "anoche" (la última noche del temporizador ya terminada, o null si no está completa) con "anoche_motivo",
+   y "ultima_ronda" (la última ronda del operario desde el visor; null o ausente = hoy no hubo).
+   Ningún número sale de acá: lo que no viene en el JSON se muestra «—». */
+const nro=x=>typeof x==='number'?x:typeof x==='string'&&x.trim()!==''&&isFinite(+x)?+x:NaN;   // rondas.py relee su CSV: pueden llegar como texto
+const dec1=x=>isFinite(x)?x.toLocaleString('es-BO',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
+const el=(tag,cls,s)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(s!=null)e.textContent=s;return e;};
+function pintaMedido(j,generado){
+  if('anoche' in j){
+    const A=g('mdAnoche'),a=j.anoche,mot=String(j.anoche_motivo||'');A.textContent='';
+    if(a&&typeof a==='object'){
+      A.className='md-l';
+      const h=x=>num(nro(x),2)+' h';
+      A.append(el('span','md-k','Medido anoche'),' ',el('span','md-g',a.noche?'('+a.noche+'):':':'),' la regla ventiló ',el('b',null,h(a.horas_regla)),
+        ' contra ',el('b',null,h(a.horas_temporizador)),' del temporizador · ',el('b','md-ok',h(a.horas_ahorradas)+' y '+num(nro(a.kwh_ahorrados),2)+' kWh menos'));
+      const t=[];
+      if(isFinite(nro(a.minutos_con_dato))&&isFinite(nro(a.minutos_noche)))t.push('Con dato '+num(nro(a.minutos_con_dato),0)+' de '+num(nro(a.minutos_noche),0)+' min de la noche.');
+      if(a.supuesto)t.push(String(a.supuesto));
+      A.title=t.join(' ');
+    }else{
+      A.className='md-l tenue';
+      if(/^error/i.test(mot))A.textContent='El ahorro medido de anoche no se pudo calcular (el detalle, con el mouse encima).';
+      else{   // la noche termina en la hora "hasta" del temporizador (decisiones.config.temporizador, p. ej. "22:00-06:00")
+        const m=/(\d{1,2}):(\d{2})\s*$/.exec(cfgTimer),hh=m?+m[1]:6,mm=m?m[2]:'00';
+        const ahora=generado&&!isNaN(Date.parse(generado))?new Date(generado):new Date();
+        A.textContent='El ahorro medido de la noche sale '+(ahora.getHours()<hh?'hoy':'mañana')+' a las '+hh+':'+mm;
+      }
+      A.title=mot?'Todavía sin número: '+mot:'';
+    }
+  }
+  if('ultima_ronda' in j||j.decisiones){
+    const r=j.ultima_ronda,R=g('mdRonda');R.textContent='';R.hidden=false;
+    if(r&&typeof r==='object'){
+      R.className='md-l';
+      const est=String(r.estado||'').trim().toUpperCase(),T=nro(r.abT),H=nro(r.abHR),n=nro(r.hoy);
+      const cls={BIEN:'ok',VIGILAR:'ojo',SECANDO:'ojo',PUERTA:'ojo',ALERTA:'mal',PERSONA:'mal'}[est]||'';
+      const partes=[];
+      if(r.hora)partes.push(el('b',null,String(r.hora)));
+      if(est)partes.push(el('span','md-e '+cls,est));
+      if(isFinite(T)||isFinite(H))partes.push('abajo '+dec1(T)+' °C y '+num(H,0)+' %');
+      if(isFinite(n))partes.push(num(n,0)+(n===1?' ronda hoy':' rondas hoy'));
+      R.append(el('span','md-k','Última ronda del operario'),' ',el('span','md-g','(visor):'),' ');
+      partes.forEach((p,i)=>{if(i)R.append(' · ');R.append(p);});
+      R.title=isFinite(nro(r.ronda))?'Ronda n.º '+num(nro(r.ronda),0)+' del visor':'';
+    }else{R.className='md-l tenue';R.textContent='Sin rondas del operario hoy';R.title='';}
+  }
+}
 function caeIA(){
   if(ia){ia.onopen=ia.onclose=ia.onerror=ia.onmessage=null;try{ia.close();}catch(e){}}ia=null;
   iaCuenta=5;estado('off','IA: sin conexión · reintento en 5 s');clearInterval(iaT);
@@ -1873,7 +1959,8 @@ function conectaIA(){
   ia.onopen=()=>estado('on','IA: conectada');
   ia.onclose=caeIA;
   ia.onmessage=e=>{let j;try{j=JSON.parse(e.data);}catch(err){return;}
-    try{if(j&&j.decisiones)pinta(j.decisiones);}catch(err){console.error('decisiones',err);}};
+    try{if(j&&j.decisiones)pinta(j.decisiones);}catch(err){console.error('decisiones',err);}
+    try{if(j&&typeof j==='object')pintaMedido(j,j.decisiones&&j.decisiones.generado);}catch(err){console.error('medido',err);}};   // 🆕 la raíz: anoche y ultima_ronda
 }
 g('iaConn').title='Servidor de la IA: '+URL_IA;
 if(P.get('demo')&&!P.get('ia')){
@@ -1885,11 +1972,13 @@ if(P.get('demo')&&!P.get('ia')){
     recomendacion:'Ventilar de '+hh(3)+' a '+hh(6)+', cuando el aire de afuera está más seco.',
     energia:{potencia_w:30,horas_utiles_24h:5,kwh:0.15,supuesto:'ventilador de 30 W'},
     ahorro:{horas_temporizador:12,horas_regla:5,horas_ahorradas:7,horas_aire_humedo_evitadas:6,kwh_ahorrados:0.21,supuesto:'contra un temporizador de 12 h por día'},
-    punto_caliente:{alerta:P.get('demo')==='sonda',accion:'Revisá la sonda 3: subió 4 °C en una hora.'},
+    punto_caliente:{alerta:P.get('demo')==='sonda',pausado_por_puerta:P.get('demo')==='puerta',donde:P.get('demo')==='sonda'?'sonda 3':null,accion:'Revisá la sonda 3: subió 4 °C en una hora.'},
     por_que:'Está quieto: afuera hay más agua en el aire que adentro.',
     explicacion:'Si ventilamos ahora metemos humedad al grano. Conviene esperar a la madrugada.',explicacion_fuente:'plantilla',afuera_fuente:'clima',
     historial:[{hora:hh(0).slice(0,2)+':03',estado:'bloqueado',motivo:'bloqueó: el grano está húmedo (68 %) pero el aire de afuera (71 %) lo mojaría'}],
     generado:new Date().toISOString()});
+  /* 🆕 lo medido NO se inventa ni en demo: sale como si la noche no estuviera completa y sin rondas */
+  pintaMedido({anoche:null,anoche_motivo:'modo demo: no hay serie medida',ultima_ronda:null},null);
 }else conectaIA();
 })();
 </script>
