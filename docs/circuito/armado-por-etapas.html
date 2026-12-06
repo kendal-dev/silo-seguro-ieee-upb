@@ -68,6 +68,7 @@ nav button.extra{border-style:dashed;border-color:#ba7517}
 </header>
 <p class="aviso"><strong>Siempre:</strong> desenchufá el USB (y, desde la etapa 9, la fuente del ventilador: el broche de la batería o el cargador) antes de mover cables. Las dos patas de una pieza <em>nunca</em> van en la misma columna (número). Lo nuevo de cada etapa titila en el dibujo.</p>
 <section class="mapa" aria-label="Mapa de etapas hasta la demo">
+  <div class="clave ancho"><h3>🆕 Hoy, dom 06/12 · lo último</h3><a href="#18">18</a> <strong>La puerta de verdad:</strong> el fin de carrera en el borde del balde reemplaza al pulsador. La tapa cerrada aprieta la palanquita. <strong>Montarlo ya; conectarlo a D23 después de las 06:00</strong> (con el firmware nuevo), para no cortar la noche medida. Las resistencias de 33 kΩ y 47 kΩ eran del divisor viejo (12 V por la puerta): con el fin de carrera a 3V3 no van, quedan de repuesto.</div>
   <div class="hecho"><h3>Hecho (04/12)</h3>Etapas <a href="#1">1</a>–<a href="#5">5</a>: los dos LEDs, el buzzer y la puerta, probados por el cable USB.</div>
   <div class="clave"><h3>Antes de la final · sí o sí</h3><a href="#6">6</a> DHT22 <strong>abajo</strong> (D4) · el tablero por el puente USB · el Quest en el WiFi SiloSeguro · el video de respaldo grabado.</div>
   <div><h3>Deseable, en este orden</h3><a href="#7">7</a> DHT22 <strong>afuera</strong>: sin él, el «se niega» no se puede mostrar de verdad · <a href="#8">8</a> DHT22 arriba · <a href="#9">9</a> ventilador de 12 V (TIP31C y batería de 9 V, en una protoboard chica): si a las 21:00 no anda, se desenchufa.</div>
@@ -297,7 +298,22 @@ const ETAPAS = [
    "DT a <b class='k'>j11</b> (D35). Leé el rótulo: queda entre D32 (10, la pantalla) y D34 (12, la perilla). No te corras.",
    "SCK a <b class='k'>j4</b> (D12). Es la columna 4 de ARRIBA (la de abajo es D2), al lado de D13 (3, el servo)."],
   prueba:`Con el firmware nuevo, enchufá sin nada en el plato: arranca en 0 g (la tara). Apretá el plato con el dedo: el número sube; soltá: vuelve cerca de 0. Calibración: un paquete de 1 kg (azúcar o arroz) en el plato y el comando de calibrar que te dé Claude; después tiene que marcar cerca de 1000 g. Para la demo: un vasito con granos en el plato; echás un puñado y el peso sube. Decí: «el silo sabe cuánto grano tiene».`,
-  falla:`Siempre 0 o un número que no cambia: DT y SCK cruzados (j11 y j4), o el módulo sin 3,3 V. Baja cuando apretás: cambiá de lugar el blanco y el verde (A− y A+). El número salta mucho: la barra toca la base, un tornillo está flojo o un cable de la celda hace mal contacto. Con peso no cambia nada: la barra está apoyada (tiene que quedar en el aire) o la flecha apunta para arriba. La placa no arranca o no se deja subir firmware: algo pone D12 en 3,3 V al arrancar; revisá que el SCK no esté en la línea + y, para subir el firmware, sacá el cable de j4. PLAN B (fila j tapada): solo si NO armaste el RGB. DT a a3 (D15), SCK a a4 (D2), VCC y GND a las líneas + y − de abajo, y en el firmware #define HX_ABAJO 1. Con el RGB del plan B no quedan pines libres: sin balanza. En el plan B el LED azul de la placa parpadea un poco con cada lectura: es normal.`}
+  falla:`Siempre 0 o un número que no cambia: DT y SCK cruzados (j11 y j4), o el módulo sin 3,3 V. Baja cuando apretás: cambiá de lugar el blanco y el verde (A− y A+). El número salta mucho: la barra toca la base, un tornillo está flojo o un cable de la celda hace mal contacto. Con peso no cambia nada: la barra está apoyada (tiene que quedar en el aire) o la flecha apunta para arriba. La placa no arranca o no se deja subir firmware: algo pone D12 en 3,3 V al arrancar; revisá que el SCK no esté en la línea + y, para subir el firmware, sacá el cable de j4. PLAN B (fila j tapada): solo si NO armaste el RGB. DT a a3 (D15), SCK a a4 (D2), VCC y GND a las líneas + y − de abajo, y en el firmware #define HX_ABAJO 1. Con el RGB del plan B no quedan pines libres: sin balanza. En el plan B el LED azul de la placa parpadea un poco con cada lectura: es normal.`},
+ // 🆕 06/12 05:00: etapa 18, la puerta de verdad. El fin de carrera reemplaza al pulsador de la etapa 5 y usa sus mismos
+ //    agujeros: D23 sigue llegando a la columna 33 (b15 → b33) y la 10 kΩ sigue de d33 a d37 (a37 → línea −).
+ //    abajo:true = se dibuja la mitad de abajo, como las etapas 1-10, aunque sea la 18.
+ {t:"Etapa 18 · Puerta real (fin de carrera)", abajo:true, m:"La tapa del balde es la puerta del silo. El fin de carrera va pegado en el borde de atrás: la tapa cerrada aprieta la palanquita (= puerta cerrada); al abrirla, la palanquita se suelta y la placa frena todo: «PUERTA 0%», LED rojo, pitido, ventilador parado. Reemplaza al pulsador de la etapa 5 y usa sus mismos agujeros. 🔴 Montarlo cuando quieras; conectarlo después de las 06:00, con el firmware nuevo: mientras movés cables la placa lee «puerta abierta» y eso queda en la noche medida.",
+  partes:["esp","gnd","v3","verde","rojo","buz","dhtAb","dhtAf","dhtAr","fc"],nuevo:["fc"],
+  pasos:["<strong>Montaje (ya):</strong> el fin de carrera tiene 3 patas: <b class='k'>C</b> (común), <b class='k'>NO</b> y <b class='k'>NC</b>. Si no se leen, multímetro en continuidad: C–NO se une <strong>solo cuando apretás</strong> la palanquita.",
+   "Presentalo en el <strong>borde de atrás del balde</strong>, palanquita hacia arriba. Cerrá la tapa: tiene que sonar el <strong>clic</strong>. Si no suena, subilo 2-3 mm o doblá un poco la palanquita.",
+   "Pegalo con silicona caliente <strong>por el cuerpo</strong>, nunca en la palanquita. Soldá o calzá un macho-hembra largo en C y otro en NO.",
+   "<strong>Desde acá, después de las 06:00.</strong> Desenchufá el USB y la fuente del ventilador.",
+   "Sacá el pulsador (<b class='k'>e33 · e35 · f33 · f35</b>) y su cable rojo de <b class='k'>a35</b> a la línea +. <strong>Quedan</strong> el cable de <b class='k'>b15</b> (D23) a <b class='k'>b33</b> y la 10 kΩ de <b class='k'>d33</b> a <b class='k'>d37</b> con su cable de <b class='k'>a37</b> a la línea −.",
+   "🔴 Sacá el cable de <b class='k'>a15</b> a la línea <b class='k'>+</b> (la «puerta cerrada fija» de la etapa 6). Si queda puesto, D23 lee siempre «cerrada» y la puerta no frena nada.",
+   "<b class='k'>NO</b> → <b class='k'>a33</b> (la columna de D23).",
+   "<b class='k'>C</b> → un agujero libre de la línea <b class='k'>+</b> (3V3). 🔴 <strong>Nunca VIN ni 12 V</strong>: el ESP32 aguanta 3,3 V en sus pines. <b class='k'>NC</b> queda libre."],
+  prueba:"Enchufá con la tapa cerrada: la serie (o el tablero) dice puerta 0. Abrí la tapa 5 s: «PUERTA 0%» en la pantalla, LED rojo y pitido; puerta 1. Cerrala: vuelve sola. Con el ventilador girando a 12 V (MANUAL desde el tablero), abrir la tapa lo para: ese es el clip C6. Si un cable se suelta, lee «abierta» y frena: falla del lado seguro.",
+  falla:"Siempre «abierta» con la tapa cerrada: la tapa no llega a apretar la palanquita (subilo o doblala), o está en NC en lugar de NO (cambiá el cable), o C no llega a la línea +. Siempre «cerrada» aunque abras: quedó el cable de a15 a la línea +, o está en NC. Cambia solo, sin tocarla: la 10 kΩ no llega a la línea − (d37 → a37 → −). Las 33 kΩ y la 47 kΩ no van: eran del divisor viejo, con 12 V por la puerta."}
 ];
 const X=c=>50+(c-1)*15, ns="http://www.w3.org/2000/svg";
 const R={j:50,i:64,h:78,g:92,f:106,e:136,d:150,c:164,b:178,a:192};
@@ -378,6 +394,20 @@ const DIB={
   el("path",{d:`M${X(33)} ${R.d} H${X(37)}`,stroke:"#888780","stroke-width":1.6},g);
   el("rect",{x:X(34)+4,y:R.d-5,width:24,height:10,rx:3,fill:"#b5d4f4",stroke:"#185fa5"},g);
   cable(`M${X(37)} ${R.a} V${MENOS}`,"#5f5e5a",g);cable(`M${X(35)} ${R.a} V${MAS}`,"#e24b4a",g);},
+ // 🆕 06/12: el fin de carrera FUERA de la protoboard, abajo a la derecha. Patas C · NC · NO a x 477,5 · 492,5 · 507,5
+ //    (entre columnas, como los DHT22). C → línea + (columna 29) · NO → a33 (D23) · NC libre. Sin pulsador ni cable a35.
+ fc(g){cable(`M${X(15)} ${R.b} Q${(X(15)+X(33))/2} ${R.b+40} ${X(33)} ${R.b}`,"#7f77dd",g);
+  el("path",{d:`M${X(33)} ${R.d} H${X(37)}`,stroke:"#888780","stroke-width":1.6},g);
+  el("rect",{x:X(34)+4,y:R.d-5,width:24,height:10,rx:3,fill:"#b5d4f4",stroke:"#185fa5"},g);
+  cable(`M${X(37)} ${R.a} V${MENOS}`,"#5f5e5a",g);
+  const y0=292;
+  cable(`M477.5 ${y0} V${MAS+8} L${X(29)} ${MAS}`,"#e24b4a",g);punta(g,X(29),MAS,"#e24b4a");
+  el("path",{d:`M507.5 ${y0} V${R.a+12} H${X(33)} V${R.a}`,stroke:"#7f77dd","stroke-width":3.2,"stroke-linecap":"round","stroke-linejoin":"round",fill:"none"},g);punta(g,X(33),R.a,"#7f77dd");
+  el("rect",{x:462,y:y0,width:62,height:34,rx:4,fill:"#2c2c2a"},g);
+  [477.5,492.5,507.5].forEach(x=>el("rect",{x:x-2,y:y0-5,width:4,height:7,fill:"#b4b2a9"},g));
+  [["C",477.5],["NC",492.5],["NO",507.5]].forEach(([s,x])=>txt(x,y0+14,s,{fill:"#fff","font-size":9.5},g));
+  el("path",{d:`M468 ${y0+28} L516 ${y0+20}`,stroke:"#d3d1c7","stroke-width":2.4,"stroke-linecap":"round"},g);
+  txt(493,y0+50,"FIN DE CARRERA · D23",{fill:"#1f2a2e","font-weight":600,"font-size":11},g);},
  cierre(g){cable(`M${X(15)} ${R.a} V${MENOS-6} L${X(15)+7.5} ${MENOS} V${MAS-6} L${X(15)} ${MAS}`,"#e24b4a",g);},
  dhtAb(g){dht(g,72.5,5,270,"ABAJO · D4","#e0a800");},
  dhtAr(g){dht(g,177.5,6,278,"ARRIBA · RX2","#c77c02");},
@@ -541,7 +571,7 @@ const claveDe=k=>"silo-pasos-"+k+(ETAPAS[k].v?"-v"+ETAPAS[k].v:"");
 ETAPAS.forEach((e,k)=>{if(e.v&&JSON.parse(localStorage.getItem(claveDe(k))||"[]").length<e.pasos.length)hechas.delete(k);});
 const nav=document.getElementById("nav");
 ETAPAS.forEach((e,k)=>{const b=document.createElement("button");b.textContent=(k+1)+". "+e.t.split("· ")[1];if(k>=10)b.classList.add("extra");b.onclick=()=>ir(k);nav.appendChild(b);});
-function ir(k){i=k;const e=ETAPAS[k];EXT=k>=10;const fuera=e.partes.some(p=>p==="servo"||p==="lcd"||p==="peri"||p==="hx");
+function ir(k){i=k;const e=ETAPAS[k];EXT=k>=10&&!e.abajo;const fuera=e.partes.some(p=>p==="servo"||p==="lcd"||p==="peri"||p==="hx");
  svg.setAttribute("viewBox",!EXT?(e.partes.includes("fan")?"8 28 712 516":"8 28 712 352"):fuera?"8 -170 712 550":"8 -14 712 394");base();
  // 🆕 en las etapas extra, lo de abajo (ya probado) queda más tenue para que se lea la mitad de arriba
  e.partes.forEach(p=>{const g=el("g",e.nuevo.includes(p)?{class:"nuevo"}:{opacity:e.nuevo.length?(EXT&&ABAJO.has(p)?0.3:0.55):1});DIB[p](g);});
