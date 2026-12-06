@@ -141,6 +141,18 @@ def analizar(minutos=None, umbral=None, filas=None, subida_min=None):
         e = punto_extra(v, k, sube_afuera, d_afuera, umbral, subida_min)
         if e:
             puntos.append(e)
+    # 🆕 06/12 (madrugada): un punto caliente es LOCAL. Si abajo y arriba suben PAREJO (los dos en alerta y con
+    # subidas parecidas), lo que se calienta es el aire que rodea al silo, no un foco en el grano. La noche del
+    # 05 al 06/12 lo mostró: a las 23:50 la sala subió 1,2 °C en 12 min, abajo y arriba juntos, y el detector
+    # daba 21 alertas falsas (test_sensores con la serie real). Solo se aplica si el sensor de arriba es real.
+    ab = next((e for e in puntos if e["donde"] == "abajo"), None)
+    ar = next((e for e in puntos if e["donde"] == "arriba"), None)
+    # «Parejo»: abajo en alerta y arriba subiendo a más del umbral y a por lo menos el 60 % de la velocidad de abajo
+    parejo = bool(ab and ar and ab["alerta"] and ar["sube_c_h"] > umbral and ar["sube_c_h"] >= 0.6 * ab["sube_c_h"])
+    if parejo:
+        for e in puntos:
+            if e["donde"] in ("abajo", "arriba"):
+                e["alerta"] = False
     caliente = any(e["alerta"] for e in puntos)
     alertas = sorted((e for e in puntos if e["alerta"]), key=lambda e: -e["subio_c"])
     donde = alertas[0]["donde"] if alertas else None
@@ -169,6 +181,7 @@ def analizar(minutos=None, umbral=None, filas=None, subida_min=None):
                            "subida_min_c": subida_min,
                            "subio_abajo_c": round(d_abajo, 2), "subio_afuera_c": round(d_afuera, 2),
                            "pausado_por_puerta": pausado, "donde": donde,
+                           "sube_parejo": parejo,   # 🆕 06/12: abajo y arriba juntos = el ambiente, no un foco
                            "subio_donde_c": alertas[0]["subio_c"] if alertas and donde else None,
                            "puntos": puntos},
         "hr_70": hr70,
