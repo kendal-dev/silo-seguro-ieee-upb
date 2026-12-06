@@ -32,6 +32,8 @@ desktop.ini
 ia/datos/serie-*.csv
 # ...salvo la serie que midió la placa el 05/12 (la del plan B de la demo y la prueba de lo medido)
 !ia/datos/serie-2026-12-05.csv
+# ...y la del 06/12 (la placa real hasta el Demo Day)
+!ia/datos/serie-2026-12-06.csv
 ia/datos/_log*
 ia/datos/plan-24h.json
 docs/pitch/_capturas/
