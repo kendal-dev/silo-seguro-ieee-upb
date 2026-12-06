@@ -59,10 +59,10 @@ const char* CLAVE = "";
 #define PIN_DHT_AB 4
 #define PIN_DHT_AR 16
 #define PIN_DHT_AF 17
-#define PIN_DS     18
+#define PIN_DS     5    // 🔧 06/12 07:15: D18 pasa al ventilador (el LED de D5 no prendía); las DS18B20 no están conectadas
 // 🔧 04/12: todo pasó al MISMO LADO de la placa (3V3 … D23), porque el ESP32 tapa la otra fila de la protoboard 830.
 //    Antes: FAN 25 · PUERTA 34 (analógica) · LED verde 26 · rojo 32 · buzzer 33.
-#define PIN_FAN    5    // PWM 25 kHz (220 Ω a la base del TIP31C · 10 kΩ de B a GND · C al negro del ventilador)
+#define PIN_FAN    18   // 🔧 06/12 07:15 (Daniel): antes D5 · PWM 25 kHz (220 Ω a la base del TIP31C · 10 kΩ de B a GND · C al negro del ventilador)
 #define PIN_PUERTA 23   // DIGITAL: 12 V después de la puerta → divisor 33k/10k (≈ 2,8 V, lee HIGH). Prueba: pulsador a 3V3 + 10 kΩ a GND
 #define PIN_LED_V  19
 #define PIN_LED_R  21
