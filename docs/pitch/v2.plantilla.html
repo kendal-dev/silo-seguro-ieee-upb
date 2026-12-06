@@ -289,7 +289,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 .t-flecha i::after{content:"";position:absolute;right:-.5cqw;top:-.6cqw;border:.8cqw solid transparent;border-left-color:var(--acc)}.t-flecha span{display:block;font-size:1.15cqw;font-weight:650;color:#9fc6e0;margin-top:.6cqw;line-height:1.2}
 .meta{display:flex;align-items:center;justify-content:center;gap:2cqw;margin:2.4cqw auto 0;width:86%;background:#0b2d52d9;border:1px solid #2c5b80;border-radius:4cqw;padding:1.2cqw 2cqw}
 .meta span{font-size:1.5cqw;color:#b8cfe0}.meta b{white-space:nowrap;font-size:2.9cqw;color:var(--acc);letter-spacing:-.03em}
-#s9 .slot{left:0;top:0;width:66%;height:100%}#s9 .slot{width:61%}#s9 .frasefin{left:auto;right:4.5%;width:31%;text-align:center;z-index:6;font-size:1.55cqw;line-height:1.3;bottom:4.5%}#s9 .xr2,#s9 .pred2{width:23cqw;font-size:1.1cqw}.t-pay.paga{position:relative;border-color:#ffd166!important;box-shadow:0 0 0 .25cqw #ffd16655,0 0 2.4cqw #ffd16640}.t-pay.paga small{color:#ffd166!important;font-weight:800}.moneda{display:grid;place-items:center;width:4.6cqw;height:4.6cqw;margin:.4cqw auto .2cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f2c14e 55%,#b9861d);color:#5a3b00;font-weight:900;font-size:2.8cqw;box-shadow:0 .3cqw .8cqw #0006;animation:moneda 2.2s ease-in-out infinite}@keyframes moneda{0%,100%{transform:translateY(0) rotateY(0)}40%{transform:translateY(-.7cqw) rotateY(180deg)}70%{transform:translateY(0) rotateY(360deg)}}
+#s9 .slot{left:0;top:0;width:66%;height:100%}#s9 .slot{width:61%}#s1 .slot{right:1%;top:3%;width:50%;height:92%}.cover-title{font-size:7.2cqw;margin:2.6cqw 0 1.6cqw}.cover-phrase{font-size:2.6cqw}.ejes{display:grid;grid-template-columns:max-content;gap:.6cqw;max-width:none}.ejes span{justify-content:flex-start;font-size:1.35cqw;padding:.4cqw 1.1cqw}#s9 .frasefin{left:auto;right:4.5%;width:31%;text-align:center;z-index:6;font-size:1.55cqw;line-height:1.3;bottom:4.5%}#s9 .xr2,#s9 .pred2{width:23cqw;font-size:1.1cqw}.t-pay.paga{position:relative;border-color:#ffd166!important;box-shadow:0 0 0 .25cqw #ffd16655,0 0 2.4cqw #ffd16640}.t-pay.paga small{color:#ffd166!important;font-weight:800}.moneda{display:grid;place-items:center;width:4.6cqw;height:4.6cqw;margin:.4cqw auto .2cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f2c14e 55%,#b9861d);color:#5a3b00;font-weight:900;font-size:2.8cqw;box-shadow:0 .3cqw .8cqw #0006;animation:moneda 2.2s ease-in-out infinite}@keyframes moneda{0%,100%{transform:translateY(0) rotateY(0)}40%{transform:translateY(-.7cqw) rotateY(180deg)}70%{transform:translateY(0) rotateY(360deg)}}
 
 /* ── ronda 5 (06/12, 02:45) ── */
 #s1 .slot{right:-1%;top:3%;width:58%;height:90%}
@@ -347,7 +347,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 <h1 class="cover-title">Silo <span>Inteligente</span></h1>
 <p class="cover-phrase" data-at="2">Decide <b>cuándo airear</b> y <b>cuándo no</b>, te deja <b>ver adentro sin entrar</b>, y <b>frena si hay peligro</b>.</p>
 <div class="ejes-tit" data-at="6">Los 3 ejes que resolvemos</div><div class="ejes"><span class="eje-mon" data-at="7"><svg><use href="#i-mon"/></svg>Monitoreo y control</span><span class="eje-ene" data-at="8.5"><svg><use href="#i-ene"/></svg>Eficiencia energética</span><span class="eje-seg" data-at="10"><svg><use href="#i-seg"/></svg>Seguridad industrial</span></div>
-<div class="slot" data-vista="terminada" data-estado="ventila" data-giro="1" data-cam="20,19,38,-5,11,0" data-intro="1"></div>
+<div class="slot" data-vista="terminada" data-estado="ventila" data-giro="1" data-cam="34,28,64,1,10,0" data-intro="1"></div>
 <aside hidden>Buenas tardes. Nosotros somos <b>SekaiXR Labs</b> y esto es <b>Silo Inteligente</b>: un silo que decide <b>cuándo ventilar y cuándo no</b>, te deja <b>ver adentro sin entrar</b>, y <b>frena el ventilador si se abre la puerta o hay una persona adentro</b>. Elegimos tres ejes: <b>monitoreo, energía y seguridad</b>.</aside></section>
 
 <section id="s2" data-time="25" data-label="Problema" class="ejecolor"><div class="tag">El dolor en el acopio</div><h2>Hoy el operario decide a ciegas</h2>
@@ -457,12 +457,12 @@ const DEMO=[
 const EJES=[{n:'Monitoreo y control de procesos',c:'var(--mon)'},{n:'Eficiencia energética',c:'var(--ene)'},{n:'Seguridad industrial',c:'var(--seg)'}];
 const IC=['i-search','i-chart','i-vr','i-fan','i-brain','i-door','i-person'];$('#pasos3').innerHTML=DEMO.map((d,i)=>'<li class="'+['eje-mon','eje-ene','eje-seg'][d.e]+'"><svg><use href="#'+IC[i]+'"/></svg><span>'+d.t+'</span></li>').join('');
 const LOOP=[
- {e:0,t:'Aire de afuera húmedo: no ventila',estado:'bloqueado',v:['74 %','71 %','88 %'],d:'Afuera hay más agua que en el grano: lo mojaría. La placa se niega.',cam:[32.9,29.9,56.8,-6,13.5,0]},
- {e:0,t:'Aire de afuera seco: ventila',estado:'ventila',pot:80,v:['74 %','71 %','55 %'],d:'El aire de afuera seca: abre la compuerta y ventila.',cam:[-39.9,18.9,35.9,-10,11.5,0]},
- {e:0,t:'Rayos X en el visor',estado:'estable',xray:true,v:['74 %','71 %','55 %'],d:'El operario ve el silo por capas en el Meta Quest 3, sin entrar.',ov:'l-xr',cam:[40.3,35.4,68.8,-9,14.5,0]},
- {e:1,t:'La IA predice la humedad',estado:'ventila',pot:70,v:['72 %','70 %','60 %'],d:'Con la serie de la placa, estima la humedad del grano en 6 h.',ov:'l-pred',cam:[39.3,20.9,44.9,-7,13.5,0]},
- {e:2,t:'Puerta abierta: 0 %',estado:'puerta',v:['64 %','—','77 %'],d:'La orden al ventilador baja a cero. LED rojo y alarma.',cam:[-22,41.4,35.9,-10,20.5,0]},
- {e:2,t:'Persona adentro: frena',estado:'persona',v:['64 %','—','77 %'],d:'La cámara ve a alguien: la IA frena. Nunca prende.',ov:'l-vis',cam:[22.9,40.4,32.9,-10,16.5,0]}];
+ {e:0,t:'Aire de afuera húmedo: no ventila',estado:'bloqueado',v:['74 %','71 %','88 %'],d:'Afuera hay más agua que en el grano: lo mojaría. La placa se niega.',cam:[41.6,31.9,63.6,-2,13.5,0]},
+ {e:0,t:'Aire de afuera seco: ventila',estado:'ventila',pot:80,v:['74 %','71 %','55 %'],d:'El aire de afuera seca: abre la compuerta y ventila.',cam:[-39.5,19.8,40.2,-6,11.5,0]},
+ {e:0,t:'Rayos X en el visor',estado:'estable',xray:true,v:['74 %','71 %','55 %'],d:'El operario ve el silo por capas en el Meta Quest 3, sin entrar.',ov:'l-xr',cam:[50.2,37.9,77.1,-5,14.5,0]},
+ {e:1,t:'La IA predice la humedad',estado:'ventila',pot:70,v:['72 %','70 %','60 %'],d:'Con la serie de la placa, estima la humedad del grano en 6 h.',ov:'l-pred',cam:[48.9,21.8,50.3,-3,13.5,0]},
+ {e:2,t:'Puerta abierta: 0 %',estado:'puerta',v:['64 %','—','77 %'],d:'La orden al ventilador baja a cero. LED rojo y alarma.',cam:[-19.4,43.9,40.2,-6,20.5,0]},
+ {e:2,t:'Persona adentro: frena',estado:'persona',v:['64 %','—','77 %'],d:'La cámara ve a alguien: la IA frena. Nunca prende.',ov:'l-vis',cam:[30.8,43.3,36.8,-6,16.5,0]}];
 const LOOP_S=5,TODO=/[?&]todo=1/.test(location.search);   // ?todo=1 muestra cada lámina completa (para revisar)
 let elapsed=0,running=false,origin=0,scene=-1,manual=true,manualStart=performance.now(),loaded=false,inLoop=false,loopT0=0,dIdx=-1,lIdx=-1,last={};
 function send(m){if(loaded&&model.contentWindow){model.contentWindow.postMessage(Object.assign({silo3:1},m),'*')}}
