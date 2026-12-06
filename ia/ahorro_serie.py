@@ -36,6 +36,9 @@ def por_minuto(ruta):
                 v = {k: float(r[k]) for k in ("abajo_T", "abajo_HR", "arriba_T", "arriba_HR", "afuera_T", "afuera_HR")}
             except (ValueError, KeyError, TypeError):
                 continue
+            # 🆕 06/12: lo que la placa DECIDIÓ de verdad en ese minuto (medido, no recalculado)
+            v["estado"] = (r.get("estado") or "").strip()
+            v["modo"] = (r.get("modo") or "").strip()
             mins[t.replace(second=0, microsecond=0)] = v
     return sorted(mins.items())
 
@@ -45,6 +48,7 @@ def calcular(minutos, potencia_w=None):
     horas_timer = set(config.horas_timer())
     arriba_es_relleno = all((v["arriba_T"], v["arriba_HR"]) == relleno for _, v in minutos)
     timer = regla = timer_moja = timer_regla = 0
+    placa = {"bloqueado": 0, "ventilando": 0, "manual": 0, "estable": 0, "puerta": 0}   # 🆕 06/12
     ventilaba = False
     noche = 0
     for t, v in minutos:
@@ -54,6 +58,9 @@ def calcular(minutos, potencia_w=None):
         ventila = necesita and sirve
         ventilaba = ventila
         regla += ventila
+        est = "manual" if v.get("modo") == "manual" or v.get("estado") == "manual" else v.get("estado", "")
+        if est in placa:
+            placa[est] += 1
         if t.hour in horas_timer:
             noche += 1
             timer += 1
@@ -73,6 +80,9 @@ def calcular(minutos, potencia_w=None):
         "kwh_ahorrados": round(potencia_w * max(0, timer - regla) / 60 / 1000, 2),
         "potencia_w": potencia_w, "supuesto": SUPUESTO.format(v=config.texto_ventilador(potencia_w), h=len(horas_timer), t=config.texto_timer()),
         "cubre_la_noche": noche > 0,
+        # 🆕 06/12 (auditoría 03 · F3): lo que la placa hizo, minuto a minuto (medido). Si hubo «manual», alguien
+        # mandó el ventilador a mano: esos minutos no son la regla.
+        "placa_minutos": placa,
     }
 
 # ───────── 🆕 05/12 (B4): «anoche», para el 8082 ─────────
@@ -165,6 +175,14 @@ def texto_anoche(r):
                f"de las que {_coma(r['horas_temporizador_con_aire_que_moja'])} h el aire de afuera mojaba el grano.")
     out.append(f"Regla del firmware: {_coma(r['horas_regla'])} h ({_coma(r['kwh_regla'])} kWh).")
     out.append(f"Ahorro: {_coma(r['horas_ahorradas'])} h = {_coma(r['kwh_ahorrados'])} kWh con {_coma(r['potencia_w'])} W.")
+    # 🆕 06/12 (auditoría): lo que hizo la placa de verdad y la frase que se puede decir sin exagerar
+    pm = r.get("placa_minutos") or {}
+    if any(pm.values()):
+        out.append(f"Lo que hizo la placa (medido): {pm.get('bloqueado', 0)} min BLOQUEADO · {pm.get('ventilando', 0)} min ventilando · "
+                   f"{pm.get('estable', 0)} min estable · {pm.get('puerta', 0)} min con la puerta abierta"
+                   + (f" · {pm['manual']} min en MANUAL (alguien lo mandó a mano: no es la regla)" if pm.get("manual") else ""))
+    out.append(f"Para decir: «Anoche un temporizador a ciegas habría metido {_coma(r['horas_temporizador_con_aire_que_moja'])} h de aire "
+               f"más húmedo que el del grano. La regla lo bloqueó.» Los kWh son de un ventilador SUPUESTO: no decirlos como medidos.")
     out.append("Supuesto: " + r["supuesto"])
     return "\n".join(out)
 
