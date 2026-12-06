@@ -324,6 +324,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
    (laptop = el tablero web · visor = el Meta Quest 3 · celular = la maqueta real · sin marco = el gemelo 3D),
    y a la derecha el paso actual y los 7 pasos en columna. */
 #s3 .screen,#s3 .slot{left:5.6%;right:auto;width:62.5%;height:auto;aspect-ratio:16/9;top:21.5%}
+[data-at]{opacity:1;transform:none!important;transition:none!important}/* 06/12 13:05: sin aparición en espera */
 #s3{--mon:#3fb2ff;--ene:#ffc83d;--seg:#ff4d4d}/* 06/12 12:55 (Daniel): en la demo, el marco y la columna toman el color de su eje */
 #s3 .screen{transition:border-radius .5s,border-color .5s,box-shadow .6s}
 .lado{transition:color .5s}.lado h3{border-left:.3cqw solid var(--c,var(--mon));padding-left:.8cqw;transition:border-color .5s}
@@ -514,13 +515,14 @@ function activate(sec){slides.forEach(s=>s.classList.toggle('active',s===sec));c
 function show(t){elapsed=Math.min(end,Math.max(0,t));const i=timed.findIndex((_,j)=>elapsed<starts[j+1]);const n=i<0?timed.length-1:i;
  if(n!==scene||inLoop){inLoop=false;scene=n;manualStart=performance.now();activate(timed[n]);history.replaceState(null,'','#'+(n+1))}
  const local=TODO?999:(running||!manual)?elapsed-starts[n]:(elapsed-starts[n]+(performance.now()-manualStart)/1000);
- timed[n].querySelectorAll('[data-at]').forEach(el=>el.classList.toggle('on',local>=Number(el.dataset.at)));
+ timed[n].querySelectorAll('[data-at]').forEach(el=>el.classList.add('on'));   // 06/12 13:05 (Daniel): todo a la vista desde que entra la lámina; sin animaciones de espera
  if(timed[n].id==='s3')demo(TODO?0:local);contar(timed[n]);
  const sec=Math.floor(elapsed);$('output').textContent=(n+1)+' / '+timed.length+' · '+timed[n].dataset.label+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');$('.track').style.width=elapsed/end*100+'%'}
 const vid=$('#vid'),vbg=$('#vidbg');let vidOk={};
 vid.addEventListener('loadeddata',()=>{vidOk[vid.dataset.clip]=true;vid.classList.add('on');vbg.classList.add('on');vbg.currentTime=0;vbg.play().catch(()=>{});document.querySelectorAll('#screen .ov').forEach(o=>o.classList.remove('on'));/* 06/12: sobre el video real no van los carteles de ejemplo (sus cifras no son las del clip) */$('#slot3').dataset.hide='1';stage.classList.remove('on');$('#kind').textContent='video real';$('#kind').className='kind badge b-med';vid.play().catch(()=>{})});
 vid.addEventListener('error',()=>{vidOk[vid.dataset.clip]=false;marco('3d');vid.classList.remove('on');vbg.classList.remove('on');$('#slot3').dataset.hide='0';place()});
-function contar(sec){const now=performance.now();sec.querySelectorAll('[data-count]').forEach(el=>{const on=el.closest('[data-at]');if(on&&!on.classList.contains('on')){el._t0=0;el.textContent='0';return}if(TODO){el.textContent=fmt(el)(+el.dataset.count);return}if(!el._t0)el._t0=now;const k=Math.min(1,(now-el._t0)/1300),e=1-Math.pow(1-k,3);el.textContent=fmt(el)(Math.round(e*el.dataset.count))})}
+function contar(sec){const now=performance.now();sec.querySelectorAll('[data-count]').forEach(el=>{const on=el.closest('[data-at]');if(on&&!on.classList.contains('on')){el._t0=0;el.textContent='0';return}{el.textContent=fmt(el)(+el.dataset.count);return}   // el número final, sin contar desde 0
+ if(!el._t0)el._t0=now;const k=Math.min(1,(now-el._t0)/1300),e=1-Math.pow(1-k,3);el.textContent=fmt(el)(Math.round(e*el.dataset.count))})}
 const fmt=el=>v=>el.dataset.sep?v.toLocaleString('es-BO').replace(/,/g,'.'):String(v);
 const DEV={laptop:['i-chart','Tablero web · laptop'],quest:['i-vr','Vista del operario · Meta Quest 3'],cam:['i-search','La maqueta real'],'3d':['i-vr','Gemelo digital 3D']};
 function marco(k){const sc=$('#screen');sc.classList.remove('dev-laptop','dev-quest','dev-cam','dev-3d');sc.classList.add('dev-'+k);$('#devBase').classList.toggle('on',k==='laptop');const D=DEV[k];$('#lDev3').innerHTML='<svg><use href="#'+D[0]+'"/></svg>'+D[1]}
