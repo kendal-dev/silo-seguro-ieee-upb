@@ -319,6 +319,31 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 
 /* 06/12 11:50: QR al repositorio (la documentación) — al final del pitch y en el bucle de las preguntas */
 .qr{position:absolute;display:flex;align-items:center;gap:1.1cqw;padding:.8cqw 1.1cqw .8cqw .8cqw;border:1px solid #2c6aa0;border-radius:1cqw;background:#0a2547e6;box-shadow:0 .6cqw 2cqw #0007;z-index:3}.qr img{width:8.6cqw;height:8.6cqw;border-radius:.5cqw;background:#fff;display:block}.qr b{display:block;font-size:1.45cqw;line-height:1.2;color:#fff}.qr small{display:block;margin-top:.4cqw;font-size:.95cqw;color:#8fd3f5;letter-spacing:.02em}#s8 .qr{right:5.6cqw;bottom:4.6cqw}#s8 .ask{text-align:left;max-width:60%;margin-top:2.6cqw}#s9 .qr{right:5.6cqw;bottom:10.5cqw}
+
+/* ── 06/12 12:35 · lámina 3 rediseñada: el video en 16:9 dentro de un marco según de dónde sale la toma
+   (laptop = el tablero web · visor = el Meta Quest 3 · celular = la maqueta real · sin marco = el gemelo 3D),
+   y a la derecha el paso actual y los 7 pasos en columna. */
+#s3 .screen,#s3 .slot{left:5.6%;right:auto;width:60.5%;height:auto;aspect-ratio:16/9;top:19.5%}
+#s3 .screen{transition:border-radius .5s,border-color .5s,box-shadow .5s}
+#s3 .eje-tit,#s3 .cap,#s3 figure.real{display:none}
+#s3 .kind{top:1cqw}
+#s3 .screen.dev-laptop{border:.85cqw solid #0b0f14;border-bottom-width:1.1cqw;border-radius:1.2cqw 1.2cqw .3cqw .3cqw;box-shadow:0 0 0 1px #3a4652,0 1.4cqw 3cqw #000a}
+#s3 .screen.dev-quest{border:.55cqw solid #e8edf1;border-radius:3.2cqw;box-shadow:inset 0 0 3.5cqw #000c,0 0 0 1px #9fb3c4,0 1.4cqw 3cqw #000a}
+#s3 .screen.dev-cam{border:.6cqw solid #161a1e;border-radius:1.8cqw;box-shadow:0 0 0 1px #46525e,0 1.4cqw 3cqw #000a}
+#s3 .screen.dev-3d{border:2px solid #3e78a0}
+.dev-base{position:absolute;left:2.9%;width:65.9%;top:calc(19.5% + 60.5cqw*9/16 - .1cqw);height:1.5cqw;border-radius:0 0 1.6cqw 1.6cqw;background:linear-gradient(#d5dde4,#8f9cab);box-shadow:0 .8cqw 1.6cqw #0009;opacity:0;transition:opacity .4s;z-index:3}
+.dev-base::before{content:"";position:absolute;left:44%;width:12%;top:0;height:.55cqw;border-radius:0 0 .6cqw .6cqw;background:#7d8a98}
+.dev-base.on{opacity:1}
+.lado{position:absolute;left:69%;right:5.6%;top:19.5%;z-index:4}
+.lado .l-eje{font-size:1.05cqw;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--mon))}
+.lado h3{margin:.5cqw 0 .3cqw;font-size:2.3cqw;line-height:1.1;color:#fff}
+.lado p{margin:0;font-size:1.25cqw;line-height:1.3;color:#cfe3f3}
+.lado .l-dev{display:inline-flex;align-items:center;gap:.5cqw;margin-top:.9cqw;padding:.35cqw .8cqw;border-radius:2cqw;border:1px solid #3e78a0;background:#0b2a4acc;font-size:1cqw;color:#bfe3ff}
+.lado .l-dev svg{width:1.5cqw;height:1.5cqw}
+#s3 .pasos{left:69%;right:5.6%;top:47%;grid-template-columns:1fr;gap:.2cqw}
+#s3 .pasos li{flex-direction:row;align-items:center;text-align:left;gap:.7cqw;font-size:1.08cqw;padding:.25cqw .5cqw;border-radius:.4cqw}
+#s3 .pasos li svg{width:1.5cqw;height:1.5cqw;flex:none}
+#s3 .pasos li.on{background:#ffffff14;box-shadow:inset .25cqw 0 0 var(--c)}
 </style><main>
 <!-- iconos de los ejes -->
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -377,6 +402,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 <div class="ov" id="ov-vis" style="right:1.2cqw;top:3.8cqw"><div class="vision"><i></i><span>PERSONA → FRENA</span></div></div>
 <div class="cap" id="cap">Mide, decide y protege<small>Video de la demo: placa, tablero, visor Meta Quest 3 e IA</small></div></div>
 <div class="slot" id="slot3" data-vista="terminada" data-estado="estable" data-giro="1" data-cam="30,30,54,-3,14,0"></div>
+<div class="dev-base" id="devBase"></div><div class="lado"><div class="l-eje" id="lEje3">Monitoreo y control de procesos</div><h3 id="lTit3">Mide adentro y afuera</h3><p id="lSub3">3 sensores: abajo, arriba y afuera</p><span class="l-dev" id="lDev3"></span></div>
 <ul class="pasos" id="pasos3"></ul>
 <figure class="real" data-at="36"><img src="@@PLACA@@" alt="Foto real de la placa: la pantalla dice PUERTA, 0 %"><figcaption>La placa real</figcaption></figure>
 <aside hidden><b>Monitoreo:</b> tres sensores y un tablero que dice <b>por qué</b> decide. Con el Meta Quest 3 ves el silo <b>por dentro, capa por capa</b>. <b>Energía:</b> ventila <b>solo cuando el aire de afuera seca</b>, y la IA predice la humedad a <b>seis horas</b>. <b>Seguridad:</b> si se abre la puerta, el ventilador <b>se para</b>; si la cámara ve a una persona, la IA frena. <b>Puede frenar, nunca prender.</b></aside></section>
@@ -452,15 +478,15 @@ const modelData='@@MODEL@@',$=q=>document.querySelector(q),model=$('#model'),sta
 const slides=[...document.querySelectorAll('section')],timed=slides.filter(s=>s.dataset.time),loopS=$('#s9');
 const starts=[0];for(const s of timed)starts.push(starts.at(-1)+Number(s.dataset.time));const end=starts.at(-1);
 // ── lámina 3: la secuencia de la demo. Si el clip existe en video/, se ve el video; si no, la maqueta 3D con su animación.
-// Duraciones medidas el 06/12 11:45: C4 6,3 s · C1 6,6 · C8 7,0 · C7 5,5 (el visor en «Manual 100 %») · C2 7,5 · C6 6,5 (la tapa + la foto PUERTA 0 %). C9 sin clip: corre la maqueta 3D (el total de la lámina es data-time="50").
+// Duraciones medidas el 06/12 11:45: C4 6,3 s · C1 6,6 · C8 7,0 · C7 5,5 (el visor en «Manual 100 %») · C2 7,5 · C6 6,5 (la tapa + la foto PUERTA 0 %). C9 9,0 (el tablero cuando la cámara ve a alguien y la placa frena: herramientas/grabar_persona.py) (el total de la lámina es data-time="50").
 const DEMO=[
- {at:0, e:0,t:'Mide adentro y afuera',s:'3 sensores: abajo, arriba y afuera',clip:'C4-placa.mp4',estado:'estable',ov:'ov-sens'},
- {at:6, e:0,t:'El tablero dice por qué',s:'Cada decisión con su motivo, en vivo',clip:'C1-tablero.mp4',estado:'estable',ov:'ov-dash'},
- {at:12.5,e:0,t:'Rayos X sin entrar al silo',s:'El operario ve las capas y los 3 valores en el Quest 3',clip:'C8-quest.mp4',estado:'estable',ov:'ov-xr',vista:'explosion'},
- {at:19.5,e:1,t:'Ventila solo si el aire seca',s:'La compuerta abre y el aire sube por el grano',clip:'C7-ventila.mp4',estado:'ventila',ov:'ov-pot'},
- {at:27,e:1,t:'La IA predice la humedad',s:'Próximas 6 h, con la serie de la placa',clip:'C2-ia.mp4',estado:'ventila',ov:'ov-pred'},
- {at:34.5,e:2,t:'Puerta abierta: ventilador en 0 %',s:'LED rojo, alarma, compuerta cerrada',clip:'C6-puerta.mp4',estado:'puerta',ov:''},
- {at:41,e:2,t:'Persona adentro: la IA frena',s:'La visión solo puede frenar, nunca prender',clip:'C9-persona.mp4',estado:'persona',ov:'ov-vis'}];
+ {at:0, e:0,t:'Mide adentro y afuera',s:'3 sensores: abajo, arriba y afuera',clip:'C4-placa.mp4',dev:'cam',estado:'estable',ov:'ov-sens'},
+ {at:6, e:0,t:'El tablero dice por qué',s:'Cada decisión con su motivo, en vivo',clip:'C1-tablero.mp4',dev:'laptop',estado:'estable',ov:'ov-dash'},
+ {at:12.5,e:0,t:'Rayos X sin entrar al silo',s:'El operario ve las capas y los 3 valores en el Quest 3',clip:'C8-quest.mp4',dev:'quest',estado:'estable',ov:'ov-xr',vista:'explosion'},
+ {at:19.5,e:1,t:'Ventila solo si el aire seca',s:'La compuerta abre y el aire sube por el grano',clip:'C7-ventila.mp4',dev:'quest',estado:'ventila',ov:'ov-pot'},
+ {at:27,e:1,t:'La IA predice la humedad',s:'Próximas 6 h, con la serie de la placa',clip:'C2-ia.mp4',dev:'laptop',estado:'ventila',ov:'ov-pred'},
+ {at:34.5,e:2,t:'Puerta abierta: ventilador en 0 %',s:'LED rojo, alarma, compuerta cerrada',clip:'C6-puerta.mp4',dev:'cam',estado:'puerta',ov:''},
+ {at:41,e:2,t:'Persona adentro: la IA frena',s:'La visión solo puede frenar, nunca prender',clip:'C9-persona.mp4',dev:'laptop',estado:'persona',ov:'ov-vis'}];
 const EJES=[{n:'Monitoreo y control de procesos',c:'var(--mon)'},{n:'Eficiencia energética',c:'var(--ene)'},{n:'Seguridad industrial',c:'var(--seg)'}];
 const IC=['i-search','i-chart','i-vr','i-fan','i-brain','i-door','i-person'];$('#pasos3').innerHTML=DEMO.map((d,i)=>'<li class="'+['eje-mon','eje-ene','eje-seg'][d.e]+'"><svg><use href="#'+IC[i]+'"/></svg><span>'+d.t+'</span></li>').join('');
 const LOOP=[
@@ -491,11 +517,13 @@ function show(t){elapsed=Math.min(end,Math.max(0,t));const i=timed.findIndex((_,
  const sec=Math.floor(elapsed);$('output').textContent=(n+1)+' / '+timed.length+' · '+timed[n].dataset.label+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');$('.track').style.width=elapsed/end*100+'%'}
 const vid=$('#vid'),vbg=$('#vidbg');let vidOk={};
 vid.addEventListener('loadeddata',()=>{vidOk[vid.dataset.clip]=true;vid.classList.add('on');vbg.classList.add('on');vbg.currentTime=0;vbg.play().catch(()=>{});document.querySelectorAll('#screen .ov').forEach(o=>o.classList.remove('on'));/* 06/12: sobre el video real no van los carteles de ejemplo (sus cifras no son las del clip) */$('#slot3').dataset.hide='1';stage.classList.remove('on');$('#kind').textContent='video real';$('#kind').className='kind badge b-med';vid.play().catch(()=>{})});
-vid.addEventListener('error',()=>{vidOk[vid.dataset.clip]=false;vid.classList.remove('on');vbg.classList.remove('on');$('#slot3').dataset.hide='0';place()});
+vid.addEventListener('error',()=>{vidOk[vid.dataset.clip]=false;marco('3d');vid.classList.remove('on');vbg.classList.remove('on');$('#slot3').dataset.hide='0';place()});
 function contar(sec){const now=performance.now();sec.querySelectorAll('[data-count]').forEach(el=>{const on=el.closest('[data-at]');if(on&&!on.classList.contains('on')){el._t0=0;el.textContent='0';return}if(TODO){el.textContent=fmt(el)(+el.dataset.count);return}if(!el._t0)el._t0=now;const k=Math.min(1,(now-el._t0)/1300),e=1-Math.pow(1-k,3);el.textContent=fmt(el)(Math.round(e*el.dataset.count))})}
 const fmt=el=>v=>el.dataset.sep?v.toLocaleString('es-BO').replace(/,/g,'.'):String(v);
+const DEV={laptop:['i-chart','El tablero web, en la laptop'],quest:['i-vr','Lo que ve el operario en el Meta Quest 3'],cam:['i-search','La maqueta real'],'3d':['i-vr','Gemelo digital 3D']};
+function marco(k){const sc=$('#screen');sc.classList.remove('dev-laptop','dev-quest','dev-cam','dev-3d');sc.classList.add('dev-'+k);$('#devBase').classList.toggle('on',k==='laptop');const D=DEV[k];$('#lDev3').innerHTML='<svg><use href="#'+D[0]+'"/></svg>'+D[1]}
 function demo(local){const k=DEMO.filter(d=>local>=d.at).length-1;if(k===dIdx||k<0)return;dIdx=k;const d=DEMO[k];
- const sc=$('#screen');sc.style.setProperty('--c',EJES[d.e].c);$('#ejeTit').textContent=EJES[d.e].n;$('#cap').innerHTML=d.t+'<small>'+d.s+'</small>';
+ const sc=$('#screen');sc.style.setProperty('--c',EJES[d.e].c);$('#ejeTit').textContent=EJES[d.e].n;$('#cap').innerHTML=d.t+'<small>'+d.s+'</small>';$('#lEje3').textContent=EJES[d.e].n;$('#lEje3').style.setProperty('--c',EJES[d.e].c);$('#lTit3').textContent=d.t;$('#lSub3').textContent=d.s;marco(vidOk[d.clip]===false?'3d':(d.dev||'3d'));
  document.querySelectorAll('#s3 .ejebar b').forEach((b,i)=>b.classList.toggle('on',i===d.e));
  document.querySelectorAll('#pasos3 li').forEach((li,i)=>li.classList.toggle('on',i===k));
  document.querySelectorAll('#screen .ov').forEach(o=>o.classList.toggle('on',o.id===d.ov));
