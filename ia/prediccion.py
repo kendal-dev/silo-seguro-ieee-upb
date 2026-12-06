@@ -21,6 +21,11 @@ HORAS = 6
 HORIZONTE_PRUEBA_MIN = 30   # la prueba contra la persistencia: lo que la serie de hoy permite medir
 ORIGENES_PRUEBA = 6         # cuántos cortes del pasado se prueban
 
+
+def _c(x):
+    """Un número para una persona, con coma decimal (2.4 → «2,4»). El valor del JSON no cambia."""
+    return str(x).replace(".", ",")
+
 def por_minuto(filas):
     """[(datetime del minuto, HR abajo promedio)] ordenado. Ignora filas rotas."""
     cubos = {}
@@ -105,11 +110,11 @@ def predecir(filas=None, ahora=None):
     if prueba is None:
         comparacion = "todavía no hay serie para compararla con la persistencia"
     elif gana:
-        comparacion = (f"a {HORIZONTE_PRUEBA_MIN} min la recta erró {prueba['error_metodo']} puntos y la persistencia "
-                       f"{prueba['error_persistencia']}: le gana")
+        comparacion = (f"a {HORIZONTE_PRUEBA_MIN} min la recta erró {_c(prueba['error_metodo'])} puntos y la persistencia "
+                       f"{_c(prueba['error_persistencia'])}: le gana")
     else:
-        comparacion = (f"a {HORIZONTE_PRUEBA_MIN} min la recta erró {prueba['error_metodo']} puntos y la persistencia "
-                       f"{prueba['error_persistencia']}: no le gana, usá la persistencia")
+        comparacion = (f"a {HORIZONTE_PRUEBA_MIN} min la recta erró {_c(prueba['error_metodo'])} puntos y la persistencia "
+                       f"{_c(prueba['error_persistencia'])}: no le gana, usá la persistencia")
     return {**base, "horas": horas, "confianza": "media" if gana else "baja",
             "usar": "metodo" if gana else "persistencia",
             "pendiente_pct_h": round(m, 2), "hr_abajo_ahora": round(hr_ahora, 1), "minutos_usados": n,
