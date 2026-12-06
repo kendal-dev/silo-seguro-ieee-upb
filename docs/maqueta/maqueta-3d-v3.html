@@ -1253,12 +1253,12 @@ const zFrente=h=>BZ+rAt(h)-1;
  dht(g,BX,yGrano+2.3,zFrente(PISO+GRANO+2),0);cartel(g,"ARRIBA · RX2",COL[5],BX,yGrano+4.7,zFrente(PISO+GRANO+2)+.6,3.8);}
 
 // ───────── 🆕 rayos X (06/12): lo que ve el operario en el Quest, dentro de la maqueta ─────────
-const xray=new T.Group();xray.visible=false;scene.add(xray);let xrScan;
+const xray=new T.Group();xray.visible=false;scene.add(xray);let xrScan;const xrSp=[];
 {/* 06/12 09:45: los mismos colores que el visor (RayosX.Riesgo en Unity), con 24,5 °C */const riesgo=(t,hr)=>{const r=Math.min(1,Math.max(0,(hr-60)/30))*.75+Math.min(1,Math.max(0,(t-24)/10))*.25,v=[.27,.88,.56],o=[1,.79,.30],R=[1,.35,.42],L=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k),c=r<.5?L(v,o,r*2):L(o,R,(r-.5)*2);return "#"+c.map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("")};const capas=[[2,riesgo(24.5,74),"74 %"],[5.5,riesgo(24.5,73),"73 %"],[9,riesgo(24.5,71),"71 %"]];
  capas.forEach(([h,c,v])=>{const r=rAt(PISO+h)-.5;
   const d=new T.Mesh(new T.CylinderGeometry(r,r,2.6,48,1,false),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.42,depthWrite:false}));d.position.set(BX,yPiso+h,BZ);xray.add(d);
   const ed=new T.Mesh(new T.TorusGeometry(r,.08,6,64),new T.MeshBasicMaterial({color:c}));ed.rotation.x=Math.PI/2;ed.position.set(BX,yPiso+h+1.3,BZ);xray.add(ed);
-  const sp=new T.Sprite(new T.SpriteMaterial({map:texto(v,"#061a35",c,256,96,64),depthTest:false}));sp.scale.set(4.2,1.6,1);sp.position.set(BX+r+2.6,yPiso+h,BZ+2);xray.add(sp)});
+  const sp=new T.Sprite(new T.SpriteMaterial({map:texto(v,"#061a35",c,256,96,64),depthTest:false}));sp.scale.set(4.2,1.6,1);sp.position.set(BX+r+2.6,yPiso+h,BZ+2);xray.add(sp);xrSp.push({sp,c,r,h})});
  xrScan=new T.Mesh(new T.TorusGeometry(rAt(PISO+6),.14,6,72),new T.MeshBasicMaterial({color:0xffc94d}));xrScan.rotation.x=Math.PI/2;xray.add(xrScan);
  const t=new T.Sprite(new T.SpriteMaterial({map:texto("RAYOS X · META QUEST 3","#061a35","#ffc94d",512,72,40),depthTest:false}));t.scale.set(9,1.3,1);t.position.set(BX,yTop+3.2,BZ);xray.add(t);}
 function setXray(on){xray.visible=on;if(parts.soya)parts.soya.g.visible=!on&&(cfg.vista!=="etapas"||parts.soya.etapa<=cfg.etapa)}
@@ -1460,6 +1460,27 @@ if(Q.get("foto")==="1")document.body.classList.add("foto");
 if(Q.get("etiq")==="0"){cfg.etiq=false;$("bEtiq").setAttribute("aria-pressed",false);hacerEtiquetas()}
 resize();
 // 🆕 el pitch la maneja: postMessage({silo3:1, estado, vista, giro, etiq, pot})
+
+/* 06/12 13:35 · el Meta Quest 3 frente al silo (portada del pitch). Se prende con {quest:true}. Medidas a escala de la maqueta. */
+const qg=new T.Group();qg.visible=false;scene.add(qg);
+{const blanco=new T.MeshStandardMaterial({color:0xf3f6f8,roughness:.45,metalness:.05}),gris=new T.MeshStandardMaterial({color:0x7d8d9c,roughness:.8}),negro=new T.MeshStandardMaterial({color:0x162230,roughness:.3,metalness:.2});
+ const cuerpo=new T.Group();
+ const caja=new T.Mesh(new T.BoxGeometry(11,6.4,4.2),blanco);cuerpo.add(caja);
+ [-5.5,5.5].forEach(x=>{const c=new T.Mesh(new T.CylinderGeometry(3.2,3.2,4.2,32),blanco);c.rotation.x=Math.PI/2;c.position.x=x;cuerpo.add(c)});
+ const frente=new T.Mesh(new T.BoxGeometry(13.6,5.2,.4),new T.MeshStandardMaterial({color:0xdfe6ec,roughness:.5}));frente.position.z=2.15;cuerpo.add(frente);
+ [-4.6,0,4.6].forEach(x=>{const pil=new T.Mesh(new T.BoxGeometry(1.3,3.8,.5),negro);pil.position.set(x,0,2.4);cuerpo.add(pil);
+  [1.9,-1.9].forEach(y=>{const e=new T.Mesh(new T.CylinderGeometry(.65,.65,.5,20),negro);e.rotation.x=Math.PI/2;e.position.set(x,y,2.4);cuerpo.add(e)})});
+ const correa=new T.Mesh(new T.TorusGeometry(7.6,.55,10,48,Math.PI),gris);correa.rotation.x=Math.PI/2;correa.rotation.z=Math.PI;correa.position.z=-1.2;cuerpo.add(correa);
+ const acol=new T.Mesh(new T.BoxGeometry(12,4.6,1.4),new T.MeshStandardMaterial({color:0x2a3542,roughness:.9}));acol.position.z=-2.6;cuerpo.add(acol);
+ qg.add(cuerpo);qg.userData.cuerpo=cuerpo;
+ const Q=V(20,31,24),O=V(BX,yPiso+7,BZ);qg.position.copy(Q);qg.lookAt(O);
+ const dist=Q.distanceTo(O),haz=new T.Mesh(new T.ConeGeometry(8.5,dist,40,1,true),new T.MeshBasicMaterial({color:0x6fd3ee,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide}));
+ haz.position.copy(Q.clone().add(O).multiplyScalar(.5));haz.quaternion.setFromUnitVectors(V(0,1,0),Q.clone().sub(O).normalize());scene.add(haz);qg.userData.haz=haz;haz.visible=false;
+ const tq=new T.Sprite(new T.SpriteMaterial({map:texto("META QUEST 3","#061a35","#6fd3ee",512,80,46),depthTest:false}));tq.scale.set(9,1.4,1);tq.position.set(0,6.2,0);qg.add(tq);
+ const q0=Q.y;(function vaiven(t){if(qg.visible){qg.position.y=q0+Math.sin(t/650)*.45;haz.material.opacity=.12+.07*(1+Math.sin(t/420))/2}requestAnimationFrame(vaiven)})(0);}
+function setQuest(on){qg.visible=on;qg.userData.haz.visible=on}
+function setCapas(L){L.forEach((v,i)=>{const x=xrSp[i];if(!x)return;if(!v){x.sp.visible=false;return}x.sp.visible=true;
+ x.sp.material.map=texto(v,"#061a35",x.c,640,96,52);x.sp.material.needsUpdate=true;x.sp.scale.set(10.5,1.6,1);x.sp.position.set(BX+x.r+6.4,yPiso+x.h,BZ+2)})}
 addEventListener("message",ev=>{const m=ev.data;if(!m||!m.silo3)return;
  if(m.pot!==undefined)potExt=m.pot;
  if(m.estado&&ESTADOS[m.estado]){cfg.estado=m.estado;$("sEstado").value=m.estado}
@@ -1469,6 +1490,8 @@ addEventListener("message",ev=>{const m=ev.data;if(!m||!m.silo3)return;
  if(m.etiq!==undefined){cfg.etiq=!!m.etiq;hacerEtiquetas()}
  if(m.grid!==undefined)grid.visible=!!m.grid;
  if(m.xray!==undefined)setXray(!!m.xray);
+ if(m.quest!==undefined)setQuest(!!m.quest);
+ if(Array.isArray(m.capas))setCapas(m.capas);
  if(m.cam){camGoal={p:V(...m.cam.p),t:V(...m.cam.t)}}});
 
 let last=performance.now(),ang=0,tapaY=0,giro=0;const o3=new T.Object3D(),pv=new T.Vector3();
