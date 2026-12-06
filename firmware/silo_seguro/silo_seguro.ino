@@ -213,7 +213,14 @@ void leerAfuera() {
   else if (climaAlguna)                                afFuente = "viejo";
   else                                                 afFuente = "ninguno";
 }
-bool afueraConfiable() { return !strcmp(afFuente, "sensor") || !strcmp(afFuente, "clima"); }
+// 🆕 06/12 (auditoría, R-V1): además de la fuente, el dato tiene que ser posible. El 05/12 a las 16:25 llegó
+//    afuera = 0,0 °C / 0,0 % y la placa lo tomó como aire seco y ventiló. Ahora eso cuenta como «sin dato».
+bool afueraConfiable() {
+  bool fuente = !strcmp(afFuente, "sensor") || !strcmp(afFuente, "clima");
+  bool posible = !isnan(af.T) && !isnan(af.HR) && af.HR >= 1.0f && af.HR <= 100.0f && af.T > -10.0f && af.T < 60.0f
+                 && !(af.T == 0.0f && af.HR == 0.0f);
+  return fuente && posible;
+}
 void leerAfueraSensor() {
   if (!af11) {
     if (afFallas >= 3 && afFallas % 3 == 0) {                 // tras 3 fallas, ESTA vuelta prueba solo como DHT11 (~20 ms)
