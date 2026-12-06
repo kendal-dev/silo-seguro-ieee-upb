@@ -29,9 +29,9 @@ td.c{text-align:center;width:34px}
 <body>
 <main>
 <h1>Diagrama completo · dom 06/12</h1>
-<p class="sub">Silo Seguro · ESP32 DevKit de 30 pines con el ventilador (TIP31C y 12 V), el servo de la compuerta, la pantalla LCD, la puerta (fin de carrera), el buzzer y los dos LEDs. Los pines salen de <span class="k">firmware/silo_seguro/silo_seguro.ino</span>. Los DHT22 van abajo, como referencia.</p>
+<p class="sub">Silo Seguro · ESP32 DevKit de 30 pines con el servo de la compuerta, la pantalla LCD, el buzzer, los dos LEDs y el ventilador de 12 V. 🔴 <b>06/12 06:45: no hay TIP31C</b>: la puerta corta los 12 V del ventilador por cable, la placa la lee por un divisor (33 kΩ y 10 kΩ) y su orden de ventilar se ve en un LED amarillo en D5. Los pines salen de <span class="k">firmware/silo_seguro/silo_seguro.ino</span>. Los DHT22 van abajo, como referencia.</p>
 
-<div class="aviso"><b>Tres reglas:</b> 1) <b>GND común</b>: el − del cargador de 12 V, el GND del ESP32 y todos los ⏚ son el mismo cable. 2) Los <b>12 V</b> solo tocan el ventilador y el TIP31C, nunca un pin del ESP32. 3) <b>D23 solo con 3V3</b>, y sin el viejo cable de a15 a la línea +.</div>
+<div class="aviso"><b>Tres reglas:</b> 1) <b>GND común</b>: el − del cargador de 12 V, el GND del ESP32 y todos los ⏚ son el mismo cable. 2) Los <b>12 V</b> solo tocan el fin de carrera y el ventilador; a D23 llegan <b>solo por la 33 kΩ</b>, nunca directo. 3) El cable de <b>C</b> que iba a la línea de 3V3 <b>se saca</b>, y también el viejo cable de a15.</div>
 
 <figure>
 <svg viewBox="0 0 1220 740" width="100%" role="img" aria-label="Diagrama de conexiones del ESP32 con todos los módulos">
@@ -100,20 +100,18 @@ td.c{text-align:center;width:34px}
 <text x="158" y="494" class="s">rojo</text><text x="158" y="544" class="s">marrón</text>
 <path class="w" d="M150 540 H122" stroke="#7a4a22"/><use href="#gnd" x="122" y="540"/>
 
-<!-- ================= PUERTA (D23) ================= -->
+<!-- ================= PUERTA (D23): divisor ================= -->
 <rect class="box" x="860" y="52" width="260" height="104" rx="8"/>
-<text x="1112" y="70" text-anchor="end" class="t">Puerta · fin de carrera</text>
-<path class="w" d="M690 150 H780 V105 H955" stroke="#7f77dd"/>
+<text x="1112" y="70" text-anchor="end" class="t">Puerta → D23 (divisor)</text>
+<path class="w" d="M690 150 H780 V105 H900" stroke="#7f77dd"/>
 <circle cx="900" cy="105" r="3.5" fill="#7f77dd"/>
 <path class="w" d="M900 105 V113" stroke="#7f77dd"/><use href="#resV" x="900" y="125"/>
 <text x="910" y="129" class="s">10 kΩ</text>
-<path class="w" d="M900 139 V140" stroke="#3d3d3a"/><use href="#gnd" x="900" y="139"/>
-<circle cx="960" cy="105" r="4.5" fill="#fff" stroke="#3d3d3a" stroke-width="2"/>
-<circle cx="1010" cy="105" r="4.5" fill="#fff" stroke="#3d3d3a" stroke-width="2"/>
-<path d="M1006 102 L966 88" stroke="#3d3d3a" stroke-width="2.5"/>
-<text x="960" y="128" text-anchor="middle" class="s">NO</text><text x="1010" y="128" text-anchor="middle" class="s">C</text>
-<path class="w" d="M1015 105 H1062" stroke="#d2453f"/><text x="1066" y="110" class="tag" fill="#d2453f">3V3</text>
-<text x="1112" y="148" text-anchor="end" class="s">NC libre · tapa cerrada = apretado</text>
+<use href="#gnd" x="900" y="139"/>
+<path class="w" d="M900 105 H941" stroke="#d2453f"/><use href="#resH" x="955" y="105"/>
+<text x="955" y="96" text-anchor="middle" class="s">33 kΩ</text>
+<path class="w" d="M969 105 H1000" stroke="#d2453f"/><text x="1004" y="110" class="tag" fill="#d2453f">PUERTA 12 V</text>
+<text x="1112" y="148" text-anchor="end" class="s">tapa cerrada ≈ 2,8 V · abierta 0 V</text>
 
 <!-- ================= BUZZER (D22) ================= -->
 <rect class="box" x="860" y="165" width="260" height="62" rx="8"/>
@@ -143,35 +141,36 @@ td.c{text-align:center;width:34px}
 <path class="w" d="M969 345 H1000" stroke="#3d3d3a"/><use href="#gnd" x="1000" y="345"/>
 <text x="1112" y="370" text-anchor="end" class="s">pata larga a D19</text>
 
-<!-- ================= VENTILADOR (D5) ================= -->
+<!-- ================= VENTILADOR sin transistor + LED de la orden (D5) ================= -->
 <rect class="box" x="860" y="386" width="260" height="206" rx="8" style="fill:#fffaf0;stroke:#c98a00"/>
-<text x="870" y="404" class="t">Ventilador 12 V</text>
-
-<path class="w" d="M690 360 H840 V445 H881" stroke="#c98a00"/><use href="#resH" x="895" y="445"/>
-<text x="895" y="436" text-anchor="middle" class="s">220 Ω</text>
-<path class="w" d="M909 445 H935" stroke="#c98a00"/>
-<circle cx="920" cy="445" r="3.5" fill="#c98a00"/>
-<path class="w" d="M920 445 V466" stroke="#c98a00"/><use href="#resV" x="920" y="480"/>
-<text x="902" y="484" text-anchor="end" class="s">10 kΩ</text>
-<use href="#gnd" x="920" y="494"/>
-<!-- TIP31C -->
-<rect x="935" y="428" width="36" height="40" rx="3" fill="#3d3d3a"/>
-<text x="953" y="452" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">TIP31C</text>
-<text x="931" y="440" text-anchor="end" class="s">B</text><text x="960" y="424" class="s">C</text><text x="960" y="480" class="s">E</text>
-<path class="w" d="M953 428 V412 H1010 V470 H1036" stroke="#2c2c2a"/>
-<path class="w" d="M953 468 V500" stroke="#3d3d3a"/><use href="#gnd" x="953" y="500"/>
-<!-- ventilador -->
-<circle cx="1058" cy="470" r="22" fill="#fff" stroke="#2f7fbf" stroke-width="2.5"/>
-<path d="M1058 470 l-9 -12 M1058 470 l14 -3 M1058 470 l-4 14" stroke="#2f7fbf" stroke-width="3" stroke-linecap="round"/>
-<text x="1040" y="507" text-anchor="middle" class="s">negro</text>
-<path class="w" d="M1080 470 H1100" stroke="#d2453f"/><text x="1093" y="492" text-anchor="end" class="s">rojo</text>
-<path class="w" d="M1100 470 V430" stroke="#d2453f"/><text x="1100" y="425" text-anchor="middle" class="tag" fill="#d2453f">+12 V</text>
-<!-- diodo en paralelo -->
-<path class="w" d="M1010 470 V530 H1044" stroke="#6b7478"/>
-<path d="M1044 520 L1044 540 L1062 530 Z" fill="#6b7478"/><path d="M1063 519 V541" stroke="#2c2c2a" stroke-width="3"/>
-<path class="w" d="M1063 530 H1100 V470" stroke="#6b7478"/>
-<text x="1053" y="556" text-anchor="middle" class="s">1N4007 · raya al +12 V</text>
-<text x="990" y="582" text-anchor="middle" class="s">cargador 12 V: + al rojo · − a ⏚</text>
+<text x="870" y="404" class="t">Ventilador 12 V · sin transistor</text>
+<!-- LED de la orden en D5 -->
+<path class="w" d="M690 360 H840 V430 H881" stroke="#c98a00"/><use href="#resH" x="895" y="430"/>
+<text x="895" y="421" text-anchor="middle" class="s">220 Ω</text>
+<path class="w" d="M909 430 H930" stroke="#c98a00"/>
+<path d="M930 420 L930 440 L948 430 Z" fill="#ffce58" stroke="#a87a00"/><path d="M949 419 V441" stroke="#a87a00" stroke-width="2.5"/>
+<path class="w" d="M949 430 H968" stroke="#3d3d3a"/><use href="#gnd" x="968" y="430"/>
+<text x="985" y="434" class="s">LED de la ORDEN</text>
+<!-- 12 V → puerta → ventilador -->
+<text x="868" y="504" class="tag" fill="#d2453f">+12 V</text>
+<path class="w" d="M908 500 H936" stroke="#d2453f"/>
+<circle cx="940" cy="500" r="4.5" fill="#fff" stroke="#3d3d3a" stroke-width="2"/>
+<circle cx="985" cy="500" r="4.5" fill="#fff" stroke="#3d3d3a" stroke-width="2"/>
+<path d="M944 497 L980 486" stroke="#3d3d3a" stroke-width="2.5"/>
+<text x="940" y="519" text-anchor="middle" class="s">C</text><text x="985" y="519" text-anchor="middle" class="s">NO</text>
+<text x="962" y="474" text-anchor="middle" class="s">fin de carrera</text>
+<path class="w" d="M990 500 H1042" stroke="#d2453f"/><circle cx="1025" cy="500" r="3.5" fill="#d2453f"/>
+<path class="w" d="M1025 500 V462 H1040" stroke="#d2453f"/><text x="1043" y="466" class="tag" fill="#d2453f" font-size="11">PUERTA 12 V</text>
+<circle cx="1062" cy="500" r="20" fill="#fff" stroke="#2f7fbf" stroke-width="2.5"/>
+<path d="M1062 500 l-8 -11 M1062 500 l13 -3 M1062 500 l-4 13" stroke="#2f7fbf" stroke-width="3" stroke-linecap="round"/>
+<path class="w" d="M1082 500 H1100 V536" stroke="#3d3d3a"/><use href="#gnd" x="1100" y="536"/>
+<text x="1036" y="490" text-anchor="end" class="s">rojo</text><text x="1090" y="490" class="s">negro</text>
+<!-- diodo en paralelo al ventilador: raya del lado del rojo -->
+<path class="w" d="M1025 500 V548 H1046" stroke="#6b7478"/>
+<path d="M1064 538 L1064 558 L1046 548 Z" fill="#6b7478"/><path d="M1045 537 V559" stroke="#2c2c2a" stroke-width="3"/>
+<path class="w" d="M1064 548 H1100 V536" stroke="#6b7478"/>
+<text x="990" y="574" text-anchor="middle" class="s">1N4007 · raya del lado del rojo</text>
+<text x="990" y="588" text-anchor="middle" class="s">tapa cerrada: gira · abierta: se corta por cable</text>
 
 <!-- ================= DHT22 (referencia) ================= -->
 <path class="w" d="M690 390 H790 V612 H1160 V640" stroke="#d4b106"/>
@@ -186,8 +185,9 @@ td.c{text-align:center;width:34px}
  <text x="0" y="0" class="t">Cómo se lee</text>
  <use href="#gnd" x="10" y="14"/><text x="30" y="26" class="s">⏚ = GND común (todos el mismo cable)</text>
  <text x="0" y="52" class="tag" fill="#e0782a">5 V</text><text x="30" y="52" class="s">= VIN del ESP32 (USB): pantalla y servo</text>
- <text x="0" y="74" class="tag" fill="#d2453f">3V3</text><text x="30" y="74" class="s">= 3V3 del ESP32: puerta y DHT22</text>
- <text x="0" y="96" class="tag" fill="#d2453f">+12 V</text><text x="44" y="96" class="s">= cargador: solo el ventilador</text>
+ <text x="0" y="74" class="tag" fill="#d2453f">3V3</text><text x="30" y="74" class="s">= 3V3 del ESP32: los DHT22</text>
+ <text x="0" y="96" class="tag" fill="#d2453f">+12 V</text><text x="44" y="96" class="s">= fuente: fin de carrera y ventilador</text>
+ <text x="0" y="118" class="tag" fill="#d2453f">PUERTA 12 V</text><text x="92" y="118" class="s">= los 12 V después de la puerta</text>
 </g>
 </svg>
 </figure>
@@ -195,11 +195,13 @@ td.c{text-align:center;width:34px}
 <h2>Cable por cable</h2>
 <table>
 <tr><th>Pieza</th><th>Pata o cable</th><th>Va a</th><th>Nota</th><th>✔</th></tr>
-<tr><td rowspan="5"><b>Ventilador</b><br>(protoboard chica)</td><td>D5</td><td>220 Ω → B del TIP31C</td><td>Con 1 kΩ gira flojo: 220 Ω</td><td class="c"><input type="checkbox"></td></tr>
-<tr><td>B del TIP31C</td><td>10 kΩ → ⏚</td><td>Lo mantiene apagado al arrancar</td><td class="c"><input type="checkbox"></td></tr>
-<tr><td>C del TIP31C</td><td>cable negro del ventilador</td><td>TIP31C de frente: B · C · E</td><td class="c"><input type="checkbox"></td></tr>
-<tr><td>E del TIP31C</td><td>⏚ y − del cargador</td><td><b>GND común</b> con el ESP32</td><td class="c"><input type="checkbox"></td></tr>
-<tr><td>Rojo del ventilador · diodo</td><td>+12 V · 1N4007 en paralelo al ventilador</td><td>Raya del diodo al +12 V</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td rowspan="6"><b>Ventilador y puerta</b><br>(protoboard chica, sin transistor)</td><td>Fuente 12 V DC</td><td>+ a a12 · − a b9</td><td>a9 → línea − de la grande (<b>GND común</b>)</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>Fin de carrera C</td><td>e12 (+12 V)</td><td>🔴 Ya no a la línea de 3V3</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>Fin de carrera NO</td><td>e5</td><td>La tapa cerrada aprieta la palanquita · NC libre</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>Ventilador</td><td>rojo d5 · negro d9</td><td></td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>Diodo 1N4007</td><td>c9 a c5</td><td>Raya en la 5 (el lado del rojo)</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td>33 kΩ → D23</td><td>b5 a b7 · cable a7 → a33 de la grande</td><td>Con la fuente a más de 15 V, la 47 kΩ</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td><b>LED de la orden</b></td><td>D5 → 220 Ω → LED → ⏚</td><td>b8 → b39 · LED larga e39, corta e40 · 220 Ω d40-d43 · a43 → −</td><td>Prende cuando la placa ventilaría</td><td class="c"><input type="checkbox"></td></tr>
 <tr><td rowspan="3"><b>Servo SG90</b> (compuerta)</td><td>Naranja</td><td>D13</td><td>No D18: ese es el cable de las DS18B20</td><td class="c"><input type="checkbox"></td></tr>
 <tr><td>Rojo</td><td>5 V (VIN)</td><td>Si el ESP32 se reinicia al moverse: batería de 6 V con GND común</td><td class="c"><input type="checkbox"></td></tr>
 <tr><td>Marrón</td><td>⏚</td><td></td><td class="c"><input type="checkbox"></td></tr>
@@ -207,10 +209,7 @@ td.c{text-align:center;width:34px}
 <tr><td>SCL</td><td>D33</td><td></td><td class="c"><input type="checkbox"></td></tr>
 <tr><td>VCC</td><td>5 V (VIN)</td><td>Así está en el firmware y en la etapa 13</td><td class="c"><input type="checkbox"></td></tr>
 <tr><td>GND</td><td>⏚</td><td></td><td class="c"><input type="checkbox"></td></tr>
-<tr><td rowspan="4"><b>Puerta</b> (fin de carrera)</td><td>C (común)</td><td>3V3</td><td>Nunca VIN ni 12 V</td><td class="c"><input type="checkbox"></td></tr>
-<tr><td>NO</td><td>D23</td><td>La tapa cerrada aprieta la palanquita</td><td class="c"><input type="checkbox"></td></tr>
-<tr><td>10 kΩ</td><td>D23 → ⏚</td><td>Cable suelto = «abierta» = frena (falla segura)</td><td class="c"><input type="checkbox"></td></tr>
-<tr><td>NC</td><td>libre</td><td>Sacar el viejo cable de a15 a la línea +</td><td class="c"><input type="checkbox"></td></tr>
+<tr><td><b>Puerta → D23</b></td><td>10 kΩ</td><td>D23 → ⏚ (d33-d37, a37 → −)</td><td>Mitad de abajo del divisor · cable suelto = «abierta» (falla segura)</td><td class="c"><input type="checkbox"></td></tr>
 <tr><td rowspan="2"><b>Buzzer activo</b></td><td>+ (pata larga)</td><td>D22</td><td>Sin resistencia</td><td class="c"><input type="checkbox"></td></tr>
 <tr><td>−</td><td>⏚</td><td></td><td class="c"><input type="checkbox"></td></tr>
 <tr><td><b>LED rojo</b></td><td>pata larga · pata corta</td><td>D21 por 220 Ω · ⏚</td><td>Rojo = bloqueado, puerta o alarma</td><td class="c"><input type="checkbox"></td></tr>
@@ -220,13 +219,14 @@ td.c{text-align:center;width:34px}
 
 <h2>Qué tenés que ver al enchufar</h2>
 <div class="grid">
-<div class="card"><h3>Al arrancar (3 s)</h3>La pantalla prende y muestra el estado · el servo va a 0° (compuerta cerrada) · el ventilador queda <b>quieto</b> · un LED prendido según el estado.</div>
-<div class="card"><h3>Tapa abierta</h3>«PUERTA 0%» en la pantalla · LED rojo · un pitido · ventilador a 0 · compuerta a 0°.</div>
-<div class="card"><h3>Tablero → Manual 100 %</h3>«MANUAL 100%» · LED verde · el ventilador gira (vuelve solo a automático a los 2 min).</div>
+<div class="card"><h3>Solo la fuente (sin USB)</h3>Tapa cerrada: el ventilador <b>gira</b> · tapa abierta: <b>se para</b>. Multímetro de a33 a ⏚: ≈ 2,8 V cerrada · 0 abierta. 🔴 Más de 3,3 V: desenchufar.</div>
+<div class="card"><h3>Al arrancar (3 s)</h3>La pantalla prende y muestra el estado · el servo va a 0° (compuerta cerrada) · un LED prendido según el estado · el LED de la orden apagado.</div>
+<div class="card"><h3>Tapa abierta</h3>El ventilador se para <b>por cable</b> · «PUERTA 0%» en la pantalla · LED rojo · un pitido · LED de la orden apagado · compuerta a 0°.</div>
+<div class="card"><h3>Tablero → Manual 100 %</h3>«MANUAL 100%» · LED verde · <b>el LED de la orden prende</b> (vuelve solo a automático a los 2 min). El ventilador real depende de la tapa, no de la placa.</div>
 <div class="card"><h3>Tablero → Abrir compuerta</h3>El servo va a 90° y vuelve solo a 0° a los 30 s. Con la tapa abierta, no se abre.</div>
 </div>
 
-<p class="sub" style="margin-top:22px">Fuente: <span class="k">silo_seguro.ino</span> (pines 4, 5, 13, 16, 17, 19, 21, 22, 23, 32, 33) · <span class="k">TRASPASO-1440.md</span> (TIP31C, 220 Ω, 10 kΩ, 1N4007, GND común) · etapas 9, 12, 13 y 18 de <span class="k">armado-por-etapas.html</span>. Los extras (LED RGB, buzzer pasivo, perilla, varilla) no están dibujados: son opcionales.</p>
+<p class="sub" style="margin-top:22px">Fuente: <span class="k">silo_seguro.ino</span> (pines 4, 5, 13, 16, 17, 19, 21, 22, 23, 32, 33) · etapas 12, 13, 20 y 21 de <span class="k">armado-por-etapas.html</span> (06/12: sin TIP31C, la puerta corta los 12 V y el LED de la orden en D5). Los extras (LED RGB, buzzer pasivo, perilla, varilla) no están dibujados: son opcionales.</p>
 </main>
 </body>
 </html>
