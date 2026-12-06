@@ -42,3 +42,7 @@ herramientas/_vision/
 ia/datos/ahorro-*.json
 # Rondas del operario que manda el visor (ia/rondas.py)
 ia/datos/rondas-*.csv
+
+# Clips del video del pitch: pesados, fuera de Git (su índice sí entra)
+docs/pitch/video/*
+!docs/pitch/video/LEEME-video.md
