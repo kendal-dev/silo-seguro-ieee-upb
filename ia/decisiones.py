@@ -54,6 +54,23 @@ def _num(x):
     except (TypeError, ValueError):
         return None
 
+# 🆕 05/12: en Bolivia se escribe «19,7 °C». La coma va SOLO en los textos para personas
+# (por_que, motivo, recomendación, historial, explicación); los números del JSON siguen siendo números.
+def _coma(x, dec=1):
+    """Un número con `dec` decimales y coma: 19.7 → «19,7»."""
+    return f"{x:.{dec}f}".replace(".", ",")
+
+def _txt(v):
+    """Un valor que puede llegar como número o como texto (duty, lim): sin ceros de más y con coma.
+    60 → «60», 60.0 → «60», 45.5 → «45,5»; lo que no es número sale tal cual («?»)."""
+    n = _num(v)
+    return f"{n:g}".replace(".", ",") if n is not None else str(v)
+
+def _coma_texto(t):
+    """La explicación de Ollama con coma decimal: «19.7 °C» → «19,7 °C». Solo toca 1 o 2 decimales,
+    para no convertir «5.500 W» (punto de miles) en 5,5 W. No cambia ningún valor."""
+    return re.sub(r"(?<=\d)\.(?=\d{1,2}(?!\d))", ",", t)
+
 # ---------- piezas ----------
 
 def ventanas(horas):
@@ -97,9 +114,9 @@ def _riesgo(hr_abajo, h70, caliente):
         return {"nivel": "rojo", "motivo": "Abajo se calienta solo: posible punto caliente.",
                 "hr_abajo": hr_abajo, "horas_hasta_70": h70}
     lim = config.get("regla_firmware.hr_prende")
-    L = f"{lim:g}"                                   # 70.0 → «70», como antes
+    L = _txt(lim)                                    # 70.0 → «70», como antes; 70.5 → «70,5»
     if hr_abajo is not None and hr_abajo > lim:
-        return {"nivel": "rojo", "motivo": f"La humedad de abajo está en {hr_abajo:.1f} %, arriba del {L} %.",
+        return {"nivel": "rojo", "motivo": f"La humedad de abajo está en {_coma(hr_abajo)} %, arriba del {L} %.",
                 "hr_abajo": hr_abajo, "horas_hasta_70": h70}
     if h70 is not None and h70 < config.get("riesgo.horas_aviso_70"):
         m = (f"La humedad de abajo está al borde del {L} %." if h70 < 1
@@ -173,16 +190,16 @@ def por_que(vivo, afs="sensor", reales=("abajo", "afuera", "arriba")):
     ab, af, ar = vivo.get("abajo") or {}, vivo.get("afuera") or {}, vivo.get("arriba") or {}
     T, HR = _num(ab.get("T")), _num(ab.get("HR"))
     aT, aHR = _num(af.get("T")), _num(af.get("HR"))
-    duty = vivo.get("duty", 0)
-    g = f"abajo {T:.1f} °C y {HR:.0f} %" if T is not None and HR is not None else "abajo sin dato"
+    duty = _txt(vivo.get("duty", 0))
+    g = f"abajo {_coma(T)} °C y {HR:.0f} %" if T is not None and HR is not None else "abajo sin dato"
     if afs in SIN_AFUERA:
         a = "afuera sin dato reciente"
     else:
-        a = f"{ETIQ_AFUERA[afs]} {aT:.1f} °C y {aHR:.0f} %" if aT is not None and aHR is not None else "afuera sin dato"
+        a = f"{ETIQ_AFUERA[afs]} {_coma(aT)} °C y {aHR:.0f} %" if aT is not None and aHR is not None else "afuera sin dato"
     if e == "puerta":
         return f"Ventilador apagado: la puerta está abierta (seguridad). {g}."
     if e == "sonda":
-        return f"Ventilador apagado: una sonda pasó el límite de {vivo.get('lim', '?')} °C."
+        return f"Ventilador apagado: una sonda pasó el límite de {_txt(vivo.get('lim', '?'))} °C."
     if e == "manual":
         return f"Modo manual: el operador fijó el ventilador al {duty} %. {g}."
     if e == "ventilando":
@@ -222,7 +239,7 @@ def motivo_estado(vivo, af="sensor"):
         a = "sin dato"
     else:
         a = f"{aHR:.0f} %" + (", clima" if af == "clima" else "")
-    duty = vivo.get("duty", 0)
+    duty = _txt(vivo.get("duty", 0))
     if e == "ventilando":
         return f"ventila al {duty} %: el grano está húmedo ({g}) y el aire de afuera ({a}) lo seca"
     if e == "bloqueado":
@@ -234,7 +251,7 @@ def motivo_estado(vivo, af="sensor"):
     if e == "puerta":
         return "cortó: la puerta está abierta (seguridad)"
     if e == "sonda":
-        return f"cortó: una sonda pasó el límite de {vivo.get('lim', '?')} °C"
+        return f"cortó: una sonda pasó el límite de {_txt(vivo.get('lim', '?'))} °C"
     if e == "manual":
         return f"manual: el operador fijó el ventilador al {duty} %"
     return f"estado {e}"
@@ -385,7 +402,7 @@ def explicacion(d, usar_ollama=True):
         try:
             r = pedir_ollama(datos)
             if r and numeros_validos(r, datos) and lugares_validos(r, d.get("_lugares") or {}):
-                texto, fuente = r, "ollama"
+                texto, fuente = _coma_texto(r), "ollama"    # 🆕 05/12: validada primero, la coma después
         except Exception:
             pass                                  # caído, lento o raro: queda la plantilla
     if texto is None:

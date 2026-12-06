@@ -38,3 +38,5 @@ docs/pitch/_capturas/
 herramientas/_vision/
 # Ahorro real calculado sobre la serie (ia/ahorro_serie.py)
 ia/datos/ahorro-*.json
+# Rondas del operario que manda el visor (ia/rondas.py)
+ia/datos/rondas-*.csv

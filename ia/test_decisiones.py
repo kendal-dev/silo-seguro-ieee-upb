@@ -67,7 +67,7 @@ finally:
     S.leer_serie = _orig
 vivo = {"abajo": {"T": 21.0, "HR": 69.0}, "afuera": {"T": 25.5, "HR": 71.0}, "arriba": {"T": 23.0, "HR": 70.0},
         "estado": "bloqueado", "duty": 0, "afFuente": "clima", "_fuente": "8081"}
-assert "afuera (clima de Santa Cruz) 25.5 °C y 71 %" in D.por_que(vivo, "clima"), D.por_que(vivo, "clima")
+assert "afuera (clima de Santa Cruz) 25,5 °C y 71 %" in D.por_que(vivo, "clima"), D.por_que(vivo, "clima")   # 🆕 coma
 d = D.construir({"horas": h, "grano": {"T": 21, "HR": 69}}, vivo, usar_ollama=False, arriba_vario=False)
 assert d["afuera_fuente"] == "clima" and d["sensores_reales"] == ["abajo"], d["sensores_reales"]
 est = dict(vivo, estado="estable")
@@ -114,4 +114,26 @@ rp = dict(est7, origen="repeticion", repHora="15:49:23")
 assert D.por_que(rp, "sensor", ["abajo"]).startswith("REPETICIÓN de lo que midió la placa a las 15:49: "), D.por_que(rp)
 assert D.por_que(dict(est7, origen="simulado"), "sensor", ["abajo"]).startswith("DATOS SIMULADOS"), D.por_que(dict(est7, origen="simulado"))
 
-print("test_decisiones: 8 casos OK")
+# 9) 🆕 05/12: coma decimal en todo texto para personas; los números del JSON siguen siendo números
+import re
+assert D.riesgo(72.4, None, False)["motivo"] == "La humedad de abajo está en 72,4 %, arriba del 70 %.", D.riesgo(72.4, None, False)
+assert D.riesgo(72.4, None, False)["hr_abajo"] == 72.4                       # el número, intacto
+assert "abajo 21,0 °C y 69 %" in D.por_que(vivo, "clima"), D.por_que(vivo, "clima")
+assert "límite de 45,5 °C" in D.por_que(dict(vivo, estado="sonda", lim=45.5))
+assert "límite de 45 °C" in D.motivo_estado(dict(vivo, estado="sonda", lim=45.0))
+assert D.por_que(dict(vivo, estado="ventilando", duty=60.0)).startswith("Ventila al 60 %:")
+assert D.motivo_estado(dict(vivo, estado="manual", duty=37.5)) == "manual: el operador fijó el ventilador al 37,5 %"
+assert D.por_que(dict(vivo, estado="sonda")).endswith("límite de ? °C.")     # sin dato, como antes
+d9 = D.construir({"horas": h, "grano": {"T": 21, "HR": 72.4}}, dict(vivo, abajo={"T": 21.3, "HR": 72.4}),
+                 usar_ollama=False, arriba_vario=False)
+for k in ("por_que", "recomendacion", "explicacion"):
+    assert not re.search(r"\d\.\d", d9[k]), (k, d9[k])                      # ningún «21.3» en un texto
+assert "21,3 °C" in d9["por_que"] and "72,4 %" in d9["explicacion"], d9["explicacion"]
+assert d9["riesgo"]["hr_abajo"] == 72.4 and isinstance(d9["energia"]["kwh"], float)
+assert D._coma_texto("Abajo 19.7 °C y afuera 25.5 °C; ahorra 27.5 kWh de 02:00 a 05:00.") == \
+       "Abajo 19,7 °C y afuera 25,5 °C; ahorra 27,5 kWh de 02:00 a 05:00."
+assert D._coma_texto("Un ventilador de 5.500 W.") == "Un ventilador de 5.500 W."    # punto de miles: no se toca
+assert D._coma_texto("Pasa el 70 %. 3 horas.") == "Pasa el 70 %. 3 horas."
+assert D.numeros_validos("Abajo 21,3 °C y 72,4 %.", {"por_que": d9["por_que"], "riesgo": d9["riesgo"]})
+
+print("test_decisiones: 9 casos OK")
