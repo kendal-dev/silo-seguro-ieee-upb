@@ -69,9 +69,10 @@ public class CartelesSensores : MonoBehaviour
         float x = radio + separacion;
         // 06/12 08:05 (Daniel): los de ADENTRO a la izquierda y abajo (uno sobre otro, pegados al balde);
         // el de AFUERA a la derecha y más alto (abajo a la derecha está la perilla del ventilador).
-        abajo  = Crear("Abajo",  new Vector3(-(x + 0.03f), 0.04f, 0f));
-        arriba = Crear("Arriba", new Vector3(-(x + 0.03f), 0.15f, 0f));
-        afuera = Crear("Afuera", new Vector3(x + 0.06f, alto * 0.65f, 0f));
+        // 08:15: 6 cm hacia adelante (hacia quien mira) para verlos mejor
+        abajo  = Crear("Abajo",  new Vector3(-(x + 0.03f), 0.04f, -0.06f));
+        arriba = Crear("Arriba", new Vector3(-(x + 0.03f), 0.15f, -0.06f));
+        afuera = Crear("Afuera", new Vector3(x + 0.06f, alto * 0.65f, -0.06f));
         abajo.Gris("Abajo", "…"); arriba.Gris("Arriba", "…"); afuera.Gris("Afuera", "…");
     }
 

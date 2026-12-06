@@ -79,7 +79,7 @@ public class PalancaSilo : MonoBehaviour
         s.transform.localScale = Vector3.one * 0.04f;
         bola = s.transform;
 
-        rotulo = EstiloSilo.TextoConPlaca(transform, "Rotulo palanca", new Vector3(0f, 0.16f, 0f), EstiloSilo.AltoDetalle, TextAnchor.LowerCenter, TextAlignment.Center);
+        rotulo = EstiloSilo.TextoConPlaca(transform, "Rotulo palanca", new Vector3(0f, -0.06f, 0f), EstiloSilo.AltoDetalle, TextAnchor.LowerCenter, TextAlignment.Center);
         rotulo.gameObject.AddComponent<MirarCamara>();
         Pintar();
         Colocar(true);
@@ -252,7 +252,7 @@ public class PalancaSilo : MonoBehaviour
         Vector3 derecha = Vector3.Cross(Vector3.up, haciaSilo);
         float radio = rayos != null ? rayos.radio : 0.12f;
         // 06/12 07:55 (Daniel): 6 cm más abajo que la base del balde, como la perilla del ventilador
-        Vector3 objetivo = baseSilo - derecha * (radio + alCostado) - haciaSilo * 0.04f + Vector3.down * 0.06f;
+        Vector3 objetivo = baseSilo - derecha * (radio + alCostado) - haciaSilo * 0.10f + Vector3.down * 0.02f;   // 08:15: un poco más arriba y hacia adelante
         transform.position = deUna ? objetivo : Vector3.Lerp(transform.position, objetivo, Time.deltaTime * 3f);
         transform.rotation = Quaternion.LookRotation(haciaSilo, Vector3.up);   // el brazo sale hacia quien mira (-Z)
     }
