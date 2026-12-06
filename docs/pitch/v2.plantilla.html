@@ -21,7 +21,7 @@ h2{font-size:4.1cqw;margin:1.1cqw 0 1.8cqw}p{font-size:2cqw;color:var(--ink)}
 #stage.on{display:block}#stage iframe{width:100%;height:100%;border:0;background:transparent;display:block}
 .slot{position:absolute}
 /* nav */
-nav{position:absolute;z-index:5;bottom:0;left:0;right:0;display:flex;gap:.45cqw;align-items:center;padding:.6cqw 2.2cqw;opacity:.25;transition:opacity .3s}nav:hover{opacity:1}
+nav{position:absolute;z-index:5;bottom:0;left:0;right:0;display:flex;gap:.45cqw;align-items:center;padding:.6cqw 2.2cqw;opacity:0;transition:opacity .3s}/* 06/12 12:00: invisible hasta pasar el mouse; teclas igual (n guion, b bucle, espacio, flechas) */nav:hover{opacity:1}
 nav button{border:0;color:white;background:#173f66;border-radius:.3cqw;padding:.35cqw .9cqw;cursor:pointer;font:inherit;font-size:1.15cqw}
 nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:absolute;bottom:0;height:3px;left:0;background:var(--gold)}
 #notasBar{position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:34vh;overflow:auto;display:none;background:rgba(8,26,36,.97);color:#fff;border-top:3px solid #75cbd1;padding:.7rem 1.6rem 1rem;font:1.2rem/1.5 system-ui,sans-serif;box-shadow:0 -6px 24px rgba(0,0,0,.45)}#notasBar b{color:#75cbd1;font-size:.95rem;letter-spacing:.04em;text-transform:uppercase}#notasBar small{color:#9fb7c2;margin-left:.6rem;font-size:.85rem}body.con-notas #notasBar{display:block}#notasBar div b{color:#ffd166;font-size:inherit;letter-spacing:0;text-transform:none}@media print{#notasBar{display:none!important}}dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;padding:2rem;border-radius:12px}dialog p{font-size:1rem}dialog button{font-size:1rem;margin-top:1rem}
@@ -450,7 +450,7 @@ const modelData='@@MODEL@@',$=q=>document.querySelector(q),model=$('#model'),sta
 const slides=[...document.querySelectorAll('section')],timed=slides.filter(s=>s.dataset.time),loopS=$('#s9');
 const starts=[0];for(const s of timed)starts.push(starts.at(-1)+Number(s.dataset.time));const end=starts.at(-1);
 // ── lámina 3: la secuencia de la demo. Si el clip existe en video/, se ve el video; si no, la maqueta 3D con su animación.
-// Duraciones medidas el 06/12 11:45: C4 5,7 s · C1 6,6 · C8 7,0 · C2 7,4 · C6 5,2. C7 y C9 sin clip: corre la maqueta 3D (el total de la lámina es data-time="50").
+// Duraciones medidas el 06/12 11:45: C4 5,7 s · C1 6,6 · C8 7,0 · C7 5,5 (el visor en «Manual 100 %») · C2 7,5 · C6 5,2. C9 sin clip: corre la maqueta 3D (el total de la lámina es data-time="50").
 const DEMO=[
  {at:0, e:0,t:'Mide adentro y afuera',s:'3 sensores: abajo, arriba y afuera',clip:'C4-placa.mp4',estado:'estable',ov:'ov-sens'},
  {at:6, e:0,t:'El tablero dice por qué',s:'Cada decisión con su motivo, en vivo',clip:'C1-tablero.mp4',estado:'estable',ov:'ov-dash'},
