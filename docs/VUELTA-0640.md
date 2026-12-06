@@ -48,10 +48,10 @@ compraron las 33 kΩ y la 47 kΩ. Armado: **etapa 20** de `docs/circuito/armado-
 | ⬜ | **Cámara (8083)** | Apagada a propósito (no validada). No va en la demo |
 
 ## 3. Lo que falta, en orden y con dueño (Daniel salvo que se diga)
-1. ⬜ Armar y probar la **etapa 20** (puerta por cable) y la **21** (LED de la orden). Avisar a Claude: corre
+1. ⬜ Armar y probar la **etapa 20** (puerta por cable) y la **21** (LED de la orden). Avisar y se corre
    `python herramientas/mirar_puerta.py` (mira la puerta en vivo, no manda nada).
 2. ⬜ **Cargar el firmware** desde esta laptop (cierra el puerto COM7: hay que parar `puente_usb.py` y volver a abrirlo;
-   pedirle a Claude que lo haga **con permiso**). Reconectar el Quest a la WiFi con la clave de `firmware/silo_seguro/clave_wifi.h`.
+   se hace **con permiso**). Reconectar el Quest a la WiFi con la clave de `firmware/silo_seguro/clave_wifi.h`.
 3. ⬜ **Ctrl+Alt+4** → `adb reverse` 8081/8082/8083 → recalibrar con las manos → grabar **C8** (con la ronda registrándose).
 4. ⬜ Grabar **C4, C1, C2** (C2: el tablero + `python validar_prediccion.py --resumen` desde `ia\`).
 5. ⬜ **C7:** tablero → Manual 100 % → el LED de la orden prende y la pantalla dice «MANUAL 100%» (el ventilador gira por la tapa).
@@ -69,44 +69,42 @@ compraron las 33 kΩ y la 47 kΩ. Armado: **etapa 20** de `docs/circuito/armado-
 - `docs/pitch/PREGUNTAS-JURADO.md`: #10 con dos versiones (por cable si la etapa 20 anda; si no, la de repuesto) · #18 afuera es sensor · #20 la noche medida.
 
 ## 5. Reglas que siguen valiendo
-Responder en español · commits como `kendal-dev` (lozano.daniel.dev@gmail.com), sin firmas de IA, en partes · máximo
-3 agentes · nada de 220 V · la IA puede frenar, nunca prender · no inventar cifras · el repo es público: sin caras,
+Responder en español · commits como `kendal-dev`, sin firmas de IA, en partes · máximo
+3 tareas en paralelo · nada de 220 V · la IA puede frenar, nunca prender · no inventar cifras · el repo es público: sin caras,
 sin datos personales, **sin la clave WiFi** (`clave_wifi.h` está en `.gitignore`) · no subir `DevAgentSettings.asset` ·
 no tocar `Silo.unity`, `.mat`, `.asset`, `.prefab` con Unity abierto · los instaladores los corre Daniel · no reiniciar
-los procesos de la laptop sin preguntarle · **no escribir el `.claude/launch.json` del vault con Write** (tiene 15 configuraciones).
+los procesos de la laptop sin preguntarle · **no sobrescribir la configuración de arranque de la laptop** (tiene 15 configuraciones).
 
-## 6. Para seguir en otro chat
-```
-Seguimos con Silo Seguro («Silo Inteligente» en el pitch) en el IEEE UPB 4.0. Código congelado el domingo 06/12 a
-las 12:00; Demo Day a las 14:00.
+## 6. Para retomar
+Silo Seguro («Silo Inteligente» en el pitch) en el IEEE UPB 4.0. Código congelado el domingo 06/12 a las 12:00;
+Demo Day a las 14:00.
 
-Leé primero, en este orden y nada más:
-1. C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-0640.md (estado a las 06:40, lo que falta y con quién)
-2. C:\Users\kevin\silo-seguro-ieee-upb\docs\pitch\video\LEEME-video.md (el plan de grabación v2, al final)
+Leer primero, en este orden y nada más:
+1. `C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-0640.md` (estado a las 06:40, lo que falta y con quién)
+2. `C:\Users\kevin\silo-seguro-ieee-upb\docs\pitch\video\LEEME-video.md` (el plan de grabación v2, al final)
 
 Lo más importante: NO HAY TIP31C. El ventilador lo corta la puerta por cable (etapa 20 de
-docs\circuito\armado-por-etapas.html) y la orden de la placa se ve en un LED en D5 (etapa 21).
+`docs\circuito\armado-por-etapas.html`) y la orden de la placa se ve en un LED en D5 (etapa 21).
 
 Dónde está cada cosa:
-- Repo: C:\Users\kevin\silo-seguro-ieee-upb (GitHub público, rama main).
-- Unity 6000.4.6f1: copia de trabajo en C:\Users\kevin\ieee-entorno\silo-quest\Assets\SiloSeguro. Cada .cs que
-  cambies ahí se copia a quest\Assets\SiloSeguro del repo. Compilo yo con Ctrl+Alt+4. Sin Unity:
-  python -I herramientas\compilar_quest.py (tiene que decir ERRORES: 0).
-- Firmware: compila con el arduino-cli del IDE (esp32:esp32:esp32). Se carga desde mi laptop (tiene clave_wifi.h).
+- Repo: `C:\Users\kevin\silo-seguro-ieee-upb` (GitHub público, rama main).
+- Unity 6000.4.6f1: copia de trabajo en `C:\Users\kevin\ieee-entorno\silo-quest\Assets\SiloSeguro`. Cada .cs que
+  cambie ahí se copia a `quest\Assets\SiloSeguro` del repo. Daniel compila con Ctrl+Alt+4. Sin Unity:
+  `python -I herramientas\compilar_quest.py` (tiene que decir ERRORES: 0).
+- Firmware: compila con el arduino-cli del IDE (esp32:esp32:esp32). Se carga desde la laptop de Daniel (tiene clave_wifi.h).
 - Puertos: 8081 la placa (puente_usb.py COM7) · 8082 la IA (servidor_ia.py, reiniciado 05:42) · 8083 la cámara
   (apagada, no prenderla). Después de cada build del Quest: adb reverse de 8081, 8082 y 8083 (metavr_run).
-- Pitch: docs\pitch\pitch-v2.html (se arma con python -I exportar-v2.py desde docs\pitch). Clips en docs\pitch\video\.
-- Tests de la IA: desde ia\, python test_xxx.py (8, todos pasan).
+- Pitch: `docs\pitch\pitch-v2.html` (se arma con `python -I exportar-v2.py` desde `docs\pitch`). Clips en `docs\pitch\video\`.
+- Tests de la IA: desde `ia\`, `python test_xxx.py` (8, todos pasan).
 
 Lo primero:
-1. Acompañarme a probar la etapa 20 (puerta por cable) y la 21 (LED de la orden): correr
-   python herramientas\mirar_puerta.py mientras abro y cierro la tapa.
-2. Cargar el firmware (con mi permiso para parar y volver a abrir puente_usb.py) y reconectar el Quest.
+1. Probar la etapa 20 (puerta por cable) y la 21 (LED de la orden): correr
+   `python herramientas\mirar_puerta.py` mientras Daniel abre y cierra la tapa.
+2. Cargar el firmware (con permiso de Daniel para parar y volver a abrir puente_usb.py) y reconectar el Quest.
 3. Ctrl+Alt+4 y grabar los clips (C8, C4, C1, C2, C7, C6), ponerlos en la lámina 3, rearmar el pitch y ensayar.
 
-Reglas: respondeme solo en español. Commits solo como kendal-dev (lozano.daniel.dev@gmail.com), sin Co-Authored-By
-ni firmas de IA, en partes. Máximo 3 agentes a la vez. Nada de 220 V. La IA puede frenar el ventilador, nunca
-prenderlo. No inventar cifras. El repo es público: nada de caras, datos personales ni la clave WiFi. No subir
-Assets\Resources\DevAgentSettings.asset. No tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto.
-No reiniciar los procesos de la laptop sin preguntarme. Los instaladores los corro yo.
-```
+Reglas: solo en español. Commits solo como kendal-dev, sin Co-Authored-By ni firmas
+de IA, en partes. Máximo 3 tareas en paralelo. Nada de 220 V. La IA puede frenar el ventilador, nunca prenderlo.
+No inventar cifras. El repo es público: nada de caras, datos personales ni la clave WiFi. No subir
+`Assets\Resources\DevAgentSettings.asset`. No tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto.
+No reiniciar los procesos de la laptop sin preguntarle a Daniel. Los instaladores los corre Daniel.

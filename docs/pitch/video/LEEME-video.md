@@ -47,8 +47,8 @@ cada toma **3 veces** y quedarse con la mejor · dejar 1 s quieto al principio y
 | **C5** · (para editar) | 3 s | Plano cerrado de la mano echando soya al balde | Para un video de respaldo; no entra en la lámina 3 |
 
 **Orden recomendado para grabar después de las 06:00** (menos vueltas): C7 → C6 → C9 → C8.
-Al terminar, copiar los archivos a esta carpeta con esos nombres exactos y avisar: Claude ajusta los tiempos y
-rearma el HTML y el PDF.
+Al terminar, copiar los archivos a esta carpeta con esos nombres exactos y avisar: se ajustan los tiempos y
+se rearman el HTML y el PDF.
 
 ## 🎬 Plan de grabación v2 (06/12, 03:50) · el que vale
 
@@ -76,5 +76,5 @@ maneja **con las manos**; **el QR no prende** en el visor; **con este clima la p
 **Si el ventilador no gira con 12 V:** se graba igual el C6 con el LED y la pantalla (la orden baja a 0 y el pitido),
 y en el pitch se dice «la orden al ventilador baja a cero», no «se para».
 
-**Después de grabar:** copiar los archivos acá con esos nombres y avisar. Claude ajusta los tiempos de la lámina 3
-(`DEMO` en `v2.plantilla.html`) a lo que dure cada uno y rearma el HTML y el PDF.
+**Después de grabar:** copiar los archivos acá con esos nombres y avisar. Se ajustan los tiempos de la lámina 3
+(`DEMO` en `v2.plantilla.html`) a lo que dure cada uno y se rearman el HTML y el PDF.

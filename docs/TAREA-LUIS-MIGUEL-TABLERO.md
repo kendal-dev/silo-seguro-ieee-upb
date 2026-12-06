@@ -39,8 +39,8 @@ las tres en 10 segundos, está bien.
 
 ## Qué NO tocar
 
-- **El panel «Decisiones»** (`<aside id="deci">`, la columna derecha). Lo está cambiando otro agente hoy: si
-  los dos lo tocan, chocan en Git. Movelo de lugar si hace falta, pero no cambies su contenido.
+- **El panel «Decisiones»** (`<aside id="deci">`, la columna derecha). Se está cambiando en paralelo hoy: si
+  dos cambios lo tocan, chocan en Git. Movelo de lugar si hace falta, pero no cambies su contenido.
 - **La conexión:** el WebSocket al ESP32 (puerto 8081 por cable, `ws://192.168.4.1:81` por WiFi), el de la IA
   (8082) y los nombres de los campos del JSON. Solo cambia cómo se ve.
 - **Ningún número inventado.** Todo lo que muestra sale del JSON de la placa o de la IA.

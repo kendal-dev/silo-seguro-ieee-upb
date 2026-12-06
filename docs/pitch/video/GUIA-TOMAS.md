@@ -40,13 +40,13 @@ humedad que en el grano, así que la placa no ventila. Es lo que se quiere mostr
 - **Movimiento de cabeza:** muy lento, como si la cabeza pesara. De frente al silo → medio paso al costado → volver.
   Terminar mirando los 3 valores y la consola con los datos de la placa.
 - **Tiene que verse:** los rayos X (las capas) y los valores que llegan de la placa.
-- **Para sacarlo:** Daniel avisa y Claude lo baja del visor por `adb`.
+- **Para sacarlo:** Daniel avisa y se baja del visor por `adb`.
 
 ## 4 · C7 · `C7-ventila.mp4` · 8 s · celular
 - **Qué demuestra:** «Ventila…» — en el pitch se dice **«en modo manual»**.
 - **Ángulo:** de costado, del lado del ventilador, a 40 cm, a la altura de la mesa (un poco desde arriba).
 - **Encuadre:** el ventilador, el balde y la LCD en el mismo cuadro. Si no entran, el ventilador y la LCD.
-- **Acción:** Claude manda Manual 100 % justo cuando Daniel dice «ya» (o el tablero: deslizador al 100 % → Manual).
+- **Acción:** se manda Manual 100 % desde la laptop justo cuando Daniel dice «ya» (o el tablero: deslizador al 100 % → Manual).
 - **Tiene que verse:** la LCD que dice «MANUAL 100%» y el ventilador girando.
 - 🔴 El LED de la orden **no va** (no prendió con D18; queda así, decisión de Daniel 07:23).
 - 🔴 Depende de que la puerta (etapa 20) haga girar el ventilador con 12 V. Sin eso, este clip espera.
@@ -68,8 +68,8 @@ humedad que en el grano, así que la placa no ventila. Es lo que se quiere mostr
 - 🔴 Antes hay que probar la puerta: la placa dice «puerta 0» (¿cable de a15?) y la etapa 20 no está armada.
 
 ## Al terminar cada uno
-Pasarlo a la laptop (cable, Drive o WhatsApp a uno mismo) y decirle a Claude dónde quedó. Claude lo copia a
-`docs/pitch/video/` con el nombre exacto, mide cuánto dura y ajusta `DEMO`.
+Pasarlo a la laptop (cable, Drive o WhatsApp a uno mismo) y avisar dónde quedó. Se copia a
+`docs/pitch/video/` con el nombre exacto, se mide cuánto dura y se ajusta `DEMO`.
 
 ⬜ **Para revisar al armar el pitch:** en `DEMO`, el C7 lleva `pot:80` y el C2 `pot:60`, pero desde las 07:15 la placa
 ventila siempre al 100 % (`POT_MIN 100`). Que no aparezca un % que no se midió.

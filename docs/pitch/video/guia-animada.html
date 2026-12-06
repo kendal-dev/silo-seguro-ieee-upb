@@ -113,9 +113,9 @@ const TOMAS=[
 
 {id:"C8",file:"C8-quest.mp4",tit:"Rayos X sin entrar al silo",dur:12,final:"7 s",
  plano:"Grabación del propio Quest: botón de Meta → Cámara → Grabar video",mov:"3 s quieto de frente → medio paso al costado, muy lento → volver",
- pasos:[[0,1.5,"Botón de Meta → Cámara → Grabar (esperá la cuenta)"],[0,3,"Quieto de frente: el gemelo sobre el balde"],[3,7,"Medio paso al costado, muy lento: se ven las capas"],[7,10,"Volver al frente y mirar los valores y el panel de la IA"],[10,12,"Botón de Meta → Detener · avisá a Claude para bajarlo"]],
+ pasos:[[0,1.5,"Botón de Meta → Cámara → Grabar (esperá la cuenta)"],[0,3,"Quieto de frente: el gemelo sobre el balde"],[3,7,"Medio paso al costado, muy lento: se ven las capas"],[7,10,"Volver al frente y mirar los valores y el panel de la IA"],[10,12,"Botón de Meta → Detener · avisá para bajarlo"]],
  ver:["Las capas amarillas dentro del balde","Medidores: adentro a la izquierda, afuera a la derecha","El arco del clima con sol y gotas","El panel de la IA con datos (no «SIN CONEXIÓN»)"],
- error:"Antes: Claude tiene que pasar los puertos (adb reverse). Si dice «Buscando la IA», avisale.",
+ error:"Antes: hay que pasar los puertos desde la laptop (adb reverse). Si dice «Buscando la IA», avisá.",
  build(s){add(s,"rect",{width:640,height:360,fill:"#5d5850"});add(s,"rect",{y:250,width:640,height:110,fill:"#d9d6cf"});
    const W=g(s,{id:"c8m"});
    // balde real + gemelo
@@ -142,7 +142,7 @@ const TOMAS=[
 
 {id:"C7",file:"C7-ventila.mp4",tit:"Ventila en modo manual",dur:13,final:"8 s",
  plano:"Celular de costado, del lado del ventilador, a 40 cm, a la altura de la mesa",mov:"Quieto todo el clip (celular apoyado)",
- pasos:[[0,3,"Quieto: el ventilador, el balde y la LCD en cuadro"],[3,4,"Decile «ya» a Claude: manda Manual 100 %"],[4,6,"La LCD pasa a «MANUAL 100%»"],[4.5,9,"El ventilador arranca y gira · la compuerta se abre"],[9,13,"Quieto mientras gira → parar"]],
+ pasos:[[0,3,"Quieto: el ventilador, el balde y la LCD en cuadro"],[3,4,"Decí «ya»: se manda Manual 100 %"],[4,6,"La LCD pasa a «MANUAL 100%»"],[4.5,9,"El ventilador arranca y gira · la compuerta se abre"],[9,13,"Quieto mientras gira → parar"]],
  ver:["La LCD: MANUAL 100%","El ventilador girando","La compuerta (servo) abierta","En el pitch se dice «en modo manual»"],
  error:"Depende de la puerta (etapa 20): el ventilador gira por la tapa cerrada. El LED de la orden NO va (no prendió con D18).",
  build(s){add(s,"rect",{width:640,height:360,fill:"#d8d2c6"});add(s,"rect",{y:280,width:640,height:80,fill:"#bfb6a5"});

@@ -4,7 +4,7 @@ Lo medido o hecho, no lo planeado. Reemplaza a [`VUELTA-0720.md`](VUELTA-0720.md
 se conserva: sus §1-bis y §1-ter cuentan todo lo de 07:20 a 11:25).
 
 **Plazos:** código congelado **12:00** · Demo Day **14:00** · pitch 3:00 + preguntas.
-**Daniel está solo** y cansado: pasos cortos, de a uno. Claude hace todo lo que se pueda hacer desde la laptop.
+**Daniel está solo** y cansado: pasos cortos, de a uno. Todo lo que se pueda hacer desde la laptop se hace desde la laptop.
 
 ## 1. Qué anda (11:29)
 | Puerto / pieza | Estado | Cómo se levanta si se cae |
@@ -22,7 +22,7 @@ se conserva: sus §1-bis y §1-ter cuentan todo lo de 07:20 a 11:25).
   conectó). A las 11:29 el celular ya **no** aparecía en `adb devices`.
 - **Quest:** sin enchufar a las 11:29. 🔴 Después de CADA Ctrl+Alt+4 o reconexión: `adb reverse tcp:8081 tcp:8081` (y 8082,
   8083). Sin eso el visor dice «Buscando la IA».
-- **RAM:** se cerraron Notion, ChatGPT, Chrome, Teams, WhatsApp, Unity Hub, Codex, TickTick, ProtonVPN (permiso de Daniel).
+- **RAM:** se cerraron Notion, Chrome, Teams, WhatsApp, Unity Hub, TickTick, ProtonVPN y otras apps (permiso de Daniel).
   Unity está cerrado: para un build hay que abrirlo.
 
 ## 2. Lo hecho desde las 07:20 (todo subido a GitHub salvo las fotos)
@@ -52,34 +52,32 @@ se conserva: sus §1-bis y §1-ter cuentan todo lo de 07:20 a 11:25).
 5. ⬜ Commit de `ia/datos/serie-2026-12-06.csv` al final (`.gitignore` solo exceptúa la del 05).
 
 ## 4. Reglas
-Responder en español · commits como `kendal-dev` (lozano.daniel.dev@gmail.com), sin firmas de IA, en partes · máximo 3 agentes
-· nada de 220 V · la IA puede frenar, nunca prender · no inventar cifras · el repo es público: sin caras, sin datos personales,
+Responder en español · commits como `kendal-dev`, sin firmas de IA, en partes · máximo 3 tareas en
+paralelo · nada de 220 V · la IA puede frenar, nunca prender · no inventar cifras · el repo es público: sin caras, sin datos personales,
 sin la clave WiFi · no subir `DevAgentSettings.asset` · no tocar `Silo.unity`, `.mat`, `.asset`, `.prefab` con Unity abierto · los
 instaladores los corre Daniel · parar o reiniciar un proceso de la laptop, con permiso de Daniel.
 
-## 5. Para seguir en otro chat
-```
-Seguimos con Silo Seguro («Silo Inteligente» en el pitch) en el IEEE UPB 4.0. Código congelado a las 12:00; Demo Day a las
-14:00. Estoy solo y cansado: pasos cortos, de a uno, y hacé vos todo lo que se pueda desde la laptop.
+## 5. Para retomar
+Silo Seguro («Silo Inteligente» en el pitch) en el IEEE UPB 4.0. Código congelado a las 12:00; Demo Day a las 14:00.
+Daniel está solo y cansado: pasos cortos, de a uno, y todo lo que se pueda desde la laptop.
 
-Leé primero, en este orden y nada más:
-1. C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-1130.md (estado a las 11:30, qué anda y cómo levantarlo)
-2. C:\Users\kevin\silo-seguro-ieee-upb\docs\pitch\video\GUIA-TOMAS.md (los 6 clips: qué muestra cada uno)
+Leer primero, en este orden y nada más:
+1. `C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-1130.md` (estado a las 11:30, qué anda y cómo levantarlo)
+2. `C:\Users\kevin\silo-seguro-ieee-upb\docs\pitch\video\GUIA-TOMAS.md` (los 6 clips: qué muestra cada uno)
 
-Lo que quiero ahora: armar los 6 videos del pitch.
-1. Los 2 videos que grabé con el celular: bajalos con adb de /sdcard/DCIM/Camera (los 2 más nuevos de hoy). Si el celular
-   no aparece en «adb devices», avisame y lo enchufo.
-2. La grabación de hoy del Meta Quest: la más nueva de /sdcard/Oculus/VideoShots/ (enchufo el Quest si no aparece).
-3. Las grabaciones del tablero (C1 y C2): hacelas vos solo, automáticamente, sin que yo toque nada (ffmpeg gdigrab o
-   Playwright sobre http://localhost:8795/tablero/tablero.html), siguiendo GUIA-TOMAS.md.
-4. Para simular la cámara en el tablero, poné de fondo la imagen que te voy a mandar en este chat.
-5. Mirá cada video, decime cuál es cuál (C4, C1, C8, C7, C2, C6), recortalos a lo que pide la guía, copialos a
-   docs\pitch\video\ con los nombres exactos, ajustá DEMO en v2.plantilla.html (sacá pot:80 y pot:60), rearmá el pitch
-   (generar-v2.py y exportar-v2.py) y mostrame la lámina 3.
+Lo que sigue: armar los 6 videos del pitch.
+1. Los 2 videos grabados con el celular: bajarlos con adb de `/sdcard/DCIM/Camera` (los 2 más nuevos de hoy). Si el celular
+   no aparece en «adb devices», avisar a Daniel para que lo enchufe.
+2. La grabación de hoy del Meta Quest: la más nueva de `/sdcard/Oculus/VideoShots/` (enchufar el Quest si no aparece).
+3. Las grabaciones del tablero (C1 y C2): automáticas, sin tocar nada (ffmpeg gdigrab o Playwright sobre
+   `http://localhost:8795/tablero/tablero.html`), siguiendo GUIA-TOMAS.md.
+4. Para simular la cámara en el tablero, poner de fondo la imagen que manda Daniel.
+5. Mirar cada video, identificar cuál es cuál (C4, C1, C8, C7, C2, C6), recortarlos a lo que pide la guía, copiarlos a
+   `docs\pitch\video\` con los nombres exactos, ajustar DEMO en v2.plantilla.html (sacar pot:80 y pot:60), rearmar el pitch
+   (generar-v2.py y exportar-v2.py) y revisar la lámina 3.
 
-Reglas: respondeme solo en español. Commits solo como kendal-dev (lozano.daniel.dev@gmail.com), sin Co-Authored-By ni firmas
-de IA, en partes. Máximo 3 agentes a la vez. Nada de 220 V. La IA puede frenar el ventilador, nunca prenderlo. No inventar
+Reglas: solo en español. Commits solo como kendal-dev, sin Co-Authored-By ni firmas de IA,
+en partes. Máximo 3 tareas en paralelo. Nada de 220 V. La IA puede frenar el ventilador, nunca prenderlo. No inventar
 cifras. El repo es público: nada de caras, datos personales ni la clave WiFi (los videos quedan fuera de Git). No subir
-Assets\Resources\DevAgentSettings.asset. No tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto. No reiniciar
-ni parar procesos de la laptop sin preguntarme. Los instaladores los corro yo.
-```
+`Assets\Resources\DevAgentSettings.asset`. No tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto. No
+reiniciar ni parar procesos de la laptop sin preguntarle a Daniel. Los instaladores los corre Daniel.

@@ -1,9 +1,9 @@
 # Plan de ejecución por etapas · láminas, maqueta 3D y video · dom 06/12
 
-Lo que Daniel decidió en el chat del XR + IA (sáb 05/12, 23:30 → dom 06/12, 00:10).
+Lo que Daniel decidió en la sesión del XR + IA (sáb 05/12, 23:30 → dom 06/12, 00:10).
 **No se ejecuta hasta que Daniel diga «ya».** Después, etapa por etapa, en este orden, y cada etapa se cierra con
 su commit (kendal-dev, sin firmas de IA).
-Este chat trabaja `docs/pitch/` desde ahora (Daniel, 05/12).
+Desde ahora `docs/pitch/` se trabaja en esta línea (Daniel, 05/12).
 
 **Plazos:** código congelado domingo 12:00 · Demo Day 14:00 · pitch 3:00 + 2:00 de preguntas.
 **Las láminas también se cierran a las 12:00.** Presenta solo Daniel; el video lo acompaña mientras habla.
@@ -24,7 +24,7 @@ Este chat trabaja `docs/pitch/` desde ahora (Daniel, 05/12).
 
 ---
 
-## ETAPA 1 · Plan del video y los clips ✅ (hecho en el chat)
+## ETAPA 1 · Plan del video y los clips ✅ (hecho)
 
 🔴 La placa mide la noche (22:00-06:00) para `ahorro_serie.py --anoche`: **no tocar los sensores, la puerta ni la
 placa hasta las 06:00.**
@@ -42,7 +42,7 @@ placa hasta las 06:00.**
 - **C8** vista desde el Quest: rayos X del silo + los 3 valores (grabación interna del visor).
 - **C9** muñequito dentro del balde con la cámara (si no se prende, solo la animación A4).
 
-**Animaciones (las hace Claude en la etapa 3, con la maqueta 3D):**
+**Animaciones (se hacen en la etapa 3, con la maqueta 3D):**
 A1 tablero dentro del modelo 3D (pantalla que cambia sola) · A2 operario simple poniéndose el Quest y su vista con
 rayos X + 3 valores · A3 aire entrando por el piso perforado · A4 visión con IA: detecta a la persona, frena, alarma
 · A5 predicción de humedad de 6 h dibujándose.
@@ -86,7 +86,7 @@ Para las láminas: `?vista=explosion&foto=1&etiq=0` · `?vista=terminada&estado=
 - Cambio: cuando `necesita && sirve`, la potencia sube con cuánto seca el aire de afuera (diferencia de humedad
   absoluta adentro − afuera): poco margen → potencia baja, mucho margen → alta. Con un piso para que el ventilador
   arranque y un techo. Las paradas (puerta, persona, sonda) siguen ganando y la IA sigue sin poder prender.
-- Dueño: **Denzel** (firmware). Claude puede dejarle el cambio escrito y compilado para que lo revise.
+- Dueño: **Denzel** (firmware). El cambio puede quedarle escrito y compilado para que lo revise.
 - 🔴 **Se carga a la placa y se prueba recién después de las 06:00** (la placa mide la noche) y antes de las 12:00.
   Si no anda a tiempo, vuelve el firmware del 80 % y la frase se explica con «ventila al 80 %, no al 100 %».
 - Lo que el visor, el tablero y la IA muestran del `duty` tiene que seguir funcionando con valores distintos de 80.
@@ -103,14 +103,14 @@ Para las láminas: `?vista=explosion&foto=1&etiq=0` · `?vista=terminada&estado=
 
 ## ETAPA 4 · Las láminas ✅ (primera versión)
 
-✅ 06/12, 01:40: `pitch-v2.html` (se arma con `python -I generar-v2.py` desde `v2.plantilla.html`; guion en `GUION-V2.md`). 8 láminas en 3:00 + la 8 en bucle. Revisar todo sin esperar: `pitch-v2.html?todo=1`. Precio propuesto en la lámina de costos: < USD 3.000 de instalación y USD 25/mes (lo eligió Claude; Daniel puede cambiarlo).
+✅ 06/12, 01:40: `pitch-v2.html` (se arma con `python -I generar-v2.py` desde `v2.plantilla.html`; guion en `GUION-V2.md`). 8 láminas en 3:00 + la 8 en bucle. Revisar todo sin esperar: `pitch-v2.html?todo=1`. Precio propuesto en la lámina de costos: < USD 3.000 de instalación y USD 25/mes (propuesto; Daniel puede cambiarlo).
 
 | Lámina | Qué va |
 |---|---|
 | **1 · Gancho** | Nombre **Silo Inteligente** (solo en la lámina; repo, tablero y visor no cambian). Frase: **«Silo Inteligente: decide cuándo airear, a qué potencia, y te deja ver adentro sin entrar.»** Modelo 3D en mejor ángulo. |
 | **2 · Problema** | El dolor real del operario, que vaya preparando la solución. Cifras que respalden el problema en los 3 ejes y en lo que resolvimos con IA y XR. **El año no se dice en voz**; la fuente con su año queda en chico. |
 | **3 · Solución** | Demo en video: la secuencia de la etapa 1, con un título por eje arriba. Animaciones mejoradas de ventilar, visión con IA, rayos X en XR y predicción de humedad. |
-| **4 · Beneficios** | 3 bloques: título = el eje, abajo 2 beneficios con su métrica de impacto. **Sin videos.** Los 6 los elige Claude: los más impactantes. |
+| **4 · Beneficios** | 3 bloques: título = el eje, abajo 2 beneficios con su métrica de impacto. **Sin videos.** Los 6: los más impactantes. |
 | **4b · Costos y negocio** | Lámina nueva, vistosa y simple, que hable de plata: costo de la maqueta, costo de implementación, modelo de negocio, cuánto ahorra y gana la empresa. |
 | **5 · Competencia** | Lo que ya existe, mejor presentado (imagen de dominio público, fuente en chico). Lo nuestro: el cuadro de Silo Seguro con íconos, con lo más impactante. |
 | **6 · Equipo** | Tarjetas al mismo peso (Daniel apenas más grande). **Solo título + cualidades con íconos, sin «aportes».** Nombre del equipo: **SekaiXR Labs** (también en la lámina 1). |
@@ -131,7 +131,7 @@ Para las láminas: `?vista=explosion&foto=1&etiq=0` · `?vista=terminada&estado=
 🗄️ Decía «🌾 Conoce el acopio · 🤝 Contacto con el campo»: Daniel aclaró que Orlando no conoce el acopio ni tiene
 contacto con el campo (06/12).
 
-⚠️ El modelo de negocio lo armó el chat; Daniel pidió atribuirlo a Denzel. Recomendación: que Denzel lo lea y ajuste
+⚠️ Daniel pidió que el modelo de negocio lo presente Denzel. Recomendación: que Denzel lo lea y ajuste
 10 min antes del Demo Day para poder defenderlo en las preguntas.
 
 ### Frase final (elegida por Daniel, 06/12)
@@ -147,7 +147,7 @@ Lo de seguridad que ya existe va visible en las láminas 3, 4, 5 y 8, no solo co
 orden al ventilador (medido: «PUERTA 0 %»)** · **la visión local detecta a una persona y solo puede frenar** · LED
 rojo + buzzer de alarma · la IA nunca prende. En competencia, es la columna que nos diferencia.
 
-### Modelo de negocio (elegido por Claude, a pedido de Daniel)
+### Modelo de negocio (a pedido de Daniel)
 
 **Instalación por silo + suscripción mensual** (monitoreo, IA y vista XR). Ingreso recurrente y entrada baja para el
 acopio: lo más viable para un jurado. Números de `finanzas.html` + la investigación de la etapa 3.

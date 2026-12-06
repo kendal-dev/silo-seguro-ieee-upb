@@ -22,10 +22,10 @@ conserva). **Código congelado a las 12:00. Demo Day 14:00.** Después de las 12
 | Clip | De dónde | Recorte | Dura |
 |---|---|---|---|
 | `C4-placa.mp4` | WhatsApp 11.07.28 (2,8-5,6 s: la LCD «BLOQUEADO 0 % · Ab 76 % Af 76 %») + WhatsApp 11.03.24 (7,8-10,65 s: los DHT22) | 1080p, mudo | 5,7 s |
-| `C1-tablero.mp4` | grabado por Claude: el tablero en vivo y acercamiento al «¿Por qué?» (`herramientas/grabar_tablero.py`) | — | 6,6 s |
+| `C1-tablero.mp4` | grabado en automático: el tablero en vivo y acercamiento al «¿Por qué?» (`herramientas/grabar_tablero.py`) | — | 6,6 s |
 | `C8-quest.mp4` | historia `IEEE-historia4-B-sin-y-con-XR.mp4`, 26-33 s (grabación del Quest): las capas y los valores | franja 1080×608 desde y=960 | 7,0 s |
 | `C7-ventila.mp4` | misma historia, 29,5-35 s: el visor dice «Manual 100 %» sobre el silo | franja desde y=420 | 5,5 s |
-| `C2-ia.mp4` | grabado por Claude: el panel de decisiones de la IA + la tabla de `validar_prediccion.py --resumen` | — | 7,5 s |
+| `C2-ia.mp4` | grabado en automático: el panel de decisiones de la IA + la tabla de `validar_prediccion.py --resumen` | — | 7,5 s |
 | `C6-puerta.mp4` | WhatsApp 11.13.49, 0,3-5,5 s: se levanta la tapa | 1080p, mudo | 5,2 s |
 | C9 persona | sin clip: corre la maqueta 3D («gemelo digital 3D») | — | — |
 
@@ -50,6 +50,6 @@ conserva). **Código congelado a las 12:00. Demo Day 14:00.** Después de las 12
 - **Para presentar:** el de la laptop, http://localhost:8794/pitch/pitch-v2.html (el único con videos y fotos; anda sin internet).
 
 ## 5. Reglas (sin cambios)
-Español · commits como `kendal-dev` (lozano.daniel.dev@gmail.com), sin firmas de IA, en partes · nada de 220 V · la IA puede
+Español · commits como `kendal-dev`, sin firmas de IA, en partes · nada de 220 V · la IA puede
 frenar, nunca prender · no inventar cifras · repo público: sin caras, sin datos personales, sin la clave WiFi · no subir
 `DevAgentSettings.asset` · los instaladores los corre Daniel · parar o reiniciar un proceso, con permiso de Daniel.

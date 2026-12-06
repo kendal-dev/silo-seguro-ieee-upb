@@ -64,12 +64,12 @@ conserva: cuenta lo que era cierto a las 22:13).
    Se pierde al reiniciar la app o recentrar: calibrar en el escenario, justo antes.
 3. **No tocar la palanca** en la demo (puede volver a prender el ventilador al 100 % hasta 90 s después de AUTO).
 
-## 4. La auditoría de Fable (`C:\Users\kevin\Music\auditoria-silo-seguro\auditoria-silo-seguro\`)
+## 4. La auditoría (`C:\Users\kevin\Music\auditoria-silo-seguro\auditoria-silo-seguro\`)
 Leída y contrastada. Corregido: foto de las 14:41 ya no se presenta como puerta abierta · «381 silos» = Bolivia (85 % de la
 capacidad en Santa Cruz) · dato basura en el firmware · «por cable» en el visor · conexión del visor por USB/ESP32.
 **Abierto, decisión de Daniel (dejó así):** lámina 4 «frena si ve a una persona» (visión no validada) · lámina 5
 «un tercio del precio, y se paga solo» (precio propuesto, no verificado) · lámina 8 «nuestro sistema ya funciona»
-(depende de que el ventilador gire). Respuestas preparadas: ver el chat (si preguntan, decir «propuesto» / «lo próximo que validamos»).
+(depende de que el ventilador gire). Respuestas preparadas: ver `pitch/PREGUNTAS-JURADO.md` (si preguntan, decir «propuesto» / «lo próximo que validamos»).
 **Abierto, sin hacer:** «por cable» en README, `docs/pitch/PREGUNTAS-JURADO.md` (respuestas 10 y 13), tablero
 (línea ~1038) y «Medido, no estimado» (línea ~1015) · plan B: repetición `--desde 16:38` (no 15:40) · preguntar a la
 organización en qué formato se proyecta (¿HTML en la laptop o PDF?) · clave WiFi de la placa `silo2026` publicada.
@@ -83,7 +83,7 @@ organización en qué formato se proyecta (¿HTML en la laptop o PDF?) · clave 
 6. ⬜ **Con los clips:** copiarlos a `docs/pitch/video/` con los nombres exactos, ajustar `DEMO` en `v2.plantilla.html` a lo que duren, `python -I exportar-v2.py`, ensayar los 3:00. Cierre **12:00**.
 7. ⬜ Commit de `ia/datos/serie-2026-12-05.csv` y `serie-2026-12-06.csv` al final (`.gitignore` hoy solo exceptúa la del 05).
 
-## 5-bis. Lo medido y hecho de 04:30 a 05:20 (Claude, con Daniel)
+## 5-bis. Lo medido y hecho de 04:30 a 05:20 (con Daniel)
 - 🔧 **El APK del Quest era el de las 03:27**, no uno de ~04:20 (`dumpsys package`: lastUpdateTime 03:27:16). Tiene la
   calibración con manos (03:09), **no** las pestañas de `PanelControl.cs` ni el panel A/B/X/Y escondido (04:15). Falta el Ctrl+Alt+4.
 - ✅ **Calibración con las manos probada en el visor (04:45)**: el gemelo queda fijado con datos en vivo de la placa
@@ -115,7 +115,7 @@ organización en qué formato se proyecta (¿HTML en la laptop o PDF?) · clave 
   `python validar_prediccion.py --resumen` (gana el promedio de 3 h en 30, 60 y 120 min).
 - 🔴 **Ventilador (06:15):** directo a la batería de 9 V gira; con el TIP31C y la placa, no. Solo hay resistencias, 2 diodos
   1N4007, la 9 V y una **fuente de 12 V**: no hay otro transistor. Decidido por Daniel: **fuente de 12 V** en los mismos
-  agujeros (− b9 · + a12) y **100 % fijo** al ventilar (`POT_MIN 100`, compila). Diagnóstico en el chat: prueba 1 = el cable
+  agujeros (− b9 · + a12) y **100 % fijo** al ventilar (`POT_MIN 100`, compila). Diagnóstico: prueba 1 = el cable
   de a3 a la línea de 3V3 (si gira, el TIP31C anda); TIP31C con el multímetro en modo diodo (B-E y B-C ≈ 0,6 · C-E abierto).
   Pitch corregido a lo que hace hoy: lámina 4 «100 % · solo cuando el aire de afuera seca», portada «cuándo airear, cuándo
   no», sin «potencia justa» en el texto hablado, sin el caso «potencia baja» en el bucle. Etapa 19 y dibujo del ventilador
@@ -123,42 +123,40 @@ organización en qué formato se proyecta (¿HTML en la laptop o PDF?) · clave 
 - ⬜ Sigue abierto: preguntar a la organización el formato de proyección.
 
 ## 6. Reglas que siguen valiendo
-Responder en español · commits como `kendal-dev` (lozano.daniel.dev@gmail.com), sin firmas de IA, en partes · máximo
-3 agentes · nada de 220 V · la IA puede frenar, nunca prender · no inventar cifras · fotos sin caras **en el repo**
+Responder en español · commits como `kendal-dev`, sin firmas de IA, en partes · máximo
+3 tareas en paralelo · nada de 220 V · la IA puede frenar, nunca prender · no inventar cifras · fotos sin caras **en el repo**
 (es público: las caras del equipo solo en `docs/pitch/equipo/`, fuera de Git) · no subir `DevAgentSettings.asset` ·
 no tocar `Silo.unity`, `.mat`, `.asset`, `.prefab` con Unity abierto · los instaladores los corre Daniel · no
 reiniciar los procesos de la laptop salvo que se hayan caído (o Daniel lo pida).
 
-## 7. Para seguir en otro chat
-```
-Seguimos con Silo Seguro («Silo Inteligente» en el pitch) en el IEEE UPB 4.0. Código congelado el domingo 06/12 a
-las 12:00; Demo Day a las 14:00.
+## 7. Para retomar
+Silo Seguro («Silo Inteligente» en el pitch) en el IEEE UPB 4.0. Código congelado el domingo 06/12 a las 12:00;
+Demo Day a las 14:00.
 
-Leé primero, en este orden y nada más:
-1. C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-0430.md (estado medido a las 04:28, lo nuevo, lo que falta con dueño)
-2. C:\Users\kevin\silo-seguro-ieee-upb\docs\pitch\video\LEEME-video.md (el plan de grabación v2, al final)
+Leer primero, en este orden y nada más:
+1. `C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-0430.md` (estado medido a las 04:28, lo nuevo, lo que falta con dueño)
+2. `C:\Users\kevin\silo-seguro-ieee-upb\docs\pitch\video\LEEME-video.md` (el plan de grabación v2, al final)
 
 Dónde está cada cosa:
-- Repo: C:\Users\kevin\silo-seguro-ieee-upb (GitHub público, rama main).
-- Unity 6000.4.6f1: copia de trabajo en C:\Users\kevin\ieee-entorno\silo-quest\Assets\SiloSeguro. Cada .cs que
-  cambies ahí se copia a quest\Assets\SiloSeguro del repo. Compilo yo con Ctrl+Alt+4. Sin Unity:
-  python -I herramientas\compilar_quest.py (tiene que decir ERRORES: 0).
+- Repo: `C:\Users\kevin\silo-seguro-ieee-upb` (GitHub público, rama main).
+- Unity 6000.4.6f1: copia de trabajo en `C:\Users\kevin\ieee-entorno\silo-quest\Assets\SiloSeguro`. Cada .cs que
+  cambie ahí se copia a `quest\Assets\SiloSeguro` del repo. Daniel compila con Ctrl+Alt+4. Sin Unity:
+  `python -I herramientas\compilar_quest.py` (tiene que decir ERRORES: 0).
 - Firmware: compila con el arduino-cli del IDE (esp32:esp32:esp32). Lo carga Denzel después de las 06:00.
 - Puertos: 8081 la placa (puente_usb.py COM7, corriendo) · 8082 la IA (servidor_ia.py, corriendo con código viejo)
   · 8083 la cámara (apagada, no prenderla). El Quest conecta a la WiFi del ESP32; después de cada build:
   adb reverse de 8081, 8082 y 8083 (metavr_run) y verificar con device_screenshot o el logcat. Visor puesto.
-- Pitch: docs\pitch\pitch-v2.html (se arma con python -I exportar-v2.py desde docs\pitch). Clips en docs\pitch\video\.
-- Tests de la IA: desde ia\, python test_xxx.py (8, todos pasan).
+- Pitch: `docs\pitch\pitch-v2.html` (se arma con `python -I exportar-v2.py` desde `docs\pitch`). Clips en `docs\pitch\video\`.
+- Tests de la IA: desde `ia\`, `python test_xxx.py` (8, todos pasan).
 
 Lo primero:
-1. Ver conmigo la calibración del gemelo con las manos en el visor (el QR no anda en este Quest).
+1. Ver con Daniel la calibración del gemelo con las manos en el visor (el QR no anda en este Quest).
 2. A las 06:00: acompañar la carga del firmware (Denzel) y la prueba del ventilador a 12 V; grabar C7 y C6.
-3. A las 07:00: python ahorro_serie.py --anoche desde ia\, y la frase al pitch si la noche quedó completa.
+3. A las 07:00: `python ahorro_serie.py --anoche` desde `ia\`, y la frase al pitch si la noche quedó completa.
 4. Poner los clips en la lámina 3, rearmar el pitch y ensayar.
 
-Reglas: respondeme solo en español. Commits solo como kendal-dev (lozano.daniel.dev@gmail.com), sin Co-Authored-By
-ni firmas de IA, en partes. Máximo 3 agentes a la vez. Nada de 220 V. La IA puede frenar el ventilador, nunca
-prenderlo. No inventar cifras. El repo es público: nada de caras ni datos personales ahí. No subir
-Assets\Resources\DevAgentSettings.asset. No tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto.
-No reiniciar los procesos de la laptop sin preguntarme. Los instaladores los corro yo.
-```
+Reglas: solo en español. Commits solo como kendal-dev, sin Co-Authored-By ni firmas
+de IA, en partes. Máximo 3 tareas en paralelo. Nada de 220 V. La IA puede frenar el ventilador, nunca prenderlo.
+No inventar cifras. El repo es público: nada de caras ni datos personales ahí. No subir
+`Assets\Resources\DevAgentSettings.asset`. No tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto.
+No reiniciar los procesos de la laptop sin preguntarle a Daniel. Los instaladores los corre Daniel.

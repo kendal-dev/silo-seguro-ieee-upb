@@ -99,7 +99,7 @@ sigue apagada, el domingo a las 7:00 no hay noche medida y `anoche` sale `null` 
    `python ahorro_serie.py --anoche` y el número al guion, solo si la noche quedó cubierta (exige 432 de 480 min con
    dato: la placa tiene que estar mandando antes de las 22:48). 🗄️ Decía `python ia/ahorro_serie.py`: sin `--anoche`
    toma solo `serie-2026-12-06.csv` (00:00-07:00), que no es la noche (corregido 21:30, commit `b26fa6d`).
-   🔧 21:20: `servidor_ia.py` y `registrar.py` se cayeron al cerrarse el chat anterior; se levantaron de nuevo como
+   🔧 21:20: `servidor_ia.py` y `registrar.py` se cayeron al cerrarse la sesión anterior; se levantaron de nuevo como
    procesos aparte (logs en `ia/datos/_log_*.txt`).
 4. ⬜ **Daniel decide:** la regla de incendio en el firmware.
 5. ⬜ El nombre del mentor de silos de soya. El tamaño del ventilador real para la maqueta 3D.
@@ -112,7 +112,7 @@ sigue apagada, el domingo a las 7:00 no hay noche medida y `anoche` sale `null` 
    `ultima_ronda` que coincide; mientras, «enviando a la laptop…» en ámbar, y a los 5 s sin respuesta «la laptop no
    confirmó». Compila sin Unity (0 errores); **falta verlo en el visor** con el próximo Ctrl+Alt+4.
 9. ⬜ El video de la demo (planeado a las 19:00): sin confirmar si se grabó.
-10. ⬜ `docs/pitch/`: lo trabajó otro chat. Se subió tal como estaba a las 21:05, sin revisar en este.
+10. ⬜ `docs/pitch/`: se trabajó aparte. Se subió tal como estaba a las 21:05, sin revisar en esta vuelta.
 
 ## 6. Reglas que siguen valiendo
 
@@ -122,38 +122,34 @@ sigue apagada, el domingo a las 7:00 no hay noche medida y `anoche` sale `null` 
 - **No tocar `Silo.unity`, `.mat`, `.asset` ni `.prefab` con Unity abierto.**
 - Commits como `kendal-dev`, sin firmas de IA.
 
-## 7. Para seguir en otro chat
+## 7. Para retomar
 
-Pegar esto en un chat nuevo de Claude Code (carpeta `C:\Users\kevin\Segundo_Cerebro`):
+Silo Seguro en el IEEE UPB 4.0. Código congelado el domingo 06/12 a las 12:00; Demo Day a las 14:00.
 
-```
-Seguimos con Silo Seguro en el IEEE UPB 4.0. Código congelado el domingo 06/12 a las 12:00; Demo Day a las 14:00.
-
-Leé primero, en este orden y nada más:
-1. C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-2100.md (estado medido a las 21:05, contratos, lo que falta con dueño)
-2. C:\Users\kevin\silo-seguro-ieee-upb\README.md
+Leer primero, en este orden y nada más:
+1. `C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-2100.md` (estado medido a las 21:05, contratos, lo que falta con dueño)
+2. `C:\Users\kevin\silo-seguro-ieee-upb\README.md`
 
 Dónde está cada cosa:
-- Repo: C:\Users\kevin\silo-seguro-ieee-upb (GitHub, rama main).
-- Unity 6000.4.6f1: la copia de trabajo es C:\Users\kevin\ieee-entorno\silo-quest\Assets\SiloSeguro. Cada .cs que
-  cambies ahí se copia a quest\Assets\SiloSeguro del repo. Compilo yo en Unity con Ctrl+Alt+4.
-- Para ver si compila sin Unity: python -I herramientas\compilar_quest.py (tiene que decir ERRORES: 0).
-- Puertos: 8081 la placa (puente_usb.py, COM7, de Denzel) · 8082 la IA (ia\servidor_ia.py) · 8083 la cámara (apagada).
+- Repo: `C:\Users\kevin\silo-seguro-ieee-upb` (GitHub, rama main).
+- Unity 6000.4.6f1: la copia de trabajo es `C:\Users\kevin\ieee-entorno\silo-quest\Assets\SiloSeguro`. Cada .cs que
+  cambie ahí se copia a `quest\Assets\SiloSeguro` del repo. Daniel compila en Unity con Ctrl+Alt+4.
+- Para ver si compila sin Unity: `python -I herramientas\compilar_quest.py` (tiene que decir ERRORES: 0).
+- Puertos: 8081 la placa (puente_usb.py, COM7, de Denzel) · 8082 la IA (`ia\servidor_ia.py`) · 8083 la cámara (apagada).
   Después de cada build en el Quest: adb reverse de 8081, 8082 y 8083 (herramienta metavr_run) y verificar con
   device_screenshot.
-- Tests de la IA: desde ia\, python test_xxx.py (son 8 y pasaban todos a las 21:00).
-- Si cambiás la IA, reiniciá servidor_ia.py desde ia\ (python de C:\Users\kevin\AppData\Local\Python\pythoncore-3.14-64).
+- Tests de la IA: desde `ia\`, `python test_xxx.py` (son 8 y pasaban todos a las 21:00).
+- Si cambia la IA, reiniciar servidor_ia.py desde `ia\` (python de `C:\Users\kevin\AppData\Local\Python\pythoncore-3.14-64`).
 
 Lo primero:
-1. Yo compilo con Ctrl+Alt+4 y acepto la depuración USB. Vos hacés el adb reverse y revisás en el visor la consola
+1. Daniel compila con Ctrl+Alt+4 y acepta la depuración USB. Después, adb reverse y revisar en el visor la consola
    del silo, la ronda del operario (que diga «en el visor y en la laptop») y la sombra de los dedos.
-2. Ver si la placa volvió a mandar datos (no manda desde las 17:44). La placa la arregla Denzel: yo sigo con XR e IA.
-3. Domingo 7:00: desde ia\, python ahorro_serie.py --anoche y el número al guion, solo si la noche de 22:00 a 06:00
+2. Ver si la placa volvió a mandar datos (no manda desde las 17:44). La placa la arregla Denzel; Daniel sigue con XR e IA.
+3. Domingo 7:00: desde `ia\`, `python ahorro_serie.py --anoche` y el número al guion, solo si la noche de 22:00 a 06:00
    quedó medida.
 
-Reglas: respondeme solo en español. Commits solo como kendal-dev (lozano.daniel.dev@gmail.com), sin Co-Authored-By
-ni firmas de IA, en partes. Máximo 3 agentes a la vez. Nada de 220 V. La IA puede frenar el ventilador, nunca
-prenderlo. No inventar cifras. Fotos sin caras. No subir Assets\Resources\DevAgentSettings.asset (token de Meta). No
-tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto. docs\pitch\ lo trabaja otro chat: no lo toques
-sin preguntarme. Los instaladores los corro yo.
-```
+Reglas: solo en español. Commits solo como kendal-dev, sin Co-Authored-By ni firmas
+de IA, en partes. Máximo 3 tareas en paralelo. Nada de 220 V. La IA puede frenar el ventilador, nunca prenderlo.
+No inventar cifras. Fotos sin caras. No subir `Assets\Resources\DevAgentSettings.asset` (token de Meta). No
+tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto. `docs\pitch\` se trabaja aparte: no tocarlo
+sin preguntarle a Daniel. Los instaladores los corre Daniel.

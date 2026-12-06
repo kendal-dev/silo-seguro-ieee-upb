@@ -24,5 +24,5 @@ echo GRABANDO %SEG% s  ^(minimiza esta ventana si molesta^)
 ffmpeg -hide_banner -loglevel error -y -f gdigrab -framerate 30 -t %SEG% -i desktop -vf "crop=iw:iw*9/16,scale=1920:1080" -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p "%SALIDA%"
 echo.
 echo Listo: %SALIDA%
-echo Avisale a Claude: lo copia con el nombre exacto.
+echo Despues: se copia con el nombre exacto.
 pause

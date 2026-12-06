@@ -1,6 +1,6 @@
-# Traspaso · sáb 05/12 14:40 · para el chat nuevo
+# Traspaso · sáb 05/12 14:40 · para retomar
 
-Escrito al cerrar el chat largo del sábado: se terminó el límite. **Un chat nuevo arranca leyendo este archivo.**
+Escrito al cerrar la sesión larga del sábado. **Para retomar, se empieza por este archivo.**
 
 ## Dónde está todo
 - **Repo:** `C:\Users\kevin\silo-seguro-ieee-upb` (GitHub `kendal-dev/silo-seguro-ieee-upb`, privado). Todo está subido.
@@ -69,8 +69,8 @@ Escrito al cerrar el chat largo del sábado: se terminó el límite. **Un chat n
 
 ## Reglas que siguen valiendo
 - Responder solo en español.
-- Commits solo como `kendal-dev` (lozano.daniel.dev@gmail.com), **sin Co-Authored-By ni firmas de IA**, en partes.
-- **Máximo 3 agentes a la vez.**
+- Commits solo como `kendal-dev`, **sin Co-Authored-By ni firmas de IA**, en partes.
+- **Máximo 3 tareas en paralelo.**
 - **Nada de 220 V.**
 - **No subir `Assets/Resources/DevAgentSettings.asset`** (tiene un token de Meta).
 - **No tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto.** Los componentes nuevos se arrancan solos con `RuntimeInitializeOnLoadMethod` y se registran en ArmarSilo.cs.

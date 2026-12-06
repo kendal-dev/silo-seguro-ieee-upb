@@ -120,7 +120,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.95em}
 <span class="tag">Etapa 4</span>
 <h2>La puerta que corta el ventilador por cable</h2>
 <p>El interruptor de la puerta va <b>en serie con el + de 12 V</b> del ventilador: si abrís la puerta, el motor se queda sin corriente aunque el ESP32 falle. Además, un divisor le avisa al ESP32 por D23. Es el diseño del firmware (<code>PIN_PUERTA 23</code>).</p>
-<ul class="piezas"><li>Interruptor de puerta: microswitch o fin de carrera (cerrado = puerta cerrada) <span class="conf">el pulsador chiquito de la protoboard aguanta poca corriente: a confirmar con Claude si se usa ese</span></li><li>Resistencias de 33 kΩ y 10 kΩ</li></ul>
+<ul class="piezas"><li>Interruptor de puerta: microswitch o fin de carrera (cerrado = puerta cerrada) <span class="conf">el pulsador chiquito de la protoboard aguanta poca corriente: a confirmar si se usa ese</span></li><li>Resistencias de 33 kΩ y 10 kΩ</li></ul>
 <table><tr><th>Desde</th><th>Hasta</th></tr>
 <tr><td>+ de la fuente 12 V</td><td>una pata del interruptor</td></tr>
 <tr><td>otra pata del interruptor (punto «12 V después de la puerta»)</td><td>+ del ventilador (rojo) y raya del diodo</td></tr>
@@ -143,7 +143,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.95em}
 <tr><td>VCC</td><td><b>VIN</b> (5 V del USB)</td></tr>
 <tr><td>SDA</td><td><b>D32</b></td></tr>
 <tr><td>SCL</td><td><b>D33</b></td></tr></table>
-<div class="ojo">Es la única pieza a 5 V. El módulo sube SDA y SCL a 5 V por dentro; en general anda directo, pero si hay dudas se pone un conversor de nivel <span class="conf">a confirmar con Claude</span>.</div>
+<div class="ojo">Es la única pieza a 5 V. El módulo sube SDA y SCL a 5 V por dentro; en general anda directo, pero si hay dudas se pone un conversor de nivel <span class="conf">a confirmar</span>.</div>
 <div class="prueba"><b>Prueba:</b> reiniciá la placa: la pantalla muestra temperatura y estado. Si se ve la luz sin letras, girá el tornillo azul de contraste de atrás.</div>
 <button class="marca" type="button"><span class="cx"></span><span>Etapa 5 lista</span></button>
 <p class="commit">Avisale a Daniel: commit.</p>

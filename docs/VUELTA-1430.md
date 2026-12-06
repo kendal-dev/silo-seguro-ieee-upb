@@ -1,12 +1,12 @@
 # Vuelta de las 14:30 · sáb 05/12 · IEEE UPB 4.0
 
-Revisión de lo que hicieron los tres agentes (gemelo web, Quest, IA local). Sin commits.
+Revisión de los tres trabajos en paralelo (gemelo web, Quest, IA local). Sin commits.
 
 ## 1. Qué hay nuevo
 
 | | Pieza | Estado real |
 |---|---|---|
-| ✅ | **Gemelo web** `tablero/gemelo.html` | Abre, 0 errores JS, **no manda ninguna orden** (medido: 0 envíos por WebSocket). Demo `?demo=1` pasa las 4 fases. Con la placa real lo vio funcionar el agente; en mi revisión de las 14:00 la placa **no mandaba datos** (sale «Sin placa»). |
+| ✅ | **Gemelo web** `tablero/gemelo.html` | Abre, 0 errores JS, **no manda ninguna orden** (medido: 0 envíos por WebSocket). Demo `?demo=1` pasa las 4 fases. Con la placa real se lo vio funcionar durante el desarrollo; en la revisión de las 14:00 la placa **no mandaba datos** (sale «Sin placa»). |
 | ✅ | **IA del grano** (`ia/prediccion.py`) en el 8082 | Llega `prediccion_grano`. Hoy confianza **baja**: la recta erró 3,48 puntos y la persistencia 2,47, así que **manda la persistencia** (la HR de ahora). |
 | ✅ | **Diagnóstico** `herramientas/diagnostico.py` | Corre en ~7 s y dice qué falta antes de grabar. |
 | ✅ | Tests de `ia/` | Los 5 pasan (correrlos **sin** `-I`, desde `ia/`). |

@@ -27,7 +27,7 @@ Lo que se midió o se probó, no lo que se planea. Reemplaza a [`VUELTA-2100.md`
 | ⬜ | **`.meta` nuevos** | `AgarrarPanel.cs.meta` y `ManosVisibles.cs.meta` no existen todavía: Unity los crea cuando toma el foco. Hay que copiarlos al repo y hacer commit. |
 
 **Los cuatro procesos de la laptop** (puente, clima, registrar, IA) se lanzaron como procesos aparte (no mueren al
-cerrar un chat). Logs en `ia/datos/_log_puente.txt`, `_log_afuera.txt`, `_log_registrar.txt`, `_log_servidor_ia.txt`.
+cerrar la terminal). Logs en `ia/datos/_log_puente.txt`, `_log_afuera.txt`, `_log_registrar.txt`, `_log_servidor_ia.txt`.
 Ver si siguen: `netstat -ano | findstr ":8081 :8082"` y la última fila de la serie. **Si la laptop se reinicia o se
 suspende, se caen**: levantarlos con `herramientas\arrancar.ps1` (ventanas visibles). Ojo: `afuera_clima.py` con la
 salida redirigida a un archivo se cae por la flecha «→» (consola de Windows en cp1252); en ventana anda. Con
@@ -92,7 +92,7 @@ runtime, prende solo el tracker de QR, pide el permiso de datos espaciales) y co
 4. ⬜ **Daniel decide:** el QR (§4) y la regla de incendio en el firmware.
 5. ⬜ El nombre del mentor de silos de soya (Orlando). El tamaño del ventilador real para la maqueta 3D.
 6. ⬜ El video de la demo (planeado a las 19:00): sin confirmar si se grabó.
-7. ⬜ `docs/pitch/`: lo trabaja otro chat (su entrada: `docs/pitch/VUELTA-PITCH-2215.md`). En este no se tocó: sus
+7. ⬜ `docs/pitch/`: se trabaja aparte (su entrada: `docs/pitch/VUELTA-PITCH-2215.md`). En esta vuelta no se tocó: sus
    cambios siguen sin commit.
 
 ## 6. Reglas que siguen valiendo
@@ -101,40 +101,36 @@ runtime, prende solo el tracker de QR, pide el permiso de datos espaciales) y co
 - **Nada de 220 V.** No inventar cifras. Fotos sin caras.
 - **No subir `Assets/Resources/DevAgentSettings.asset`** (token de Meta; está en `.gitignore`).
 - **No tocar `Silo.unity`, `.mat`, `.asset` ni `.prefab` con Unity abierto.** Todo lo nuevo arranca solo por script.
-- Commits como `kendal-dev`, sin firmas de IA. Máximo 3 agentes a la vez.
+- Commits como `kendal-dev`, sin firmas de IA. Máximo 3 tareas en paralelo.
 
-## 7. Para seguir en otro chat
+## 7. Para retomar
 
-Pegar esto en un chat nuevo de Claude Code (carpeta `C:\Users\kevin\Segundo_Cerebro`):
+Silo Seguro en el IEEE UPB 4.0. Código congelado el domingo 06/12 a las 12:00; Demo Day a las 14:00.
 
-```
-Seguimos con Silo Seguro en el IEEE UPB 4.0. Código congelado el domingo 06/12 a las 12:00; Demo Day a las 14:00.
-
-Leé primero, en este orden y nada más:
-1. C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-2200.md (estado medido a las 22:13, lo nuevo, cómo probar en el visor, lo que falta con dueño)
-2. C:\Users\kevin\silo-seguro-ieee-upb\README.md
+Leer primero, en este orden y nada más:
+1. `C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-2200.md` (estado medido a las 22:13, lo nuevo, cómo probar en el visor, lo que falta con dueño)
+2. `C:\Users\kevin\silo-seguro-ieee-upb\README.md`
 
 Dónde está cada cosa:
-- Repo: C:\Users\kevin\silo-seguro-ieee-upb (GitHub, rama main).
-- Unity 6000.4.6f1: la copia de trabajo es C:\Users\kevin\ieee-entorno\silo-quest\Assets\SiloSeguro. Cada .cs que
-  cambies ahí se copia a quest\Assets\SiloSeguro del repo. Compilo yo en Unity con Ctrl+Alt+4.
-- Para ver si compila sin Unity: python -I herramientas\compilar_quest.py (tiene que decir ERRORES: 0).
+- Repo: `C:\Users\kevin\silo-seguro-ieee-upb` (GitHub, rama main).
+- Unity 6000.4.6f1: la copia de trabajo es `C:\Users\kevin\ieee-entorno\silo-quest\Assets\SiloSeguro`. Cada .cs que
+  cambie ahí se copia a `quest\Assets\SiloSeguro` del repo. Daniel compila en Unity con Ctrl+Alt+4.
+- Para ver si compila sin Unity: `python -I herramientas\compilar_quest.py` (tiene que decir ERRORES: 0).
 - Puertos: 8081 la placa (puente_usb.py COM7, YA CORRIENDO desde las 21:48) · 8082 la IA (servidor_ia.py, corriendo)
-  · 8083 la cámara (apagada). Los procesos corren aparte: no los reinicies salvo que se hayan caído (VUELTA-2200 §1).
+  · 8083 la cámara (apagada). Los procesos corren aparte: no reiniciarlos salvo que se hayan caído (VUELTA-2200 §1).
   Después de cada build en el Quest: adb reverse de 8081, 8082 y 8083 (herramienta metavr_run) y verificar con
   device_screenshot. El visor tiene que estar puesto: si no, se duerme y la app no conecta.
-- Tests de la IA: desde ia\, python test_xxx.py (son 8 y pasaban todos a las 21:30).
+- Tests de la IA: desde `ia\`, `python test_xxx.py` (son 8 y pasaban todos a las 21:30).
 
 Lo primero:
-1. Yo compilo con Ctrl+Alt+4. Vos hacés el adb reverse y revisás en el visor lo de VUELTA-2200 §3: gemelo sobre el
+1. Daniel compila con Ctrl+Alt+4. Después, adb reverse y revisar en el visor lo de VUELTA-2200 §3: gemelo sobre el
    balde (calibración a mano), paneles fijos con barra, manos completas, ronda en verde.
 2. Copiar al repo los .meta de AgarrarPanel.cs y ManosVisibles.cs (los crea Unity) y commit.
-3. Que la placa siga mandando toda la noche (última fila de ia\datos\serie-*.csv).
-4. Domingo 7:00: desde ia\, python ahorro_serie.py --anoche y el número al guion, solo si la noche quedó medida.
+3. Que la placa siga mandando toda la noche (última fila de `ia\datos\serie-*.csv`).
+4. Domingo 7:00: desde `ia\`, `python ahorro_serie.py --anoche` y el número al guion, solo si la noche quedó medida.
 
-Reglas: respondeme solo en español. Commits solo como kendal-dev (lozano.daniel.dev@gmail.com), sin Co-Authored-By
-ni firmas de IA, en partes. Máximo 3 agentes a la vez. Nada de 220 V. La IA puede frenar el ventilador, nunca
-prenderlo. No inventar cifras. Fotos sin caras. No subir Assets\Resources\DevAgentSettings.asset (token de Meta). No
-tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto. docs\pitch\ lo trabaja otro chat: no lo toques
-sin preguntarme. Los instaladores los corro yo.
-```
+Reglas: solo en español. Commits solo como kendal-dev, sin Co-Authored-By ni firmas
+de IA, en partes. Máximo 3 tareas en paralelo. Nada de 220 V. La IA puede frenar el ventilador, nunca prenderlo.
+No inventar cifras. Fotos sin caras. No subir `Assets\Resources\DevAgentSettings.asset` (token de Meta). No
+tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto. `docs\pitch\` se trabaja aparte: no tocarlo
+sin preguntarle a Daniel. Los instaladores los corre Daniel.

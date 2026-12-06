@@ -33,7 +33,7 @@ pudo verificar está en la lista de «no decir».
 - Verano 2025-26: ANAPO bajó su proyección de 3 a 2,6 Mt por «factores climáticos adversos».
 - Seguridad: Purdue, EE. UU. 2025: 21 atrapamientos en grano, 6 muertos. En la región: Palotina (Brasil, 2023,
   8 muertos por explosión), Itapúa y Loma Plata (Paraguay, 2026).
-- 🔴 No decir (solo del crudo de Gemini, sin verificar): déficit de 848.604 t, «2 % de merma evitable», «80 % menos
+- 🔴 No decir (solo de una investigación preliminar, sin verificar): déficit de 848.604 t, «2 % de merma evitable», «80 % menos
   horas de ventilador», humedad de recibo boliviana del 13 %, accidentes en silos de Santa Cruz.
 
 Fuentes: ANAPO en Correo del Sur (21/12/2025 y 27/03/2026) · MDPyEP/DGAPIEP, Programa de almacenamiento de

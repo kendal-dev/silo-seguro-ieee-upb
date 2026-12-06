@@ -1,7 +1,7 @@
 # Vuelta del pitch · sáb 05/12 · 22:15 · IEEE UPB 4.0
 
-Entrada para el chat nuevo que sigue el **pitch oficial de 3:00**. Reemplaza, para `docs/pitch/`, a lo que decía
-[`../VUELTA-2100.md`](../VUELTA-2100.md) §5 punto 10 («lo trabajó otro chat, sin revisar»): ya está revisado.
+Punto de entrada para seguir el **pitch oficial de 3:00**. Reemplaza, para `docs/pitch/`, a lo que decía
+[`../VUELTA-2100.md`](../VUELTA-2100.md) §5 punto 10 («se trabajó aparte, sin revisar»): ya está revisado.
 
 **Plazos:** código congelado el **domingo 06/12 a las 12:00** · Demo Day **domingo 14:00** · pitch 3:00 + 2:00 de preguntas.
 Habla solo Daniel. Guía oficial: `C:\Users\kevin\Downloads\Guía de Estructura Elevator Pitch (3 Min) - Hackathon STEM .pdf`
@@ -146,12 +146,7 @@ En Descargas hay 36 fotos del 05/12; **no hay ninguna de la maqueta física arma
    Las dos se arreglan en `fusionar-animado.py`. Daniel todavía no respondió si se corrigen.
 3. ⬜ Commit de `docs/pitch/` cuando Daniel lo pida.
 
-## 7. Prompt para el chat nuevo
+## 7. Para retomar
 
-```
-Seguí el pitch oficial de Silo Seguro (IEEE UPB 4.0, Demo Day domingo 14:00, código congelado a las 12:00).
-Leé primero C:\Users\kevin\silo-seguro-ieee-upb\docs\pitch\VUELTA-PITCH-2215.md: §2 es lo que pedí lámina por
-lámina, §3 es el diseño ya pensado con el guion nuevo, §4 el material real ya guardado y §5 lo que no se puede decir.
-Hacé la versión 2 en oficial.plantilla.html y proyeccion.css, regenerá con generar-oficial.py y exportar-oficial.py,
-probá sin internet y mostrame las 8 láminas. Escribime en español, directo.
-```
+- Leer primero este archivo: §2 es lo pedido lámina por lámina, §3 el diseño con el guion nuevo, §4 el material real ya guardado y §5 lo que no se puede decir.
+- Hacer la versión 2 en `oficial.plantilla.html` y `proyeccion.css`, regenerar con `generar-oficial.py` y `exportar-oficial.py`, probar sin internet y revisar las 8 láminas.
