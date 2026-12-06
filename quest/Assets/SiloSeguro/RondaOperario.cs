@@ -1,5 +1,8 @@
 // 🆕 05/12 20:10 · TARJETA DE RONDA DEL OPERARIO (pedido del mentor de silos de soya: «los operarios hacen rondas
-// 24/7 y ahí toman las medidas»). Flota a la DERECHA de los botones de mano, siguiendo la vista igual que ellos.
+// 24/7 y ahí toman las medidas»). Aparece a la DERECHA de la consola.
+// 🆕 05/12 (noche): ya NO sigue la vista. Se ubica una vez al arrancar y queda fija en el mundo; se mueve con la
+// barra de abajo (grip o pellizco, AgarrarPanel). 🗄️ Decía: «Flota a la DERECHA de los botones de mano, siguiendo
+// la vista igual que ellos» (se reacomodaba al girar la cabeza más de 40°).
 //   · ESTADO del silo en una palabra: BIEN · VIGILAR · SECANDO · ALERTA · SIN DATO
 //   · GRANO ABAJO y GRANO ARRIBA: T y HR, con la diferencia desde la RONDA ANTERIOR (+0,4 °C · −2 %)
 //   · Desde la última ronda: cuántos minutos ventiló y cuántos minutos el aire de afuera de verdad secaba
@@ -39,7 +42,7 @@ public class RondaOperario : MonoBehaviour
     readonly int[] armado = { -1, -1, -1, -1 };
     readonly int[] estadoDedo = new int[4];
     SombrasPanel sombras;
-    Vector3 haciaFijo; bool hayHacia;
+    AgarrarPanel agarre;   // 🆕 05/12 (noche): la barra para moverla; mientras no está Fijo, se acomoda delante
 
     // lo de la ronda anterior
     bool hayRonda; DateTime rondaHora; float rAbT, rAbHR, rArT, rArHR; int nRondas;
@@ -63,7 +66,8 @@ public class RondaOperario : MonoBehaviour
         Cargar();
         Construir();
         sombras = new SombrasPanel(transform, Ancho * 0.5f, Alto * 0.5f);
-        Colocar(true);
+        agarre = AgarrarPanel.Agregar(gameObject, Ancho, -(Alto * 0.5f + 0.004f));   // 🆕 05/12 (noche): debajo del marco
+        Colocar();
     }
 
     // ───────────────────────────── se arma ─────────────────────────────
@@ -142,22 +146,24 @@ public class RondaOperario : MonoBehaviour
         Pintar();
     }
 
-    void LateUpdate() { Colocar(false); sombras?.Mostrar(estadoDedo); }
+    void LateUpdate()
+    {
+        if (agarre == null || !agarre.Fijo) Colocar();   // 🆕 05/12 (noche): solo al arrancar (1,5 s) o al recentrar
+        sombras?.Mostrar(estadoDedo);
+    }
 
-    // A la derecha de los botones de mano; sigue el giro de la cabeza solo si te das vuelta más de 40°.
-    void Colocar(bool deUna)
+    // A la derecha de la consola (angulo grados a la derecha de donde mirás).
+    // 🆕 05/12 (noche): ya no sigue el giro de la cabeza; esto corre solo mientras AgarrarPanel no la dio por Fija.
+    void Colocar()
     {
         var cam = Camera.main;
         if (cam == null) return;
         Vector3 mira = cam.transform.forward; mira.y = 0f;
         if (mira.sqrMagnitude < 1e-4f) mira = Vector3.forward;
         mira.Normalize();
-        if (!hayHacia || deUna || Vector3.Angle(haciaFijo, mira) > 40f) { haciaFijo = mira; hayHacia = true; }
-        Vector3 hacia = Quaternion.Euler(0f, angulo, 0f) * haciaFijo;
-        Vector3 objetivo = cam.transform.position + hacia * distancia + Vector3.up * -abajo;
-        transform.position = deUna ? objetivo : Vector3.Lerp(transform.position, objetivo, Time.deltaTime * 3f);
-        Quaternion q = Quaternion.LookRotation(hacia, Vector3.up) * Quaternion.Euler(inclinacion, 0f, 0f);
-        transform.rotation = deUna ? q : Quaternion.Slerp(transform.rotation, q, Time.deltaTime * 3f);
+        Vector3 hacia = Quaternion.Euler(0f, angulo, 0f) * mira;
+        transform.position = cam.transform.position + hacia * distancia + Vector3.up * -abajo;
+        transform.rotation = Quaternion.LookRotation(hacia, Vector3.up) * Quaternion.Euler(inclinacion, 0f, 0f);
     }
 
     // ───────────────────────────── la cuenta desde la ronda ─────────────────────────────
@@ -304,6 +310,13 @@ public class RondaOperario : MonoBehaviour
     void Tocar()
     {
         DedosSilo.Actualizar();
+        // 🆕 05/12 (noche): mientras se arrastra un panel (y un instante después de soltarlo) no se aprieta nada
+        if (AgarrarPanel.Ocupado)
+        {
+            for (int i = 0; i < 4; i++) { armado[i] = -1; estadoDedo[i] = 0; }
+            DedosSilo.CortarVibracion();
+            return;
+        }
         for (int i = 0; i < 4; i++)
         {
             estadoDedo[i] = 0;

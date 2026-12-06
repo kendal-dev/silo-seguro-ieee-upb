@@ -8,7 +8,11 @@
 //           con las mismas cuentas y umbrales que el firmware.
 //   Botones VENTILADOR auto · 0 · 30 · 60 · 100 % — COMPUERTA abrir · cerrar
 //           LUZ VERDE · LUZ ROJA · BUZZER · NAVIDAD · FIN PRUEBA (los ejecuta BotonesMano, que queda escondido)
-// Sigue la vista: se acomoda cuando girás la cabeza más de 35°. Se aprieta con la punta del dedo índice (o del
+// 🆕 05/12 (noche): ya NO sigue la vista (Daniel, con el visor: «fijos en el mundo, con una barra para agarrarlos»).
+// Se ubica UNA vez al arrancar (delante, a la altura de las manos) y queda fija; se mueve con la barra de abajo:
+// grip del control o pellizco de la mano (AgarrarPanel). Mientras se arrastra no aprieta botones.
+// 🗄️ Decía: «Sigue la vista: se acomoda cuando girás la cabeza más de 35°» (campo seguirDesde, borrado).
+// Se aprieta con la punta del dedo índice (o del
 // control) entrando desde adelante; la SOMBRA del dedo aparece sobre el panel al acercarte (DedosSilo).
 // Seguridad: con la puerta abierta solo quedan AUTO, CERRAR, luces, buzzer y Navidad; la puerta gana a todo en la
 // placa igual. La IA no toca esta consola. Arranca sola (RuntimeInitializeOnLoadMethod), sin tocar Silo.unity.
@@ -23,7 +27,7 @@ public class PanelControl : MonoBehaviour
     [Tooltip("Metros delante de los ojos")] public float distancia = 0.50f;
     [Tooltip("Metros por debajo de los ojos")] public float abajo = 0.27f;
     [Tooltip("Inclinación de consola: 0 = parada, 90 = acostada")] public float inclinacion = 30f;
-    [Tooltip("Grados de giro de cabeza antes de que la consola te siga")] public float seguirDesde = 35f;
+    // 🆕 05/12 (noche): sin «seguirDesde» (35°): la consola ya no sigue la cabeza, queda fija (AgarrarPanel)
     [Tooltip("Cada cuánto se renueva la orden manual (la placa la suelta a los 120 s)")] public float renovarManual = 90f;
     [Tooltip("Cada cuánto se renueva la compuerta abierta (la placa la suelta a los 30 s)")] public float renovarServo = 25f;
     [Tooltip("Temperatura de alarma de la varilla si la placa no la manda")] public float limSonda = 40f;
@@ -51,7 +55,7 @@ public class PanelControl : MonoBehaviour
     SombrasPanel sombras;
     readonly int[] armado = { -1, -1, -1, -1 };
     readonly int[] estadoDedo = new int[4];
-    Vector3 haciaFijo; bool hayHacia;
+    AgarrarPanel agarre;   // 🆕 05/12 (noche): la barra para moverla; mientras no está Fijo, se acomoda delante
 
     int dutyRenovar = -1; float proxManual, ultimaOrden = -9f;
     bool compAbierta; float proxServo;
@@ -71,7 +75,8 @@ public class PanelControl : MonoBehaviour
         silo = FindAnyObjectByType<SiloWebSocket>();
         Construir();
         sombras = new SombrasPanel(transform, Ancho * 0.5f, Alto * 0.5f);
-        Colocar(true);
+        agarre = AgarrarPanel.Agregar(gameObject, Ancho, -(Alto * 0.5f + 0.004f));   // 🆕 05/12 (noche): debajo del marco
+        Colocar();
     }
 
     // ───────────────────────────── se arma ─────────────────────────────
@@ -208,24 +213,22 @@ public class PanelControl : MonoBehaviour
 
     void LateUpdate()
     {
-        Colocar(false);
+        if (agarre == null || !agarre.Fijo) Colocar();   // 🆕 05/12 (noche): solo al arrancar (1,5 s) o al recentrar
         DedosSilo.Actualizar();
         if (sombras != null) sombras.Mostrar(estadoDedo);
     }
 
-    // Delante de quien mira, a la altura de las manos, inclinada como una consola. Sigue el giro de la cabeza.
-    void Colocar(bool deUna)
+    // Delante de quien mira, a la altura de las manos, inclinada como una consola.
+    // 🆕 05/12 (noche): ya no sigue el giro de la cabeza; esto corre solo mientras AgarrarPanel no la dio por Fija.
+    void Colocar()
     {
         var cam = Camera.main;
         if (cam == null) return;
         Vector3 mira = cam.transform.forward; mira.y = 0f;
         if (mira.sqrMagnitude < 1e-4f) mira = Vector3.forward;
         mira.Normalize();
-        if (!hayHacia || deUna || Vector3.Angle(haciaFijo, mira) > seguirDesde) { haciaFijo = mira; hayHacia = true; }
-        Vector3 objetivo = cam.transform.position + haciaFijo * distancia + Vector3.up * -abajo;
-        transform.position = deUna ? objetivo : Vector3.Lerp(transform.position, objetivo, Time.deltaTime * 4f);
-        Quaternion q = Quaternion.LookRotation(haciaFijo, Vector3.up) * Quaternion.Euler(inclinacion, 0f, 0f);
-        transform.rotation = deUna ? q : Quaternion.Slerp(transform.rotation, q, Time.deltaTime * 4f);
+        transform.position = cam.transform.position + mira * distancia + Vector3.up * -abajo;
+        transform.rotation = Quaternion.LookRotation(mira, Vector3.up) * Quaternion.Euler(inclinacion, 0f, 0f);
     }
 
     // ───────────────────────────── apretar ─────────────────────────────
@@ -243,6 +246,8 @@ public class PanelControl : MonoBehaviour
     // Se arma con la punta DELANTE del botón (z < -2 cm) y se dispara al llegar a la cara (z > -0,4 cm).
     void Tocar()
     {
+        // 🆕 05/12 (noche): mientras se arrastra un panel (y un instante después de soltarlo) no se aprieta nada
+        if (AgarrarPanel.Ocupado) { for (int i = 0; i < 4; i++) { armado[i] = -1; estadoDedo[i] = 0; } return; }
         for (int i = 0; i < 4; i++)
         {
             estadoDedo[i] = 0;
@@ -519,7 +524,7 @@ public class PanelControl : MonoBehaviour
         else if (!con) { s = "Sin datos de la placa: revisá el puente USB o la WiFi SiloSeguro"; cp = EstiloSilo.Ambar; }
         else if (puerta) { s = "PUERTA ABIERTA · ventilador y compuerta bloqueados por cable"; cp = EstiloSilo.Rojo; }
         else if (LineaIA(out var sIA, out var cIA)) { s = sIA; cp = cIA; }
-        else { s = "Acercá el dedo: su sombra aparece en el panel. Tocá para apretar."; cp = EstiloSilo.Gris; }
+        else { s = "Tocá con el dedo: apretar · grip o pellizco en la barra de abajo: mover"; cp = EstiloSilo.Gris; }   // 🆕 05/12 (noche)
         Poner(pie, s); pie.color = cp;
         EstiloSilo.Pintar(bordePanel, !con || L.Marca != null ? EstiloSilo.Ambar : puerta ? EstiloSilo.Rojo : EstiloSilo.Gris, mpbPanel);
     }

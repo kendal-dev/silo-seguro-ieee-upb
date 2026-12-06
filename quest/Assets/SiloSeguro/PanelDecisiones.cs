@@ -1,5 +1,7 @@
 // Panel «la IA ayuda a decidir»: lee la clave "decisiones" del 8082 (ia/servidor_ia.py) y la muestra
 // al costado derecho del silo, a la altura de los ojos, girada hacia quien tiene el visor.
+//   🆕 05/12 (noche): ya NO sigue la cabeza. Se ubica una vez al arrancar (y otra vez si el silo se mueve —calibrar
+//   el gemelo— mientras nadie lo movió) y queda fijo en el mundo; se mueve con la barra de abajo (AgarrarPanel).
 //   🆕 05/12 (interfaz): de arriba abajo — semáforo + VERDE / AMARILLO / ROJO · qué hacer · ahorro · por qué ·
 //   cámara · últimas · pie, con placa oscura y borde del color del riesgo (EstiloSilo). Antes:
 //   · semáforo de riesgo (esfera de color + VERDE / AMARILLO / ROJO)
@@ -107,6 +109,8 @@ public class PanelDecisiones : MonoBehaviour
     // 🆕 05/12 (interfaz): jerarquía de arriba abajo — semáforo + palabra · qué hacer · ahorro · por qué · cámara · últimas · pie
     Transform raiz; TextMesh titulo, que, ahorro, porque, ultimas, pie; Renderer luz; Renderer fondo, borde, raya;
     MaterialPropertyBlock mpb, mpbFondo, mpbBorde, mpbRaya; RayosX rayos;
+    // 🆕 05/12 (noche): la barra para moverlo, y dónde estaba el silo cuando se ubicó (si se mueve, se reubica)
+    AgarrarPanel agarre; Vector3 siloAlUbicar; float altoAlUbicar = -1f;
     string sQue = "", sAhorro = "", sPorque = "", sUltimas = "", sCamara = "";
     float X0 => -ancho * 0.5f;
     const float Arriba = 0.20f, Margen = 0.018f, Hueco = 0.012f;
@@ -153,6 +157,7 @@ public class PanelDecisiones : MonoBehaviour
         pie     = Texto("Pie",     EstiloSilo.AltoMinimo);
         pie.text = Partir(Pie, Chars(EstiloSilo.AltoMinimo)); pie.color = Gris;
         ultimas.color = EstiloSilo.Gris;
+        agarre = AgarrarPanel.Agregar(gameObject, AnchoPlaca, 0f);   // 🆕 05/12 (noche): Acomodar le pasa el borde
 
         MostrarCamara(-2);
         SinConexion();
@@ -426,7 +431,11 @@ public class PanelDecisiones : MonoBehaviour
             borde.transform.localPosition = new Vector3(0f, centroY, 0.009f);
             borde.transform.localScale = new Vector3(ancho + 2f * Margen + 0.012f, alto + 0.012f, 1f);
         }
+        // 🆕 05/12 (noche): la barra de agarre va justo debajo del borde (el borde sobresale 6 mm del fondo)
+        if (agarre != null) agarre.Medidas(AnchoPlaca, abajo - 0.006f);
     }
+
+    float AnchoPlaca => ancho + 2f * Margen + 0.012f;   // 🆕 05/12 (noche): ancho del borde, el de afuera
 
     // Un bloque de texto en (x, y), arriba a la izquierda. Devuelve la «y» donde empieza el siguiente.
     float Bloque(TextMesh t, string s, float alto, float x, float y, int partirEn = 0)
@@ -478,11 +487,23 @@ public class PanelDecisiones : MonoBehaviour
     }
 
     // ───────────── dónde va: a la derecha del silo, a la altura de los ojos, mirando a la cámara ─────────────
+    // 🆕 05/12 (noche): se ubica UNA vez y queda fijo. Antes corría cada frame (seguía la cabeza: la altura de los
+    // ojos, el costado y el giro). Ahora: mientras AgarrarPanel no lo da por Fijo (1,5 s al arrancar o al recentrar),
+    // y otra vez si el silo se movió o cambió de tamaño (calibrar el gemelo) mientras nadie lo movió con la barra.
 
     void LateUpdate()
     {
-        var cam = Camera.main;
         if (rayos == null) rayos = FindAnyObjectByType<RayosX>();
+        if (agarre == null || !agarre.Fijo) { Colocar(); return; }
+        if (agarre.Movido || agarre.Arrastrando) return;
+        Vector3 baseSilo = rayos != null ? rayos.transform.position : new Vector3(0f, 0.8f, 0.6f);
+        float altoSilo = rayos != null ? rayos.alto : 0.30f;
+        if (Vector3.Distance(baseSilo, siloAlUbicar) > 0.05f || Mathf.Abs(altoSilo - altoAlUbicar) > 0.01f) Colocar();
+    }
+
+    void Colocar()
+    {
+        var cam = Camera.main;
         Vector3 baseSilo = rayos != null ? rayos.transform.position : new Vector3(0f, 0.8f, 0.6f);
         Vector3 ojos = cam != null ? cam.transform.position : new Vector3(0f, 1.5f, 0f);
 
@@ -493,7 +514,8 @@ public class PanelDecisiones : MonoBehaviour
         float altoSilo = rayos != null ? rayos.alto : 0.30f;
         float y = Mathf.Max(ojos.y - bajoLosOjos, baseSilo.y + altoSilo * 0.6f);
         Vector3 objetivo = baseSilo + derecha * aLaDerecha; objetivo.y = y;
-        transform.position = Vector3.Lerp(transform.position, objetivo, transform.position == Vector3.zero ? 1f : Time.deltaTime * 3f);
+        transform.position = objetivo;   // 🆕 05/12 (noche): de una (antes se acercaba de a poco cada frame)
+        siloAlUbicar = baseSilo; altoAlUbicar = altoSilo;
 
         Vector3 mirar = transform.position - ojos; mirar.y = 0f;          // solo gira en horizontal: más estable
         if (mirar.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(mirar, Vector3.up);
