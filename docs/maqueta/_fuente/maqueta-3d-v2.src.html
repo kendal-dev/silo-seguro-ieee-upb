@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es-BO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Silo Seguro · maqueta 3D por etapas (v2, sáb 05/12)</title>
+<style>
+:root{--bg:#06141d;--card:#0b1f2b;--line:#23404c;--ink:#eef7fb;--muted:#a2bbc6;--mint:#45e08e;--cyan:#4de1ff;--gold:#ffc94d;--red:#ff5a6a;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
+button,select{font:inherit;min-height:38px;border:1px solid #395564;border-radius:7px;background:#102b37;color:var(--ink);padding:5px 11px;cursor:pointer}
+button:hover,select:hover{border-color:var(--cyan)}button[aria-pressed=true]{background:#133c39;color:#8df2c0;border-color:#368868}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:1.25rem;margin:0}header .k{font:600 .72rem Consolas,monospace;letter-spacing:.1em;color:var(--mint);text-transform:uppercase}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 62px)}
+.vp{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#153743,#0a1f29 70%,#091923)}
+#c{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;transform:translate(-50%,-100%);background:#071820e6;border:1px solid #3d6a74;color:#dff3f8;font:600 .75rem Consolas,monospace;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.lab.now{border-color:var(--gold);color:#ffe3a0}
+.bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hint{position:absolute;top:10px;left:12px;font:.78rem Consolas,monospace;color:#bdd3dc;background:#081b25ce;padding:4px 8px;border-radius:4px}
+aside{border-left:1px solid var(--line);overflow:auto;padding:14px 16px;background:var(--card)}
+.nav{display:grid;grid-template-columns:40px 1fr 40px;gap:5px}.nav select{min-width:0}
+h2{font-size:1.1rem;margin:12px 0 4px}h3{font-size:.95rem;margin:14px 0 6px;color:var(--mint)}
+.sub{color:var(--muted);font-size:.9rem}
+ol.pasos{padding-left:20px;margin:6px 0}ol.pasos li{margin:5px 0}
+label.ck{display:flex;gap:8px;align-items:flex-start;cursor:pointer}label.ck input{margin-top:4px;accent-color:var(--mint);width:17px;height:17px;flex:none}
+label.ck.ok span{color:#8fdcb1;text-decoration:line-through}
+.ficha{border:1px solid #508073;border-radius:8px;padding:9px 11px;background:#09202a;margin-top:8px}
+.ficha b{color:#a9f6cc}.ficha table{width:100%;border-collapse:collapse;font-size:.86rem}.ficha td{padding:3px 4px;border-bottom:1px solid #1d3a45;vertical-align:top}.ficha td:first-child{color:var(--muted);width:34%}
+.warn{border-left:3px solid var(--gold);padding:4px 9px;color:#ffe1a3;font-size:.88rem;margin:8px 0}
+.lcd{font:600 .95rem/1.3 Consolas,monospace;background:#19382e;color:#b5f3b0;border:1px solid #41605a;border-radius:6px;padding:6px 10px;white-space:pre;margin-top:6px}
+.prog{height:6px;background:#173341;border-radius:6px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--mint)}
+details{border:1px solid var(--line);border-radius:8px;margin-top:10px;background:#0a1c26}summary{padding:8px 10px;cursor:pointer;font-weight:600}details .in{padding:0 12px 10px;font-size:.88rem}
+table.cab{width:100%;border-collapse:collapse;font-size:.82rem}table.cab td,table.cab th{border-bottom:1px solid var(--line);padding:4px;text-align:left}
+@media(max-width:900px){.wrap{display:block;height:auto}.vp{height:62vh}aside{border-left:0;border-top:1px solid var(--line)}}
+</style></head><body>
+<header><div><div class="k">Silo Seguro · IEEE UPB 4.0 · sáb 05/12</div><h1>Maqueta 3D por etapas · para armar</h1></div>
+<div class="sub">Medidas reales en cm · sale de las 7 hojas de plantillas y de la conexión completa</div></header>
+<div class="wrap">
+<div class="vp" id="vp"><canvas id="c"></canvas><div id="labels"></div>
+<div class="hint">Arrastrá para girar · rueda o dos dedos para acercar · tocá una pieza para ver su ficha</div>
+<div class="bar">
+<button id="bTodo" aria-pressed="false">Ver la maqueta terminada</button>
+<button id="bEtiq" aria-pressed="true">Etiquetas</button>
+<button id="bGiro" aria-pressed="false">Girar sola</button>
+<select id="sEstado" title="Probar el comportamiento">
+<option value="estable">Estado: estable (no ventila)</option>
+<option value="ventila">Estado: ventila al 100 %</option>
+<option value="puerta">Estado: puerta (tapa) abierta</option></select>
+<select id="sFan" title="Tamaño del ventilador que tenemos">
+<option value="4">Ventilador 40 mm</option><option value="6">Ventilador 60 mm</option><option value="8">Ventilador 80 mm</option><option value="12">Ventilador 120 mm</option></select>
+<button id="bVar" aria-pressed="false">Varilla (opcional)</button>
+</div></div>
+<aside>
+<div class="nav"><button id="prev" aria-label="Etapa anterior">−</button><select id="sEtapa"></select><button id="next" aria-label="Etapa siguiente">+</button></div>
+<div class="prog"><i id="progI" style="width:0"></i></div>
+<div class="sub" id="progT"></div>
+<h2 id="eTit"></h2><div class="sub" id="eSub"></div>
+<h3>Pasos (marcá al terminar · queda guardado en esta compu)</h3>
+<div id="ePasos"></div>
+<div id="eWarn"></div>
+<h3>Piezas de esta etapa</h3><div id="ePiezas" class="sub"></div>
+<div id="ficha"></div>
+<h3>Qué muestra la maqueta ahora</h3><div class="lcd" id="lcd"></div><div class="sub" id="estNota"></div>
+<details><summary>Qué cambió contra la maqueta 3D vieja (04/12)</summary><div class="in"><ul>
+<li><b>El ventilador ya está</b>: va <b>por fuera</b>, pegado sobre la entrada de aire y soplando hacia adentro. Lo maneja D5 con el TIP31C y lo alimenta la batería de 9 V.</li>
+<li><b>Falso fondo a 4 cm</b> (antes 3 cm), para que la entrada de aire Ø 3 cm no toque la curva del fondo.</li>
+<li><b>Compuerta = servo aparte</b>: desde las 17:10 se mueve solo con la orden <code>servo</code>. Ya no se abre sola con el ventilador. Si la puerta se abre, se cierra.</li>
+<li><b>La puerta del silo es la tapa</b>: el fin de carrera va en el borde y la tapa cerrada aprieta la palanquita (D23).</li>
+<li><b>Tres DHT22</b>: abajo D4, arriba D16 y afuera D17. Más el LCD I2C, los LEDs verde y rojo, el LED RGB en la tapa, dos buzzers y la perilla.</li>
+<li><b>Tres fuentes</b>: el USB de la laptop para el ESP32, la batería de 6 V solo para el servo y la de 9 V solo para el ventilador. Todos los − van juntos.</li>
+<li><b>Nuevo, opcional, por el mentor de soya</b>: una <b>varilla</b> con 4 DS18B20 en el centro del grano (D18, el firmware ya la lee).</li>
+</ul></div></details>
+<details><summary>Cable por cable (de la conexión completa)</summary><div class="in"><table class="cab"><thead><tr><th>Pieza</th><th>Va a</th></tr></thead><tbody id="cab"></tbody></table>
+<p class="warn">El + de las baterías nunca toca el ESP32. El − de las dos baterías va a la línea GND del ESP32. Si algo calienta, desconectá ya. DHT22 de frente: 1 +, 2 datos, 3 nada, 4 −.</p></div></details>
+<details><summary>Lo que todavía hay que medir</summary><div class="in"><ul>
+<li>El <b>tamaño real del ventilador</b>: elegilo abajo del 3D. Si es de 60 mm o más, baja más que el falso fondo y choca con la caja: mirá el aviso de la etapa 7.</li>
+<li>Cuánta soya hay. Con menos de 2 kg la capa queda más baja que 11 cm, y el DHT22 de arriba va 1 cm sobre la soya que haya.</li>
+<li>El espesor de la pared y si el fondo de adentro es plano.</li>
+</ul></div></details>
+</aside></div>
+<!--THREE-->
+<script id="app">
+"use strict";
+const $=id=>document.getElementById(id);
+const T=THREE;
+// ───────── medidas (cm) · las de plantillas.html ─────────
+const BOCA=19,FONDO=16,ALTO=21,PISO=4,AIRE_D=3,AIRE_Y=2,DISCO=15.8,MALLA=17.8,GRANO=11;
+const BX=-10,BZ=-1,FB=4,FI=FB+.2;               // balde centrado en la caja; fondo exterior / interior
+const rAt=h=>FONDO/2+(BOCA-FONDO)/2*h/ALTO;      // radio exterior a la altura h sobre el fondo
+const yPiso=FI+PISO, yGrano=yPiso+GRANO, yTop=FB+ALTO;
+const yAire=FI+AIRE_Y;
+const cfg={etapa:0,todo:false,etiq:true,estado:"estable",fan:+(localStorage.getItem("m3v2fan")||4),varilla:localStorage.getItem("m3v2var")==="1"};
+
+// ───────── escena ─────────
+const canvas=$("c"),renderer=new T.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new T.Scene();
+const cam=new T.PerspectiveCamera(38,1,.5,400);cam.position.set(18,42,58);
+const controls=new T.OrbitControls(cam,canvas);controls.target.set(0,9,0);controls.enableDamping=true;controls.maxDistance=140;controls.minDistance=12;
+scene.add(new T.HemisphereLight(0xd8f0ff,0x16252c,.85));
+const sun=new T.DirectionalLight(0xffffff,.75);sun.position.set(20,50,30);scene.add(sun);
+const fill=new T.DirectionalLight(0x9fd8ff,.3);fill.position.set(-30,20,-20);scene.add(fill);
+const grid=new T.GridHelper(80,40,0x24404c,0x152b35);grid.position.y=-.45;scene.add(grid);
+
+const mats={};
+function mat(c,o={}){const k=c+JSON.stringify(o);if(!mats[k])mats[k]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));return mats[k]}
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+const parts={};      // id → {g, ficha, etapa}
+function part(id,etapa,ficha){const g=new T.Group();g.name=id;scene.add(g);parts[id]={g,etapa,ficha};return g}
+function box(g,w,h,d,m,x,y,z){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o}
+function cyl(g,rt,rb,h,m,x,y,z,seg=32,open=false){const o=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg,1,open),m);o.position.set(x,y,z);g.add(o);return o}
+function tube(g,pts,r,m){const o=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.max(20,pts.length*12),r,6,false),m);g.add(o);return o}
+function texto(s,fg,bg,w=256,h=64,fs=34){const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font="bold "+fs+"px Consolas,monospace";x.textAlign="center";x.textBaseline="middle";s.split("\n").forEach((l,i,a)=>x.fillText(l,w/2,h/2+(i-(a.length-1)/2)*fs*1.1));const t=new T.CanvasTexture(cv);return t}
+function dht(g,x,y,z,rotY){const s=new T.Group();s.position.set(x,y,z);s.rotation.y=rotY;g.add(s);
+  box(s,1.5,2.5,.8,mat("#f2f4f2"),0,0,0);
+  for(let i=0;i<4;i++)for(let j=0;j<6;j++)box(s,.22,.18,.05,mat("#9aa3a6"),-.45+i*.3,.55-j*.3,.42);
+  for(let i=0;i<4;i++)box(s,.07,.7,.07,mat("#c9ced0",{metalness:.7}),-.45+i*.3,-1.6,0);return s}
+
+// ───────── 1 · base y caja ─────────
+{const g=part("base",0,{n:"Base de cartón",m:"42 × 30 cm",d:"Debajo de todo. Frente = donde mira el jurado",p:"—",h:"Hoja 7 C"});
+ box(g,42,.4,30,mat("#b98c5a",{roughness:.95}),0,-.2,0);
+ const t=new T.Mesh(new T.PlaneGeometry(10,1.6),new T.MeshBasicMaterial({map:texto("FRENTE · JURADO","#3b2a17","#b98c5a",320,52,30),transparent:true}));t.rotation.x=-Math.PI/2;t.position.set(10,.02,13.6);g.add(t);}
+{const g=part("caja",0,{n:"Caja de abajo",m:"20 × 20 × 4 cm",d:"Debajo del balde, centrada. El balde va encima",p:"Ventana de 3 × 2 cm para el USB",h:"Hoja 7 B"});
+ box(g,20,4,20,mat("#c79b66",{roughness:.95}),BX,2,BZ);box(g,3,2,.1,mat("#2a1d10"),BX,1.2,BZ+10.02);}
+
+// ───────── 2 · balde y entrada de aire ─────────
+{const g=part("balde",1,{n:"Balde transparente",m:"boca Ø 19 · fondo Ø 16 · alto 21 cm",d:"Sobre la caja. Marcar con la hoja 2 la línea del falso fondo (4 cm) y la entrada",p:"—",h:"Hoja 2"});
+ const m=new T.MeshPhysicalMaterial({color:0xcfefff,transparent:true,opacity:.16,roughness:.05,side:T.DoubleSide,depthWrite:false});
+ cyl(g,BOCA/2,FONDO/2,ALTO,m,BX,FB+ALTO/2,BZ,72,true);
+ const f=new T.Mesh(new T.CircleGeometry(FONDO/2,64),m);f.rotation.x=-Math.PI/2;f.position.set(BX,FB+.02,BZ);g.add(f);
+ const aro=new T.Mesh(new T.TorusGeometry(BOCA/2,.12,8,72),mat("#d9f2ff",{transparent:true,opacity:.6}));aro.rotation.x=Math.PI/2;aro.position.set(BX,yTop,BZ);g.add(aro);
+ // marca del falso fondo
+ const l=new T.Mesh(new T.TorusGeometry(rAt(PISO+.2),.05,6,72),mat("#ffc94d"));l.rotation.x=Math.PI/2;l.position.set(BX,yPiso,BZ);g.add(l);}
+{const g=part("entrada",1,{n:"Entrada de aire",m:"Ø 3 cm · centro a 2 cm del piso de adentro",d:"En la pared izquierda (lado −x). Cortar con cúter caliente, sin forzar",p:"Al lado: el agujero chico del cable del servo",h:"Hoja 6"});
+ const r=rAt(AIRE_Y+.2),ring=new T.Mesh(new T.TorusGeometry(AIRE_D/2,.14,8,40),mat("#ffc94d"));ring.rotation.y=Math.PI/2;ring.position.set(BX-r,yAire,BZ);g.add(ring);
+ const h=new T.Mesh(new T.CircleGeometry(AIRE_D/2,32),new T.MeshBasicMaterial({color:0x061018,transparent:true,opacity:.55,side:T.DoubleSide}));h.rotation.y=Math.PI/2;h.position.set(BX-r,yAire,BZ);g.add(h);
+ cyl(g,.25,.25,.3,mat("#ffc94d"),BX-r+.05,yAire+.4,BZ+2.6,12).rotation.z=Math.PI/2;}
+
+// ───────── 3 · servo y compuerta ─────────
+let compuerta;
+{const g=part("servo",2,{n:"Servo SG90 + compuerta de cartón",m:"servo 2,3 × 1,2 × 2,9 cm · compuerta 4 × 4 cm",d:"Adentro, en el piso, al lado de la entrada. La compuerta cuelga del brazo y tapa el agujero por dentro",p:"Naranja → D13 · rojo → + batería 6 V · marrón → − (con el GND del ESP32)",h:"Hoja 6 · probar desde Pruebas → Abrir compuerta ANTES de seguir"});
+ const sx=BX-rAt(1)+2.4,sz=BZ+2.6;
+ box(g,1.2,2.9,2.3,mat("#2c63c9"),sx,FI+1.45,sz);box(g,1.2,.2,3.2,mat("#2c63c9"),sx,FI+2.2,sz);
+ cyl(g,.3,.3,.4,mat("#f2f2f2"),sx,FI+3.1,sz-.6,16);
+ compuerta=new T.Group();compuerta.position.set(sx,FI+3.35,sz-.6);g.add(compuerta);
+ const cx=BX-rAt(AIRE_Y)+.55-sx, cz=BZ-(sz-.6);
+ box(compuerta,Math.abs(cx)+.3,.18,.5,mat("#f2f2f2"),cx/2,0,0);                 // brazo
+ box(compuerta,.2,.18,Math.abs(cz)+.3,mat("#f2f2f2"),cx,0,cz/2);
+ box(compuerta,.2,4,4,mat("#c79b66",{roughness:.95}),cx,yAire-(FI+3.35),cz);    // la compuerta
+}
+
+// ───────── 4 · separadores, disco, malla ─────────
+{const g=part("separadores",3,{n:"4 separadores de cartón",m:"4 cm de alto",d:"Pegados al piso, sin tapar la entrada ni el giro de la compuerta",p:"—",h:"Hoja 6"});
+ for(const a of [35,100,255,320]){const r=5,t=a*Math.PI/180;box(g,1,PISO,.6,mat("#c79b66",{roughness:.95}),BX+r*Math.cos(t),FI+PISO/2,BZ+r*Math.sin(t)).rotation.y=-t;}}
+{const g=part("disco",3,{n:"Disco del falso fondo",m:"Ø 15,8 cm, cartón firme, agujeros de 5 mm",d:"Apoyado sobre los separadores, a 4 cm del piso. Por los agujeros sube el aire",p:"—",h:"Hoja 3"});
+ const cv=document.createElement("canvas");cv.width=cv.height=512;const x=cv.getContext("2d");x.fillStyle="#c79b66";x.fillRect(0,0,512,512);x.fillStyle="#3a2a18";
+ for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){if(i*i+j*j>45)continue;x.beginPath();x.arc(256+i*32,256+j*32,7,0,7);x.fill()}
+ const d=new T.Mesh(new T.CylinderGeometry(DISCO/2,DISCO/2,.2,64),[mat("#b88a58"),new T.MeshStandardMaterial({map:new T.CanvasTexture(cv),roughness:.95}),mat("#b88a58")]);d.position.set(BX,yPiso-.1,BZ);g.add(d);}
+{const g=part("malla",3,{n:"Malla mosquitero",m:"Ø 17,8 cm (el disco + 1 cm de solapa por lado)",d:"Encima del disco. La solapa se dobla contra la pared y se pega con silicona",p:"—",h:"Hoja 4"});
+ const cv=document.createElement("canvas");cv.width=cv.height=256;const x=cv.getContext("2d");x.strokeStyle="#cfd6d9";x.lineWidth=1.3;for(let i=0;i<256;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.moveTo(0,i);x.lineTo(256,i);x.stroke()}
+ const tx=new T.CanvasTexture(cv);const m=new T.MeshStandardMaterial({map:tx,transparent:true,opacity:.85,alphaTest:.05,side:T.DoubleSide});
+ const c=new T.Mesh(new T.CircleGeometry(rAt(PISO+.2)-.15,64),m);c.rotation.x=-Math.PI/2;c.position.set(BX,yPiso+.03,BZ);g.add(c);
+ cyl(g,rAt(PISO+1.2)-.15,rAt(PISO+.2)-.15,1,new T.MeshStandardMaterial({color:0xcfd6d9,transparent:true,opacity:.35,side:T.DoubleSide}),BX,yPiso+.5,BZ,64,true);}
+
+// ───────── 5 · DHT22 abajo ─────────
+const zFrente=h=>BZ+rAt(h)-1;
+{const g=part("dhtAb",4,{n:"DHT22 abajo",m:"1,5 × 2,5 cm",d:"5 cm sobre la malla (9 cm del piso de adentro), contra la pared del frente, que se vea",p:"1 → 3V3 · 2 → D4 · 4 → GND · 10 kΩ de datos a 3V3 si tiene 4 patas",h:"Hoja 2 · paso 6"});
+ dht(g,BX,yPiso+5,zFrente(PISO+5),0);}
+
+// ───────── 6 · soya, DHT22 arriba, varilla ─────────
+{const g=part("soya",5,{n:"Soya",m:"capa de 11 cm ≈ 2 kg",d:"Sobre la malla. Si hay menos de 2 kg la capa queda más baja: medila",p:"—",h:"Hoja 2"});
+ cyl(g,rAt(PISO+GRANO)-.25,rAt(PISO)-.25,GRANO,mat("#d8b45a",{roughness:1,transparent:true,opacity:.62,depthWrite:false}),BX,yPiso+GRANO/2+.05,BZ,64);
+ const n=420,im=new T.InstancedMesh(new T.SphereGeometry(.32,8,6),mat("#e2c06a",{roughness:.9}),n),o=new T.Object3D();
+ for(let i=0;i<n;i++){const r=Math.sqrt(Math.random())*(rAt(PISO+GRANO)-.7),a=Math.random()*7;o.position.set(BX+r*Math.cos(a),yGrano+.12+Math.random()*.25,BZ+r*Math.sin(a));o.scale.set(1,.8,1.05);o.rotation.set(Math.random()*3,Math.random()*3,0);o.updateMatrix();im.setMatrixAt(i,o.matrix)}
+ g.add(im);}
+{const g=part("dhtAr",5,{n:"DHT22 arriba",m:"1,5 × 2,5 cm",d:"1 cm por encima de donde quedó la soya (16 cm del piso de adentro), pared del frente",p:"1 → 3V3 · 2 → D16 · 4 → GND",h:"Hoja 2 · paso 7"});
+ dht(g,BX,yGrano+1+1.25,zFrente(PISO+GRANO+2),0);}
+{const g=part("varilla",5,{n:"Varilla con 4 DS18B20 (opcional)",m:"palito o sorbete de ~16 cm, 4 sondas a 2, 5, 8 y 11 cm sobre la malla",d:"Clavada en el centro del grano. Es lo que pidió el mentor de soya: así se mide en los silos de acá. Solo si tenemos las sondas",p:"Todas en un cable: rojo → 3V3 · negro → GND · amarillo → D18 · una 4,7 kΩ de D18 a 3V3",h:"Firmware: OneWire en D18 (ya lo lee)"});
+ cyl(g,.18,.18,16,mat("#e8e8e8"),BX,yPiso+8,BZ,10);
+ for(const h of [2,5,8,11])cyl(g,.35,.35,1.2,mat("#9aa3a6",{metalness:.8,roughness:.3}),BX,yPiso+h,BZ,16);}
+
+// ───────── 7 · ventilador ─────────
+let rotor,aire;
+function hacerVentilador(){
+ if(parts.fan){scene.remove(parts.fan.g);}
+ const S=cfg.fan,th=S<=4?1:S<=6?1.5:S<=8?2.5:2.5;
+ const g=part("fan",6,{n:"Ventilador "+S*10+" mm, 12 V",m:S+" × "+S+" × "+th+" cm",d:"POR FUERA, pegado sobre la entrada de aire, soplando hacia adentro (la flecha del ventilador hacia el balde). Sellar el borde con silicona o cinta para que el aire no se escape",p:"Rojo → + batería 9 V (y la raya del diodo) · negro → C del TIP31C · E → − batería y GND · D5 → 220 Ω → B",h:"Hoja 6 · circuito: conexion-completa.html"});
+ const r=rAt(AIRE_Y+.2),x=BX-r-th/2-.05;
+ const fr=new T.Group();fr.position.set(x,yAire,BZ);fr.rotation.y=Math.PI/2;g.add(fr);
+ const b=mat("#1b2226");
+ for(const s of [-1,1]){box(fr,S,.35,th,b,0,s*(S/2-.17),0);box(fr,.35,S,th,b,s*(S/2-.17),0,0)}
+ cyl(fr,S*.46,S*.46,th,mat("#2b3439"),0,0,0,40,true).rotation.x=Math.PI/2;
+ rotor=new T.Group();fr.add(rotor);
+ cyl(rotor,S*.15,S*.15,th*.7,mat("#11171a"),0,0,0,24).rotation.x=Math.PI/2;
+ for(let i=0;i<7;i++){const a=new T.Group();a.rotation.z=i*2*Math.PI/7;rotor.add(a);const bl=box(a,S*.17,S*.3,.06,mat("#2a343a"),0,S*.27,0);bl.rotation.y=.45}
+ const lb=new T.Mesh(new T.CircleGeometry(S*.13,24),new T.MeshBasicMaterial({map:texto("12V","#ffd36a","#11171a",128,128,48)}));lb.position.z=-th*.36;lb.rotation.y=Math.PI;rotor.add(lb);
+ // cables del ventilador hasta la protoboard
+ tube(g,[V(x,yAire-S/2,BZ+.15),V(x-.3,.6,BZ+.15),V(x+1,.35,13),V(4,.35,13),V(15,.9,3.6)],.06,mat("#e3463b"));
+ tube(g,[V(x,yAire-S/2,BZ-.15),V(x-.3,.6,BZ-.15),V(x+1,.35,12.7),V(4,.35,12.7),V(15.6,.9,3.6)],.06,mat("#151d21"));
+ parts.fan.alto=S;
+ if(aire)scene.remove(aire);
+ aire=new T.InstancedMesh(new T.SphereGeometry(.13,8,5),mat("#9af3eb",{transparent:true,opacity:.75,emissive:"#2d8f86"}),60);aire.frustumCulled=false;scene.add(aire);aire.visible=false;
+ aplicarEtapa();
+}
+
+// ───────── 8 · tapa, LED RGB, fin de carrera ─────────
+let tapa,ledRGB;
+{const g=part("tapa",7,{n:"Tapa (la puerta del silo)",m:"Ø 19 cm · 4 salidas de aire Ø 1 cm · agujero de cables · LED RGB al centro",d:"Perforar con la hoja 5. Los cables de los sensores salen por el agujero de cables, del lado de la protoboard",p:"Al abrirla se suelta el fin de carrera → la placa corta ventilador y cierra la compuerta",h:"Hoja 5"});
+ tapa=new T.Group();tapa.position.set(BX,yTop,BZ);g.add(tapa);
+ const m=new T.MeshPhysicalMaterial({color:0xe9f6ff,transparent:true,opacity:.42,roughness:.2,side:T.DoubleSide});
+ cyl(tapa,BOCA/2+.35,BOCA/2+.35,.5,m,0,.25,0,72);
+ cyl(tapa,BOCA/2+.35,BOCA/2+.35,1.2,m,0,-.35,0,72,true);
+ for(const a of [45,135,225,315]){const t=a*Math.PI/180;cyl(tapa,.5,.5,.52,mat("#0b1a22"),5.6*Math.cos(t),.25,5.6*Math.sin(t),20)}
+ cyl(tapa,.7,.7,.52,mat("#0b1a22"),6.6,.25,0,20);
+}
+{const g=part("rgb",7,{n:"LED RGB (cátodo común)",m:"5 mm",d:"En el agujero del centro de la tapa. Se ve desde lejos: el color del estado",p:"R → 220 Ω → D25 · G → 220 Ω → D26 · B → 220 Ω → D27 · pata larga → GND",h:"Hoja 5"});
+ ledRGB=new T.Mesh(new T.SphereGeometry(.45,20,12,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color:0x45e08e,emissive:0x45e08e,emissiveIntensity:.9,transparent:true,opacity:.9}));ledRGB.position.set(0,.5,0);tapa.add(ledRGB);g.userData.sigue=ledRGB;}
+let palanca;
+{const g=part("fc",7,{n:"Fin de carrera (puerta)",m:"≈ 2 × 1 × 0,6 cm con palanquita",d:"En el borde del balde, del lado de atrás, de forma que la tapa cerrada apriete la palanquita",p:"NO → D23 · común → 3V3 · 10 kΩ de D23 a GND · NC libre",h:"Paso 10"});
+ const z=BZ-rAt(ALTO)-.6;box(g,2,1,.6,mat("#20262a"),BX+3,yTop-.9,z);box(g,.6,.4,.62,mat("#c43a2e"),BX+3.5,yTop-.9,z);
+ palanca=new T.Group();palanca.position.set(BX+2.1,yTop-.35,z);g.add(palanca);box(palanca,2.2,.08,.4,mat("#c9ced0",{metalness:.8}),1.1,0,0);}
+
+// ───────── 9 · electrónica sobre la base ─────────
+{const g=part("proto",8,{n:"Protoboard",m:"16,5 × 5,5 cm",d:"Sobre la base, entre 24 y 40,5 cm desde la izquierda, a 10 cm del frente",p:"Línea + = 3V3 del ESP32 · línea − = GND (y los − de las dos baterías)",h:"Hoja 7 C"});
+ box(g,16.5,.9,5.5,mat("#f1f1ea"),11.25,.45,2.25);
+ const cv=document.createElement("canvas");cv.width=660;cv.height=220;const x=cv.getContext("2d");x.fillStyle="#f1f1ea";x.fillRect(0,0,660,220);x.fillStyle="#555";
+ for(let i=0;i<63;i++)for(let j=0;j<10;j++)x.fillRect(12+i*10,40+j*15+(j>4?20:0),4,4);x.fillStyle="#d33";x.fillRect(10,12,640,3);x.fillStyle="#36c";x.fillRect(10,205,640,3);
+ const t=new T.Mesh(new T.PlaneGeometry(16.4,5.4),new T.MeshStandardMaterial({map:new T.CanvasTexture(cv)}));t.rotation.x=-Math.PI/2;t.position.set(11.25,.91,2.25);g.add(t);}
+{const g=part("esp",8,{n:"ESP32 DevKit",m:"≈ 5,2 × 2,8 cm",d:"En la protoboard, a la izquierda. El USB hacia la laptop (alimenta y lleva los datos al puente)",p:"Ver la tabla «cable por cable»",h:"conexion-completa.html"});
+ box(g,5.2,.25,2.8,mat("#1d2b3a"),6.4,1.25,2.25);box(g,2.4,.35,1.6,mat("#b8c0c4",{metalness:.8,roughness:.3}),7.2,1.55,2.25);box(g,.9,.35,.8,mat("#9aa3a6",{metalness:.8}),3.9,1.45,2.25);
+ tube(g,[V(3.5,1.45,2.25),V(1,1.2,2.25),V(-1,.4,8),V(-6,.3,14.5)],.15,mat("#2a2a2a"));}
+{const g=part("tip",8,{n:"TIP31C + diodo + 220 Ω",m:"TO-220",d:"En la protoboard, a la derecha. Maneja el ventilador de 12 V",p:"B ← 220 Ω ← D5 · C ← negro del ventilador · E → GND y − de la 9 V · diodo en paralelo al ventilador (raya al +)",h:"conexion-completa.html"});
+ box(g,1,1.5,.45,mat("#1b1b1b"),16,1.65,1.6);box(g,1,.9,.12,mat("#b8c0c4",{metalness:.8}),16,2.6,1.45);box(g,.9,.3,.3,mat("#2b2b2b"),17.6,1.05,2.6);}
+{const g=part("leds",8,{n:"LEDs verde y rojo · 2 buzzers · perilla",m:"5 mm · Ø 1,2 cm · 10 kΩ",d:"En la protoboard, a la vista del jurado",p:"Verde → 220 Ω → D19 · rojo → 220 Ω → D21 · buzzer activo → D22 · pasivo → D14 · perilla: extremos 3V3/GND, centro D34",h:"conexion-completa.html"});
+ for(const [x,c] of [[10.5,"#45e08e"],[11.5,"#ff5a6a"]]){cyl(g,.25,.25,.5,mat(c,{emissive:c,emissiveIntensity:.2}),x,1.2,4,14);}
+ cyl(g,.6,.6,.8,mat("#111"),13.5,1.3,3.6,20);cyl(g,.6,.6,.8,mat("#111"),13.5,1.3,1);
+ cyl(g,.5,.5,.8,mat("#2a5fd0"),18.4,1.3,4,16);cyl(g,.15,.15,.8,mat("#ddd"),18.4,2,4,8);
+ g.userData.verde=g.children[0];g.userData.rojo=g.children[1];}
+let lcdTex,lcdMesh;
+{const g=part("lcd",8,{n:"Pantalla LCD I2C + soporte",m:"8 × 3,6 cm · soporte de cartón en triángulo",d:"Al frente de la base, inclinada hacia quien mira. Pegada con doble faz, los 4 cables salen por atrás",p:"VCC → VIN (5 V) · GND → GND · SDA → D32 · SCL → D33",h:"Hoja 7 A"});
+ const s=new T.Group();s.position.set(7,0,11.3);s.rotation.x=-.95;g.add(s);
+ box(s,8.6,.12,4.5,mat("#c79b66",{roughness:.95}),0,0,-2.25);
+ box(s,8,.25,3.6,mat("#1f6b3a"),0,.18,-2.25);
+ lcdTex=texto("SILO SEGURO\nESTABLE","#c8ffb8","#2f7d3c",512,230,64);
+ lcdMesh=new T.Mesh(new T.PlaneGeometry(7,2.6),new T.MeshBasicMaterial({map:lcdTex}));lcdMesh.rotation.x=-Math.PI/2;lcdMesh.position.set(0,.32,-2.25);s.add(lcdMesh);}
+{const g=part("bat",8,{n:"Batería 6 V (servo) y 9 V (ventilador)",m:"portapilas 4 × AA · batería de 9 V",d:"Sobre la base, detrás de la protoboard. Sus + nunca tocan el ESP32",p:"6 V: + → rojo del servo · − → GND · 9 V: + → rojo del ventilador · − → E del TIP31C y GND",h:"conexion-completa.html · las 3 reglas"});
+ box(g,6.3,1.6,5.8,mat("#222"),5.5,.8,-6.5);for(let i=0;i<4;i++)cyl(g,.7,.7,5.2,mat("#c9a227"),3.4+i*1.4,1.1,-6.5,16).rotation.x=Math.PI/2;
+ box(g,2.6,4.8,1.7,mat("#2b4fa0"),13,2.4,-6.5);box(g,1.4,.3,.6,mat("#bbb",{metalness:.8}),13,4.95,-6.5);}
+{const g=part("dhtAf",8,{n:"DHT22 afuera",m:"1,5 × 2,5 cm sobre un taquito de 3 cm",d:"Sobre la base, atrás a la derecha, LEJOS del ventilador y del balde: mide el aire de afuera",p:"1 → 3V3 · 2 → D17 · 4 → GND · ojo: el que se calentó tenía + y − al revés",h:"Hoja 7 C"});
+ box(g,1.6,3,1.6,mat("#c79b66",{roughness:.95}),17,1.5,-11);dht(g,17,4.25,-11,0);}
+{const g=part("muneco",8,{n:"Muñequito (la persona)",m:"3 a 5 cm",d:"Para la demo de la cámara (hoy apagada). Se pone en la tapa abierta para mostrar «hay una persona: frena»",p:"—",h:"Lista de compras"});
+ const m=mat("#ff9f43");cyl(g,.7,.9,2.2,m,BX+11,1.1,BZ+9,14);const c=new T.Mesh(new T.SphereGeometry(.65,14,10),m);c.position.set(BX+11,2.9,BZ+9);g.add(c);}
+
+// ───────── 10 · cables ─────────
+{const g=part("cables",9,{n:"Mazo de cables del silo",m:"jumpers de 20 cm (sumar si no alcanzan)",d:"Los de los sensores suben por dentro de la pared y salen por el agujero de cables de la tapa, del lado de la protoboard. El del servo sale por el agujerito al lado de la entrada",p:"Rojo = 3V3 / +, negro = GND, colores = señales",h:"Paso 11 · probar todo con la pestaña Pruebas"});
+ const hx=BX+6.6, top=yTop+.5;
+ const sig=[["#62daca",V(BX+.6,yPiso+5,zFrente(PISO+5)-.3)],["#bd84e8",V(BX+.6,yGrano+2.2,zFrente(PISO+GRANO+2)-.3)]];
+ sig.forEach(([c,p],i)=>{tube(g,[p,V(hx-1.5+i*.3,p.y+1,p.z-1.5),V(hx-.2+i*.15,top-1,BZ+.3*i),V(hx+i*.15,top+1.6,BZ+.3*i),V(hx+3,top+1,BZ+1),V(2.5,2,1.2+i*.4),V(4.5,1.3,1.2+i*.4)],.05,mat(c))});
+ tube(g,[V(hx+.3,top,BZ-.4),V(hx+.4,top+1.9,BZ-.4),V(hx+3.2,top+1.2,BZ-1),V(2.5,2,.4),V(5,1.3,.4)],.05,mat("#e9cc4c"));   // RGB
+ tube(g,[V(BX+3.5,yTop-1,BZ-rAt(ALTO)-.9),V(BX+6,yTop-3,BZ-rAt(ALTO)-1.4),V(0,4,-6),V(3,1.4,-.3),V(8.8,1.3,-.2)],.05,mat("#7fd0ff"));  // fin de carrera
+ tube(g,[V(BX-rAt(AIRE_Y)-.1,yAire+.4,BZ+2.6),V(BX-rAt(AIRE_Y)-1,yAire+.2,BZ+5),V(BX-2,.5,BZ+11),V(2,.5,10),V(8,1.3,4.6)],.05,mat("#ff8b32"));   // servo
+}
+
+// ───────── etapas ─────────
+const ETAPAS=[
+ {t:"1 · Base y caja",s:"Lo que sostiene todo. ≈ 10 min",p:["Cortá la base de 42 × 30 cm y marcá el FRENTE (donde mira el jurado).","Armá la caja de 20 × 20 × 4 cm con la cruz de la hoja 7 y cortá la ventana de 3 × 2 cm para el USB.","Pegá la caja sobre la base: su centro a 11 cm del borde izquierdo y a 16 cm del frente."],ids:["base","caja"]},
+ {t:"2 · Balde marcado y entrada de aire",s:"Hoja 2 y hoja 6",p:["Apoyá la hoja 2 contra el balde y marcá con fibra la línea del falso fondo (4 cm del piso de adentro).","Marcá la entrada de aire en la pared izquierda: Ø 3 cm, centro a 2 cm del piso de adentro.","Cortala con el cúter caliente o en varias pasadas suaves. Si se fuerza, el plástico se raja.","Hacé el agujerito del cable del servo al lado de la entrada."],ids:["balde","entrada"]},
+ {t:"3 · Servo y compuerta",s:"Probar antes de seguir: después queda tapado",p:["Pegá el servo en el piso de adentro, al lado de la entrada, con silicona.","Pegá la compuerta de cartón (4 × 4 cm) al brazo del servo, de forma que tape el agujero por dentro.","Pasá el cable por el agujerito y conectalo: naranja D13, rojo + de la batería de 6 V, marrón GND.","Tablero → Pruebas → Abrir compuerta: tiene que destapar y volver a tapar el agujero."],ids:["servo"],w:"Si la compuerta roza la pared, corré el servo 2-3 mm. Una vez puesto el falso fondo ya no se llega."},
+ {t:"4 · Falso fondo: separadores, disco y malla",s:"Hojas 3, 4 y 6",p:["Pegá los 4 separadores de 4 cm al piso. Que no tapen la entrada ni el giro de la compuerta.","Cortá el disco de Ø 15,8 cm y hacé los agujeros de 5 mm (hoja 3).","Apoyá el disco sobre los separadores: tiene que quedar en la línea amarilla.","Poné la malla de Ø 17,8 cm encima. Doblá la solapa de 1 cm contra la pared y pegala con silicona."],ids:["separadores","disco","malla"]},
+ {t:"5 · DHT22 de abajo",s:"El que decide si hace falta secar",p:["Pegalo 5 cm sobre la malla, contra la pared del FRENTE, con la rejilla a la vista.","Antes de pegar, conectalo y mirá que lea en el tablero: 1 → 3V3, 2 → D4, 4 → GND."],ids:["dhtAb"],w:"Revisá + y − antes de enchufar: un DHT22 al revés se calienta en segundos."},
+ {t:"6 · Soya, DHT22 de arriba y varilla",s:"La capa de grano",p:["Echá la soya: 2 kg dan una capa de unos 11 cm.","Pegá el DHT22 de arriba 1 cm por encima de donde quedó la soya, en la pared del frente (D16).","Opcional, si hay DS18B20: clavá la varilla en el centro, con las 4 sondas dentro del grano (D18 + 4,7 kΩ a 3V3)."],ids:["soya","dhtAr","varilla"]},
+ {t:"7 · Ventilador",s:"✅ Ya lo tenemos",p:["Elegí abajo del 3D el tamaño real del ventilador, para ver cómo queda.","Pegalo POR FUERA, centrado sobre la entrada de aire, con la flecha hacia el balde (sopla hacia adentro).","Sellá el borde con silicona o cinta: si el aire se escapa por los costados no sube por el grano.","Conectalo: rojo al + de la 9 V, negro al C del TIP31C. Probá antes la batería directa al ventilador: si no gira, es la batería."],ids:["fan"],w:"Con 60 mm o más, el ventilador baja más que el falso fondo y choca con la caja. Opciones: dejar el balde 1-2 cm adelantado sobre la caja para que el ventilador cuelgue afuera del borde, o poner un taco y un ducto de cartón hasta la entrada."},
+ {t:"8 · Tapa, LED RGB y fin de carrera",s:"La tapa es la puerta del silo",p:["Perforá la tapa con la hoja 5: 4 salidas de Ø 1 cm, el agujero de cables y el del LED.","Poné el LED RGB en el centro (D25, D26, D27 con 220 Ω cada uno; pata larga a GND).","Pegá el fin de carrera en el borde de atrás: la tapa cerrada tiene que apretar la palanquita (NO → D23, 10 kΩ a GND).","Probá: con la tapa abierta el tablero tiene que decir PUERTA ABIERTA."],ids:["tapa","rgb","fc"]},
+ {t:"9 · Electrónica sobre la base",s:"Protoboard, ESP32, LCD, LEDs, baterías y DHT22 de afuera",p:["Protoboard entre 24 y 40,5 cm desde la izquierda, a 10 cm del frente. ESP32 a la izquierda.","TIP31C, diodo y 220 Ω a la derecha. LEDs verde (D19) y rojo (D21), buzzers (D22 y D14), perilla (D34).","LCD en su soporte, al frente, inclinado hacia el jurado (VIN, GND, D32, D33).","Baterías atrás: el − de las dos a la línea GND; el + nunca toca el ESP32.","DHT22 de afuera sobre un taquito, atrás a la derecha, lejos del ventilador (D17)."],ids:["proto","esp","tip","leds","lcd","bat","dhtAf","muneco"]},
+ {t:"10 · Cables y prueba final",s:"Antes del video",p:["Pasá los cables de los sensores por dentro de la pared y sacalos por el agujero de cables de la tapa, del lado de la protoboard.","Dejá holgura para abrir la tapa (la puerta) sin tirar de nada.","Tablero → Pruebas: luz verde, luz roja, buzzer, compuerta, ventilador al 30, 60 y 100 %.","Abrí la tapa con el ventilador andando: tiene que frenar solo y cerrar la compuerta."],ids:["cables"]}
+];
+const CAB=[["DHT22 abajo","1 + 3V3 · 2 datos D4 · 4 − GND"],["DHT22 arriba","3V3 · D16 · GND"],["DHT22 afuera","3V3 · D17 · GND"],["LCD I2C","VCC VIN · GND · SDA D32 · SCL D33"],["Servo SG90","naranja D13 · rojo + 6 V · marrón GND"],["Fin de carrera","NO D23 (NC libre) · 10 kΩ de D23 a GND"],["Ventilador","rojo + 9 V · negro C del TIP31C"],["TIP31C","B ← 220 Ω ← D5 · E → GND y − 9 V"],["LED verde / rojo","220 Ω → D19 / D21 · GND"],["Buzzer activo / pasivo","D22 / D14 · GND"],["LED RGB","220 Ω → D25 · D26 · D27 · pata larga GND"],["Perilla 10 kΩ","extremos 3V3 y GND · centro D34"],["Varilla DS18B20 (opc.)","3V3 · GND · datos D18 · 4,7 kΩ a 3V3"]];
+$("cab").innerHTML=CAB.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>").join("");
+
+const hecho=JSON.parse(localStorage.getItem("m3v2hecho")||"{}");
+ETAPAS.forEach((e,i)=>{const o=document.createElement("option");o.value=i;o.textContent=e.t;$("sEtapa").appendChild(o)});
+function progreso(){let n=0,t=0;ETAPAS.forEach((e,i)=>e.p.forEach((_,j)=>{t++;if(hecho[i+"."+j])n++}));$("progI").style.width=(100*n/t)+"%";$("progT").textContent=n+" de "+t+" pasos hechos";
+ [...$("sEtapa").options].forEach((o,i)=>{const ok=ETAPAS[i].p.every((_,j)=>hecho[i+"."+j]);o.textContent=(ok?"✔ ":"")+ETAPAS[i].t})}
+function pintarPanel(){const e=ETAPAS[cfg.etapa];$("sEtapa").value=cfg.etapa;$("eTit").textContent=e.t;$("eSub").textContent=e.s;
+ $("ePasos").innerHTML="";e.p.forEach((p,j)=>{const k=cfg.etapa+"."+j,l=document.createElement("label");l.className="ck"+(hecho[k]?" ok":"");l.innerHTML='<input type="checkbox"'+(hecho[k]?" checked":"")+'><span>'+p+'</span>';
+  l.querySelector("input").onchange=ev=>{hecho[k]=ev.target.checked;localStorage.setItem("m3v2hecho",JSON.stringify(hecho));l.className="ck"+(hecho[k]?" ok":"");progreso()};$("ePasos").appendChild(l)});
+ $("eWarn").innerHTML=e.w?'<div class="warn">'+e.w+'</div>':"";
+ $("ePiezas").innerHTML=e.ids.filter(id=>parts[id]&&(id!=="varilla"||cfg.varilla)).map(id=>'<button data-id="'+id+'" style="margin:2px">'+parts[id].ficha.n+'</button>').join("")+(e.ids.includes("varilla")&&!cfg.varilla?' <span class="sub">(la varilla está oculta: botón «Varilla»)</span>':"");
+ $("ePiezas").querySelectorAll("button").forEach(b=>b.onclick=()=>verFicha(b.dataset.id));
+ verFicha(e.ids[0]);progreso()}
+function verFicha(id){const p=parts[id];if(!p){$("ficha").innerHTML="";return}const f=p.ficha;
+ $("ficha").innerHTML='<div class="ficha"><b>'+f.n+'</b><table><tr><td>Medida</td><td>'+f.m+'</td></tr><tr><td>Dónde</td><td>'+f.d+'</td></tr><tr><td>Conexión</td><td>'+f.p+'</td></tr><tr><td>Fuente</td><td>'+f.h+'</td></tr><tr><td>Etapa</td><td>'+ETAPAS[p.etapa].t+'</td></tr></table></div>';sel=id}
+let sel=null;
+function aplicarEtapa(){for(const id in parts){const p=parts[id];let vis=cfg.todo||p.etapa<=cfg.etapa;if(id==="varilla"&&!cfg.varilla)vis=false;p.g.visible=vis;
+  const now=!cfg.todo&&p.etapa===cfg.etapa;p.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&!o.userData.keep){if(o.userData.e0===undefined)o.userData.e0=o.material.emissiveIntensity;}})
+  p.now=now}
+ hacerEtiquetas()}
+// resaltado: un contorno amarillo con BoxHelper para la etapa actual
+const helpers=[];
+function hacerEtiquetas(){helpers.forEach(h=>scene.remove(h));helpers.length=0;$("labels").innerHTML="";
+ for(const id in parts){const p=parts[id];if(!p.g.visible)continue;
+  if(p.now&&id!=="base"&&id!=="cables"){const h=new T.BoxHelper(p.g,0xffc94d);h.material.transparent=true;h.material.opacity=.55;scene.add(h);helpers.push(h)}
+  if(!cfg.etiq||id==="base"||id==="cables")continue;if(!p.now&&!cfg.todo)continue;
+  const d=document.createElement("div");d.className="lab"+(p.now?" now":"");d.textContent=p.ficha.n.split(" (")[0];$("labels").appendChild(d);p.lab=d}}
+
+// ───────── estados ─────────
+const ESTADOS={estable:{lcd:"SILO SEGURO\nESTABLE",n:"No ventila: el aire de afuera no seca o el grano no lo necesita. LED verde. Compuerta cerrada.",rgb:0x45e08e},
+ ventila:{lcd:"VENTILA 100%\nAIRE SECA",n:"El ventilador gira, la compuerta se abre y el aire sube por el grano y sale por las 4 salidas de la tapa.",rgb:0x4de1ff},
+ puerta:{lcd:"PUERTA ABIERTA\nFRENADO",n:"La tapa se levanta y suelta el fin de carrera: el ventilador se corta por cable, la compuerta se cierra, LED rojo y buzzer.",rgb:0xff5a6a}};
+function aplicarEstado(){const e=ESTADOS[cfg.estado];const t=texto(e.lcd,"#c8ffb8","#2f7d3c",512,230,64);lcdMesh.material.map=t;lcdMesh.material.needsUpdate=true;
+ ledRGB.material.color.setHex(e.rgb);ledRGB.material.emissive.setHex(e.rgb);$("lcd").textContent=e.lcd;$("estNota").textContent=e.n;
+ const L=parts.leds.g.userData;L.verde.material=mat("#45e08e",{emissive:"#45e08e",emissiveIntensity:cfg.estado==="puerta"?.1:1});L.rojo.material=mat("#ff5a6a",{emissive:"#ff5a6a",emissiveIntensity:cfg.estado==="puerta"?1:.1})}
+
+// ───────── interacción ─────────
+const ray=new T.Raycaster(),ptr=new T.Vector2();let down=null;
+canvas.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);
+canvas.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=canvas.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
+ const vis=Object.keys(parts).filter(id=>parts[id].g.visible&&id!=="balde"&&id!=="base").map(id=>parts[id].g);const hit=ray.intersectObjects(vis,true)[0];if(!hit)return;let o=hit.object;while(o&&!parts[o.name])o=o.parent;if(o)verFicha(o.name)});
+$("prev").onclick=()=>{cfg.etapa=Math.max(0,cfg.etapa-1);aplicarEtapa();pintarPanel()};
+$("next").onclick=()=>{cfg.etapa=Math.min(ETAPAS.length-1,cfg.etapa+1);aplicarEtapa();pintarPanel()};
+$("sEtapa").onchange=e=>{cfg.etapa=+e.target.value;aplicarEtapa();pintarPanel()};
+const tog=(id,k,f)=>{$(id).onclick=()=>{cfg[k]=!cfg[k];$(id).setAttribute("aria-pressed",cfg[k]);f&&f()}};
+tog("bTodo","todo",aplicarEtapa);tog("bEtiq","etiq",hacerEtiquetas);tog("bGiro","giro",()=>controls.autoRotate=cfg.giro);
+tog("bVar","varilla",()=>{localStorage.setItem("m3v2var",cfg.varilla?"1":"0");aplicarEtapa();pintarPanel()});$("bVar").setAttribute("aria-pressed",cfg.varilla);
+$("sEstado").onchange=e=>{cfg.estado=e.target.value;aplicarEstado()};
+$("sFan").value=cfg.fan;$("sFan").onchange=e=>{cfg.fan=+e.target.value;localStorage.setItem("m3v2fan",cfg.fan);hacerVentilador();if(cfg.etapa===6)pintarPanel()};
+controls.autoRotateSpeed=1.2;
+
+function resize(){const r=$("vp").getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+addEventListener("resize",resize);
+hacerVentilador();aplicarEstado();pintarPanel();resize();
+
+let last=performance.now(),ang=0,tapaY=0;const o3=new T.Object3D(),pv=new T.Vector3();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;controls.update();
+ const vent=cfg.estado==="ventila",pta=cfg.estado==="puerta";
+ if(rotor)rotor.rotation.z-=dt*(vent?16:0);
+ ang+=((vent?-1.35:0)-ang)*Math.min(1,dt*4);compuerta.rotation.y=ang;
+ tapaY+=((pta?4.5:0)-tapaY)*Math.min(1,dt*4);tapa.position.y=yTop+tapaY;tapa.rotation.z=-tapaY*.06;
+ palanca.rotation.z=pta?-.35:0;
+ if(aire){aire.visible=vent&&parts.fan.g.visible;if(aire.visible){const t=now/1000,r0=rAt(AIRE_Y);for(let i=0;i<60;i++){const k=(t*.35+i/60)%1;let x,y,z;const s=((i*37)%11-5)*.55,s2=((i*53)%9-4)*.6;
+   if(k<.2){const q=k/.2;x=BX-r0-3+q*4;y=yAire;z=BZ+s*.2}else if(k<.35){const q=(k-.2)/.15;x=BX-r0+1+q*(r0-1+s);y=yAire+q*(yPiso-yAire);z=BZ+s2*q}else{const q=(k-.35)/.65;x=BX+s*(1-q*.4);y=yPiso+q*(yTop+3-yPiso);z=BZ+s2}
+   o3.position.set(x,y,z);o3.scale.setScalar(.6+Math.sin(k*Math.PI));o3.updateMatrix();aire.setMatrixAt(i,o3.matrix)}aire.instanceMatrix.needsUpdate=true}}
+ helpers.forEach(h=>h.update());
+ if(cfg.etiq){const r=canvas.getBoundingClientRect();for(const id in parts){const p=parts[id];if(!p.lab)continue;if(!p.g.visible||!p.lab.isConnected){continue}
+   const b=new T.Box3().setFromObject(p.g);if(b.isEmpty())continue;b.getCenter(pv);pv.y=b.max.y+.6;pv.project(cam);
+   p.lab.style.display=pv.z<1?"":"none";p.lab.style.left=((pv.x+1)/2*r.width)+"px";p.lab.style.top=((1-pv.y)/2*r.height)+"px"}}
+ renderer.render(scene,cam)}
+requestAnimationFrame(loop);
+</script></body></html>
