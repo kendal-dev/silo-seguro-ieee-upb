@@ -41,6 +41,11 @@ pasos cortos, de a uno, y que Claude mande las órdenes a la placa.
   llega por USB. Quest 3 conectado por USB y `adb reverse` 8081/8082/8083 hecho (07:24).
 - ✅ Guardado en Git: serie del 05/12, validación de la predicción y la portada de la maqueta.
 - ⬜ Ctrl+Alt+4 pedido a Daniel, sin respuesta. Después: grabar clips (orden abajo).
+- 🔴→✅ **La IA (8082) estaba caída a las 07:39** (sin proceso, sin rastro en el log). Levantada 07:40 desde `ia\` con
+  `python -u servidor_ia.py` (con `-I` no arranca: no encuentra `plan`). Log en `ia/datos/_log-ia-0740.txt`.
+  Comprobado como cliente y en el tablero: «IA: conectada», los 3 sensores, «NO VENTILA» y el «¿Por qué?».
+- ✅ Para grabar: tablero abierto (`http://localhost:8795/tablero/tablero.html`) y una ventana «IA - prediccion» con
+  `validar_prediccion.py --resumen` (promedio 3 h gana a 30, 60 y 120 min).
 - `manual100.py` falla en la consola de Windows por la flecha «→»: correrlo con `PYTHONIOENCODING=utf-8`.
 
 ## 2. Páginas que se hicieron esta mañana (todas en el repo y copiadas a Descargas)
