@@ -4,7 +4,7 @@ Daniel · 3:00 · después, la lámina 8 en bucle durante las preguntas
 
 ## 0:00–0:15 · Gancho
 
-Buenas tardes. Nosotros somos **SekaiXR Labs** y esto es **Silo Inteligente**: un silo que decide **cuándo ventilar y cuándo no**, y te deja **ver adentro sin entrar**. Elegimos tres ejes: **monitoreo, energía y seguridad**.
+Buenas tardes. Nosotros somos **SekaiXR Labs** y esto es **Silo Inteligente**: un silo que decide **cuándo ventilar y cuándo no**, te deja **ver adentro sin entrar**, y **frena el ventilador si se abre la puerta o hay una persona adentro**. Elegimos tres ejes: **monitoreo, energía y seguridad**.
 
 ## 0:15–0:40 · Problema
 
