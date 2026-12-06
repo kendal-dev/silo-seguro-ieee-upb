@@ -6,6 +6,8 @@ su commit (kendal-dev, sin firmas de IA).
 Este chat trabaja `docs/pitch/` desde ahora (Daniel, 05/12).
 
 **Plazos:** código congelado domingo 12:00 · Demo Day 14:00 · pitch 3:00 + 2:00 de preguntas.
+**Las láminas también se cierran a las 12:00.** Presenta solo Daniel; el video lo acompaña mientras habla.
+**Formato:** se trabaja el HTML a fondo; el PDF se exporta recién al final (etapa 5).
 
 ---
 
@@ -49,7 +51,10 @@ rayos X + 3 valores · A3 aire entrando por el piso perforado · A4 visión con 
 - **EFICIENCIA ENERGÉTICA:** C7 → A3 → C2 + A5
 - **SEGURIDAD INDUSTRIAL:** C6 → A4 / C9
 
-Graba y edita Daniel, esta noche, después de armar la maqueta.
+Graba y edita Daniel, esta noche, después de armar la maqueta. Los clips van en `docs/pitch/video/` (fuera de
+Git; índice en `video/LEEME-video.md`). C8 con la grabación interna del visor. C9: **se prende la cámara (8083)
+después de las 06:00**, para no mandarle órdenes a la placa mientras mide la noche. La duración de la lámina 3 se
+ajusta a lo que duren los clips; todo el pitch entra en 3:00.
 
 ---
 
@@ -59,14 +64,23 @@ Graba y edita Daniel, esta noche, después de armar la maqueta.
   **3 DHT22** (abajo, arriba, afuera), **ventilador 12 V** con TIP31C, diodo y protoboard chica, **servo en la puerta
   del silo**, **LCD 16×2**, **LED rojo y LED verde** (indicadores), **buzzer** (alarma), jack DC del cargador 12 V.
 - **Sin el potenciómetro.**
-- Más color y más detalle. **Por etapas**, como el armado del circuito, para usarla al construir la maqueta real.
+- Más color y más detalle, en balance (Daniel deja el estilo a criterio). **Por etapas**, como el armado del
+  circuito: **es LA guía para armar la maqueta real** (las plantillas en PDF ya no se usan).
 - Vista para las láminas: **explosión por capas** (además de la vista armada).
 - Que sirva de base para las animaciones A1-A5 y la lámina 8.
 - Reemplaza a `maqueta-3d-v2.html` como guía (la v2 se conserva con 🗄️).
 
 ---
 
-## ETAPA 3 · Las láminas
+## ETAPA 3 · Investigación a fondo (cuando Daniel diga «ya»)
+
+- Cifras con fuente del problema en los 3 ejes: pérdidas de grano en el almacenamiento, energía de la aireación,
+  accidentes en silos (atrapamiento, gases). **El año no se dice en voz; la fuente con su año, en chico.**
+- Competencia: las soluciones más impactantes que se puedan mostrar, con lo que hacen y lo que no.
+- Precios que faltan en `finanzas.html` (investigación − 15 %, «estimado») y referencias del modelo de negocio.
+- Sin fuente, la cifra no va.
+
+## ETAPA 4 · Las láminas
 
 | Lámina | Qué va |
 |---|---|
@@ -76,7 +90,7 @@ Graba y edita Daniel, esta noche, después de armar la maqueta.
 | **4 · Beneficios** | 3 bloques: título = el eje, abajo 2 beneficios con su métrica de impacto. **Sin videos.** |
 | **4b · Costos y negocio** | Lámina nueva, vistosa y simple, que hable de plata: costo de la maqueta, costo de implementación, modelo de negocio, cuánto ahorra y gana la empresa. |
 | **5 · Competencia** | Lo que ya existe, mejor presentado (imagen de dominio público, fuente en chico). Lo nuestro: el cuadro de Silo Seguro con íconos, con lo más impactante. |
-| **6 · Equipo** | Tarjetas al mismo peso (Daniel apenas más grande). **Solo título + cualidades con íconos, sin «aportes».** |
+| **6 · Equipo** | Tarjetas al mismo peso (Daniel apenas más grande). **Solo título + cualidades con íconos, sin «aportes».** Nombre del equipo: **SekaiXR Labs** (también en la lámina 1). |
 | **7 · Pedido** | **«Acceso a un silo real o a un banco de pruebas para medir el ahorro.»** (Daniel: el objetivo es ganar, no seguir el proyecto; nada de pilotos de 30 días ni Aceleratec.) Mejor diseño de «Hoy / Siguiente paso» con datos medidos. Frase final mejorada. |
 | **8 · Bucle** | Se repite durante las preguntas, por partes: **Monitoreo** (los valores de cada sensor; clima húmedo afuera → no ventila; aire que seca → ventila) · **Energía** (no usa el 100 %; la IA analizando y prediciendo la humedad) · **Seguridad** (la puerta corta, alarma). Modelo 3D en explosión por capas. |
 
@@ -89,16 +103,39 @@ Graba y edita Daniel, esta noche, después de armar la maqueta.
 | 🥽 | **Daniel Lozano** | Integración de IA y realidad mixta | 🧠 IA aplicada · 🥽 Apps inmersivas · 🔗 Integra todo el sistema |
 | ⚡ | **Denzel** | Electrónica, firmware y modelo de negocio | 🔌 Circuitos · 💾 Firmware · 💰 Números del negocio |
 | 💻 | **José Miguel** | Desarrollador full stack | 🗄️ Backend y datos · 📊 Dashboards · 🎨 Diseño y maqueta |
-| 🔎 | **Orlando** | Investigación y validación | 🌾 Conoce el acopio · 🤝 Contacto con el campo · ✅ Valida datos y pruebas |
+| 🔎 | **Orlando** | Investigación y control de procesos | 🔍 Investigación del problema · ⚙️ Control de procesos · ✅ Validación de datos |
+
+🗄️ Decía «🌾 Conoce el acopio · 🤝 Contacto con el campo»: Daniel aclaró que Orlando no conoce el acopio ni tiene
+contacto con el campo (06/12).
 
 ⚠️ El modelo de negocio lo armó el chat; Daniel pidió atribuirlo a Denzel. Recomendación: que Denzel lo lea y ajuste
 10 min antes del Demo Day para poder defenderlo en las preguntas.
 
-### Frase final (propuesta, falta el OK)
+### Frase final (elegida por Daniel, 06/12)
 
-«El silo decide. El operario lo ve. El grano se salva.»
+**«Menos rondas a ciegas, menos energía perdida, cero personas en riesgo.»** Nombra los 3 ejes en orden.
+🗄️ Propuesta anterior: «El silo decide. El operario lo ve. El grano se salva.»
+
+### La carta de seguridad (Daniel: no la estábamos mostrando)
+
+Lo de seguridad que ya existe va visible en las láminas 3, 4, 5 y 8, no solo como un clip: **la puerta corta la
+orden al ventilador (medido: «PUERTA 0 %»)** · **la visión local detecta a una persona y solo puede frenar** · LED
+rojo + buzzer de alarma · la IA nunca prende. En competencia, es la columna que nos diferencia.
+
+### Modelo de negocio (elegido por Claude, a pedido de Daniel)
+
+**Instalación por silo + suscripción mensual** (monitoreo, IA y vista XR). Ingreso recurrente y entrada baja para el
+acopio: lo más viable para un jurado. Números de `finanzas.html` + la investigación de la etapa 3.
+
+### Fotos
+
+Daniel saca fotos especiales (sin caras) para las láminas; mientras tanto se usan las que hay.
 
 ---
+
+## ETAPA 5 · Cierre
+
+Revisar los 3:00 con los clips reales · exportar el PDF de respaldo · commit · cierre antes de las 12:00.
 
 ## Criterios por defecto (decididos al guardar este plan)
 
@@ -107,5 +144,5 @@ Graba y edita Daniel, esta noche, después de armar la maqueta.
 2. **Costos que faltan** (servo, LCD, LEDs, balde, malla…): precio de la investigación − 15 %, marcado «estimado».
 3. **Ventilador con el cargador de 12 V** (como el armado nuevo); la 9 V es repuesto. **Sin potenciómetro.**
    ⬜ La tabla de `finanzas.html` todavía dice «Batería 9 V alimenta el ventilador» y lista el potenciómetro:
-   corregirla en la etapa 3.
+   corregirla en la etapa 4.
 4. **Toda métrica que no se mida va marcada como simulada o estimada.** No se inventan cifras.
