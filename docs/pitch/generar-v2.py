@@ -11,6 +11,8 @@ modelo = modelo.replace('<meta name="color-scheme" content="dark">', '', 1)
 modelo = modelo.replace('<body>', '<body class="foto" style="background:transparent">', 1)
 modelo = modelo.replace('.vp{position:relative;overflow:hidden;background:radial-gradient', '.vp{position:relative;overflow:hidden;background:none;--x:radial-gradient', 1)
 modelo = modelo.replace('<div class="leyenda" id="leyenda"></div>', '<div class="leyenda" id="leyenda" style="display:none"></div>', 1)
+# 06/12 08:55: en un recuadro de menos de 900 px la maqueta pasaba a «modo celular» (.vp 62vh) y el 3D quedaba cortado abajo
+modelo = modelo.replace('</style></head>', 'body.foto .wrap{display:grid!important;height:100vh!important}body.foto .vp{height:100vh!important}</style></head>', 1)
 def b64(p): return base64.b64encode((BASE / p).read_bytes()).decode()
 portada = "maqueta-v3-portada.png" if (BASE / "maqueta-v3-portada.png").exists() else "maqueta-portada.png"
 html = tpl.replace("@@COVER@@", "data:image/png;base64," + b64(portada))
