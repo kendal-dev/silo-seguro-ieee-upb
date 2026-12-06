@@ -52,6 +52,42 @@ Segunda tanda (~19:50):
 → Lo que se hizo con esto: `docs/circuito/esquema-proceso.html` (esquema eléctrico, proceso, análisis dinámico,
 gases y XR para la ronda).
 
+## 2-ter. Seguir en contacto · lo manda Orlando (decidido por Daniel, sáb 05/12 ~20:30)
+
+El mentor nos dijo que le escribamos. La idea: pedirle que nos pase con **alguien encargado de un silo de soya**
+para sacarnos las dudas que quedan. **Pedir, no declarar**: el mensaje pide su ayuda y su horario; no explica
+nuestros problemas.
+
+**Mensaje 1 · el sábado o el domingo temprano (WhatsApp)**
+
+> Hola [nombre], soy Orlando, del equipo de Silo Seguro (el silo con el Quest y el ventilador) del hackathon de
+> IEEE en la UPB. Gracias por la mentoría de hoy, nos sirvió muchísimo: ya armamos el esquema con la varilla y el
+> proceso completo con el secado.
+> Nos dijiste que te escribamos. ¿Conocés a alguien encargado de un silo de soya que nos pueda responder unas
+> preguntas cortas? Pueden ser 10 minutos por llamada o por mensaje, cuando le quede cómodo.
+> ¡Gracias!
+
+**Mensaje 2 · si dice que sí (al encargado, presentándose de parte del mentor)**
+
+> Hola [nombre], soy Orlando. [Mentor] me pasó tu contacto. Somos un equipo de estudiantes que está armando un
+> sistema para ventilar silos de soya solo cuando el aire de afuera seca el grano. ¿Te puedo hacer 6 preguntas
+> cortas? Por mensaje o en una llamada de 10 minutos, cuando te quede mejor.
+
+**Las preguntas para el encargado (en este orden; si hay poco tiempo, solo las 3 primeras)**
+
+| # | Pregunta | Lo que dijo (con nombre y fecha) |
+|---|---|---|
+| 1 | En la ronda, ¿qué miden, cada cuánto y dónde lo anotan? (papel, planilla, celular) | |
+| 2 | ¿Cómo deciden hoy cuándo prender la aireación? ¿A mano, con reloj, con termómetro? | |
+| 3 | ¿Qué temperatura o subida de temperatura en la varilla les avisa que el grano se calienta? | |
+| 4 | ¿A qué humedad entra la soya y a cuánto la guardan? ¿Cuánto les cuesta secar una tonelada? | |
+| 5 | ¿Cuántas horas por día anda el ventilador de aireación en temporada? | |
+| 6 | ¿Les pasó un calentamiento o un principio de incendio? ¿Qué hicieron? | |
+| + | ¿Nos dejarían probar 4 semanas en un silo, o ver uno por dentro? | |
+
+- Toda respuesta va con el nombre de quien la dio y la fecha (regla del equipo: un número sin fuente no entra al pitch).
+- Orlando pega acá las respuestas tal cual, sin resumir. Daniel decide qué va al pitch.
+
 ## 3. Después de la charla (5 min)
 
 - Lo que sirva va a `docs/finanzas/finanzas.html`, al guion (`GUION-3MIN.md`) y a las respuestas al jurado
