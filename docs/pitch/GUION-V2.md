@@ -20,7 +20,7 @@ Hoy el operario **decide a ciegas**: mide una vez por ronda, y entre rondas el a
 
 ## 1:55–2:15 · Costos
 
-Un sistema comercial ronda los **diez mil dólares** por silo. El nuestro, implementado, cuesta **menos de tres mil**, más veinticinco al mes: **un tercio del precio**. Y **se paga solo**: alcanza con salvar el **dieciocho por ciento** del grano en riesgo de una campaña. La maqueta que ven costó unos **cuatrocientos noventa bolivianos**: **pusimos todo lo que teníamos**, y lo demás lo pedimos prestado.
+Un sistema comercial ronda los **diez mil dólares** por silo. El nuestro, implementado, cuesta **menos de tres mil**, más veinticinco al mes: **un tercio del precio**. Y **se paga solo**: alcanza con salvar el **dieciocho por ciento** del grano en riesgo de una campaña. Y fíjense: el sistema cuesta **cerca del cero coma uno por ciento** del grano que cuida. La maqueta que ven costó unos **cuatrocientos noventa bolivianos**, y **la compramos toda nosotros**.
 
 ## 2:15–2:32 · Competencia
 
