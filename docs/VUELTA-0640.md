@@ -1,5 +1,7 @@
 # Vuelta de las 06:40 · dom 06/12 · IEEE UPB 4.0
 
+> 🗄️ **Reemplazada a las 07:20 por [`VUELTA-0720.md`](VUELTA-0720.md)** (firmware cargado, la orden por D18). Sigue valiendo para el plan sin TIP31C, el pitch y las reglas.
+
 Lo medido o probado, no lo planeado. Reemplaza a [`VUELTA-0430.md`](VUELTA-0430.md) como punto de entrada (aquella se
 conserva: su §5-bis cuenta todo lo de 04:30 a 06:40, paso a paso).
 
