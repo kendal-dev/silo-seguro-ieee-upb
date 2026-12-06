@@ -1,5 +1,7 @@
 # Vuelta de las 07:20 · dom 06/12 · IEEE UPB 4.0
 
+> 🗄️ **Reemplazada a las 11:30 por [`VUELTA-1130.md`](VUELTA-1130.md)** (qué anda, cómo levantarlo y los 6 clips).
+
 Lo medido o probado, no lo planeado. Reemplaza a [`VUELTA-0640.md`](VUELTA-0640.md) como punto de entrada (aquella
 se conserva y sigue valiendo para todo lo que no cambia acá: el plan sin TIP31C, el pitch, las reglas).
 
