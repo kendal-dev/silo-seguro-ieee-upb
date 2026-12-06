@@ -80,7 +80,9 @@ const char* CLAVE = "";
 //    en pasos de 10. 0 → como hasta el 05/12: siempre 80 %. Las paradas (puerta, persona, sonda) siguen ganando.
 //    Si a POT_MIN el ventilador no arranca, subir POT_MIN. Sin probar en la placa al escribirlo (01:30 del 06/12).
 #define POTENCIA_VARIABLE 1
-#define POT_MIN       50
+// 🔧 06/12 06:15 (Daniel): POT_MIN 100 = al ventilar, SIEMPRE 100 %. El ventilador de 12 V no giraba con el TIP31C:
+//    a 50-80 % le llega muy poca tensión para arrancar. La potencia variable queda escrita: para volver, POT_MIN 50.
+#define POT_MIN       100
 // 🆕 06/12 (madrugada): CALIBRACIÓN RELATIVA de los 3 DHT22. Se midieron juntos, en el mismo aire, y cada uno se
 //    corrige hacia el promedio de los tres (no hay un instrumento patrón: los hace coincidir entre sí, no los hace
 //    «exactos»). Se suma a cada lectura. HR en puntos de %. Los valores salen de ia/calibrar_sensores.py:
