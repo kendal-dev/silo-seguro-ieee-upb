@@ -10,6 +10,17 @@
 // Editor (sin visor): C mantenida 1 s = calibrar (sigue a la cámara, 60 cm adelante) · Enter = fijar ·
 // T mantenida 1 s = tamaño real.
 // Arranca solo (RuntimeInitializeOnLoadMethod), sin tocar Silo.unity. Hecho en el evento (sáb 05/12).
+//
+// 🆕 05/12 (noche): POR QUÉ EL SILO APARECÍA MUY ARRIBA. El «Ancla» de Silo.unity está en (0; 0,8; 0,6), pensada
+// como si el piso fuera y = 0. Pero el OVRCameraRig usa Tracking Origin = «Eye Level» (_trackingOriginType: 0 en
+// OVRCameraRig.prefab, la escena no lo cambia): y = 0 son LOS OJOS al arrancar. Sin calibración guardada, la base
+// del silo quedaba 0,8 m POR ENCIMA de los ojos, y el arco del plan y su leyenda ~1,4 m por encima. Arreglo:
+//   · sin calibración: el silo arranca 0,5 m por debajo de los ojos y 0,65 m adelante, mirando hacia donde se mira;
+//   · con calibración: la altura se guarda SOBRE EL PISO (el del Guardian), no sobre los ojos del arranque,
+//     así no cambia si se abre la app sentado o parado. Si la pose guardada quedó absurda (a la altura de los
+//     ojos o más arriba, debajo del piso o a más de 3 m), se descarta y se usa la de arriba;
+//   · el arco del plan y la etiqueta de estado se acomodan al alto del balde (estaban medidos para 0,30 m).
+// Los controles de calibración NO cambian.
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,8 +34,17 @@ public class GemeloBalde : MonoBehaviour
     public float escalaReal = 30f;
     [Tooltip("Segundos que hay que mantener apretado para entrar en Calibrar o cambiar el tamaño")]
     public float mantener = 1f;
+    // 🆕 05/12 (noche): dónde aparece sin calibración, medido desde los ojos al arrancar (ver arriba)
+    [Header("Pose sin calibración (desde los ojos)")]
+    [Tooltip("Metros por debajo de los ojos: la mesa (parado ~0,8 · sentado ~0,4)")]
+    public float bajoLosOjos = 0.50f;
+    [Tooltip("Metros hacia adelante, en horizontal")]
+    public float distanciaInicial = 0.65f;
+    [Tooltip("Una calibración guardada a más de esto (en horizontal) se descarta")]
+    public float distanciaMaxima = 3f;
 
     const string K = "silo_gemelo_";
+    bool pendienteArranque;   // 🆕 05/12 (noche): la pose final se elige cuando el visor ya da la cabeza
     RayosX rayos; Transform ancla; OVRCameraRig rig;
     bool calibrando, gatilloVisto, tamanoReal;
     float clicDesde = -1f, arribaDesde = -1f;
@@ -47,11 +67,111 @@ public class GemeloBalde : MonoBehaviour
         if (rayos == null) return;
         ancla = rayos.transform.parent != null ? rayos.transform.parent : rayos.transform;
         AplicarTamano();
-        if (PlayerPrefs.GetInt(K + "ok", 0) == 1)
+        AcomodarAlrededor();
+        // 🆕 05/12 (noche): pose PROVISORIA (el visor todavía no dio la cabeza). La final la elige ColocarAlArrancar.
+        if (HayGuardada()) AplicarGuardada(false); else PonerPorDefecto();
+        pendienteArranque = true;
+    }
+
+    // 🆕 05/12 (noche): para otro script que ancle el silo (GemeloQR, preparado y NO activo todavía).
+    // No mueve nada mientras se calibra a mano ni en tamaño real; y gana sobre la pose de arranque.
+    public bool Calibrando => calibrando;
+    public bool TamanoReal => tamanoReal;
+    public void ColocarBase(Vector3 basePos, Quaternion giro)
+    {
+        if (ancla == null || calibrando || tamanoReal) return;
+        pendienteArranque = false;
+        ancla.SetPositionAndRotation(basePos, giro);
+    }
+    public void Avisar(string s, float segundos) => Guia(s, segundos);
+
+    // ───────────── 🆕 05/12 (noche): dónde arranca el silo ─────────────
+
+    bool HayGuardada() => PlayerPrefs.GetInt(K + "ok", 0) == 1;
+
+    // Adelante y abajo de los ojos, girado hacia donde se mira (igual que al calibrar: +Z del ancla = lejos de quien mira,
+    // así el arco del plan queda detrás del silo y «ahora» a la izquierda).
+    void PonerPorDefecto()
+    {
+        if (ancla == null) return;
+        var cam = Camera.main;
+        Vector3 ojos = cam != null ? cam.transform.position : Vector3.zero;
+        Vector3 f = cam != null ? cam.transform.forward : Vector3.forward;
+        f.y = 0f; if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
+        f.Normalize();
+        ancla.position = ojos + f * distanciaInicial + Vector3.down * bajoLosOjos;
+        ancla.rotation = Quaternion.LookRotation(f, Vector3.up);
+    }
+
+    // conPiso: usa la altura sobre el piso si se guardó y el visor sabe dónde está el piso (no en Awake: todavía no).
+    void AplicarGuardada(bool conPiso)
+    {
+        float y = PlayerPrefs.GetFloat(K + "y");
+        if (conPiso && PlayerPrefs.HasKey(K + "piso") && AlturaPiso(out float piso)) y = piso + PlayerPrefs.GetFloat(K + "piso");
+        ancla.position = new Vector3(PlayerPrefs.GetFloat(K + "x"), y, PlayerPrefs.GetFloat(K + "z"));
+        ancla.rotation = Quaternion.Euler(0f, PlayerPrefs.GetFloat(K + "yaw"), 0f);
+    }
+
+    // El piso en coordenadas del mundo. Con «Eye Level», y = 0 son los ojos al arrancar: una altura guardada así
+    // cambia si se abre la app sentado o parado. Sobre el piso, no. false si el visor no lo sabe (Editor, sin visor).
+    bool AlturaPiso(out float y)
+    {
+        y = 0f;
+        if (!OVRManager.isHmdPresent) return false;
+        Vector3 piso = OVRPlugin.GetTrackingTransformRelativePose(OVRPlugin.TrackingOrigin.FloorLevel).ToOVRPose().position;
+        if (rig == null) rig = FindAnyObjectByType<OVRCameraRig>();
+        if (rig != null && rig.trackingSpace != null) piso = rig.trackingSpace.TransformPoint(piso);
+        y = piso.y;
+        var cam = Camera.main;
+        float ojosSobrePiso = (cam != null ? cam.transform.position.y : 0f) - y;
+        return ojosSobrePiso > 0.4f && ojosSobrePiso < 2.4f;   // si falla, devuelve el origen (0) y esto da ~0: no vale
+    }
+
+    // null si la pose del ancla es razonable; si no, el porqué (para la guía y el log).
+    string PoseAbsurda(Vector3 ojos)
+    {
+        Vector3 p = ancla.position;
+        if (p.y > ojos.y - 0.10f) return "a la altura de los ojos o más arriba";
+        if (p.y < ojos.y - 2.2f) return "debajo del piso";
+        Vector3 d = p - ojos; d.y = 0f;
+        if (d.magnitude > distanciaMaxima) return "a " + d.magnitude.ToString("0.0") + " m";
+        return null;
+    }
+
+    // Una sola vez, cuando el visor ya da la cabeza (o a los 3 s, pase lo que pase).
+    void ColocarAlArrancar()
+    {
+        var cam = Camera.main;
+        float t = Time.timeSinceLevelLoad;
+        bool cabeza = !OVRManager.isHmdPresent || OVRPlugin.GetNodePositionTracked(OVRPlugin.Node.Head);
+        if (cam == null || t < 0.5f || (!cabeza && t < 3f)) return;
+        pendienteArranque = false;
+        if (tamanoReal) CambiarTamano(false);
+        if (!HayGuardada()) { PonerPorDefecto(); return; }
+        AplicarGuardada(true);
+        string porque = PoseAbsurda(cam.transform.position);
+        if (porque == null) return;
+        Debug.LogWarning("Gemelo balde: la calibración guardada quedó " + porque + "; se descarta y el silo va adelante, a la altura de la mesa.");
+        PlayerPrefs.SetInt(K + "ok", 0); PlayerPrefs.Save();
+        PonerPorDefecto();
+        Guia("La calibración guardada quedó " + porque + ": se descartó.\nEl silo va adelante, a la altura de la mesa.\nJoystick izquierdo apretado 1 s: calibrar", 6f);
+    }
+
+    // El arco del plan (PlanCielo: 0,45 m sobre la base, radio 0,28) y la etiqueta de estado (0,38 m) estaban
+    // medidos para un silo de 0,30 m: con el balde de 0,21 quedaban flotando. Se acomodan ANTES de que
+    // PlanCielo.Start arme el arco (todos los Awake corren antes que cualquier Start). Siempre a tamaño maqueta:
+    // con ×30 no crecen (si crecieran, el arco se iría a 14 m de alto).
+    void AcomodarAlrededor()
+    {
+        float rB = diametroBoca * 0.5f;
+        var plan = rayos.GetComponent<PlanCielo>();
+        if (plan != null)
         {
-            ancla.position = new Vector3(PlayerPrefs.GetFloat(K + "x"), PlayerPrefs.GetFloat(K + "y"), PlayerPrefs.GetFloat(K + "z"));
-            ancla.rotation = Quaternion.Euler(0f, PlayerPrefs.GetFloat(K + "yaw"), 0f);
+            plan.alturaArco = altoBalde + 0.16f;                    // 0,37: deja lugar a la etiqueta y al aviso de persona
+            plan.radioArco = Mathf.Clamp(rB * 2.4f, 0.20f, 0.28f);  // 0,23: la misma proporción que con el silo de 0,30
         }
+        if (rayos.etiqueta != null && rayos.etiqueta.transform.parent == ancla)
+            rayos.etiqueta.transform.localPosition = new Vector3(0f, altoBalde + 0.08f, 0f);   // 0,29: 8 cm sobre la boca
     }
 
     void Start()
@@ -96,8 +216,9 @@ public class GemeloBalde : MonoBehaviour
 
     void Update()
     {
-        if (rayos == null) { rayos = FindAnyObjectByType<RayosX>(); if (rayos == null) return; ancla = rayos.transform.parent != null ? rayos.transform.parent : rayos.transform; AplicarTamano(); }
+        if (rayos == null) { rayos = FindAnyObjectByType<RayosX>(); if (rayos == null) return; ancla = rayos.transform.parent != null ? rayos.transform.parent : rayos.transform; AplicarTamano(); pendienteArranque = true; }
         if (rig == null) rig = FindAnyObjectByType<OVRCameraRig>();
+        if (pendienteArranque && !calibrando) ColocarAlArrancar();   // 🆕 05/12 (noche)
         var kb = Keyboard.current;
 
         bool clic = OVRInput.Get(OVRInput.Button.PrimaryThumbstick, OVRInput.Controller.LTouch) || (kb != null && kb.cKey.isPressed);
@@ -203,6 +324,8 @@ public class GemeloBalde : MonoBehaviour
             var p = ancla.position;
             PlayerPrefs.SetFloat(K + "x", p.x); PlayerPrefs.SetFloat(K + "y", p.y); PlayerPrefs.SetFloat(K + "z", p.z);
             PlayerPrefs.SetFloat(K + "yaw", ancla.eulerAngles.y);
+            // 🆕 05/12 (noche): la altura también sobre el piso (ver AlturaPiso). Sin piso, queda la de siempre.
+            if (AlturaPiso(out float piso)) PlayerPrefs.SetFloat(K + "piso", p.y - piso); else PlayerPrefs.DeleteKey(K + "piso");
             PlayerPrefs.SetInt(K + "ok", 1);
             PlayerPrefs.Save();
             Guia("Silo fijado sobre el balde (guardado)", 3f);
