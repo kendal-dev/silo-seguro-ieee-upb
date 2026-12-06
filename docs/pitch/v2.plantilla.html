@@ -149,7 +149,44 @@ dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;pa
 .dec{margin-top:1.2cqw;font-size:1.6cqw;padding:.8cqw 1cqw;border-radius:.5cqw;background:#0b2d52e6;border-left:.4cqw solid var(--c)}
 .dots{display:flex;gap:.5cqw;margin-top:1.4cqw}.dots i{width:2.2cqw;height:.5cqw;border-radius:1cqw;background:#2a4f6f}.dots i.on{background:var(--gold)}
 #s9 .ovbox{position:absolute;left:5%;bottom:9%;z-index:4}
-@media print{nav,dialog,#stage{display:none!important}body{display:block}main{width:1280px;height:auto;aspect-ratio:auto;overflow:visible}section{display:block!important;position:relative;width:1280px;height:720px;break-after:page}[data-at]{opacity:1!important;transform:none!important}.ov{opacity:1!important}*{animation:none!important;transition:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:1280px 720px;margin:0}.slot{background:url(@@COVER@@) center/contain no-repeat}#s9{display:none!important}#s3 .ov{opacity:0!important}#s3 .lado li{opacity:1!important}}
+
+/* ── rediseño 06/12: íconos de línea, menos texto, simétrico ── */
+.ico{display:grid;place-items:center;width:4.4cqw;height:4.4cqw;border-radius:50%;border:2px solid var(--c,#56defa);color:var(--c,#56defa);background:#061a35;margin:0 auto .9cqw}.ico svg{width:2.4cqw;height:2.4cqw}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
+.cards3 article{text-align:center;border-top:.45cqw solid var(--c);background:linear-gradient(180deg,#0b2d52ee,#071f3cdd);border-radius:.7cqw;padding:1.6cqw 1.6cqw 1.8cqw}
+.cards3 h3{font-size:1.25cqw;letter-spacing:.1em;text-transform:uppercase;color:var(--c);margin-bottom:.4cqw}
+.cards3 .num{display:block;font-size:4.2cqw;font-weight:800;color:#fff;letter-spacing:-.04em;line-height:1.05;margin:.3cqw 0 .5cqw}
+.cards3 p{font-size:1.55cqw}
+.strip{display:flex;align-items:center;justify-content:center;gap:1.6cqw;margin:2cqw auto 0;width:70%;background:#0b2d52d9;border:1px solid #2c5b80;border-radius:4cqw;padding:.5cqw 2cqw .5cqw .5cqw}
+.strip img{width:6cqw;height:6cqw;object-fit:cover;border-radius:50%}.strip b{font-size:4cqw;color:var(--gold);letter-spacing:-.04em}.strip span{font-size:1.8cqw;color:#fff}
+.sol-head{flex-direction:row}
+.screen{left:5.6%;right:5.6%;width:auto;top:22%;height:56%}
+#s3 .slot{left:5.6%;right:5.6%;width:auto;top:22%;height:56%}
+.real{left:auto;right:8%;top:38%;width:13%}
+.pasos{position:absolute;left:5.6%;right:5.6%;top:80.5%;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:.6cqw}
+.pasos li{display:flex;flex-direction:column;align-items:center;gap:.3cqw;text-align:center;font-size:1cqw;line-height:1.15;color:#9fb3c4;opacity:.45;transition:opacity .4s}
+.pasos li svg{width:2.2cqw;height:2.2cqw;color:var(--c)}.pasos li.on{opacity:1;color:#fff}
+.ben article{text-align:center}.ben header{justify-content:center}
+.ben .it{min-height:0;padding:1.4cqw 1.2cqw;display:flex;flex-direction:column;align-items:center;gap:.2cqw}
+.ben .it .ic{width:2.6cqw;height:2.6cqw;color:var(--c)}
+.ben .m{font-size:3.4cqw;margin:0}.ben .it span{font-size:1.45cqw;color:var(--ink)}.ben i.badge{font-style:normal;vertical-align:middle}
+.cost{grid-template-columns:repeat(3,1fr)}.cost article{text-align:center;padding:1.8cqw 1.4cqw}.cost .neg .big{color:var(--gold)}.cost .big{font-size:3.9cqw;white-space:nowrap}.cost i.badge{font-style:normal}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;margin-top:1.6cqw}
+.duo div{display:flex;align-items:center;gap:1.2cqw;justify-content:center;background:#0f3a2acc;border:1px solid #3fa874;border-radius:.8cqw;padding:1cqw 1.4cqw}
+.duo b{font-size:3.2cqw;color:var(--mint);letter-spacing:-.03em;white-space:nowrap}.duo span{font-size:1.45cqw}
+.tabla td:nth-child(2),.tabla td:nth-child(3),.tabla th:nth-child(2),.tabla th:nth-child(3){text-align:center}.tabla{font-size:1.75cqw}
+.team{grid-template-columns:repeat(4,1fr);align-items:stretch}
+.team article,.team article.lead{min-height:0;text-align:center;padding:1.8cqw 1.3cqw}
+.team .av{width:5.4cqw;height:5.4cqw;margin:0 auto 1cqw;font-size:0;color:var(--c)}.team .av svg{width:2.8cqw;height:2.8cqw}
+.team .rol{margin:.3cqw 0 1.2cqw}
+.team ul{display:inline-flex;flex-direction:column;align-items:flex-start}.team li svg{width:1.8cqw;height:1.8cqw;color:var(--c);flex:none}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw}
+.road div{text-align:center;padding:1.2cqw}.road .ico{width:3.6cqw;height:3.6cqw}.road .ico svg{width:2cqw;height:2cqw}
+.road .hoy{--c:var(--mint)}.road .sig{--c:var(--gold)}
+.pedido{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;align-items:center;margin-top:1cqw;height:62%}
+.pedido .ask{max-width:none;font-size:3.6cqw;margin:0 0 1.6cqw}.pedido .closing{max-width:none}
+#s8 .slot{position:relative;right:auto;top:auto;width:100%;height:100%}
+@media print{nav,dialog,#stage{display:none!important}body{display:block}main{width:1280px;height:auto;aspect-ratio:auto;overflow:visible}section{display:block!important;position:relative;width:1280px;height:720px;break-after:page}[data-at]{opacity:1!important;transform:none!important}.ov{opacity:1!important}*{animation:none!important;transition:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:1280px 720px;margin:0}.slot{background:url(@@COVER@@) center/contain no-repeat}#s9{display:none!important}#s3 .ov{opacity:0!important}#s3 .pasos li{opacity:1!important}}
 </style><main>
 <!-- iconos de los ejes -->
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -162,6 +199,21 @@ dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;pa
 <symbol id="i-wifi" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a17 17 0 0 1 24 0M8 17a11 11 0 0 1 16 0M12 22a5 5 0 0 1 8 0"/><path d="m4 4 24 24"/></symbol>
 <symbol id="i-msg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 6h24v15H13l-6 5v-5H4z"/><path d="M9 12h14M9 16h9"/></symbol>
 <symbol id="i-coin" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="12"/><path d="M20 11.5c-1-1.2-2.4-1.6-4-1.6-2.2 0-3.6 1.1-3.6 2.7 0 3.8 7.6 2 7.6 6 0 1.7-1.6 2.9-4 2.9-1.7 0-3.2-.6-4.2-1.8M16 7v3m0 12v3"/></symbol>
+<symbol id="i-brain" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 5a4 4 0 0 0-4 4 4 4 0 0 0-3 7 4 4 0 0 0 3 6 4 4 0 0 0 4 4h1V5z"/><path d="M20 5a4 4 0 0 1 4 4 4 4 0 0 1 3 7 4 4 0 0 1-3 6 4 4 0 0 1-4 4h-1V5z"/></symbol>
+<symbol id="i-link" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 19l6-6M11 14l-3 3a4.5 4.5 0 0 0 6 6l3-3M21 18l3-3a4.5 4.5 0 0 0-6-6l-3 3"/></symbol>
+<symbol id="i-plug" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M11 4v6m10-6v6M8 10h16v5a8 8 0 0 1-16 0zM16 23v5"/></symbol>
+<symbol id="i-code" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 9-7 7 7 7m10-14 7 7-7 7M18 6l-4 20"/></symbol>
+<symbol id="i-db" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="16" cy="7" rx="10" ry="4"/><path d="M6 7v18c0 2.2 4.5 4 10 4s10-1.8 10-4V7M6 16c0 2.2 4.5 4 10 4s10-1.8 10-4"/></symbol>
+<symbol id="i-chart" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="26" height="20" rx="2"/><path d="M8 20v-5m5 5V11m5 9v-7m5 7V9M11 29h10"/></symbol>
+<symbol id="i-cube" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z"/><path d="M4 9.5 16 16l12-6.5M16 16v13"/></symbol>
+<symbol id="i-search" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="14" cy="14" r="9"/><path d="m21 21 7 7"/></symbol>
+<symbol id="i-gear" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="16" cy="16" r="4.5"/><path d="M16 3v4m0 18v4M3 16h4m18 0h4M6.8 6.8l2.8 2.8m12.8 12.8 2.8 2.8M6.8 25.2l2.8-2.8m12.8-12.8 2.8-2.8"/></symbol>
+<symbol id="i-check" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="16" cy="16" r="12"/><path d="m10.5 16.5 4 4 7-8"/></symbol>
+<symbol id="i-clock" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/></symbol>
+<symbol id="i-door" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 28V4h14v24M4 28h24"/><circle cx="17" cy="16" r="1.4" fill="currentColor"/></symbol>
+<symbol id="i-person" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="16" cy="9" r="5"/><path d="M6 29v-4a10 10 0 0 1 20 0v4"/></symbol>
+<symbol id="i-fan" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="16" cy="16" r="2.5"/><path d="M16 13.5c-1-5 1-9 4-9s3 5-2 9M18.5 16c5-1 9 1 9 4s-5 3-9-2M16 18.5c1 5-1 9-4 9s-3-5 2-9M13.5 16c-5 1-9-1-9-4s5-3 9 2"/></symbol>
+<symbol id="i-grain" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 28h14V12L16 5 9 12z"/><path d="M9 18h14M9 23h14"/></symbol>
 </defs></svg>
 
 <section id="s1" data-time="15" data-label="Gancho"><div class="tag">SekaiXR Labs · IEEE UPB Hackathon 4.0</div>
@@ -172,81 +224,74 @@ dialog{max-width:44em;background:#112f3e;color:white;border:1px solid #75cbd1;pa
 <aside hidden>Esto es Silo Inteligente: un silo que decide cuándo airear, a qué potencia, y que te deja ver adentro sin entrar. Lo construimos para tres ejes: monitoreo y control, eficiencia energética y seguridad industrial.</aside></section>
 
 <section id="s2" data-time="25" data-label="Problema"><div class="tag">El dolor en el acopio</div><h2>Hoy el operario decide a ciegas</h2>
-<div class="dolor">
-<article class="eje-mon" data-at="1.5"><svg class="ic"><use href="#i-mon"/></svg><h3>Monitoreo</h3><strong>Una lectura por ronda</strong><span class="num">1<small> vez</small></span><p>Mide cuando pasa. Entre ronda y ronda el aire de afuera cambia y nadie lo ve.</p></article>
-<article class="eje-ene" data-at="7"><svg class="ic"><use href="#i-ene"/></svg><h3>Energía y grano</h3><strong>Ventilar a destiempo moja el grano y gasta luz</strong><span class="num">USD 16.700</span><p>de grano en riesgo por campaña en un silo de 5.000 t <span class="badge b-pro">estimado</span></p></article>
-<article class="eje-seg" data-at="13"><svg class="ic"><use href="#i-seg"/></svg><h3>Seguridad</h3><strong>Entrar al silo o abrirlo con el ventilador andando es peligroso</strong><span class="num">21 <small>atrapados · 6 muertos</small></span><p>en un solo año, en silos de grano de EE. UU.</p></article>
+<div class="cards3">
+<article class="eje-mon" data-at="1.5"><span class="ico"><svg><use href="#i-clock"/></svg></span><h3>Monitoreo</h3><b class="num">1 lectura</b><p>por ronda: entre rondas, nadie mira el aire</p></article>
+<article class="eje-ene" data-at="7"><span class="ico"><svg><use href="#i-ene"/></svg></span><h3>Energía y grano</h3><b class="num">USD 16.700</b><p>de grano en riesgo por campaña en un silo de 5.000 t <span class="badge b-pro">estimado</span></p></article>
+<article class="eje-seg" data-at="13"><span class="ico"><svg><use href="#i-seg"/></svg></span><h3>Seguridad</h3><b class="num">21 · 6</b><p>atrapados y muertos en silos en un año <span class="badge b-ref">EE. UU.</span></p></article>
 </div>
-<figure class="escala" data-at="18"><img src="@@ACOPIO@@" alt="Silos de acopio junto a un campo de soya"><span class="cred">Foto: Yenia Rivarola · dominio público</span><figcaption><b>85 %</b><span>de la capacidad de almacenamiento de granos de Bolivia está en Santa Cruz: 381 silos.</span></figcaption></figure>
-<div class="foot">Fuentes: MDPyEP, Programa de almacenamiento de alimentos, pág. 4 (datos a 2021) · USD 16.700: 1,17 % de pérdida poscosecha × 52 % en el almacenamiento (ESALQ-LOG, Brasil, 2020) × USD 545/t (MDPyEP, feb 2025); supone que Bolivia pierde como Brasil · Purdue, Summary of Agricultural Confined Space Injuries (2025) · La ronda: el mentor de silos de soya</div>
+<div class="strip" data-at="18"><img src="@@ACOPIO@@" alt="Silos de acopio junto a un campo de soya"><b>85 %</b><span>de los silos de Bolivia están en Santa Cruz</span></div>
+<div class="foot">MDPyEP, Programa de almacenamiento, pág. 4 (2021) · USD 16.700: pérdida poscosecha de Brasil (ESALQ-LOG) × USD 545/t (MDPyEP) · Purdue (2025) · Foto: Yenia Rivarola, dominio público</div>
 <aside hidden>Hoy el operario decide a ciegas. Mide una vez por ronda, y entre ronda y ronda el aire de afuera cambia. Si ventila en el momento equivocado, moja el grano y gasta energía: en un silo de cinco mil toneladas hay unos dieciséis mil dólares de grano en riesgo por campaña. Y abrir o entrar a un silo con el ventilador andando es peligroso: en un solo año hubo veintiún atrapados y seis muertos en silos de Estados Unidos. Y esto pasa acá: Santa Cruz tiene el ochenta y cinco por ciento de los silos de Bolivia.</aside></section>
 
 <section id="s3" data-time="50" data-label="Solución"><div class="tag">Demo · la maqueta, el tablero, el visor y la IA</div>
 <div class="sol-head"><h2>Así trabaja Silo Inteligente</h2><div class="ejebar"><b class="eje-mon" data-e="0">Monitoreo</b><b class="eje-ene" data-e="1">Energía</b><b class="eje-seg" data-e="2">Seguridad</b></div></div>
 <div class="screen" id="screen"><video id="vid" muted playsinline preload="auto"></video><div class="eje-tit" id="ejeTit">Monitoreo · Energía · Seguridad</div><span class="kind badge" id="kind"></span>
 <div class="ov" id="ov-sens" style="left:1.2cqw;top:3.8cqw"><div class="sens"><span>Abajo <b>74 %</b></span><span>Arriba <b>71 %</b></span><span>Afuera <b>55 %</b></span></div></div>
-<div class="ov" id="ov-dash" style="right:1.2cqw;top:3.8cqw"><div class="ov-card dash"><div class="row"><b>Tablero</b><span>en vivo</span></div><div>Agua adentro</div><div class="bar" style="--c:#ffce58"><i></i></div><div>Agua afuera</div><div class="bar"><i style="animation-direction:alternate-reverse"></i></div><div><b>¿Por qué?</b> el aire de afuera trae menos agua: conviene ventilar</div></div></div>
-<div class="ov" id="ov-xr" style="right:1.2cqw;top:3.8cqw"><div class="ov-card xr"><svg viewBox="0 0 90 120"><circle cx="45" cy="24" r="14" fill="#d9b48f"/><rect x="27" y="17" width="36" height="13" rx="5" fill="#eef2f4"/><rect x="31" y="20" width="28" height="7" rx="3" fill="#1d2b3a"/><path d="M18 118V72q0-26 27-26t27 26v46z" fill="#2f6bff"/></svg><svg viewBox="0 0 110 130"><defs><clipPath id="xc"><path d="M15 25 55 5l40 20v90l-40 12-40-12z"/></clipPath></defs><g clip-path="url(#xc)"><rect width="110" height="130" fill="#13304f"/><rect y="40" width="110" height="26" fill="#4c93fd"/><rect y="66" width="110" height="26" fill="#58c4b6"/><rect y="92" width="110" height="30" fill="#e9ad61"/><rect class="sweep" y="0" width="110" height="5" fill="#a1f7ff"/></g><path d="M15 25 55 5l40 20v90l-40 12-40-12z" fill="none" stroke="#addefa" stroke-width="2"/><g font-size="11" font-weight="700" fill="#fff"><text x="62" y="56">71 %</text><text x="62" y="82">73 %</text><text x="62" y="110">74 %</text></g></svg></div><div style="font-size:1.2cqw;margin-top:.3cqw">Rayos X en el Meta Quest 3</div></div>
-<div class="ov" id="ov-pot" style="right:1.2cqw;top:3.8cqw"><div class="ov-card gauge"><b>Potencia</b><svg viewBox="0 0 120 70"><path d="M10 62a50 50 0 0 1 100 0" stroke="#1b3d5c" stroke-width="12" fill="none"/><path d="M10 62a50 50 0 0 1 100 0" stroke="#ffce58" stroke-width="12" fill="none" stroke-dasharray="157" stroke-dashoffset="47"><animate attributeName="stroke-dashoffset" values="80;20;80" dur="4s" repeatCount="indefinite"/></path></svg><div>50-100 % según cuánto seca el aire</div></div></div>
-<div class="ov" id="ov-pred" style="right:1.2cqw;top:3.8cqw"><div class="ov-card pred"><b>La IA predice</b> la humedad del grano, próximas 6 h<svg viewBox="0 0 220 90"><path d="M10 80H210M10 10V80" stroke="#46708f"/><path d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#56defa66" stroke-width="16" fill="none"/><path class="l" d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#56defa" stroke-width="3" fill="none"/><text x="12" y="34" fill="#cfe" font-size="10">74 %</text><text x="186" y="58" fill="#cfe" font-size="10">+6 h</text></svg><span class="badge b-med">corre en la laptop</span></div></div>
-<div class="ov" id="ov-vis" style="right:1.2cqw;top:3.8cqw"><div class="vision"><i></i><span>PERSONA → FRENA</span></div><div style="font-size:1.2cqw;margin-top:.3cqw">Visión con IA en la laptop: solo puede frenar</div></div>
+<div class="ov" id="ov-dash" style="right:1.2cqw;top:3.8cqw"><div class="ov-card dash"><div class="row"><b>Tablero</b><span>en vivo</span></div><div>Agua adentro</div><div class="bar" style="--c:#ffce58"><i></i></div><div>Agua afuera</div><div class="bar"><i style="animation-direction:alternate-reverse"></i></div><div><b>¿Por qué?</b> afuera hay menos agua: ventila</div></div></div>
+<div class="ov" id="ov-xr" style="right:1.2cqw;top:3.8cqw"><div class="ov-card xr"><svg viewBox="0 0 90 120"><circle cx="45" cy="24" r="14" fill="#d9b48f"/><rect x="27" y="17" width="36" height="13" rx="5" fill="#eef2f4"/><rect x="31" y="20" width="28" height="7" rx="3" fill="#1d2b3a"/><path d="M18 118V72q0-26 27-26t27 26v46z" fill="#2f6bff"/></svg><svg viewBox="0 0 110 130"><defs><clipPath id="xc"><path d="M15 25 55 5l40 20v90l-40 12-40-12z"/></clipPath></defs><g clip-path="url(#xc)"><rect width="110" height="130" fill="#13304f"/><rect y="40" width="110" height="26" fill="#4c93fd"/><rect y="66" width="110" height="26" fill="#58c4b6"/><rect y="92" width="110" height="30" fill="#e9ad61"/><rect class="sweep" y="0" width="110" height="5" fill="#a1f7ff"/></g><path d="M15 25 55 5l40 20v90l-40 12-40-12z" fill="none" stroke="#addefa" stroke-width="2"/><g font-size="11" font-weight="700" fill="#fff"><text x="62" y="56">71 %</text><text x="62" y="82">73 %</text><text x="62" y="110">74 %</text></g></svg></div></div>
+<div class="ov" id="ov-pot" style="right:1.2cqw;top:3.8cqw"><div class="ov-card gauge"><b>Potencia</b><svg viewBox="0 0 120 70"><path d="M10 62a50 50 0 0 1 100 0" stroke="#1b3d5c" stroke-width="12" fill="none"/><path d="M10 62a50 50 0 0 1 100 0" stroke="#ffce58" stroke-width="12" fill="none" stroke-dasharray="157" stroke-dashoffset="47"><animate attributeName="stroke-dashoffset" values="80;20;80" dur="4s" repeatCount="indefinite"/></path></svg><div>50-100 %</div></div></div>
+<div class="ov" id="ov-pred" style="right:1.2cqw;top:3.8cqw"><div class="ov-card pred"><b>IA</b> · humedad del grano en 6 h<svg viewBox="0 0 220 90"><path d="M10 80H210M10 10V80" stroke="#46708f"/><path d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#56defa66" stroke-width="16" fill="none"/><path class="l" d="M10 40 C60 42 90 50 130 54 S190 62 210 64" stroke="#56defa" stroke-width="3" fill="none"/><text x="12" y="34" fill="#cfe" font-size="10">74 %</text><text x="186" y="58" fill="#cfe" font-size="10">+6 h</text></svg></div></div>
+<div class="ov" id="ov-vis" style="right:1.2cqw;top:3.8cqw"><div class="vision"><i></i><span>PERSONA → FRENA</span></div></div>
 <div class="cap" id="cap">Mide, decide y protege<small>Video de la demo: placa, tablero, visor Meta Quest 3 e IA</small></div></div>
 <div class="slot" id="slot3" data-vista="terminada" data-estado="estable" data-giro="1" data-cam="30,30,54,-3,14,0"></div>
-<div class="lado"><ul id="pasos3"></ul></div>
+<ul class="pasos" id="pasos3"></ul>
 <figure class="real" data-at="36"><img src="@@PLACA@@" alt="Foto real de la placa: la pantalla dice PUERTA, 0 %"><figcaption>Foto real de la placa · PUERTA 0 %</figcaption></figure>
 <aside hidden>Primero, monitoreo: tres sensores miden el grano abajo, arriba y el aire de afuera, y el tablero dice en vivo por qué decide. Con el Meta Quest 3, el operario ve el silo por dentro con rayos X, capa por capa, sin entrar. Segundo, energía: la placa ventila solo cuando el aire de afuera seca, y elige la potencia según cuánto seca; mientras, la IA predice la humedad del grano para las próximas seis horas. Tercero, seguridad: si se abre la puerta, el ventilador baja a cero, y si la cámara ve a una persona adentro, la IA frena. La IA puede frenar, nunca prender.</aside></section>
 
 <section id="s4" data-time="25" data-label="Beneficios"><div class="tag">Lo que gana la planta</div><h2>Dos beneficios por eje</h2>
 <div class="ben">
 <article class="eje-mon" data-at="1"><header><svg><use href="#i-mon"/></svg><h3>Monitoreo y control de procesos</h3></header>
-<div class="it"><strong>Vigila siempre, no por ronda</strong><span class="m">cada 2 s <small>contra 1 vez por ronda</small></span><span class="badge b-med">en la placa</span></div>
-<div class="it"><strong>Cada decisión con su porqué</strong><span class="m">3 pantallas <small>placa · tablero · visor</small></span><span class="badge b-med">en el prototipo</span></div></article>
+<div class="it"><svg class="ic"><use href="#i-clock"/></svg><b class="m">cada 2 s</b><span>vigila siempre, no por ronda</span></div>
+<div class="it"><svg class="ic"><use href="#i-msg"/></svg><b class="m">el porqué</b><span>de cada decisión, en 3 pantallas</span></div></article>
 <article class="eje-ene" data-at="8"><header><svg><use href="#i-ene"/></svg><h3>Eficiencia energética en planta</h3></header>
-<div class="it"><strong>Ventila solo cuando el aire seca</strong><span class="m">20-60 % <small>menos horas de ventilador</small></span><span class="badge b-ref">control automático · Clemson</span></div>
-<div class="it"><strong>Potencia justa, no siempre 100 %</strong><span class="m">50-100 % <small>según cuánto seca el aire</small></span><span class="badge b-med">en el firmware</span></div></article>
+<div class="it"><svg class="ic"><use href="#i-fan"/></svg><b class="m">20-60 %</b><span>menos horas de ventilador <i class="badge b-ref">Clemson</i></span></div>
+<div class="it"><svg class="ic"><use href="#i-ene"/></svg><b class="m">50-100 %</b><span>potencia justa según el aire</span></div></article>
 <article class="eje-seg" data-at="15"><header><svg><use href="#i-seg"/></svg><h3>Seguridad industrial inteligente</h3></header>
-<div class="it"><strong>Puerta abierta, ventilador en 0 %</strong><span class="m">0 % <small>medido en la placa</small></span><span class="badge b-med">foto del 05/12</span></div>
-<div class="it"><strong>Ve a una persona y frena</strong><span class="m">solo frena <small>la IA nunca prende</small></span><span class="badge b-med">freno probado en la placa</span></div></article>
+<div class="it"><svg class="ic"><use href="#i-door"/></svg><b class="m">0 %</b><span>puerta abierta, ventilador cortado</span></div>
+<div class="it"><svg class="ic"><use href="#i-person"/></svg><b class="m">frena</b><span>si ve a una persona adentro</span></div></article>
 </div>
-<div class="foot">20-60 %: Clemson University, extensión agrícola (control automático de aireación) · el ahorro de nuestra regla se mide en el piloto</div>
+<div class="foot">20-60 %: Clemson University, control automático de aireación · 0 %: medido en nuestra placa · el ahorro de nuestra regla se mide en el piloto</div>
 <aside hidden>¿Qué gana la planta? En monitoreo, vigila cada dos segundos en lugar de una vez por ronda, y cada decisión dice por qué. En energía, ventila solo cuando el aire seca: el control automático reduce entre veinte y sesenta por ciento las horas de ventilador, y además nuestra placa usa la potencia justa, no siempre el cien. Y en seguridad: con la puerta abierta el ventilador queda en cero, medido en nuestra placa, y si hay una persona adentro, frena.</aside></section>
 
 <section id="s5" data-time="20" data-label="Costos"><div class="tag">Costos y modelo de negocio</div><h2>Mucho menos que un sistema comercial</h2>
 <div class="cost">
-<article class="theirs" data-at="1"><h3>Sistema comercial</h3><div class="big">USD 10.000</div><p>por silo, más USD 200 por año</p><span class="badge b-ref">GSI GrainVue · Farm Progress</span></article>
-<article class="ours" data-at="4"><h3>Nuestra maqueta</h3><div class="big">Bs 362</div><p>en materiales con precio: ESP32, 3 sensores, ventilador y protoboards · el servo y la pantalla fueron prestados</p><span class="badge b-med">lo que costó</span></article>
-<article class="neg" data-at="7"><h3>Cómo cobramos</h3><ul><li><b>&lt; USD 3.000</b>instalación por silo</li><li><b>USD 25/mes</b>monitoreo, IA y vista XR</li><li><b>38 silos</b>el 10 % de Santa Cruz = USD 114.000 + USD 11.400/año</li></ul><span class="badge b-pro">precio propuesto · a validar</span></article>
+<article class="theirs" data-at="1"><span class="ico"><svg><use href="#i-grain"/></svg></span><h3>Sistema comercial</h3><div class="big">USD 10.000</div><p>por silo + USD 200/año</p></article>
+<article class="ours" data-at="4"><span class="ico"><svg><use href="#i-chip"/></svg></span><h3>Nuestra maqueta</h3><div class="big">Bs 362</div><p>en materiales</p></article>
+<article class="neg" data-at="7"><span class="ico"><svg><use href="#i-coin"/></svg></span><h3>Lo que cobramos</h3><div class="big">&lt; USD 3.000</div><p>por silo + USD 25/mes <i class="badge b-pro">propuesto</i></p></article>
 </div>
-<div class="payback" data-at="13"><b>18 %</b><span>Al acopio le alcanza con salvar el 18 % del grano en riesgo de una campaña para pagar la instalación.</span></div>
-<div class="foot">USD 3.000 ÷ USD 16.700 de grano en riesgo por campaña (estimado de la lámina 2) · costos de planta por cotizar: sondas en cable, tablero eléctrico e instalación</div>
+<div class="duo"><div data-at="11"><b>38 silos</b><span>el 10 % de Santa Cruz: USD 114.000 + USD 11.400/año</span></div><div data-at="14"><b>18 %</b><span>del grano en riesgo de una campaña paga la instalación</span></div></div>
+<div class="foot">USD 10.000: GSI GrainVue (Farm Progress) · Bs 362: lo comprado y lo que ya teníamos; servo y pantalla prestados · 18 % = USD 3.000 ÷ USD 16.700 (lámina 2)</div>
 <aside hidden>¿Cuánto cuesta? Un sistema comercial ronda los diez mil dólares por silo, más doscientos por año. Nuestra maqueta costó trescientos sesenta y dos bolivianos en materiales. Proponemos cobrar menos de tres mil dólares de instalación por silo y veinticinco dólares al mes por el monitoreo, la IA y la vista en realidad mixta. Con el diez por ciento de los silos de Santa Cruz son ciento catorce mil dólares, más once mil por año. Y al acopio le alcanza con salvar el dieciocho por ciento del grano en riesgo de una campaña para pagarlo.</aside></section>
 
 <section id="s6" data-time="17" data-label="Competencia"><div class="tag">Lo que ya existe y lo nuestro</div><h2>Lo que nadie más junta</h2>
 <table class="tabla"><thead><tr><th></th><th>AGI · OPI · GSI</th><th class="us">Silo Inteligente</th></tr></thead><tbody>
-<tr data-at="1"><td class="eje-mon"><svg><use href="#i-mon"/></svg>Ventila según el aire de afuera</td><td class="y">✓</td><td class="us">✓ y elige la potencia</td></tr>
-<tr data-at="3.5"><td class="eje-mon"><svg><use href="#i-msg"/></svg>Dice por qué decide</td><td class="q">no lo encontramos</td><td class="us">✓ placa, tablero y visor</td></tr>
-<tr data-at="6"><td class="eje-ene"><svg><use href="#i-wifi"/></svg>Sin suscripción obligatoria: decide en el silo</td><td class="n">pago anual (GSI, OPI)</td><td class="us">✓ en el ESP32</td></tr>
-<tr data-at="8.5"><td class="eje-seg"><svg><use href="#i-seg"/></svg>Puerta abierta o persona adentro: frena</td><td class="q">no lo encontramos</td><td class="us">✓ puerta y visión con IA</td></tr>
-<tr data-at="11"><td class="eje-mon"><svg><use href="#i-vr"/></svg>Ver adentro en realidad mixta</td><td class="n">✗</td><td class="us">✓ rayos X en el Quest 3</td></tr>
-<tr data-at="13.5"><td class="eje-ene"><svg><use href="#i-coin"/></svg>Costo por silo</td><td class="n">≈ USD 10.000</td><td class="us">&lt; USD 3.000 (propuesto)</td></tr>
+<tr data-at="1"><td class="eje-mon"><svg><use href="#i-mon"/></svg>Ventila según el aire de afuera</td><td class="y">✓</td><td class="us">✓ + potencia</td></tr>
+<tr data-at="3.5"><td class="eje-mon"><svg><use href="#i-msg"/></svg>Dice por qué decide</td><td class="q">—</td><td class="us">✓</td></tr>
+<tr data-at="6"><td class="eje-ene"><svg><use href="#i-wifi"/></svg>Sin suscripción obligatoria</td><td class="n">pago anual</td><td class="us">✓</td></tr>
+<tr data-at="8.5"><td class="eje-seg"><svg><use href="#i-seg"/></svg>Frena con la puerta o una persona</td><td class="q">—</td><td class="us">✓</td></tr>
+<tr data-at="11"><td class="eje-mon"><svg><use href="#i-vr"/></svg>Ver adentro en realidad mixta</td><td class="n">✗</td><td class="us">✓ rayos X</td></tr>
+<tr data-at="13.5"><td class="eje-ene"><svg><use href="#i-coin"/></svg>Costo por silo</td><td class="n">≈ USD 10.000</td><td class="us">&lt; USD 3.000</td></tr>
 </tbody></table>
-<div class="foot">AGI BinManager · OPI Integris · GSI GrainVue: según su información pública · «no lo encontramos» = no aparece en lo que publican</div>
+<div class="foot">AGI BinManager · OPI Integris · GSI GrainVue: según su información pública · «—» = no aparece en lo que publican</div>
 <aside hidden>Ventilar según el aire de afuera ya existe: lo venden AGI, OPI y GSI, y cuestan unos diez mil dólares por silo. Lo nuestro junta lo que no encontramos en ninguno: dice por qué decide, decide solo sin internet, frena si se abre la puerta o hay una persona adentro, y deja ver el silo por dentro en realidad mixta. Por menos de un tercio del precio.</aside></section>
 
-<section id="s7" data-time="13" data-label="Equipo"><div class="tag">SekaiXR Labs</div><h2>Un equipo, cuatro especialidades</h2>
-<div class="team">
-<article class="lead eje-ene" data-at="0.5"><div class="av">🥽</div><strong>Daniel Lozano</strong><span class="rol">Integración de IA y realidad mixta</span><ul><li><i>🧠</i>IA aplicada</li><li><i>🥽</i>Apps inmersivas</li><li><i>🔗</i>Integra todo el sistema</li></ul></article>
-<article class="eje-mon" data-at="4"><div class="av">⚡</div><strong>Denzel</strong><span class="rol">Electrónica, firmware y modelo de negocio</span><ul><li><i>🔌</i>Circuitos</li><li><i>💾</i>Firmware</li><li><i>💰</i>Números del negocio</li></ul></article>
-<article class="eje-mon" data-at="6.5"><div class="av">💻</div><strong>José Miguel</strong><span class="rol">Desarrollador full stack</span><ul><li><i>🗄️</i>Backend y datos</li><li><i>📊</i>Dashboards</li><li><i>🎨</i>Diseño y maqueta</li></ul></article>
-<article class="eje-seg" data-at="9"><div class="av">🔎</div><strong>Orlando</strong><span class="rol">Investigación y control de procesos</span><ul><li><i>🔍</i>Investigación del problema</li><li><i>⚙️</i>Control de procesos</li><li><i>✅</i>Validación de datos</li></ul></article>
-</div>
-<aside hidden>Somos SekaiXR Labs. Yo integro la IA y la realidad mixta, y uno todo el sistema. Denzel, la electrónica, el firmware y el modelo de negocio. José Miguel, el backend y los dashboards. Y Orlando, la investigación del problema, el control de procesos y la validación de los datos.</aside></section>
+<section id="s7" data-time="13" data-label="Equipo"><div class="tag">SekaiXR Labs</div><h2>Un equipo, cuatro especialidades</h2><div class="team"><article class="eje-ene lead" data-at="0.5"><span class="av"><svg><use href="#i-vr"/></svg></span><strong>Daniel Lozano</strong><span class="rol">IA y realidad mixta</span><ul><li><svg><use href="#i-brain"/></svg>IA aplicada</li><li><svg><use href="#i-vr"/></svg>Apps inmersivas</li><li><svg><use href="#i-link"/></svg>Integra el sistema</li></ul></article><article class="eje-mon" data-at="4"><span class="av"><svg><use href="#i-chip"/></svg></span><strong>Denzel</strong><span class="rol">Electrónica y negocio</span><ul><li><svg><use href="#i-plug"/></svg>Circuitos</li><li><svg><use href="#i-code"/></svg>Firmware</li><li><svg><use href="#i-coin"/></svg>Modelo de negocio</li></ul></article><article class="eje-mon" data-at="6.5"><span class="av"><svg><use href="#i-chart"/></svg></span><strong>José Miguel</strong><span class="rol">Full stack</span><ul><li><svg><use href="#i-db"/></svg>Backend y datos</li><li><svg><use href="#i-chart"/></svg>Dashboards</li><li><svg><use href="#i-cube"/></svg>Diseño y maqueta</li></ul></article><article class="eje-seg" data-at="9"><span class="av"><svg><use href="#i-search"/></svg></span><strong>Orlando</strong><span class="rol">Investigación y procesos</span><ul><li><svg><use href="#i-search"/></svg>Investigación</li><li><svg><use href="#i-gear"/></svg>Control de procesos</li><li><svg><use href="#i-check"/></svg>Validación de datos</li></ul></article></div><aside hidden>Somos SekaiXR Labs. Yo integro la IA y la realidad mixta, y uno todo el sistema. Denzel, la electrónica, el firmware y el modelo de negocio. José Miguel, el backend y los dashboards. Y Orlando, la investigación del problema, el control de procesos y la validación de los datos.</aside></section>
 
 <section id="s8" data-time="15" data-label="Pedido"><div class="tag">Lo que sigue</div>
-<div class="road"><div class="hoy" data-at="0.3"><small>Hoy</small><strong>Prototipo integrado ✓<br>placa · tablero · visor · IA</strong></div><i data-at="1.5">→</i><div class="sig" data-at="1.5"><small>Siguiente</small><strong>Un silo real o un banco de pruebas</strong></div><i data-at="3">→</i><div data-at="3"><small>Ahí medimos</small><strong>Horas de ventilador, energía y humedad del grano</strong></div></div>
-<h1 class="ask" data-at="5">Buscamos acceso a <em>un silo real o a un banco de pruebas</em> para medir el ahorro.</h1>
-<div class="slot" data-vista="explosion" data-estado="ventila" data-giro="1" data-cam="40,62,110,-2,33,0"></div>
-<p class="closing" data-at="10">Menos rondas a ciegas, menos energía perdida, <span>cero personas en riesgo.</span></p>
+<div class="road"><div class="hoy" data-at="0.3"><span class="ico"><svg><use href="#i-check"/></svg></span><small>Hoy</small><strong>Prototipo integrado</strong></div><div class="sig" data-at="1.5"><span class="ico"><svg><use href="#i-grain"/></svg></span><small>Siguiente</small><strong>Silo real o banco de pruebas</strong></div><div data-at="3"><span class="ico"><svg><use href="#i-mon"/></svg></span><small>Medimos</small><strong>Horas, energía y humedad</strong></div></div>
+<div class="pedido"><div><h1 class="ask" data-at="5">Buscamos acceso a <em>un silo real o a un banco de pruebas</em> para medir el ahorro.</h1>
+<p class="closing" data-at="10">Menos rondas a ciegas, menos energía perdida, <span>cero personas en riesgo.</span></p></div>
+<div class="slot" data-vista="explosion" data-estado="ventila" data-giro="1" data-cam="30,46,80,-3,30,0"></div></div>
 <aside hidden>Hoy tenemos el prototipo integrado: placa, tablero, visor e IA. Lo que sigue es medirlo en serio: buscamos acceso a un silo real o a un banco de pruebas para medir el ahorro. Menos rondas a ciegas, menos energía perdida, cero personas en riesgo.</aside></section>
 
 <section id="s9" data-label="Bucle"><div class="slot" data-vista="terminada" data-estado="bloqueado" data-giro="1" data-cam="30,28,52,-3,10,0"></div>
@@ -274,7 +319,7 @@ const DEMO=[
  {at:34,e:2,t:'Puerta abierta: ventilador en 0 %',s:'LED rojo, alarma, compuerta cerrada',clip:'C6-puerta.mp4',estado:'puerta',ov:''},
  {at:42,e:2,t:'Persona adentro: la IA frena',s:'La visión solo puede frenar, nunca prender',clip:'C9-persona.mp4',estado:'persona',ov:'ov-vis'}];
 const EJES=[{n:'Monitoreo y control de procesos',c:'var(--mon)'},{n:'Eficiencia energética',c:'var(--ene)'},{n:'Seguridad industrial',c:'var(--seg)'}];
-$('#pasos3').innerHTML=DEMO.map((d,i)=>'<li class="'+['eje-mon','eje-ene','eje-seg'][d.e]+'" data-i="'+i+'"><b>'+EJES[d.e].n.split(' ')[0]+'</b>'+d.t+'</li>').join('');
+const IC=['i-search','i-chart','i-vr','i-fan','i-brain','i-door','i-person'];$('#pasos3').innerHTML=DEMO.map((d,i)=>'<li class="'+['eje-mon','eje-ene','eje-seg'][d.e]+'"><svg><use href="#'+IC[i]+'"/></svg><span>'+d.t+'</span></li>').join('');
 const LOOP=[
  {e:0,t:'Aire de afuera húmedo: no ventila',estado:'bloqueado',v:['74 %','71 %','88 %'],d:'El aire de afuera trae más agua que el del grano: lo mojaría. La placa se niega.'},
  {e:0,t:'Aire de afuera seco: ventila',estado:'ventila',pot:80,v:['74 %','71 %','55 %'],d:'El aire de afuera seca: la compuerta abre y el ventilador empuja el aire por el grano.'},
