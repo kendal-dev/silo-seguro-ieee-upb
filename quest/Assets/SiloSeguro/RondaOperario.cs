@@ -15,7 +15,7 @@ using UnityEngine.InputSystem;
 
 public class RondaOperario : MonoBehaviour
 {
-    [Tooltip("Grados a la derecha de donde mirás")] public float angulo = 48f;
+    [Tooltip("Grados a la derecha de donde mirás")] public float angulo = 56f;
     [Tooltip("Metros delante de los ojos")] public float distancia = 0.55f;
     [Tooltip("Metros por debajo de los ojos")] public float abajo = 0.05f;
     [Tooltip("Inclinación hacia atrás, en grados")] public float inclinacion = 12f;
@@ -34,7 +34,8 @@ public class RondaOperario : MonoBehaviour
     const float BX = 0f, BY = -0.098f, BW = 0.30f, BH = 0.05f;
     float empuje, ultimoToque = -9f;
     readonly int[] armado = { -1, -1, -1, -1 };
-    OVRHand[] manos = new OVRHand[0]; float proximaBusqueda;
+    readonly int[] estadoDedo = new int[4];
+    SombrasPanel sombras;
     Vector3 haciaFijo; bool hayHacia;
 
     // lo de la ronda anterior
@@ -55,6 +56,7 @@ public class RondaOperario : MonoBehaviour
         rig = FindAnyObjectByType<OVRCameraRig>();
         Cargar();
         Construir();
+        sombras = new SombrasPanel(transform, Ancho * 0.5f, Alto * 0.5f);
         Colocar(true);
     }
 
@@ -133,7 +135,7 @@ public class RondaOperario : MonoBehaviour
         Pintar();
     }
 
-    void LateUpdate() { Colocar(false); }
+    void LateUpdate() { Colocar(false); sombras?.Mostrar(estadoDedo); }
 
     // A la derecha de los botones de mano; sigue el giro de la cabeza solo si te das vuelta más de 40°.
     void Colocar(bool deUna)
@@ -228,57 +230,23 @@ public class RondaOperario : MonoBehaviour
 
     // ───────────────────────────── apretar ─────────────────────────────
 
-    bool Punto(int i, out Vector3 p)
-    {
-        p = Vector3.zero;
-        if (i < 2)
-        {
-            var c = i == 0 ? OVRInput.Controller.LTouch : OVRInput.Controller.RTouch;
-            if (rig == null || !OVRInput.IsControllerConnected(c)) return false;
-            var a = i == 0 ? rig.leftControllerAnchor : rig.rightControllerAnchor;
-            if (a == null) return false;
-            p = a.position + a.forward * 0.03f;
-            return true;
-        }
-        if (Time.time >= proximaBusqueda) { manos = FindObjectsByType<OVRHand>(); proximaBusqueda = Time.time + 2f; }
-        var lado = i == 2 ? OVRPlugin.Hand.HandLeft : OVRPlugin.Hand.HandRight;
-        foreach (var m in manos)
-        {
-            if (m == null || !m.IsTracked || m.GetHand() != lado) continue;
-            var sk = m.GetComponent<OVRSkeleton>();
-            var punta = sk != null ? PuntaIndice(sk) : null;
-            if (punta == null) return false;
-            p = punta.position;
-            return true;
-        }
-        return false;
-    }
-
-    static Transform PuntaIndice(OVRSkeleton sk)
-    {
-        if (sk == null || !sk.IsInitialized) return null;
-        var tipo = sk.GetSkeletonType();
-        var id = (tipo == OVRSkeleton.SkeletonType.XRHandLeft || tipo == OVRSkeleton.SkeletonType.XRHandRight)
-            ? OVRSkeleton.BoneId.XRHand_IndexTip : OVRSkeleton.BoneId.Hand_IndexTip;
-        var huesos = sk.Bones;
-        if (huesos == null) return null;
-        for (int i = 0; i < huesos.Count; i++) if (huesos[i] != null && huesos[i].Id == id) return huesos[i].Transform;
-        return null;
-    }
-
     bool EnBoton(Vector3 lp, float margen) => Mathf.Abs(lp.x - BX) <= BW * 0.5f + margen && Mathf.Abs(lp.y - BY) <= BH * 0.5f + margen;
 
     // Se arma con la punta DELANTE del botón (z < -2 cm) y se dispara al llegar a la cara (z > -0,4 cm).
     void Tocar()
     {
+        DedosSilo.Actualizar();
         for (int i = 0; i < 4; i++)
         {
-            if (!Punto(i, out var p)) { armado[i] = -1; continue; }
-            Vector3 lp = transform.InverseTransformPoint(p);
+            estadoDedo[i] = 0;
+            if (!DedosSilo.Valido[i]) { armado[i] = -1; continue; }
+            Vector3 lp = transform.InverseTransformPoint(DedosSilo.Punto[i]);
             if (!EnBoton(lp, 0.008f) || lp.z < -0.12f) { armado[i] = -1; continue; }
+            estadoDedo[i] = lp.z > -0.006f ? 2 : 1;
             if (lp.z < -0.02f) { armado[i] = 1; continue; }
-            if (armado[i] == 1 && lp.z > -0.004f) { armado[i] = -1; Apretar(); }
+            if (armado[i] == 1 && lp.z > -0.004f) { armado[i] = -1; Apretar(); DedosSilo.Vibrar(i); }
         }
+        DedosSilo.CortarVibracion();
     }
 
     void ClicMouse()

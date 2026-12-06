@@ -279,7 +279,7 @@ public partial class BotonesMano : MonoBehaviour
         // Mira al usuario: la cara de los botones queda perpendicular a la línea de la mirada
         Vector3 mirar = pos - cabeza.position;
         raiz.rotation = Quaternion.LookRotation(mirar.sqrMagnitude > 1e-6f ? mirar : fwd, Vector3.up);
-        raiz.gameObject.SetActive(true);
+        raiz.gameObject.SetActive(!Oculto);   // 🆕 05/12 20:30: con la consola (PanelControl) este panel queda escondido
         colocado = true;
         lejosDesde = -1f;
         bloqueoHasta = Time.time + 0.6f;
@@ -380,7 +380,7 @@ public partial class BotonesMano : MonoBehaviour
     void ClicMouse()
     {
         var m = UnityEngine.InputSystem.Mouse.current;
-        if (m == null || !m.leftButton.wasPressedThisFrame || !colocado) return;
+        if (Oculto || m == null || !m.leftButton.wasPressedThisFrame || !colocado) return;
         var cam = Camera.main;
         if (cam == null) return;
         var rayo = cam.ScreenPointToRay(m.position.ReadValue());
@@ -459,6 +459,34 @@ public partial class BotonesMano : MonoBehaviour
     }
 
     bool compuertaAbierta;   // 🆕 05/12
+
+    // ───── 🆕 05/12 20:30: la CONSOLA (PanelControl) usa estos botones sin mostrar este panel ─────
+    // Daniel: «el profesional con los botones de este simple». Las órdenes, el estado de los LEDs y el show de
+    // Navidad siguen viviendo acá; la consola solo los llama. Oculto = true esconde el panel y apaga su toque.
+    public static bool Oculto = true;
+    public static BotonesMano Instancia { get; private set; }
+    void Awake() { Instancia = this; }
+    public bool Ejecutar(string que)
+    {
+        Accion a;
+        switch (que)
+        {
+            case "verde": a = Accion.Verde; break;
+            case "rojo": a = Accion.Rojo; break;
+            case "buzzer": a = Accion.Buzzer; break;
+            case "navidad": a = Accion.Navidad; break;
+            case "terminar": a = Accion.Terminar; break;
+            default: return false;
+        }
+        foreach (var b in botones) if (b.accion == a) { Disparar(b); return true; }
+        return false;
+    }
+    public bool LedVerde => VerdePrendido;
+    public bool LedRojo => RojoPrendido;
+    public bool NavidadSonando => showActivo || esperandoMusica;
+    public bool EnPruebaPublico => EnPrueba;
+    public string UltimoAviso => Time.time < ultimoHasta ? ultimo : null;
+    public bool UltimoFueError => ultimoEsError;
     static readonly int[] PasosVent = { -1, 30, 60, 100, 0 };   // -1 = automático
     int pasoVent, dutyVent = -1; float proxVent;   // 🆕 05/12 18:15: el manual de la placa dura 2 min; se renueva cada 90 s
 

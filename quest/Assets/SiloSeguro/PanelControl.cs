@@ -1,65 +1,76 @@
-// 🆕 05/12 17:30 · PANEL DE CONTROL del silo en el visor, tipo consola de planta (pedido de Daniel: «más profesional,
-// tipo ya para control»). Va apoyado delante del silo, inclinado hacia quien mira, y muestra en un vistazo:
-//   · PUERTA      CERRADA ✔ / ABIERTA ✖ — es el ENCLAVAMIENTO por cable: no se puede abrir ni anular desde el visor
-//                 (a propósito: la seguridad la da el cable). Con la puerta abierta los botones quedan bloqueados.
-//   · VENTILADOR  N % · AUTOMÁTICO / MANUAL     · COMPUERTA  N° · ABIERTA / CERRADA
-//   · Botones del ventilador: AUTO · 0 % · 30 % · 60 % · 100 %   · Botones de la compuerta: ABRIR · CERRAR
-// Se aprietan con la PUNTA DEL DEDO ÍNDICE (manos) o con la PUNTA DEL CONTROL, entrando al botón desde adelante.
-// En el Editor: clic del mouse. Servo y ventilador van separados (firmware 17:10, COMPUERTA_CON_VENTILADOR 0).
-// Órdenes: manual dura 2 min en la placa → se renueva cada 90 s mientras quede elegida; el servo dura 30 s → se
-// renueva cada 25 s mientras la compuerta quede ABIERTA. Si otro (la palanca, el tablero) vuelve a automático, deja
-// de renovar. Si se abre la puerta: vuelve a automático UNA vez y no manda nada más.
-// La IA no toca este panel. Arranca solo (RuntimeInitializeOnLoadMethod), sin tocar Silo.unity.
+// 🆕 05/12 20:30 · CONSOLA DEL SILO en el visor. Daniel: «el profesional con los botones del simple, que me siga
+// la vista, el gemelo digital, las etapas y los valores de los sensores bien detallado, y la sombra de las manos».
+// Reemplaza a los dos paneles de antes (el PANEL DE CONTROL de las 17:30 y los botones de mano redondos).
+//   Fila 1  ESTADO · PUERTA · VENTILADOR · COMPUERTA
+//   Medio   GEMELO (el silo dibujado: capa de abajo y de arriba con el color del grano, la varilla con sus 4
+//           sondas, el ventilador, la compuerta y la puerta) + SENSORES (abajo, arriba, afuera, varilla, con agua
+//           en g/m³ y punto de rocío) + ETAPAS de la decisión (¿necesita? → ¿el aire de afuera seca? → decisión),
+//           con las mismas cuentas y umbrales que el firmware.
+//   Botones VENTILADOR auto · 0 · 30 · 60 · 100 % — COMPUERTA abrir · cerrar
+//           LUZ VERDE · LUZ ROJA · BUZZER · NAVIDAD · FIN PRUEBA (los ejecuta BotonesMano, que queda escondido)
+// Sigue la vista: se acomoda cuando girás la cabeza más de 35°. Se aprieta con la punta del dedo índice (o del
+// control) entrando desde adelante; la SOMBRA del dedo aparece sobre el panel al acercarte (DedosSilo).
+// Seguridad: con la puerta abierta solo quedan AUTO, CERRAR, luces, buzzer y Navidad; la puerta gana a todo en la
+// placa igual. La IA no toca esta consola. Arranca sola (RuntimeInitializeOnLoadMethod), sin tocar Silo.unity.
+// 🗄️ La versión de las 17:30 (panel pegado al silo, 3 tarjetas) está en el historial de git (commit d465d9b).
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PanelControl : MonoBehaviour
 {
-    [Tooltip("Metros desde el borde del silo hacia quien mira")] public float delante = 0.16f;
-    [Tooltip("Altura del centro del panel sobre la base del silo")] public float altura = 0.07f;
-    [Tooltip("Inclinación de consola: 0 = parado, 90 = acostado")] public float inclinacion = 50f;
+    [Tooltip("Metros delante de los ojos")] public float distancia = 0.50f;
+    [Tooltip("Metros por debajo de los ojos")] public float abajo = 0.27f;
+    [Tooltip("Inclinación de consola: 0 = parada, 90 = acostada")] public float inclinacion = 30f;
+    [Tooltip("Grados de giro de cabeza antes de que la consola te siga")] public float seguirDesde = 35f;
     [Tooltip("Cada cuánto se renueva la orden manual (la placa la suelta a los 120 s)")] public float renovarManual = 90f;
     [Tooltip("Cada cuánto se renueva la compuerta abierta (la placa la suelta a los 30 s)")] public float renovarServo = 25f;
+    [Tooltip("Temperatura de alarma de la varilla si la placa no la manda")] public float limSonda = 40f;
 
-    const float Ancho = 0.48f, Alto = 0.30f;
+    const float Ancho = 0.52f, Alto = 0.36f;
+    const float AltoTxt = 0.0135f;
 
     class Boton
     {
-        public string id, texto; public float x, y, w, h;
+        public string id, texto; public float x, y, w, h; public Color acento;
         public Transform raiz; public Renderer cara, borde; public TextMesh txt;
         public MaterialPropertyBlock mpbCara, mpbBorde;
         public bool habilitado = true, elegido; public float empuje, ultimo = -9f;
     }
     class Tile { public TextMesh rotulo, valor, detalle; public Renderer barra; public MaterialPropertyBlock mpb; }
+    class Pieza { public Renderer r; public MaterialPropertyBlock mpb; }
 
-    SiloWebSocket silo; RayosX rayos; OVRCameraRig rig;
+    SiloWebSocket silo;
     readonly List<Boton> botones = new List<Boton>();
-    Tile tPuerta, tVent, tComp;
-    TextMesh enLinea, pie;
+    Tile tEstado, tPuerta, tVent, tComp;
+    TextMesh enLinea, pie, txtSensores, txtEtapas, txtGemelo;
     Renderer bordePanel; MaterialPropertyBlock mpbPanel;
-    OVRHand[] manos = new OVRHand[0]; float proximaBusqueda;
+    Pieza gAbajo, gArriba, gVent, gPuerta, gComp, gPersona;
+    readonly Pieza[] gSonda = new Pieza[4];
+    SombrasPanel sombras;
     readonly int[] armado = { -1, -1, -1, -1 };
+    readonly int[] estadoDedo = new int[4];
+    Vector3 haciaFijo; bool hayHacia;
 
     int dutyRenovar = -1; float proxManual, ultimaOrden = -9f;
     bool compAbierta; float proxServo;
     bool puertaAntes;
-    string aviso; float avisoHasta;
+    string aviso; float avisoHasta; Color avisoColor;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AutoArranque()
     {
-        // 🗄️ 05/12 18:15: apagado por Daniel («hay 2 tablas de control… quita la primera»). El ventilador y la
-        // compuerta pasaron a los botones de mano (BotonesMano). Para volver a verlo, borrar este return.
-        return;
+        BotonesMano.Oculto = true;
+        if (FindAnyObjectByType<PanelControl>() != null) return;
+        new GameObject("Consola del silo").AddComponent<PanelControl>();
     }
 
     void Start()
     {
         silo = FindAnyObjectByType<SiloWebSocket>();
-        rayos = FindAnyObjectByType<RayosX>();
-        rig = FindAnyObjectByType<OVRCameraRig>();
         Construir();
+        sombras = new SombrasPanel(transform, Ancho * 0.5f, Alto * 0.5f);
         Colocar(true);
     }
 
@@ -74,62 +85,94 @@ public class PanelControl : MonoBehaviour
         return r;
     }
 
+    Pieza P(string nombre, float x, float y, float w, float h, Color c, int orden = EstiloSilo.OrdenRaya)
+    {
+        var p = new Pieza { mpb = new MaterialPropertyBlock() };
+        p.r = Rect(nombre, x, y, w, h, 0.002f, c, p.mpb, orden);
+        return p;
+    }
+
     TextMesh Txt(string nombre, float x, float y, float alto, TextAnchor a, string s, Color c, Transform padre = null)
     {
-        var t = EstiloSilo.Texto(padre != null ? padre : transform, nombre, new Vector3(x, y, 0f), alto, a,
-            a == TextAnchor.MiddleCenter || a == TextAnchor.UpperCenter ? TextAlignment.Center : a == TextAnchor.MiddleRight || a == TextAnchor.UpperRight ? TextAlignment.Right : TextAlignment.Left);
+        var al = a == TextAnchor.MiddleCenter || a == TextAnchor.UpperCenter ? TextAlignment.Center
+               : a == TextAnchor.MiddleRight || a == TextAnchor.UpperRight ? TextAlignment.Right : TextAlignment.Left;
+        var t = EstiloSilo.Texto(padre != null ? padre : transform, nombre, new Vector3(x, y, 0f), alto, a, al);
         t.text = s; t.color = c;
         return t;
     }
 
     void Construir()
     {
-        var cabeza = new Color(0.07f, 0.16f, 0.22f, 0.95f);
         var tarjeta = new Color(0.10f, 0.22f, 0.30f, 0.92f);
         mpbPanel = new MaterialPropertyBlock();
         bordePanel = Rect("Borde", 0f, 0f, Ancho + 0.008f, Alto + 0.008f, 0.006f, EstiloSilo.Gris, mpbPanel, EstiloSilo.OrdenBorde);
-        Rect("Fondo", 0f, 0f, Ancho, Alto, 0.005f, new Color(0.04f, 0.11f, 0.15f, 0.96f), new MaterialPropertyBlock(), EstiloSilo.OrdenBorde);
-        Rect("Cabecera", 0f, 0.13f, Ancho, 0.04f, 0.004f, cabeza, new MaterialPropertyBlock(), EstiloSilo.OrdenFondo);
-        Rect("Raya", 0f, 0.1095f, Ancho, 0.002f, 0.003f, EstiloSilo.Cian, new MaterialPropertyBlock(), EstiloSilo.OrdenRaya);
-        Txt("Titulo", -0.225f, 0.13f, EstiloSilo.AltoMinimo, TextAnchor.MiddleLeft, "<b>PANEL DE CONTROL</b>  ·  SILO SEGURO", EstiloSilo.Tinta);
-        enLinea = Txt("En linea", 0.225f, 0.13f, EstiloSilo.AltoMinimo, TextAnchor.MiddleRight, "", EstiloSilo.Gris);
+        Rect("Fondo", 0f, 0f, Ancho, Alto, 0.005f, new Color(0.04f, 0.11f, 0.15f, 0.97f), new MaterialPropertyBlock(), EstiloSilo.OrdenBorde);
+        Rect("Cabecera", 0f, 0.158f, Ancho, 0.044f, 0.004f, new Color(0.07f, 0.16f, 0.22f, 0.95f), new MaterialPropertyBlock(), EstiloSilo.OrdenFondo);
+        Rect("Raya", 0f, 0.1355f, Ancho, 0.002f, 0.003f, EstiloSilo.Cian, new MaterialPropertyBlock(), EstiloSilo.OrdenRaya);
+        Txt("Titulo", -0.248f, 0.158f, EstiloSilo.AltoMinimo, TextAnchor.MiddleLeft, "<b>CONSOLA DEL SILO</b>  ·  SILO SEGURO", EstiloSilo.Tinta);
+        enLinea = Txt("En linea", 0.248f, 0.158f, EstiloSilo.AltoMinimo, TextAnchor.MiddleRight, "", EstiloSilo.Gris);
 
-        tPuerta = NuevaTile("PUERTA", -0.157f, tarjeta);
-        tVent   = NuevaTile("VENTILADOR", 0f, tarjeta);
-        tComp   = NuevaTile("COMPUERTA", 0.157f, tarjeta);
+        tEstado = NuevaTile("ESTADO", -0.195f, tarjeta);
+        tPuerta = NuevaTile("PUERTA", -0.065f, tarjeta);
+        tVent   = NuevaTile("VENTILADOR", 0.065f, tarjeta);
+        tComp   = NuevaTile("COMPUERTA", 0.195f, tarjeta);
 
-        Txt("Rotulo vent", -0.225f, 0.012f, EstiloSilo.AltoMinimo, TextAnchor.MiddleLeft, "VENTILADOR", EstiloSilo.Gris);
+        // ── gemelo dibujado ──
+        Rect("Gemelo fondo", -0.193f, 0.006f, 0.126f, 0.112f, 0.004f, tarjeta, new MaterialPropertyBlock(), EstiloSilo.OrdenFondo);
+        txtGemelo = Txt("Gemelo rotulo", -0.252f, 0.056f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "GEMELO", EstiloSilo.Gris);
+        P("Silo borde", -0.193f, 0.000f, 0.074f, 0.089f, EstiloSilo.Gris, EstiloSilo.OrdenFondo);
+        gAbajo  = P("Capa abajo", -0.193f, -0.0215f, 0.070f, 0.042f, EstiloSilo.Gris);
+        gArriba = P("Capa arriba", -0.193f, 0.0215f, 0.070f, 0.042f, EstiloSilo.Gris);
+        P("Techo", -0.193f, 0.049f, 0.050f, 0.006f, EstiloSilo.Gris);
+        gComp   = P("Compuerta", -0.193f, 0.056f, 0.022f, 0.006f, EstiloSilo.Gris);
+        P("Varilla", -0.193f, 0.000f, 0.002f, 0.082f, EstiloSilo.Tinta, EstiloSilo.OrdenTexto);
+        for (int i = 0; i < 4; i++) gSonda[i] = P("Sonda " + (i + 1), -0.193f, -0.030f + i * 0.020f, 0.009f, 0.009f, EstiloSilo.Gris, EstiloSilo.OrdenTexto);
+        gVent   = P("Ventilador", -0.243f, -0.036f, 0.016f, 0.016f, EstiloSilo.Gris);
+        Txt("Vent M", -0.243f, -0.036f, AltoTxt * 0.7f, TextAnchor.MiddleCenter, "<b>M</b>", new Color(0.04f, 0.11f, 0.15f, 1f));
+        gPuerta = P("Puerta", -0.154f, -0.018f, 0.006f, 0.030f, EstiloSilo.Gris);
+        gPersona = P("Persona", -0.193f, -0.050f, 0.0f, 0.0f, EstiloSilo.Rojo, EstiloSilo.OrdenTexto);
+
+        // ── sensores y etapas ──
+        txtSensores = Txt("Sensores", -0.118f, 0.062f, AltoTxt, TextAnchor.UpperLeft, "", EstiloSilo.Tinta);
+        txtEtapas   = Txt("Etapas", -0.118f, -0.004f, AltoTxt, TextAnchor.UpperLeft, "", EstiloSilo.Tinta);
+
+        // ── botones ──
+        Txt("Rotulo vent", -0.256f, -0.0595f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "VENTILADOR", EstiloSilo.Gris);
+        Txt("Rotulo comp", 0.086f, -0.0595f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "COMPUERTA", EstiloSilo.Gris);
+        Txt("Rotulo prueba", -0.256f, -0.1065f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "PRUEBA DE LA PLACA (30 s)", EstiloSilo.Gris);
         string[] ids = { "auto", "0", "30", "60", "100" };
         string[] tx = { "AUTO", "0 %", "30 %", "60 %", "100 %" };
-        for (int i = 0; i < 5; i++) NuevoBoton(ids[i], tx[i], -0.184f + i * 0.092f, -0.025f, 0.084f, 0.045f);
+        for (int i = 0; i < 5; i++) NuevoBoton(ids[i], tx[i], -0.225f + i * 0.066f, -0.083f, 0.062f, 0.032f, EstiloSilo.Cian);
+        NuevoBoton("abrir", "ABRIR", 0.126f, -0.083f, 0.080f, 0.032f, EstiloSilo.Agua);
+        NuevoBoton("cerrar", "CERRAR", 0.211f, -0.083f, 0.080f, 0.032f, EstiloSilo.Agua);
+        string[] ids2 = { "verde", "rojo", "buzzer", "navidad", "terminar" };
+        string[] tx2 = { "LUZ VERDE", "LUZ ROJA", "BUZZER", "NAVIDAD", "FIN PRUEBA" };
+        Color[] ac2 = { EstiloSilo.Verde, EstiloSilo.Rojo, EstiloSilo.Ambar, new Color(1f, 0.80f, 0.22f), EstiloSilo.Gris };
+        for (int i = 0; i < 5; i++) NuevoBoton(ids2[i], tx2[i], -0.208f + i * 0.104f, -0.130f, 0.098f, 0.032f, ac2[i]);
 
-        Txt("Rotulo comp", -0.225f, -0.082f, EstiloSilo.AltoMinimo, TextAnchor.MiddleLeft, "COMPUERTA", EstiloSilo.Gris);
-        NuevoBoton("abrir", "ABRIR", 0.009f, -0.082f, 0.13f, 0.04f);
-        NuevoBoton("cerrar", "CERRAR", 0.155f, -0.082f, 0.13f, 0.04f);
-
-        pie = Txt("Pie", 0f, -0.128f, EstiloSilo.AltoMinimo, TextAnchor.MiddleCenter, "", EstiloSilo.Gris);
+        pie = Txt("Pie", 0f, -0.164f, AltoTxt * 0.95f, TextAnchor.MiddleCenter, "", EstiloSilo.Gris);
     }
 
     Tile NuevaTile(string rotulo, float x, Color fondo)
     {
         var t = new Tile { mpb = new MaterialPropertyBlock() };
-        Rect("Tile " + rotulo, x, 0.065f, 0.148f, 0.075f, 0.004f, fondo, new MaterialPropertyBlock(), EstiloSilo.OrdenFondo);
-        t.barra = Rect("Barra " + rotulo, x - 0.071f, 0.065f, 0.006f, 0.075f, 0.003f, EstiloSilo.Gris, t.mpb, EstiloSilo.OrdenRaya);
-        t.rotulo = Txt("Rotulo " + rotulo, x - 0.06f, 0.091f, EstiloSilo.AltoMinimo * 0.85f, TextAnchor.MiddleLeft, rotulo, EstiloSilo.Gris);
-        t.valor = Txt("Valor " + rotulo, x - 0.06f, 0.064f, EstiloSilo.AltoDetalle * 1.1f, TextAnchor.MiddleLeft, "—", EstiloSilo.Tinta);
-        t.detalle = Txt("Detalle " + rotulo, x - 0.06f, 0.039f, EstiloSilo.AltoMinimo * 0.8f, TextAnchor.MiddleLeft, "", EstiloSilo.Gris);
+        Rect("Tile " + rotulo, x, 0.103f, 0.124f, 0.060f, 0.004f, fondo, new MaterialPropertyBlock(), EstiloSilo.OrdenFondo);
+        t.barra = Rect("Barra " + rotulo, x - 0.059f, 0.103f, 0.005f, 0.060f, 0.003f, EstiloSilo.Gris, t.mpb, EstiloSilo.OrdenRaya);
+        t.rotulo = Txt("Rotulo " + rotulo, x - 0.051f, 0.124f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, rotulo, EstiloSilo.Gris);
+        t.valor = Txt("Valor " + rotulo, x - 0.051f, 0.104f, EstiloSilo.AltoDetalle, TextAnchor.MiddleLeft, "—", EstiloSilo.Tinta);
+        t.detalle = Txt("Detalle " + rotulo, x - 0.051f, 0.083f, AltoTxt * 0.72f, TextAnchor.MiddleLeft, "", EstiloSilo.Gris);
         return t;
     }
 
-    void NuevoBoton(string id, string texto, float x, float y, float w, float h)
+    void NuevoBoton(string id, string texto, float x, float y, float w, float h, Color acento)
     {
-        var b = new Boton { id = id, texto = texto, x = x, y = y, w = w, h = h, mpbCara = new MaterialPropertyBlock(), mpbBorde = new MaterialPropertyBlock() };
+        var b = new Boton { id = id, texto = texto, x = x, y = y, w = w, h = h, acento = acento, mpbCara = new MaterialPropertyBlock(), mpbBorde = new MaterialPropertyBlock() };
         b.raiz = new GameObject("Boton " + id).transform;
         b.raiz.SetParent(transform, false);
         b.raiz.localPosition = new Vector3(x, y, 0f);
-        b.borde = Rect("Borde", 0f, 0f, w + 0.004f, h + 0.004f, 0.0025f, EstiloSilo.Gris, b.mpbBorde, EstiloSilo.OrdenFondo, b.raiz);
+        b.borde = Rect("Borde", 0f, 0f, w + 0.004f, h + 0.004f, 0.0025f, acento, b.mpbBorde, EstiloSilo.OrdenFondo, b.raiz);
         b.cara = Rect("Cara", 0f, 0f, w, h, 0.002f, new Color(0.13f, 0.27f, 0.36f, 1f), b.mpbCara, EstiloSilo.OrdenRaya, b.raiz);
-        b.txt = Txt("Texto", 0f, 0f, EstiloSilo.AltoMinimo * 1.05f, TextAnchor.MiddleCenter, "<b>" + texto + "</b>", EstiloSilo.Tinta, b.raiz);
+        b.txt = Txt("Texto", 0f, 0f, AltoTxt, TextAnchor.MiddleCenter, "<b>" + texto + "</b>", EstiloSilo.Tinta, b.raiz);
         botones.Add(b);
     }
 
@@ -142,7 +185,7 @@ public class PanelControl : MonoBehaviour
     void Update()
     {
         if (silo == null) silo = FindAnyObjectByType<SiloWebSocket>();
-        if (rig == null) rig = FindAnyObjectByType<OVRCameraRig>();
+        BotonesMano.Oculto = true;
 
         // La puerta le gana a todo: al abrirse, vuelve a automático UNA vez y deja de renovar.
         bool p = Puerta;
@@ -152,79 +195,40 @@ public class PanelControl : MonoBehaviour
             dutyRenovar = -1; compAbierta = false;
         }
         puertaAntes = p;
-
-        // Si otro volvió a automático (palanca, tablero), deja de renovar el manual.
         if (dutyRenovar >= 0 && L != null && L.modo == "auto" && Time.time - ultimaOrden > 6f) dutyRenovar = -1;
         if (dutyRenovar >= 0 && !p && Conectado && Time.time >= proxManual) { silo.Manual(dutyRenovar); proxManual = Time.time + renovarManual; }
         if (compAbierta && !p && Conectado && Time.time >= proxServo) { silo.Servo(90); proxServo = Time.time + renovarServo; }
 
+        DedosSilo.Actualizar();
+        DedosSilo.CortarVibracion();
         Tocar();
         ClicMouse();
         Pintar();
     }
 
-    void LateUpdate() { Colocar(false); }
+    void LateUpdate()
+    {
+        Colocar(false);
+        DedosSilo.Actualizar();
+        if (sombras != null) sombras.Mostrar(estadoDedo);
+    }
 
-    // 05/12 18:00: delante de QUIEN MIRA, a la altura de las manos, inclinado como una consola.
-    // Antes iba pegado al silo virtual, y si el gemelo quedó guardado en otro lugar de la sala el panel no se veía.
-    // Sigue el giro de la cabeza solo cuando te das vuelta más de 40°, así no se escapa mientras lo apretás.
-    Vector3 haciaFijo; bool hayHacia;
+    // Delante de quien mira, a la altura de las manos, inclinada como una consola. Sigue el giro de la cabeza.
     void Colocar(bool deUna)
     {
         var cam = Camera.main;
         if (cam == null) return;
-        Vector3 ojos = cam.transform.position;
         Vector3 mira = cam.transform.forward; mira.y = 0f;
         if (mira.sqrMagnitude < 1e-4f) mira = Vector3.forward;
         mira.Normalize();
-        if (!hayHacia || deUna || Vector3.Angle(haciaFijo, mira) > 40f) { haciaFijo = mira; hayHacia = true; }
-        Vector3 hacia = haciaFijo;
-        Vector3 objetivo = ojos + hacia * 0.45f + Vector3.up * -0.32f;
-        transform.position = deUna ? objetivo : Vector3.Lerp(transform.position, objetivo, Time.deltaTime * 3f);
-        // +Z mira al silo (el texto se lee desde -Z); +inclinación tira la cara hacia arriba.
-        Quaternion q = Quaternion.LookRotation(hacia, Vector3.up) * Quaternion.Euler(inclinacion, 0f, 0f);
-        transform.rotation = deUna ? q : Quaternion.Slerp(transform.rotation, q, Time.deltaTime * 3f);
+        if (!hayHacia || deUna || Vector3.Angle(haciaFijo, mira) > seguirDesde) { haciaFijo = mira; hayHacia = true; }
+        Vector3 objetivo = cam.transform.position + haciaFijo * distancia + Vector3.up * -abajo;
+        transform.position = deUna ? objetivo : Vector3.Lerp(transform.position, objetivo, Time.deltaTime * 4f);
+        Quaternion q = Quaternion.LookRotation(haciaFijo, Vector3.up) * Quaternion.Euler(inclinacion, 0f, 0f);
+        transform.rotation = deUna ? q : Quaternion.Slerp(transform.rotation, q, Time.deltaTime * 4f);
     }
 
     // ───────────────────────────── apretar ─────────────────────────────
-
-    bool Punto(int i, out Vector3 p)
-    {
-        p = Vector3.zero;
-        if (i < 2)
-        {
-            var c = i == 0 ? OVRInput.Controller.LTouch : OVRInput.Controller.RTouch;
-            if (rig == null || !OVRInput.IsControllerConnected(c)) return false;
-            var a = i == 0 ? rig.leftControllerAnchor : rig.rightControllerAnchor;
-            if (a == null) return false;
-            p = a.position + a.forward * 0.03f;
-            return true;
-        }
-        if (Time.time >= proximaBusqueda) { manos = FindObjectsByType<OVRHand>(); proximaBusqueda = Time.time + 2f; }
-        var lado = i == 2 ? OVRPlugin.Hand.HandLeft : OVRPlugin.Hand.HandRight;
-        foreach (var m in manos)
-        {
-            if (m == null || !m.IsTracked || m.GetHand() != lado) continue;
-            var sk = m.GetComponent<OVRSkeleton>();
-            var punta = sk != null ? PuntaIndice(sk) : null;
-            if (punta == null) return false;
-            p = punta.position;
-            return true;
-        }
-        return false;
-    }
-
-    static Transform PuntaIndice(OVRSkeleton sk)
-    {
-        if (sk == null || !sk.IsInitialized) return null;
-        var tipo = sk.GetSkeletonType();
-        var id = (tipo == OVRSkeleton.SkeletonType.XRHandLeft || tipo == OVRSkeleton.SkeletonType.XRHandRight)
-            ? OVRSkeleton.BoneId.XRHand_IndexTip : OVRSkeleton.BoneId.Hand_IndexTip;
-        var huesos = sk.Bones;
-        if (huesos == null) return null;
-        for (int i = 0; i < huesos.Count; i++) if (huesos[i] != null && huesos[i].Id == id) return huesos[i].Transform;
-        return null;
-    }
 
     int BotonEn(Vector3 local, float margen)
     {
@@ -236,21 +240,24 @@ public class PanelControl : MonoBehaviour
         return -1;
     }
 
-    // Se arma cuando la punta está DELANTE del botón (z < -2 cm) y se dispara al llegar a la cara (z > -0,4 cm).
+    // Se arma con la punta DELANTE del botón (z < -2 cm) y se dispara al llegar a la cara (z > -0,4 cm).
     void Tocar()
     {
         for (int i = 0; i < 4; i++)
         {
-            if (!Punto(i, out var p)) { armado[i] = -1; continue; }
-            Vector3 lp = transform.InverseTransformPoint(p);
-            int k = BotonEn(lp, 0.008f);
+            estadoDedo[i] = 0;
+            if (!DedosSilo.Valido[i]) { armado[i] = -1; continue; }
+            Vector3 lp = transform.InverseTransformPoint(DedosSilo.Punto[i]);
+            int k = BotonEn(lp, 0.006f);
             if (k < 0 || lp.z < -0.12f) { armado[i] = -1; continue; }
+            estadoDedo[i] = 1;
             if (lp.z < -0.02f) { armado[i] = k; continue; }
+            if (lp.z > -0.006f) estadoDedo[i] = 2;
             if (armado[i] == k && lp.z > -0.004f)
             {
                 armado[i] = -1;
                 Apretar(botones[k]);
-                if (i < 2) Vibrar(i == 0 ? OVRInput.Controller.LTouch : OVRInput.Controller.RTouch);
+                DedosSilo.Vibrar(i);
             }
         }
     }
@@ -268,32 +275,36 @@ public class PanelControl : MonoBehaviour
         if (k >= 0) Apretar(botones[k]);
     }
 
-    float vibrarHasta = -1f; OVRInput.Controller vibrando;
-    void Vibrar(OVRInput.Controller c)
-    {
-        OVRInput.SetControllerVibration(0.5f, 0.5f, c); vibrando = c; vibrarHasta = Time.time + 0.08f;
-    }
+    bool EsDePrueba(string id) => id == "verde" || id == "rojo" || id == "buzzer" || id == "navidad" || id == "terminar";
 
     void Apretar(Boton b)
     {
         if (Time.time - b.ultimo < 0.35f) return;
         b.ultimo = Time.time; b.empuje = 1f;
-        if (!Conectado) { Avisar("sin conexión con la placa: no se mandó"); return; }
-        if (Puerta && b.id != "auto" && b.id != "cerrar") { Avisar("puerta abierta: bloqueado por seguridad"); return; }
+        if (EsDePrueba(b.id))
+        {
+            var bm = BotonesMano.Instancia;
+            if (bm == null) { Avisar("Los botones de prueba no están en la escena (Silo → 1)", EstiloSilo.Ambar); return; }
+            bm.Ejecutar(b.id);   // BotonesMano avisa solo (sin conexión, prendida, apagada…) y lo mostramos en el pie
+            return;
+        }
+        if (!Conectado) { Avisar("Sin conexión con la placa: no se mandó", EstiloSilo.Ambar); return; }
+        if (Puerta && b.id != "auto" && b.id != "cerrar") { Avisar("Puerta abierta: bloqueado por seguridad", EstiloSilo.Rojo); return; }
         ultimaOrden = Time.time;
         switch (b.id)
         {
-            case "auto": silo.Automatico(); dutyRenovar = -1; Avisar("ventilador en automático (manda la regla)"); break;
-            case "abrir": silo.Servo(90); compAbierta = true; proxServo = Time.time + renovarServo; break;
-            case "cerrar": silo.Servo(0); compAbierta = false; break;
+            case "auto": silo.Automatico(); dutyRenovar = -1; Avisar("Ventilador en automático: decide la regla", EstiloSilo.Verde); break;
+            case "abrir": silo.Servo(90); compAbierta = true; proxServo = Time.time + renovarServo; Avisar("Compuerta abierta (90°)", EstiloSilo.Cian); break;
+            case "cerrar": silo.Servo(0); compAbierta = false; Avisar("Compuerta cerrada (0°)", EstiloSilo.Verde); break;
             default:
                 int duty = int.Parse(b.id);
                 silo.Manual(duty); dutyRenovar = duty; proxManual = Time.time + renovarManual;
+                Avisar("Ventilador manual al " + duty + " % (vuelve solo a automático si lo pedís)", EstiloSilo.Cian);
                 break;
         }
     }
 
-    void Avisar(string s) { aviso = s; avisoHasta = Time.time + 4f; }
+    void Avisar(string s, Color c) { aviso = s; avisoColor = c; avisoHasta = Time.time + 4f; }
 
     void OnApplicationPause(bool pausa)
     {
@@ -303,9 +314,18 @@ public class PanelControl : MonoBehaviour
         dutyRenovar = -1; compAbierta = false;
     }
 
-    // ───────────────────────────── se ve ─────────────────────────────
+    // ───────────────────────────── las cuentas (iguales al firmware) ─────────────────────────────
 
+    static float Es(float T) => 6.112f * Mathf.Exp(17.67f * T / (T + 243.5f));
+    static float AH(float T, float HR) => Es(T) * HR / 100f * 100f / (461.5f * (T + 273.15f)) * 1000f;
+    static float Rocio(float T, float HR) { float g = Mathf.Log(Mathf.Max(HR, 1f) / 100f) + 17.67f * T / (243.5f + T); return 243.5f * g / (17.67f - g); }
+    static bool Valido(Aire a) => a != null && !float.IsNaN(a.T) && !float.IsNaN(a.HR) && a.HR > 0f;
+    static bool SondaOk(float v) => !(float.IsNaN(v) || v <= -100f || v == 85f);
+    static string F(float v, string fmt) => v.ToString(fmt, CultureInfo.InvariantCulture).Replace('.', ',');
+    static string Hex(Color c) => "#" + ColorUtility.ToHtmlStringRGB(c);
     static void Poner(TextMesh t, string s) { if (t != null && t.text != s) t.text = s; }
+
+    // ───────────────────────────── se ve ─────────────────────────────
 
     void PintarTile(Tile t, string valor, string detalle, Color c)
     {
@@ -313,47 +333,149 @@ public class PanelControl : MonoBehaviour
         Poner(t.detalle, detalle);
         EstiloSilo.Pintar(t.barra, c, t.mpb);
     }
+    void Pintar(Pieza p, Color c) { if (p != null) EstiloSilo.Pintar(p.r, c, p.mpb); }
 
     void Pintar()
     {
-        if (vibrarHasta > 0f && Time.time >= vibrarHasta) { OVRInput.SetControllerVibration(0f, 0f, vibrando); vibrarHasta = -1f; }
         var l = L; bool con = Conectado, puerta = Puerta;
+        float lim = l != null && l.lim > 0f ? l.lim : limSonda;
+        Poner(enLinea, con ? "<color=" + EstiloSilo.HexVerde + ">•</color> EN LÍNEA  " + System.DateTime.Now.ToString("HH:mm") : "<color=" + EstiloSilo.HexRojo + ">•</color> SIN CONEXIÓN");
 
-        Poner(enLinea, con ? "<color=" + EstiloSilo.HexVerde + ">•</color> EN LÍNEA" : "<color=" + EstiloSilo.HexRojo + ">•</color> SIN CONEXIÓN");
+        bool abOk = con && Valido(l.abajo) && l.abOk != 0;
+        bool arOk = con && Valido(l.arriba) && l.arOk != 0;
+        bool afOk = con && Valido(l.afuera) && l.afFuente != "viejo" && l.afFuente != "ninguno";
+        int smaxI = -1; float smax = float.NegativeInfinity;
+        if (con && l.ds != null) for (int i = 0; i < l.ds.Length; i++) if (SondaOk(l.ds[i]) && l.ds[i] > smax) { smax = l.ds[i]; smaxI = i; }
 
-        if (!con) { PintarTile(tPuerta, "—", "sin dato", EstiloSilo.Gris); PintarTile(tVent, "—", "sin dato", EstiloSilo.Gris); PintarTile(tComp, "—", "sin dato", EstiloSilo.Gris); }
+        // ── fila de tarjetas ──
+        if (!con)
+        {
+            PintarTile(tEstado, "SIN DATO", "no llega la placa", EstiloSilo.Gris);
+            PintarTile(tPuerta, "—", "sin dato", EstiloSilo.Gris); PintarTile(tVent, "—", "sin dato", EstiloSilo.Gris); PintarTile(tComp, "—", "sin dato", EstiloSilo.Gris);
+        }
         else
         {
-            if (puerta) PintarTile(tPuerta, "ABIERTA", "enclavamiento activo", EstiloSilo.Rojo);
+            bool capas = abOk && arOk && l.arriba.T - l.abajo.T > 4f;
+            if (smaxI >= 0 && smax > lim) PintarTile(tEstado, "ALERTA", "sonda T" + (smaxI + 1) + " sobre " + F(lim, "0") + " °C", EstiloSilo.Rojo);
+            else if (l.persona == 1) PintarTile(tEstado, "PERSONA", "alguien dentro: frenado", EstiloSilo.Rojo);
+            else if (!abOk) PintarTile(tEstado, "SIN DATO", "el sensor de abajo no lee", EstiloSilo.Gris);
+            else if (l.duty > 0) PintarTile(tEstado, "SECANDO", "ventilador al " + l.duty + " %", EstiloSilo.Cian);
+            else if (l.abajo.HR > 70f || capas) PintarTile(tEstado, "VIGILAR", capas ? "arriba más caliente" : "humedad alta abajo", EstiloSilo.Ambar);
+            else PintarTile(tEstado, "BIEN", "grano estable", EstiloSilo.Verde);
+
+            if (puerta) PintarTile(tPuerta, "ABIERTA", "todo frenado por cable", EstiloSilo.Rojo);
             else PintarTile(tPuerta, "CERRADA", "enclavamiento listo", EstiloSilo.Verde);
             bool manual = l.modo == "manual";
             Color cv = l.duty > 0 ? (manual ? EstiloSilo.Cian : EstiloSilo.Ambar) : EstiloSilo.Verde;
-            PintarTile(tVent, l.duty > 0 ? l.duty + " %" : "APAGADO", manual ? "manual · vuelve solo en 2 min" : "automático · manda la regla", cv);
+            PintarTile(tVent, l.duty > 0 ? l.duty + " %" : "APAGADO", manual ? "manual" : "automático", cv);
             PintarTile(tComp, l.compuerta + "°", l.compuerta > 10 ? "abierta" : "cerrada", l.compuerta > 10 ? EstiloSilo.Cian : EstiloSilo.Gris);
         }
 
+        // ── gemelo ──
+        Pintar(gAbajo, abOk ? EstiloSilo.EstadoGrano(l.abajo.T, l.abajo.HR) : new Color(0.25f, 0.32f, 0.36f, 1f));
+        Pintar(gArriba, arOk ? EstiloSilo.EstadoGrano(l.arriba.T, l.arriba.HR) : new Color(0.25f, 0.32f, 0.36f, 1f));
+        Pintar(gVent, con && l.duty > 0 ? EstiloSilo.Cian : EstiloSilo.Gris);
+        Pintar(gPuerta, !con ? EstiloSilo.Gris : puerta ? EstiloSilo.Rojo : EstiloSilo.Verde);
+        Pintar(gComp, con && l.compuerta > 10 ? EstiloSilo.Cian : EstiloSilo.Gris);
+        for (int i = 0; i < 4; i++)
+        {
+            Color c = new Color(0.30f, 0.36f, 0.40f, 1f);
+            if (con && l.ds != null && i < l.ds.Length && SondaOk(l.ds[i]))
+                c = l.ds[i] > lim ? EstiloSilo.Rojo : l.ds[i] > lim - 5f ? EstiloSilo.Ambar : EstiloSilo.Verde;
+            Pintar(gSonda[i], c);
+        }
+        if (gPersona != null && gPersona.r != null)
+            gPersona.r.transform.localScale = con && l.persona == 1 ? new Vector3(0.012f, 0.012f, 1f) : Vector3.zero;
+        Poner(txtGemelo, con && l.duty > 0 ? "GEMELO · <color=" + EstiloSilo.HexCian + ">aire entrando</color>" : "GEMELO");
+
+        // ── sensores ──
+        string gris = EstiloSilo.HexGris;
+        string sAb = abOk ? F(l.abajo.T, "0.0") + " °C · " + F(l.abajo.HR, "0") + " % · agua " + F(AH(l.abajo.T, l.abajo.HR), "0.0") + " g/m³" : "sin dato";
+        string sAr = arOk ? F(l.arriba.T, "0.0") + " °C · " + F(l.arriba.HR, "0") + " %" + (abOk ? " · capas " + (l.arriba.T - l.abajo.T >= 0 ? "+" : "") + F(l.arriba.T - l.abajo.T, "0.0") + " °C" : "") : "sin dato";
+        string sAf = afOk ? F(l.afuera.T, "0.0") + " °C · " + F(l.afuera.HR, "0") + " % · agua " + F(AH(l.afuera.T, l.afuera.HR), "0.0") + " · rocío " + F(Rocio(l.afuera.T, l.afuera.HR), "0.0")
+                   : con && Valido(l.afuera) ? "dato viejo (" + l.afFuente + ")" : "sin dato";
+        string fuente = afOk && l.afFuente == "clima" ? " <color=" + gris + ">(pron.)</color>" : "";
+        string sVa;
+        if (con && smaxI >= 0)
+        {
+            var partes = new List<string>();
+            for (int i = 0; i < l.ds.Length && i < 4; i++) partes.Add("T" + (i + 1) + " " + (SondaOk(l.ds[i]) ? F(l.ds[i], "0.0") : "—"));
+            sVa = string.Join(" · ", partes) + " °C";
+        }
+        else sVa = "<color=" + gris + ">sin sondas (D18 listo para 4)</color>";
+        Poner(txtSensores,
+            "<color=" + gris + ">ABAJO  </color> " + sAb + "\n" +
+            "<color=" + gris + ">ARRIBA </color> " + sAr + "\n" +
+            "<color=" + gris + ">AFUERA </color> " + sAf + fuente + "\n" +
+            "<color=" + gris + ">VARILLA</color> " + sVa);
+
+        // ── etapas de la decisión (mismas reglas que decidir() en el firmware) ──
+        string e1, e2, e3;
+        if (!con) { e1 = "1. ¿Necesita?  —"; e2 = "2. ¿Seca el aire de afuera?  —"; e3 = "3. Decisión:  sin datos de la placa"; }
+        else
+        {
+            bool ventilaba = l.estado == "ventilando";
+            float umbral = ventilaba ? 67f : 70f;
+            bool porHR = abOk && l.abajo.HR > umbral;
+            bool porCapas = abOk && arOk && l.arriba.T - l.abajo.T > 4f;
+            bool necesita = porHR || porCapas;
+            string si = "<color=" + EstiloSilo.HexAmbar + "><b>SÍ</b></color>", no = "<color=" + EstiloSilo.HexVerde + "><b>NO</b></color>";
+            e1 = "1. ¿Necesita?  " + (!abOk ? "— sin sensor abajo"
+                 : necesita ? si + (porHR ? " · HR abajo " + F(l.abajo.HR, "0") + " % > " + F(umbral, "0") + " %" : " · arriba +" + F(l.arriba.T - l.abajo.T, "0.0") + " °C")
+                 : no + " · HR abajo " + F(l.abajo.HR, "0") + " % (desde " + F(umbral, "0") + " %)");
+            bool sirve = false;
+            if (!abOk || !afOk) e2 = "2. ¿Seca el aire de afuera?  — sin dato: no ventila sola";
+            else
+            {
+                float haAf = AH(l.afuera.T, l.afuera.HR), haLim = AH(l.abajo.T, l.abajo.HR) - 1f, roc = Rocio(l.afuera.T, l.afuera.HR);
+                bool seca = haAf < haLim, sinCondensar = l.abajo.T > roc + 2f;
+                sirve = seca && sinCondensar;
+                string siV = "<color=" + EstiloSilo.HexVerde + "><b>SÍ</b></color>", noA = "<color=" + EstiloSilo.HexAmbar + "><b>NO</b></color>";
+                e2 = "2. ¿Seca el aire de afuera?  " + (sirve ? siV + " · agua " + F(haAf, "0.0") + " < " + F(haLim, "0.0") + " g/m³"
+                     : !seca ? noA + " · agua afuera " + F(haAf, "0.0") + ", hace falta < " + F(haLim, "0.0")
+                     : noA + " · condensaría: grano " + F(l.abajo.T, "0.0") + " °C, rocío + 2 = " + F(roc + 2f, "0.0"));
+            }
+            string dec;
+            if (puerta) dec = "<color=" + EstiloSilo.HexRojo + "><b>FRENADO</b></color> · la puerta está abierta";
+            else if (l.persona == 1) dec = "<color=" + EstiloSilo.HexRojo + "><b>FRENADO</b></color> · hay una persona dentro";
+            else if (l.modo == "manual") dec = "<color=" + EstiloSilo.HexCian + "><b>MANUAL " + l.duty + " %</b></color> · lo pediste vos";
+            else if (necesita && sirve) dec = "<color=" + EstiloSilo.HexCian + "><b>VENTILA</b></color> · necesita y el aire seca";
+            else if (necesita) dec = "<color=" + EstiloSilo.HexAmbar + "><b>ESPERA</b></color> · el aire de afuera mojaría";
+            else dec = "<color=" + EstiloSilo.HexVerde + "><b>NO VENTILA</b></color> · el grano está bien";
+            e3 = "3. Decisión:  " + dec;
+        }
+        Poner(txtEtapas, e1 + "\n" + e2 + "\n" + e3);
+
+        // ── botones ──
+        var bm = BotonesMano.Instancia;
         string idElegido = !con ? null : l.modo == "auto" ? "auto" : (l.duty == 0 || l.duty == 30 || l.duty == 60 || l.duty == 100) ? l.duty.ToString() : null;
         foreach (var b in botones)
         {
-            b.habilitado = con && (!puerta || b.id == "auto" || b.id == "cerrar");
-            b.elegido = b.id == idElegido || (con && b.id == "abrir" && l.compuerta > 10) || (con && b.id == "cerrar" && l.compuerta <= 10);
+            bool prueba = EsDePrueba(b.id);
+            b.habilitado = prueba ? bm != null : con && (!puerta || b.id == "auto" || b.id == "cerrar");
+            b.elegido = prueba
+                ? bm != null && ((b.id == "verde" && bm.LedVerde) || (b.id == "rojo" && bm.LedRojo) || (b.id == "navidad" && bm.NavidadSonando))
+                : b.id == idElegido || (con && b.id == "abrir" && l.compuerta > 10) || (con && b.id == "cerrar" && l.compuerta <= 10);
             Color cara = !b.habilitado ? new Color(0.10f, 0.15f, 0.18f, 1f)
-                       : b.elegido ? (b.id == "auto" || b.id == "cerrar" ? new Color(0.12f, 0.42f, 0.28f, 1f) : new Color(0.10f, 0.40f, 0.50f, 1f))
+                       : b.elegido ? Color.Lerp(new Color(0.13f, 0.27f, 0.36f, 1f), b.acento, 0.55f)
                        : new Color(0.13f, 0.27f, 0.36f, 1f);
-            Color borde = !b.habilitado ? new Color(0.25f, 0.30f, 0.33f, 1f) : b.elegido ? EstiloSilo.Tinta : EstiloSilo.Gris;
+            Color borde = !b.habilitado ? new Color(0.25f, 0.30f, 0.33f, 1f) : b.elegido ? EstiloSilo.Tinta : b.acento;
             EstiloSilo.Pintar(b.cara, cara, b.mpbCara);
             EstiloSilo.Pintar(b.borde, borde, b.mpbBorde);
-            b.txt.color = b.habilitado ? EstiloSilo.Tinta : new Color(0.45f, 0.52f, 0.56f, 1f);
+            b.txt.color = !b.habilitado ? new Color(0.45f, 0.52f, 0.56f, 1f) : b.elegido ? new Color(0.03f, 0.08f, 0.10f, 1f) : EstiloSilo.Tinta;
             b.empuje = Mathf.MoveTowards(b.empuje, 0f, Time.deltaTime * 6f);
             b.raiz.localPosition = new Vector3(b.x, b.y, b.empuje * 0.006f);
         }
 
+        // ── pie ──
         string s; Color cp;
-        if (aviso != null && Time.time < avisoHasta) { s = aviso; cp = EstiloSilo.Ambar; }
+        string avisoBm = bm != null ? bm.UltimoAviso : null;
+        if (aviso != null && Time.time < avisoHasta) { s = aviso; cp = avisoColor; }
+        else if (avisoBm != null) { s = avisoBm; cp = bm.UltimoFueError ? EstiloSilo.Ambar : EstiloSilo.Verde; }
         else if (!con) { s = "Sin datos de la placa: revisá el puente USB o la WiFi SiloSeguro"; cp = EstiloSilo.Ambar; }
         else if (puerta) { s = "PUERTA ABIERTA · ventilador y compuerta bloqueados por cable"; cp = EstiloSilo.Rojo; }
-        else { s = "Tocá un botón con la punta del dedo o del control"; cp = EstiloSilo.Gris; }
+        else { s = "Acercá el dedo: su sombra aparece en el panel. Tocá para apretar."; cp = EstiloSilo.Gris; }
         Poner(pie, s); pie.color = cp;
-        EstiloSilo.Pintar(bordePanel, con ? (puerta ? EstiloSilo.Rojo : EstiloSilo.Gris) : EstiloSilo.Ambar, mpbPanel);
+        EstiloSilo.Pintar(bordePanel, !con ? EstiloSilo.Ambar : puerta ? EstiloSilo.Rojo : EstiloSilo.Gris, mpbPanel);
     }
 }
