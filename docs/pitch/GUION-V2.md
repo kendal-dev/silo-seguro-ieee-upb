@@ -8,7 +8,7 @@ Esto es Silo Inteligente: un silo que decide cuándo airear, a qué potencia, y 
 
 ## 0:15–0:40 · Problema
 
-Hoy el operario decide a ciegas. Mide una vez por ronda, y entre ronda y ronda el aire de afuera cambia. Si ventila en el momento equivocado, moja el grano y gasta energía: en un silo de cinco mil toneladas hay unos dieciséis mil dólares de grano en riesgo por campaña. Y abrir o entrar a un silo con el ventilador andando es peligroso: en un solo año hubo veintiún atrapados y seis muertos en silos de Estados Unidos. Y esto pasa acá: Santa Cruz tiene el ochenta y cinco por ciento de los silos de Bolivia.
+Hoy el operario decide a ciegas. Mide una vez por ronda, y entre ronda y ronda el aire de afuera cambia. Si ventila en el momento equivocado, moja el grano y gasta energía: en un silo de cinco mil toneladas hay unos dieciséis mil dólares de grano en riesgo por campaña. Y abrir o entrar a un silo con el ventilador andando es peligroso: en un solo año hubo veintiún atrapados y seis muertos en silos de Estados Unidos. Y esto pasa acá: Santa Cruz tiene el ochenta y cinco por ciento de la capacidad de almacenamiento de Bolivia.
 
 ## 0:40–1:30 · Solución
 
