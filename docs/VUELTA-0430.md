@@ -105,6 +105,12 @@ organización en qué formato se proyecta (¿HTML en la laptop o PDF?) · clave 
   el firmware la usa. 🔴 **El firmware se carga desde ESTA laptop** (en otra, sin ese archivo, vuelve a la clave vieja).
   🔴 **Después de cargarlo, el Quest pierde la WiFi:** Ajustes → WiFi → SiloSeguro → olvidar → conectar con la clave del
   archivo. El tablero no cambia (va por USB, 8081).
+- ✅ **IA (8082) reiniciada a las 05:42** con autorización de Daniel (corría desde el 05/12 21:25, sin la predicción ni el
+  punto caliente nuevos). Proceso aparte (WMI), log en `ia/datos/_log-ia-0545.txt`. Comprobado como cliente: manda la
+  comparación de los tres métodos y el punto caliente sin alerta. **En vivo, a las 05:43, elige la persistencia** (a 60 min:
+  recta 5,77 · promedio 4,67 · persistencia 4,54): la prueba usa las últimas horas, con los saltos de 04:37-04:48 al
+  armar la maqueta. Es el diseño (empate o duda → persistencia), no se fuerza. Para el clip C2, la noche entera:
+  `python validar_prediccion.py --resumen` (gana el promedio de 3 h en 30, 60 y 120 min).
 - ⬜ Sigue abierto: preguntar a la organización el formato de proyección.
 
 ## 6. Reglas que siguen valiendo
