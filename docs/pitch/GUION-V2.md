@@ -20,7 +20,7 @@ Primero, monitoreo: tres sensores miden el grano abajo, arriba y el aire de afue
 
 ## 1:55–2:15 · Costos
 
-¿Cuánto cuesta? Un sistema comercial ronda los diez mil dólares por silo, más doscientos por año. Nuestra maqueta costó trescientos sesenta y dos bolivianos en materiales. Proponemos cobrar menos de tres mil dólares de instalación por silo y veinticinco dólares al mes por el monitoreo, la IA y la vista en realidad mixta. Con el diez por ciento de los silos de Santa Cruz son ciento catorce mil dólares, más once mil por año. Y al acopio le alcanza con salvar el dieciocho por ciento del grano en riesgo de una campaña para pagarlo.
+¿Cuánto cuesta? Un sistema comercial ronda los diez mil dólares por silo. El nuestro: menos de tres mil, más veinticinco dólares al mes por el monitoreo, la IA y la vista en realidad mixta. Un tercio del precio. Y se paga solo: al acopio le alcanza con salvar el dieciocho por ciento del grano en riesgo de una campaña. Nuestra meta es el diez por ciento de los silos de Santa Cruz: ciento catorce mil dólares, más once mil por año.
 
 ## 2:15–2:32 · Competencia
 
@@ -32,7 +32,7 @@ Somos SekaiXR Labs. Yo integro la IA y la realidad mixta, y uno todo el sistema.
 
 ## 2:45–3:00 · Pedido
 
-Hoy, en veintiocho horas, tenemos una maqueta funcional: placa, tablero, visor e IA. Lo que sigue es llevarla a un silo real: buscamos acceso a un silo o a un banco de pruebas para medir el ahorro. Menos rondas a ciegas, menos energía perdida, cero personas en riesgo.
+Hoy, en veintiocho horas, tenemos una maqueta funcional: placa, tablero, visor e IA. El sistema ya funciona. Danos un silo real, o un banco de pruebas, y te mostramos el ahorro. Menos rondas a ciegas, menos energía perdida, cero personas en riesgo.
 
 ## Bucle (después de 3:00)
 
