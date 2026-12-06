@@ -40,7 +40,7 @@ body.foto header,body.foto aside,body.foto .bar,body.foto .hint{display:none}bod
 @media(max-width:900px){.wrap{display:block;height:auto}.vp{height:62vh}aside{border-left:0;border-top:1px solid var(--line)}}
 </style></head><body>
 <header><div><div class="k">Silo Inteligente · SekaiXR Labs · IEEE UPB 4.0 · dom 06/12</div><h1>Maqueta 3D por etapas · la guía para armar</h1></div>
-<div class="sub">Medidas reales en cm · piezas y pines de <b>armado-por-etapas.html</b> (05/12, 23:59)</div></header>
+<div class="sub">Medidas reales en cm · piezas y pines de <b>armado-por-etapas.html</b> y diagrama-completo.html (06/12, 06:10)</div></header>
 <div class="wrap">
 <div class="vp" id="vp"><canvas id="c"></canvas><div id="labels"></div>
 <div class="hint">Arrastrá para girar · rueda o dos dedos para acercar · tocá una pieza para ver su ficha</div>
@@ -75,7 +75,8 @@ body.foto header,body.foto aside,body.foto .bar,body.foto .hint{display:none}bod
 <details><summary>Qué cambió contra la maqueta v2 (05/12, 20:20)</summary><div class="in"><ul>
 <li><b>Sin perilla (potenciómetro)</b>, sin LED RGB, sin buzzer pasivo y sin varilla: no van en la maqueta.</li>
 <li><b>Dos LEDs, verde y rojo</b>, como indicadores, y <b>un buzzer</b> (el activo, D22) como alarma.</li>
-<li><b>El ventilador va con el cargador de 12 V</b> por un jack DC con bornera, en la <b>protoboard chica</b> con el TIP31C, la 220 Ω y el diodo. La batería de 9 V queda de repuesto.</li>
+<li><b>El ventilador va en la protoboard chica</b> con el TIP31C, la 220 Ω, el diodo y un <b>LED testigo</b>. 🆕 06/12: <b>hoy con la batería de 9 V</b> (− a b9 · + a a12), como lo conectó Denzel; el cargador de 12 V va en los mismos agujeros si con 9 V no arranca.</li>
+<li>🆕 06/12: <b>la puerta es el fin de carrera</b> en el borde de atrás (C → 3V3 · NO → D23 · 10 kΩ a −), sin el cable de a15.</li>
 <li><b>Servo y pantalla toman 5 V de VIN</b> (el USB). Ya no hay batería de 6 V.</li>
 <li><b>Pantalla azul</b>, como la real: arriba el estado y el % del ventilador, abajo la humedad de adentro y de afuera.</li>
 <li><b>Vista de explosión por capas</b> y <b>modo lámina</b> para las diapositivas.</li>
@@ -1268,7 +1269,7 @@ const CH={x:15,z:10.2,w:8.2,d:5.5};          // protoboard chica, al frente a la
 function hacerVentilador(){
  if(parts.fan){scene.remove(parts.fan.g);}
  const S=cfg.fan,th=S<=4?1:S<=6?1.5:2.5;
- const g=part("fan",6,{n:"Ventilador "+S*10+" mm, 12 V",m:S+" × "+S+" × "+th+" cm",d:"POR FUERA, centrado sobre la entrada de aire, soplando hacia adentro (la flecha del ventilador hacia el balde). Sellar el borde con silicona o cinta",p:"Rojo → fila del + del jack y la raya del diodo (chica) · negro → C del TIP31C (e8 de la chica) · el amarillo/azul no va",h:"Etapa 9 del armado"},[-9,6,0]);
+ const g=part("fan",6,{n:"Ventilador "+S*10+" mm, 12 V",m:S+" × "+S+" × "+th+" cm",d:"POR FUERA, centrado sobre la entrada de aire, soplando hacia adentro (la flecha del ventilador hacia el balde). Sellar el borde con silicona o cinta",p:"Rojo → e12 de la chica (columna 12 = + de la fuente, con la raya del diodo) · negro → d8 (C del TIP31C) · el amarillo/azul no va",h:"Etapa 9 del armado"},[-9,6,0]);
  const r=rAt(AIRE_Y+.2),x=BX-r-th/2-.05;
  const fr=new T.Group();fr.position.set(x,yAire,BZ);fr.rotation.y=Math.PI/2;g.add(fr);
  const b=mat("#1b2226");
@@ -1286,7 +1287,7 @@ function hacerVentilador(){
  aire=new T.InstancedMesh(new T.SphereGeometry(.14,8,5),mat("#7ff7ee",{transparent:true,opacity:.8,emissive:"#2fb3a8"}),80);aire.frustumCulled=false;scene.add(aire);aire.visible=false;
  aplicarEtapa();
 }
-{const g=part("chica",6,{n:"Protoboard chica · TIP31C · 220 Ω · diodo",m:"8,2 × 5,5 cm · TIP31C de frente: e7 B · e8 C · e9 E",d:"Al frente a la derecha, aparte de la grande. Solo la mitad de abajo (filas a-e). Acá y SOLO acá van los 12 V",p:"220 Ω de d3 a d7 · diodo 1N4007 de c8 a c12 (raya en la 12) · D5 de la grande (a39) → a3 · a9 → línea − de la grande",h:"Etapa 9 del armado"},[0,3,0]);
+{const g=part("chica",6,{n:"Protoboard chica · TIP31C · 220 Ω · diodo",m:"8,2 × 5,5 cm · TIP31C de frente: e7 B · e8 C · e9 E",d:"Al frente a la derecha, aparte de la grande. Solo la mitad de abajo (filas a-e). Acá y SOLO acá van los 12 V",p:"220 Ω de d3 a d7 · diodo 1N4007 de c8 a c12 (raya en la 12) · D5 de la grande (a39) → a3 · a9 → línea − de la grande (GND común) · LED testigo: puente b8-b10, 1 kΩ d10-d13, LED larga b12 y corta b13 (prende cuando el TIP31C conduce)",h:"Etapa 9 del armado"},[0,3,0]);
  box(g,CH.w,.9,CH.d,mat("#f6f5ee"),CH.x,.45,CH.z);
  const cv=document.createElement("canvas");cv.width=330;cv.height=220;const x=cv.getContext("2d");x.fillStyle="#f6f5ee";x.fillRect(0,0,330,220);x.fillStyle="#666";
  for(let i=0;i<30;i++)for(let j=0;j<10;j++)x.fillRect(12+i*10.4,40+j*15+(j>4?20:0),4,4);x.fillStyle="#e33";x.fillRect(8,14,314,3);x.fillStyle="#36c";x.fillRect(8,203,314,3);
@@ -1301,13 +1302,17 @@ function hacerVentilador(){
  // jack DC con bornera
  box(g,1.6,1.2,1.4,mat("#2fa044"),CH.x+3.1,1.5,CH.z-1.3);cyl(g,.45,.45,.5,mat("#111"),CH.x+3.1,1.5,CH.z-2.1,16).rotation.x=Math.PI/2;
  for(const dz of [-.3,.3])cyl(g,.18,.18,.3,mat("#c3cbcf",{metalness:.9}),CH.x+3.1,2.2,CH.z-1.3+dz,10);
+ // 🆕 06/12: LED testigo (b12-b13) con su 1 kΩ (d10-d13): prende cuando el TIP31C conduce
+ cyl(g,.16,.16,1,mat("#f2c25e"),CH.x+1.2,1.1,CH.z-.3,12).rotation.z=Math.PI/2;
+ cyl(g,.3,.3,.5,mat("#ff5a5a"),CH.x+2.4,1.3,CH.z+.6,16);
  // cable de señal desde la grande y el − común
  tube(g,[V(18.6,1.3,1.2),V(18.2,2.2,5),V(CH.x-3.6,1.2,CH.z+.9)],.06,mat(CABLE.azul));
  tube(g,[V(19.2,1.3,-.2),V(19.6,2,4.5),V(CH.x-1.2,1.2,CH.z-1.6)],.06,mat(CABLE.gris));}
-{const g=part("fuente",6,{n:"Cargador 12 V DC",m:"«OUTPUT 12V ⎓» en la etiqueta",d:"Fuera de la base, al enchufe de la pared, lejos de los paños. Su punta entra en el jack de la protoboard chica",p:"+ (rojo) al tornillo + del jack · − al −. La batería de 9 V queda de repuesto",h:"Etapa 9 del armado · nada de 220 V en la maqueta"},[5,1,0]);
- box(g,3.6,2.2,5.2,mat("#22282c"),24.5,1.1,CH.z-1.3);cartel(g,"12 V ⎓","#22282c",24.5,2.25,CH.z-1.3,2.6).rotation.x=-Math.PI/2;
- tube(g,[V(22.6,.6,CH.z-1.3),V(20.8,.5,CH.z-1.6),V(CH.x+3.1,1.5,CH.z-2.4)],.09,mat("#111"));
- tube(g,[V(26.3,1,CH.z-1.3),V(29,.4,CH.z-3),V(33,.3,CH.z-8)],.1,mat("#111"));}
+{const g=part("fuente",6,{n:"Batería de 9 V con broche (hoy) · o cargador 12 V",m:"9 V alcalina · broche con cables rojo y negro",d:"Al lado de la protoboard chica, sobre la base. 🆕 06/12: así lo conectó Denzel. Si con 9 V no arranca, el cargador de 12 V DC va en los mismos agujeros",p:"− (negro) → b9 · + (rojo) → a12 de la chica. Nunca a la protoboard grande",h:"Etapa 9 del armado · nada de 220 V en la maqueta"});
+ box(g,1.7,4.6,2.6,mat("#1e4d8c"),24.2,2.3,CH.z-1.3);box(g,1.7,.7,2.6,mat("#22282c"),24.2,4.95,CH.z-1.3);
+ cartel(g,"9 V","#1e4d8c",24.2,2.4,CH.z+.03,1.4);
+ tube(g,[V(24.2,5.3,CH.z-1.7),V(23,4,CH.z-1.4),V(CH.x+2.6,1.2,CH.z-.9)],.07,mat(CABLE.rojo));
+ tube(g,[V(24.2,5.3,CH.z-.9),V(22.8,3.6,CH.z-.5),V(CH.x+.2,1.2,CH.z+.3)],.07,mat(CABLE.negro));}
 
 // ───────── 8 · tapa y fin de carrera ─────────
 let tapa;
@@ -1378,12 +1383,12 @@ const ETAPAS=[
  {t:"4 · Falso fondo: separadores, disco y malla",s:"Por donde sube el aire · ≈ 20 min",p:["Pegá los 4 separadores de 4 cm al piso, sin tapar la entrada ni el giro de la compuerta.","Cortá el disco de Ø 15,8 cm y hacé los agujeros de 5 mm.","Apoyá el disco sobre los separadores: tiene que quedar en la línea amarilla.","Poné la malla de Ø 17,8 cm encima. Doblá la solapa de 1 cm contra la pared y pegala con silicona."],ids:["separadores","disco","malla"]},
  {t:"5 · DHT22 de abajo (D4)",s:"El sensor del grano: decide si hace falta secar",p:["Conectalo ANTES de pegarlo: + a la línea +, out a la columna 5 (D4), − a la línea −. Guiate por lo impreso en el módulo.","Mirá que lea en el tablero o en la pantalla («Ab …%»).","Pegalo 5 cm sobre la malla, contra la pared del FRENTE, con la rejilla a la vista."],ids:["dhtAb"],w:"Revisá + y − antes de enchufar: un DHT22 al revés se calienta en segundos."},
  {t:"6 · Soya y DHT22 de arriba (RX2)",s:"La capa de grano",p:["Echá la soya: 2 kg dan una capa de unos 11 cm. Medí la altura real.","Pegá el DHT22 de arriba 1 cm por encima de la soya, en la pared del frente.","Conectalo: out → columna 6 (RX2), + y − a sus líneas."],ids:["soya","dhtAr"]},
- {t:"7 · Ventilador, protoboard chica y cargador 12 V",s:"El actuador · acá van los 12 V, y solo acá",p:["Elegí abajo del 3D el tamaño real del ventilador.","Pegalo POR FUERA, centrado sobre la entrada, con la flecha hacia el balde. Sellá el borde con silicona o cinta.","Protoboard chica al frente a la derecha: TIP31C de frente en e7 · e8 · e9 (B · C · E), 220 Ω de d3 a d7, diodo de c8 a c12 con la raya en la 12.","Cables: D5 de la grande (a39) → a3 de la chica · a9 de la chica → línea − de la grande.","Ventilador: rojo a la fila del + del jack (con la raya del diodo) · negro a C (e8).","Cargador 12 V al jack (rojo al tornillo +). Probá: con el silo ventilando, gira."],ids:["fan","chica","fuente"],w:"El 12 V nunca toca la protoboard grande. Con 60 mm o más el ventilador baja más que el falso fondo y choca con la caja: dejá el balde 1-2 cm adelantado para que cuelgue afuera del borde."},
+ {t:"7 · Ventilador, protoboard chica y fuente",s:"El actuador · acá van los 12 V, y solo acá",p:["Elegí abajo del 3D el tamaño real del ventilador.","Pegalo POR FUERA, centrado sobre la entrada, con la flecha hacia el balde. Sellá el borde con silicona o cinta.","Protoboard chica al frente a la derecha: TIP31C de frente en e7 · e8 · e9 (B · C · E), 220 Ω de d3 a d7, diodo de c8 a c12 con la raya en la 12.","Cables: D5 de la grande (a39) → a3 de la chica · a9 de la chica → línea − de la grande.","Ventilador: rojo a e12 (con la raya del diodo) · negro a d8 (C).","LED testigo: puente b8-b10, 1 kΩ de d10 a d13, LED con la pata larga en b12 y la corta en b13.","Fuente: batería de 9 V con broche, − a b9 y + a a12 (o el cargador de 12 V en los mismos agujeros). Probá: tablero → Manual 100 %, gira y prende el testigo."],ids:["fan","chica","fuente"],w:"El 12 V nunca toca la protoboard grande. Con 60 mm o más el ventilador baja más que el falso fondo y choca con la caja: dejá el balde 1-2 cm adelantado para que cuelgue afuera del borde."},
  {t:"8 · Tapa (la puerta) y fin de carrera (D23)",s:"Seguridad: abrir la puerta frena todo",p:["Perforá la tapa: 4 salidas de Ø 1 cm y el agujero de cables del lado de la protoboard.","Pegá el fin de carrera en el borde de atrás: la tapa cerrada tiene que apretar la palanquita.","Conectalo: común → línea +, NO → D23, 10 kΩ de D23 a la línea −.","Probá: tapa abierta → pantalla «PUERTA 0%», LED rojo y pitido; el ventilador se para."],ids:["tapa","fc"]},
  {t:"9 · Electrónica a la vista",s:"Lo que mira el jurado",p:["Protoboard grande a la derecha del silo, a 10 cm del frente. ESP32 a la izquierda, con el USB hacia la laptop.","LED verde (D19) y LED rojo (D21), cada uno con su 220 Ω. Buzzer (D22) sin resistencia.","Pantalla en su soporte, al frente, inclinada hacia el jurado: GND, VCC a 5 V, SDA → D32, SCL → D33.","DHT22 de afuera sobre un taquito, atrás a la derecha, lejos del ventilador: out → columna 7 (TX2).","Dejá el muñequito a mano para la demo de la cámara."],ids:["proto","esp","leds","lcd","dhtAf","muneco"]},
- {t:"10 · Cables y la prueba de la demo",s:"Antes de grabar el video",p:["Pasá los cables de los sensores por dentro de la pared y sacalos por el agujero de la tapa. Dejá holgura para abrirla.","Estable: LED verde, pantalla «ESTABLE 0%».","Paño húmedo al de abajo con aire húmedo afuera: se niega (LED rojo, no gira).","Aire seco afuera: ventila (LED verde, gira, compuerta abierta).","Abrí la tapa con el ventilador andando: rojo + pitido, se para y la compuerta se cierra.","Muñequito sobre la soya con la cámara prendida: PERSONA, frena."],ids:["cables"]}
+ {t:"10 · Cables y la prueba de la demo",s:"Antes de grabar el video",p:["Pasá los cables de los sensores por dentro de la pared y sacalos por el agujero de la tapa. Dejá holgura para abrirla.","Estable: LED verde, pantalla «ESTABLE 0%».","Paño húmedo al de abajo con aire húmedo afuera: se niega (LED rojo, no gira).","Aire seco afuera: ventila (LED verde, gira). La compuerta se abre con «Abrir compuerta» del tablero (no se abre sola con el ventilador).","Abrí la tapa con el ventilador andando: rojo + pitido, se para y la compuerta se cierra.","Muñequito y cámara: NO van en la demo de hoy (la cámara no está validada). En la lámina va la animación."],ids:["cables"]}
 ];
-const CAB=[["DHT22 abajo","+ línea + · out D4 (col. 5) · − línea −"],["DHT22 arriba","+ · out RX2 (col. 6, GPIO16) · −"],["DHT22 afuera","+ · out TX2 (col. 7, GPIO17) · −"],["LED verde / rojo","D19 / D21 → 220 Ω · pata corta a −"],["Buzzer (alarma)","D22 · − (sin resistencia)"],["Fin de carrera (puerta)","común + · NO D23 · 10 kΩ de D23 a −"],["Servo SG90 (compuerta)","naranja D13 · rojo 5 V (VIN, col. 44) · marrón −"],["Pantalla LCD I2C","GND − · VCC 5 V · SDA D32 · SCL D33"],["Ventilador → chica","D5 (a39) → a3 · 220 Ω d3-d7 · TIP31C e7 B · e8 C · e9 E"],["Diodo 1N4007","c8 a c12, raya en la 12"],["Cargador 12 V","jack DC: + y − · solo en la chica · a9 de la chica → − de la grande"]];
+const CAB=[["DHT22 abajo","+ línea + · out D4 (col. 5) · − línea −"],["DHT22 arriba","+ · out RX2 (col. 6, GPIO16) · −"],["DHT22 afuera","+ · out TX2 (col. 7, GPIO17) · −"],["LED verde / rojo","D19 / D21 → 220 Ω · pata corta a −"],["Buzzer (alarma)","D22 · − (sin resistencia)"],["Fin de carrera (puerta)","común + · NO D23 · 10 kΩ de D23 a − · sin el cable de a15"],["Servo SG90 (compuerta)","naranja D13 · rojo 5 V (VIN, col. 44) · marrón −"],["Pantalla LCD I2C","GND − · VCC 5 V · SDA D32 · SCL D33"],["Ventilador → chica","D5 (a39) → a3 · 220 Ω d3-d7 · TIP31C e7 B · e8 C · e9 E"],["Diodo 1N4007","c8 a c12, raya en la 12"],["LED testigo (chica)","puente b8-b10 · 1 kΩ d10-d13 · LED larga b12, corta b13"],["Fuente (9 V hoy · o 12 V)","− b9 · + a12 · solo en la chica · a9 de la chica → − de la grande (GND común)"]];
 $("cab").innerHTML=CAB.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>").join("");
 $("leyenda").innerHTML=["Etapas 1-2 · silo","Etapa 3 · compuerta","Etapas 5-6 · sensores adentro","Etapa 7 · ventilador 12 V","Etapa 8 · puerta","Etapa 9 · electrónica"].map((t,i)=>'<span><i style="background:'+[COL[1],COL[2],COL[4],COL[6],COL[7],COL[8]][i]+'"></i>'+t+'</span>').join("");
 
