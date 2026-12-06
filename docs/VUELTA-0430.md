@@ -81,6 +81,28 @@ organización en qué formato se proyecta (¿HTML en la laptop o PDF?) · clave 
 6. ⬜ **Con los clips:** copiarlos a `docs/pitch/video/` con los nombres exactos, ajustar `DEMO` en `v2.plantilla.html` a lo que duren, `python -I exportar-v2.py`, ensayar los 3:00. Cierre **12:00**.
 7. ⬜ Commit de `ia/datos/serie-2026-12-05.csv` y `serie-2026-12-06.csv` al final (`.gitignore` hoy solo exceptúa la del 05).
 
+## 5-bis. Lo medido y hecho de 04:30 a 05:20 (Claude, con Daniel)
+- 🔧 **El APK del Quest era el de las 03:27**, no uno de ~04:20 (`dumpsys package`: lastUpdateTime 03:27:16). Tiene la
+  calibración con manos (03:09), **no** las pestañas de `PanelControl.cs` ni el panel A/B/X/Y escondido (04:15). Falta el Ctrl+Alt+4.
+- ✅ **Calibración con las manos probada en el visor (04:45)**: el gemelo queda fijado con datos en vivo de la placa
+  (`ws://192.168.4.1:81`). ⬜ Falta confirmar que quede justo sobre el balde (caminar medio paso a cada lado).
+- ✅ **Magenta arreglado** (`8a53103`): la palanca y la perilla usaban el material por defecto, que no entra al build
+  de URP. Ahora usan `EstiloSilo.Solido` (el material de las placas). Compila con 0 errores; se ve recién con el build.
+- ✅ **Firmware: histéresis también estando bloqueado** (compila, sin cargar). Con abajo en 69,9-70,2 % la placa
+  saltaba estable ↔ bloqueado cada 2-4 s (serie 04:39-04:55): LED verde/rojo parpadeando en la demo. Ahora sale con < 67 %.
+  Lo mismo en `ia/ahorro_serie.py` y `herramientas/servidor_falso.py`. Los 8 tests pasan. Entra en la carga de las 06:00.
+- 📏 **La noche, a las 05:04: 420 minutos con dato de 424** (llega a 432 ≈ 05:16). Entre 04:37 y 04:48 la placa
+  **ventiló sola 5 veces** (04:37:45, 04:39:39, 04:40:15, 04:41:25 y 04:48:04) (80 %, en automático; abajo subió a 73-77 %, probablemente al manipular la maqueta): la
+  noche **ya no es «toda bloqueado»**. La frase de las 07:00 la da `ahorro_serie.py --anoche`: no escribirla a mano.
+- ✅ **Puerta de verdad**: etapa 18 en `docs/circuito/armado-por-etapas.html` (`db30cc9`). Fin de carrera: C → 3V3,
+  NO → D23 (a33), 10 kΩ de D23 a GND, NC libre. **Sacar el cable de a15 a la línea +** o la puerta nunca frena.
+  Las 33 kΩ y la 47 kΩ eran del divisor viejo (12 V por la puerta): no van. Lo conecta Daniel después de las 06:00.
+- 🔧 **Auditoría cerrada en texto:** `PREGUNTAS-JURADO.md` #10 y #13 (en la maqueta **la puerta frena por código**;
+  en planta va en serie con el motor) y #18 (afuera **es un sensor** desde las 03:58) · tablero: «Puerta abierta:
+  ventilador frenado» (decía «cortado por cable») · README: plan B `--desde 16:38`.
+- ⬜ Sigue abierto: la clave WiFi `silo2026` publicada en el repo (cambiarla obliga a recompilar y a reconectar el Quest:
+  decide Daniel) · preguntar a la organización el formato de proyección.
+
 ## 6. Reglas que siguen valiendo
 Responder en español · commits como `kendal-dev` (lozano.daniel.dev@gmail.com), sin firmas de IA, en partes · máximo
 3 agentes · nada de 220 V · la IA puede frenar, nunca prender · no inventar cifras · fotos sin caras **en el repo**
