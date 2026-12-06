@@ -445,22 +445,22 @@ const modelData='@@MODEL@@',$=q=>document.querySelector(q),model=$('#model'),sta
 const slides=[...document.querySelectorAll('section')],timed=slides.filter(s=>s.dataset.time),loopS=$('#s9');
 const starts=[0];for(const s of timed)starts.push(starts.at(-1)+Number(s.dataset.time));const end=starts.at(-1);
 // ── lámina 3: la secuencia de la demo. Si el clip existe en video/, se ve el video; si no, la maqueta 3D con su animación.
-// Daniel: poné acá la duración real de cada clip (segundos) y el pitch se ajusta (el total de la lámina es data-time="50").
+// Duraciones medidas el 06/12 11:45: C4 5,7 s · C1 6,6 · C8 7,0 · C2 7,4 · C6 5,2. C7 y C9 sin clip: corre la maqueta 3D (el total de la lámina es data-time="50").
 const DEMO=[
  {at:0, e:0,t:'Mide adentro y afuera',s:'3 sensores: abajo, arriba y afuera',clip:'C4-placa.mp4',estado:'estable',ov:'ov-sens'},
  {at:6, e:0,t:'El tablero dice por qué',s:'Cada decisión con su motivo, en vivo',clip:'C1-tablero.mp4',estado:'estable',ov:'ov-dash'},
- {at:12,e:0,t:'Rayos X sin entrar al silo',s:'El operario ve las capas y los 3 valores en el Quest 3',clip:'C8-quest.mp4',estado:'estable',ov:'ov-xr',vista:'explosion'},
- {at:19,e:1,t:'Ventila solo si el aire seca',s:'La compuerta abre y el aire sube por el grano',clip:'C7-ventila.mp4',estado:'ventila',ov:'ov-pot',pot:80},
- {at:27,e:1,t:'La IA predice la humedad',s:'Próximas 6 h, con la serie de la placa',clip:'C2-ia.mp4',estado:'ventila',ov:'ov-pred',pot:60},
- {at:34,e:2,t:'Puerta abierta: ventilador en 0 %',s:'LED rojo, alarma, compuerta cerrada',clip:'C6-puerta.mp4',estado:'puerta',ov:''},
- {at:42,e:2,t:'Persona adentro: la IA frena',s:'La visión solo puede frenar, nunca prender',clip:'C9-persona.mp4',estado:'persona',ov:'ov-vis'}];
+ {at:12.5,e:0,t:'Rayos X sin entrar al silo',s:'El operario ve las capas y los 3 valores en el Quest 3',clip:'C8-quest.mp4',estado:'estable',ov:'ov-xr',vista:'explosion'},
+ {at:19.5,e:1,t:'Ventila solo si el aire seca',s:'La compuerta abre y el aire sube por el grano',clip:'C7-ventila.mp4',estado:'ventila',ov:'ov-pot'},
+ {at:27,e:1,t:'La IA predice la humedad',s:'Próximas 6 h, con la serie de la placa',clip:'C2-ia.mp4',estado:'ventila',ov:'ov-pred'},
+ {at:34.5,e:2,t:'Puerta abierta: ventilador en 0 %',s:'LED rojo, alarma, compuerta cerrada',clip:'C6-puerta.mp4',estado:'puerta',ov:''},
+ {at:40,e:2,t:'Persona adentro: la IA frena',s:'La visión solo puede frenar, nunca prender',clip:'C9-persona.mp4',estado:'persona',ov:'ov-vis'}];
 const EJES=[{n:'Monitoreo y control de procesos',c:'var(--mon)'},{n:'Eficiencia energética',c:'var(--ene)'},{n:'Seguridad industrial',c:'var(--seg)'}];
 const IC=['i-search','i-chart','i-vr','i-fan','i-brain','i-door','i-person'];$('#pasos3').innerHTML=DEMO.map((d,i)=>'<li class="'+['eje-mon','eje-ene','eje-seg'][d.e]+'"><svg><use href="#'+IC[i]+'"/></svg><span>'+d.t+'</span></li>').join('');
 const LOOP=[
  {e:0,t:'Aire de afuera húmedo: no ventila',estado:'bloqueado',v:['74 %','71 %','88 %'],d:'Afuera hay más agua que en el grano: lo mojaría. La placa se niega.',cam:[41.6,31.9,63.6,-2,13.5,0]},
- {e:0,t:'Aire de afuera seco: ventila',estado:'ventila',pot:80,v:['74 %','71 %','55 %'],d:'El aire de afuera seca: abre la compuerta y ventila.',cam:[-39.5,19.8,40.2,-6,11.5,0]},
+ {e:0,t:'Aire de afuera seco: ventila',estado:'ventila',v:['74 %','71 %','55 %'],d:'El aire de afuera seca: abre la compuerta y ventila.',cam:[-39.5,19.8,40.2,-6,11.5,0]},
  {e:0,t:'Rayos X en el visor',estado:'estable',xray:true,v:['74 %','71 %','55 %'],d:'El operario ve el silo por capas en el Meta Quest 3, sin entrar.',ov:'l-xr',cam:[50.2,37.9,77.1,-5,14.5,0]},
- {e:1,t:'La IA predice la humedad',estado:'ventila',pot:70,v:['72 %','70 %','60 %'],d:'Con la serie de la placa, estima la humedad del grano en 6 h.',ov:'l-pred',cam:[48.9,21.8,50.3,-3,13.5,0]},
+ {e:1,t:'La IA predice la humedad',estado:'ventila',v:['72 %','70 %','60 %'],d:'Con la serie de la placa, estima la humedad del grano en 6 h.',ov:'l-pred',cam:[48.9,21.8,50.3,-3,13.5,0]},
  {e:2,t:'Puerta abierta: 0 %',estado:'puerta',v:['64 %','—','77 %'],d:'La orden al ventilador baja a cero. LED rojo y alarma.',cam:[-19.4,43.9,40.2,-6,20.5,0]},
  {e:2,t:'Persona adentro: frena',estado:'persona',v:['64 %','—','77 %'],d:'La cámara ve a alguien: la IA frena. Nunca prende.',ov:'l-vis',cam:[30.8,43.3,36.8,-6,16.5,0]}];
 const LOOP_S=5,TODO=/[?&]todo=1/.test(location.search);   // ?todo=1 muestra cada lámina completa (para revisar)
@@ -483,7 +483,7 @@ function show(t){elapsed=Math.min(end,Math.max(0,t));const i=timed.findIndex((_,
  if(timed[n].id==='s3')demo(TODO?0:local);contar(timed[n]);
  const sec=Math.floor(elapsed);$('output').textContent=(n+1)+' / '+timed.length+' · '+timed[n].dataset.label+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');$('.track').style.width=elapsed/end*100+'%'}
 const vid=$('#vid');let vidOk={};
-vid.addEventListener('loadeddata',()=>{vidOk[vid.dataset.clip]=true;vid.classList.add('on');$('#slot3').dataset.hide='1';stage.classList.remove('on');$('#kind').textContent='video real';$('#kind').className='kind badge b-med';vid.play().catch(()=>{})});
+vid.addEventListener('loadeddata',()=>{vidOk[vid.dataset.clip]=true;vid.classList.add('on');document.querySelectorAll('#screen .ov').forEach(o=>o.classList.remove('on'));/* 06/12: sobre el video real no van los carteles de ejemplo (sus cifras no son las del clip) */$('#slot3').dataset.hide='1';stage.classList.remove('on');$('#kind').textContent='video real';$('#kind').className='kind badge b-med';vid.play().catch(()=>{})});
 vid.addEventListener('error',()=>{vidOk[vid.dataset.clip]=false;vid.classList.remove('on');$('#slot3').dataset.hide='0';place()});
 function contar(sec){const now=performance.now();sec.querySelectorAll('[data-count]').forEach(el=>{const on=el.closest('[data-at]');if(on&&!on.classList.contains('on')){el._t0=0;el.textContent='0';return}if(TODO){el.textContent=fmt(el)(+el.dataset.count);return}if(!el._t0)el._t0=now;const k=Math.min(1,(now-el._t0)/1300),e=1-Math.pow(1-k,3);el.textContent=fmt(el)(Math.round(e*el.dataset.count))})}
 const fmt=el=>v=>el.dataset.sep?v.toLocaleString('es-BO').replace(/,/g,'.'):String(v);
@@ -492,7 +492,7 @@ function demo(local){const k=DEMO.filter(d=>local>=d.at).length-1;if(k===dIdx||k
  document.querySelectorAll('#s3 .ejebar b').forEach((b,i)=>b.classList.toggle('on',i===d.e));
  document.querySelectorAll('#pasos3 li').forEach((li,i)=>li.classList.toggle('on',i===k));
  document.querySelectorAll('#screen .ov').forEach(o=>o.classList.toggle('on',o.id===d.ov));
- $('#kind').textContent='simulación 3D';$('#kind').className='kind badge b-sim';
+ $('#kind').textContent='gemelo digital 3D';$('#kind').className='kind badge b-sim';
  vid.classList.remove('on');$('#slot3').dataset.hide='0';place();
  model3({estado:d.estado,vista:'terminada',giro:true,etiq:false,pot:d.pot||null,xray:d.vista==='explosion',cam:d.vista==='explosion'?{p:[54,86,152],t:[-2,40,0]}:{p:[30,30,54],t:[-3,14,0]}});
  if(vidOk[d.clip]!==false){vid.dataset.clip=d.clip;vid.src='video/'+d.clip;vid.load()}}
