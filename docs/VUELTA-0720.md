@@ -32,6 +32,17 @@ pasos cortos, de a uno, y que Claude mande las órdenes a la placa.
   a15 a la línea +?).
 - ⬜ **Etapas 20 (puerta corta los 12 V) y 22-24 (pruebas antes de los 12 V):** sin armar.
 
+## 1-bis. De 07:20 a 07:30 (medido)
+- 🔴 **LED de la orden con D18: NO prendió** (Manual 100 % mandado 07:21:08; la placa contestó 07:21:10 «orden del
+  ventilador (D18) 100 % · puerta 0»). **Decisión de Daniel (07:23): el LED queda así; todo a la XR.** Las etapas
+  21/22/25/26 y el diagrama no se actualizan. En el C7 no se muestra el LED de la orden: se muestra «MANUAL 100%».
+- 🟡 La placa dice **«puerta 0»** (antes siempre «cerrada»): ¿se soltó el cable de a15? Sin revisar.
+- ✅ **El Quest no necesita la WiFi si va por cable:** `SiloWebSocket.cs` prueba primero `ws://localhost:8081`, que
+  llega por USB. Quest 3 conectado por USB y `adb reverse` 8081/8082/8083 hecho (07:24).
+- ✅ Guardado en Git: serie del 05/12, validación de la predicción y la portada de la maqueta.
+- ⬜ Ctrl+Alt+4 pedido a Daniel, sin respuesta. Después: grabar clips (orden abajo).
+- `manual100.py` falla en la consola de Windows por la flecha «→»: correrlo con `PYTHONIOENCODING=utf-8`.
+
 ## 2. Páginas que se hicieron esta mañana (todas en el repo y copiadas a Descargas)
 - `docs/circuito/armado-por-etapas.html`: 18 fin de carrera · 19 todo junto con TIP31C (para cuando aparezca) ·
   **20** sin transistor, la puerta corta los 12 V · **21** LED de la orden · **22-24** las 3 pruebas antes de los 12 V ·
