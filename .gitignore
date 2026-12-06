@@ -30,6 +30,8 @@ desktop.ini
 
 # Datos que se generan al correr (la serie del servidor falso no es un dato real)
 ia/datos/serie-*.csv
+# ...salvo la serie que midió la placa el 05/12 (la del plan B de la demo y la prueba de lo medido)
+!ia/datos/serie-2026-12-05.csv
 ia/datos/_log*
 ia/datos/plan-24h.json
 docs/pitch/_capturas/
