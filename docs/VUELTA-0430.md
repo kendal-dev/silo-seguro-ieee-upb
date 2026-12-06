@@ -1,0 +1,123 @@
+# Vuelta de las 04:30 · dom 06/12 · IEEE UPB 4.0
+
+Lo medido o probado, no lo planeado. Reemplaza a [`VUELTA-2200.md`](VUELTA-2200.md) como punto de entrada (aquella se
+conserva: cuenta lo que era cierto a las 22:13).
+
+**Plazos:** código congelado **domingo 12:00** · Demo Day **14:00** · pitch 3:00 + preguntas (la lámina 8 en bucle).
+**Nombre en el pitch:** «Silo Inteligente» (solo en las láminas; el repo, el tablero y el visor siguen «Silo Seguro»).
+
+## 0. Quién hace qué
+| Quién | Se encarga de |
+|---|---|
+| **Daniel** | XR (Quest) e IA · presenta solo · graba y edita los videos |
+| **Denzel** | Placa, circuito y firmware · carga el firmware nuevo después de las 06:00 |
+| **José Miguel** | Maqueta física (con la guía 3D), backend y diseño del tablero |
+| **Orlando** | Investigación y validación (el contacto con el mentor de silos de soya **no está confirmado**: no citarlo) |
+
+## 1. Estado medido a las 04:28
+| | Pieza | Estado real |
+|---|---|---|
+| ✅ | **Placa (8081)** | ESP32 en COM7, `puente_usb.py` corriendo (proceso aparte). Manda sin cortes salvo 03:52-03:58 (cambio de sensores). |
+| ✅ | **Sensores** | Desde las 03:58: arriba (RX2) y afuera (TX2) son **DHT22 nuevos** (módulos negro y rojo; el rojo: GND · VCC · DAT). Los tres andan. **Afuera ahora es el SENSOR de la sala, no el clima de internet** (`afFuente=sensor`). |
+| ✅ | **Noche medida** | 385 min con dato desde las 22:00 (hacen falta 432 de 480 a las 06:00). Toda «bloqueado». Hubo **manual 30 % de 01:02:57 a 01:05:35** (alguien lo mandó). |
+| ✅ | **IA (8082)** | `servidor_ia.py` corriendo **con el código viejo**: lo nuevo de la IA (§2) entra recién si se reinicia (no se reinició: regla de Daniel). Los 8 tests pasan. |
+| ⬜ | **Cámara (8083)** | Apagada. **No prenderla**: contesta «persona» siempre (auditoría). |
+| 🟡 | **Firmware** | Escrito y **compilado, sin cargar**: potencia variable 50-100 %, filtro del dato basura (0,0 °C / 0,0 %) y calibración de los 3 DHT22. Lo carga Denzel **después de las 06:00** (cargar corta la noche). |
+| 🟡 | **Quest** | El APK nuevo ya está compilado e instalado (Daniel, ~04:20). **Conecta a la placa por la WiFi propia del ESP32** (`ws://192.168.4.1:81`). **El QR NO anda**: el Quest no prende el tracker (`XR_ERROR_RUNTIME_FAILURE`); la configuración del proyecto está bien (Scene Required, Anchor Enabled). Se calibra **con las manos** (§3). Falta verlo con el visor puesto. |
+| ✅ | **Pitch v2** | `docs/pitch/pitch-v2.html` y `.pdf` (locales: llevan las fotos del equipo y el repo es público). Se arman con `python -I exportar-v2.py`. Faltan los clips. |
+| ✅ | **Maqueta 3D v3** | `docs/maqueta/maqueta-3d-v3.html`: guía por etapas para armar la real, explosión por capas, rayos X, modo lámina. |
+| ⬜ | **Maqueta física** | Sin confirmar si está armada. |
+| ⬜ | **Videos** | Ninguno grabado. Plan v2 en `docs/pitch/video/LEEME-video.md`. |
+
+## 2. Lo nuevo desde las 22:15 (todo en `main`)
+**Pitch y maqueta**
+- `docs/pitch/v2.plantilla.html` + `generar-v2.py` + `exportar-v2.py` → pitch-v2 (8 láminas en 3:00 + bucle). Paleta sobria con color por eje (monitoreo celeste, energía amarillo, seguridad coral). `?todo=1` muestra cada lámina entera. Las fotos del equipo van en `docs/pitch/equipo/` (fuera de Git; faltan las de Daniel y Orlando).
+- Lámina 3: busca los clips en `docs/pitch/video/`; si falta uno, corre la maqueta 3D con la animación.
+- Frase final: «Menos rondas a ciegas, menos energía perdida, cero personas en riesgo.» (en el bucle).
+- `docs/PLAN-LAMINAS-2330.md` (en `docs/pitch/`): el plan por etapas y lo que se decidió.
+- `docs/maqueta/qr-silo-seguro.pdf`: el QR para imprimir (por ahora no sirve: el visor no lo lee).
+
+**Firmware** (`firmware/silo_seguro/silo_seguro.ino`, compila, sin cargar)
+- `POTENCIA_VARIABLE 1`: al ventilar, 50-100 % según cuánto seca el aire (pasos de 10; `POT_MIN 50`). `0` = 80 % fijo.
+- `afueraConfiable()` rechaza datos imposibles (auditoría R-V1: la única ventilación del 05/12 fue por 0,0 / 0,0).
+- `CAL_AB/AR/AF`: calibración relativa medida 04:18-04:28 (abajo −0,47 °C +4,2 % · arriba +0,17 °C −4,0 % · afuera +0,29 °C −0,1 %). Se recalcula con `ia/calibrar_sensores.py`.
+
+**IA** (`ia/`)
+- `validar_prediccion.py`: prueba la predicción con la noche medida. La recta **nunca** le ganó a la persistencia; la **vuelta al promedio de 3 h** sí (a 60 min: 3,2 vs 5,0 puntos; a 120 min: 3,3 vs 5,9). `prediccion.py` ahora prueba recta, promedio y persistencia contra la propia serie y usa la que menos erró.
+- `sensores.py`: el punto caliente no alerta si abajo y arriba suben parejo (era la sala): 21 falsas alarmas de la noche → 0.
+- `ahorro_serie.py --anoche`: cuenta lo que hizo la placa (bloqueado, manual) y da la frase honesta; los kWh quedan como supuestos.
+- `calibrar_sensores.py`: la calibración relativa de los 3 DHT22.
+
+**Quest** (`quest/Assets/SiloSeguro/`, copia de trabajo en `C:\Users\kevin\ieee-entorno\silo-quest\Assets\SiloSeguro`)
+- `GemeloBalde.cs`: calibrar **con las manos**.
+- `GemeloQR.cs` activo (QR en la base, fijo): compila, pero el tracker del Quest falla.
+- `SiloWebSocket.cs`: prueba la IP del build, `ws://localhost:8081` (USB con `adb reverse`) y el ESP32; la IA usa el host que conectó (localhost si es el ESP32).
+- `PanelControl.cs`: la consola con pestañas **SILO** (lo importante, sin botones) y **PRUEBAS** (ventilador, compuerta, luces, buzzer, Navidad, fin). Sin «por cable».
+- `ControlesPrueba.cs`: el panel A/B/X/Y se esconde sin controles.
+
+## 3. Cómo se usa el visor (sin controles)
+1. Quest por USB, visor puesto (si no, se duerme). `adb reverse` de 8081, 8082 y 8083 (herramienta metavr_run).
+2. **Calibrar:** pellizco con las dos manos 1,5 s → punta del índice derecho en la mesa, pegada al balde por delante,
+   apuntando a su centro → pellizco con la mano izquierda: fijado. Otra vez las dos manos 1,5 s: cancela.
+   Se pierde al reiniciar la app o recentrar: calibrar en el escenario, justo antes.
+3. **No tocar la palanca** en la demo (puede volver a prender el ventilador al 100 % hasta 90 s después de AUTO).
+
+## 4. La auditoría de Fable (`C:\Users\kevin\Music\auditoria-silo-seguro\auditoria-silo-seguro\`)
+Leída y contrastada. Corregido: foto de las 14:41 ya no se presenta como puerta abierta · «381 silos» = Bolivia (85 % de la
+capacidad en Santa Cruz) · dato basura en el firmware · «por cable» en el visor · conexión del visor por USB/ESP32.
+**Abierto, decisión de Daniel (dejó así):** lámina 4 «frena si ve a una persona» (visión no validada) · lámina 5
+«un tercio del precio, y se paga solo» (precio propuesto, no verificado) · lámina 8 «nuestro sistema ya funciona»
+(depende de que el ventilador gire). Respuestas preparadas: ver el chat (si preguntan, decir «propuesto» / «lo próximo que validamos»).
+**Abierto, sin hacer:** «por cable» en README, `docs/pitch/PREGUNTAS-JURADO.md` (respuestas 10 y 13), tablero
+(línea ~1038) y «Medido, no estimado» (línea ~1015) · plan B: repetición `--desde 16:38` (no 15:40) · preguntar a la
+organización en qué formato se proyecta (¿HTML en la laptop o PDF?) · clave WiFi de la placa `silo2026` publicada.
+
+## 5. Lo que falta, en orden y con dueño
+1. ⬜ **Daniel, ya:** probar la calibración con las manos en el visor; grabar **C1, C2, C4, C3 y C8** (plan v2).
+2. ⬜ **Denzel, 06:00:** cargar el firmware (una sola carga: potencia + filtro + calibración) y probar el ventilador con **12 V**. Si no arranca a 50 %, subir `POT_MIN`; si no anda, `POTENCIA_VARIABLE 0` y en la lámina 4 «50-100 %» → «80 %».
+3. ⬜ **Daniel, después de las 06:00:** grabar **C7** (ventilador en MANUAL desde el tablero, dicho en voz) y **C6** ⭐ (abrir la tapa con el ventilador girando: «PUERTA 0%», LED rojo, pitido, se para). **No** grabar C9 (cámara sin validar).
+4. ⬜ **07:00, desde `ia/`:** `python ahorro_serie.py --anoche`. Si dice ≥ 432 de 480 min, usar **la frase** que imprime (no los kWh). Ojo: desde las 03:58 «afuera» es el sensor de la sala.
+5. ⬜ **Reiniciar `servidor_ia.py`** (8082) si Daniel lo autoriza, para que use la IA nueva.
+6. ⬜ **Con los clips:** copiarlos a `docs/pitch/video/` con los nombres exactos, ajustar `DEMO` en `v2.plantilla.html` a lo que duren, `python -I exportar-v2.py`, ensayar los 3:00. Cierre **12:00**.
+7. ⬜ Commit de `ia/datos/serie-2026-12-05.csv` y `serie-2026-12-06.csv` al final (`.gitignore` hoy solo exceptúa la del 05).
+
+## 6. Reglas que siguen valiendo
+Responder en español · commits como `kendal-dev` (lozano.daniel.dev@gmail.com), sin firmas de IA, en partes · máximo
+3 agentes · nada de 220 V · la IA puede frenar, nunca prender · no inventar cifras · fotos sin caras **en el repo**
+(es público: las caras del equipo solo en `docs/pitch/equipo/`, fuera de Git) · no subir `DevAgentSettings.asset` ·
+no tocar `Silo.unity`, `.mat`, `.asset`, `.prefab` con Unity abierto · los instaladores los corre Daniel · no
+reiniciar los procesos de la laptop salvo que se hayan caído (o Daniel lo pida).
+
+## 7. Para seguir en otro chat
+```
+Seguimos con Silo Seguro («Silo Inteligente» en el pitch) en el IEEE UPB 4.0. Código congelado el domingo 06/12 a
+las 12:00; Demo Day a las 14:00.
+
+Leé primero, en este orden y nada más:
+1. C:\Users\kevin\silo-seguro-ieee-upb\docs\VUELTA-0430.md (estado medido a las 04:28, lo nuevo, lo que falta con dueño)
+2. C:\Users\kevin\silo-seguro-ieee-upb\docs\pitch\video\LEEME-video.md (el plan de grabación v2, al final)
+
+Dónde está cada cosa:
+- Repo: C:\Users\kevin\silo-seguro-ieee-upb (GitHub público, rama main).
+- Unity 6000.4.6f1: copia de trabajo en C:\Users\kevin\ieee-entorno\silo-quest\Assets\SiloSeguro. Cada .cs que
+  cambies ahí se copia a quest\Assets\SiloSeguro del repo. Compilo yo con Ctrl+Alt+4. Sin Unity:
+  python -I herramientas\compilar_quest.py (tiene que decir ERRORES: 0).
+- Firmware: compila con el arduino-cli del IDE (esp32:esp32:esp32). Lo carga Denzel después de las 06:00.
+- Puertos: 8081 la placa (puente_usb.py COM7, corriendo) · 8082 la IA (servidor_ia.py, corriendo con código viejo)
+  · 8083 la cámara (apagada, no prenderla). El Quest conecta a la WiFi del ESP32; después de cada build:
+  adb reverse de 8081, 8082 y 8083 (metavr_run) y verificar con device_screenshot o el logcat. Visor puesto.
+- Pitch: docs\pitch\pitch-v2.html (se arma con python -I exportar-v2.py desde docs\pitch). Clips en docs\pitch\video\.
+- Tests de la IA: desde ia\, python test_xxx.py (8, todos pasan).
+
+Lo primero:
+1. Ver conmigo la calibración del gemelo con las manos en el visor (el QR no anda en este Quest).
+2. A las 06:00: acompañar la carga del firmware (Denzel) y la prueba del ventilador a 12 V; grabar C7 y C6.
+3. A las 07:00: python ahorro_serie.py --anoche desde ia\, y la frase al pitch si la noche quedó completa.
+4. Poner los clips en la lámina 3, rearmar el pitch y ensayar.
+
+Reglas: respondeme solo en español. Commits solo como kendal-dev (lozano.daniel.dev@gmail.com), sin Co-Authored-By
+ni firmas de IA, en partes. Máximo 3 agentes a la vez. Nada de 220 V. La IA puede frenar el ventilador, nunca
+prenderlo. No inventar cifras. El repo es público: nada de caras ni datos personales ahí. No subir
+Assets\Resources\DevAgentSettings.asset. No tocar Silo.unity, .mat, .asset ni .prefab mientras Unity está abierto.
+No reiniciar los procesos de la laptop sin preguntarme. Los instaladores los corro yo.
+```
