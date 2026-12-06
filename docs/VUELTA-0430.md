@@ -1,5 +1,7 @@
 # Vuelta de las 04:30 · dom 06/12 · IEEE UPB 4.0
 
+> 🗄️ **Reemplazada a las 06:40 por [`VUELTA-0640.md`](VUELTA-0640.md)** (no hay TIP31C: cambió el plan del ventilador). Se conserva: su §5-bis cuenta lo de 04:30 a 06:40.
+
 Lo medido o probado, no lo planeado. Reemplaza a [`VUELTA-2200.md`](VUELTA-2200.md) como punto de entrada (aquella se
 conserva: cuenta lo que era cierto a las 22:13).
 
