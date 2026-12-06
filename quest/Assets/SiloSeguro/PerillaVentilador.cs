@@ -20,6 +20,8 @@ public class PerillaVentilador : MonoBehaviour
     void Start()
     {
         silo = FindAnyObjectByType<SiloWebSocket>();
+        // 06/12 07:55 (Daniel): más abajo, debajo de la base del balde (la escena guarda el valor viejo, y = 0,05)
+        posicion = new Vector3(posicion.x, -0.05f, posicion.z);
         var raiz = new GameObject("Perilla ventilador").transform;
         raiz.SetParent(transform, false); raiz.localPosition = posicion;
 

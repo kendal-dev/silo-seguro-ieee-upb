@@ -61,6 +61,9 @@ public class CartelesSensores : MonoBehaviour
 
     void Start()
     {
+        // 06/12 07:55 (Daniel, en el visor): los 3 medidores más chicos y más separados del balde (se pisaban
+        // con la consola). Va acá y no en los campos porque la escena guarda los valores viejos.
+        altoValor = 0.022f; separacion = 0.10f;
         var rx = GetComponent<RayosX>();
         float radio = rx ? rx.radio : 0.12f, alto = rx ? rx.alto : 0.30f;
         float x = radio + separacion;

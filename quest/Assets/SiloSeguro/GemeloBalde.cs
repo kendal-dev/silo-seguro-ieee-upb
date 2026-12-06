@@ -198,7 +198,8 @@ public class GemeloBalde : MonoBehaviour
     void AplicarTamano()
     {
         if (rayos == null) return;
-        float k = tamanoReal ? escalaReal : 1f;
+        // 06/12 07:55 (Daniel): el gemelo un poquito más chico que el balde real (0,9)
+        float k = tamanoReal ? escalaReal : 0.9f;
         float rF = diametroFondo * 0.5f * k, rB = diametroBoca * 0.5f * k, alto = altoBalde * k;
         rayos.radio = (rF + rB) * 0.5f;      // lo leen el panel, el aviso, la palanca y los carteles
         rayos.alto = alto;
