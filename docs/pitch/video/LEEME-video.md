@@ -20,7 +20,7 @@ la lámina 3 se ajusta a lo que duren.
 | C8 | Vista del Quest: rayos X + 3 valores (grabación interna del visor) | Después del Ctrl+Alt+4 | | |
 | C9 | Muñequito en el balde, la cámara lo detecta y frena (8083 prendida) | Después de las 06:00 | | |
 
-## 🎬 Plan de grabación (06/12, 02:00)
+## 🗄️ Plan de grabación (06/12, 02:00) · reemplazado por el de las 03:50 (abajo)
 
 **Reglas para todos:** celular horizontal, 1080p o 4K a 30 fps, mudo (hablás encima en vivo) · **sin caras** · luz
 blanca de frente, sin contraluz de la ventana · fondo ordenado (sacar botellas y cables sueltos del cuadro) · grabar
@@ -49,3 +49,32 @@ cada toma **3 veces** y quedarse con la mejor · dejar 1 s quieto al principio y
 **Orden recomendado para grabar después de las 06:00** (menos vueltas): C7 → C6 → C9 → C8.
 Al terminar, copiar los archivos a esta carpeta con esos nombres exactos y avisar: Claude ajusta los tiempos y
 rearma el HTML y el PDF.
+
+## 🎬 Plan de grabación v2 (06/12, 03:50) · el que vale
+
+Cambia después de la auditoría y de lo medido esta noche: **el visor ya conecta** (por la WiFi de la placa) y se
+maneja **con las manos**; **el QR no prende** en el visor; **con este clima la placa no ventila sola** (toda la noche
+«bloqueado»), así que para mostrar el ventilador se usa el **modo manual del tablero, dicho en voz alta**; la
+**cámara no está validada** (contesta «persona» siempre): el C9 no se graba, va la animación 3D.
+
+**Qué tiene que quedar demostrado:** (1) la placa mide y decide sola · (2) por qué decide se ve en pantalla ·
+(3) el ventilador gira de verdad · (4) **la puerta lo frena** · (5) el visor muestra el silo por dentro · (6) la IA corre.
+
+**Reglas:** horizontal · sin caras · luz de frente · 3 tomas por clip · 1 s quieto al principio y al final · mudos.
+
+| Orden | Clip · archivo | Dura | Cuándo | Encuadre | Lo que hacés (la interacción) | Demuestra |
+|---|---|---|---|---|---|---|
+| 1 | **C4** · `C4-placa.mp4` | 6 s | Ya | Primer plano de la pantalla LCD con la ESP32 atrás | Nada: dejar que cambien los % de «Ab» y «Af». Paneo lento de la pantalla a la placa | (1) |
+| 2 | **C1** · `C1-tablero.mp4` | 6 s | Ya | Grabar pantalla (Win+Alt+R), tablero a pantalla completa | Mostrar «BLOQUEADO» y su «¿Por qué?» (afuera trae más agua). Es **real**: así estuvo toda la noche | (1)(2) |
+| 3 | **C2** · `C2-ia.mp4` | 7 s | Ya | Grabar pantalla | 4 s: la predicción de 6 h en el tablero · 3 s: la terminal con `python validar_prediccion.py` (la tabla que compara contra la persistencia) | (6) |
+| 4 | **C3** · (editar) | 3 s | Ya | De espaldas o del cuello para abajo | Ponerte el Quest | — |
+| 5 | **C8** · `C8-quest.mp4` | 7 s | Ya, con el visor puesto | **Grabación interna del Quest** (botón de Meta → Cámara → Grabar) | Pellizco con las dos manos 1,5 s → índice derecho en la mesa, pegado al balde → pellizco izquierdo: el gemelo queda sobre el balde. Mirar alrededor: capas, valores y consola con los datos de la placa | (5) |
+| 6 | **C7** · `C7-ventila.mp4` | 8 s | Desde las 06:00, con el ventilador a 12 V | Maqueta de costado, del lado del ventilador: entran el ventilador, el balde y la pantalla | En el tablero: deslizador al 100 % → botón **Manual**. La pantalla dice «MANUAL 100%» y el ventilador gira. En el pitch se dice «en modo manual» | (3) |
+| 7 | **C6** · `C6-puerta.mp4` | 8 s | Enseguida después del C7, con el ventilador girando | **De frente**: la tapa, la pantalla y el LED rojo en el mismo cuadro | Con el ventilador girando, **levantar la tapa**: «PUERTA 0%», LED rojo, pitido y **el ventilador se para**. Bajar la tapa. ⭐ **El clip más importante**: es la prueba que la auditoría dice que falta | (4) |
+| — | ~~C9~~ | — | No | — | No se graba: la cámara no está validada. En la lámina 3 va la animación 3D | — |
+
+**Si el ventilador no gira con 12 V:** se graba igual el C6 con el LED y la pantalla (la orden baja a 0 y el pitido),
+y en el pitch se dice «la orden al ventilador baja a cero», no «se para».
+
+**Después de grabar:** copiar los archivos acá con esos nombres y avisar. Claude ajusta los tiempos de la lámina 3
+(`DEMO` en `v2.plantilla.html`) a lo que dure cada uno y rearma el HTML y el PDF.
