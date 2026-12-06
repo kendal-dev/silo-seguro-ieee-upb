@@ -73,6 +73,12 @@ const char* CLAVE = "";
 //    Si a POT_MIN el ventilador no arranca, subir POT_MIN. Sin probar en la placa al escribirlo (01:30 del 06/12).
 #define POTENCIA_VARIABLE 1
 #define POT_MIN       50
+// 🆕 06/12 (madrugada): CALIBRACIÓN RELATIVA de los 3 DHT22. Se midieron juntos, en el mismo aire, y cada uno se
+//    corrige hacia el promedio de los tres (no hay un instrumento patrón: los hace coincidir entre sí, no los hace
+//    «exactos»). Se suma a cada lectura. HR en puntos de %. Los valores salen de ia/calibrar_sensores.py.
+const float CAL_AB_T = 0.0f, CAL_AB_HR = 0.0f;   // abajo (D4)
+const float CAL_AR_T = 0.0f, CAL_AR_HR = 0.0f;   // arriba (RX2)
+const float CAL_AF_T = 0.0f, CAL_AF_HR = 0.0f;   // afuera (TX2), solo cuando lee el sensor (no el clima)
 #define RGB_ANODO     0   // 1 = LED RGB de ÁNODO común (pata larga a 3V3): invierte los colores
 #define PLAN_B_BUZ_D5 0
 #if PLAN_B
@@ -157,9 +163,9 @@ unsigned long abMs = 0, arMs = 0; bool abAlguna = false, arAlguna = false;   // 
 bool dhtOk(bool alguna, unsigned long ms) { return alguna && millis() - ms < 30000UL; }
 bool abOk() { return dhtOk(abAlguna, abMs); }
 bool arOk() { return dhtOk(arAlguna, arMs); }
-void leerDHT(DHT& d, Aire& a, unsigned long& ms, bool& alguna) {   // si una lectura falla, se queda el valor anterior…
+void leerDHT(DHT& d, Aire& a, unsigned long& ms, bool& alguna, float calT, float calHR) {   // si una lectura falla, se queda el valor anterior…
   float t = d.readTemperature(), h = d.readHumidity();
-  if (lecturaValida(t, h)) { a.T = t; a.HR = h; ms = millis(); alguna = true; }   // …pero a los 30 s deja de valer
+  if (lecturaValida(t, h)) { a.T = t + calT; a.HR = constrain(h + calHR, 0.0f, 100.0f); ms = millis(); alguna = true; }   // …pero a los 30 s deja de valer
 }
 
 // ======================= 🆕 04/12 (noche): piezas opcionales =======================
@@ -225,16 +231,16 @@ void leerAfueraSensor() {
   if (!af11) {
     if (afFallas >= 3 && afFallas % 3 == 0) {                 // tras 3 fallas, ESTA vuelta prueba solo como DHT11 (~20 ms)
       float t2 = dAf11.readTemperature(), h2 = dAf11.readHumidity();   // (vuelta aparte: el sensor descansa 2 s entre lecturas)
-      if (valida11(t2, h2)) { af.T = t2; af.HR = h2; af11 = true; afFallas = 0; afSensorMs = millis(); afSensorAlguna = true; Serial.println("Afuera: leyendo como DHT11"); }
+      if (valida11(t2, h2)) { af.T = t2 + CAL_AF_T; af.HR = constrain(h2 + CAL_AF_HR, 0.0f, 100.0f); af11 = true; afFallas = 0; afSensorMs = millis(); afSensorAlguna = true; Serial.println("Afuera: leyendo como DHT11"); }
       else afFallas++;
       return;
     }
     float t = dAf.readTemperature(), h = dAf.readHumidity();
-    if (lecturaValida(t, h)) { af.T = t; af.HR = h; afFallas = 0; afSensorMs = millis(); afSensorAlguna = true; return; }
+    if (lecturaValida(t, h)) { af.T = t + CAL_AF_T; af.HR = constrain(h + CAL_AF_HR, 0.0f, 100.0f); afFallas = 0; afSensorMs = millis(); afSensorAlguna = true; return; }
     afFallas++;
   } else {
     float t = dAf11.readTemperature(), h = dAf11.readHumidity();
-    if (valida11(t, h)) { af.T = t; af.HR = h; afFallas = 0; afSensorMs = millis(); afSensorAlguna = true; }
+    if (valida11(t, h)) { af.T = t + CAL_AF_T; af.HR = constrain(h + CAL_AF_HR, 0.0f, 100.0f); afFallas = 0; afSensorMs = millis(); afSensorAlguna = true; }
     else if (++afFallas >= 3) { af11 = false; afFallas = 0; Serial.println("Afuera: vuelve a probar DHT22"); }
   }
 }
@@ -384,7 +390,7 @@ void lcdTick() {
 // ====================================================================================
 
 void leer() {
-  leerDHT(dAb, ab, abMs, abAlguna); leerDHT(dAr, ar, arMs, arAlguna); leerAfuera();                    // 🆕 afuera: con repuesto DHT11
+  leerDHT(dAb, ab, abMs, abAlguna, CAL_AB_T, CAL_AB_HR); leerDHT(dAr, ar, arMs, arAlguna, CAL_AR_T, CAL_AR_HR); leerAfuera();                    // 🆕 afuera: con repuesto DHT11
 #if !PLAN_B                                                   // plan B: D18 es el azul del RGB, sin sondas
   if (nDs == 0) { ds.begin(); nDs = ds.getDeviceCount(); }   // 🆕 04/12: si se enchufaron después del arranque, las encuentra igual
   if (nDs > 0) {
