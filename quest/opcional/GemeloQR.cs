@@ -1,5 +1,12 @@
-// 🆕 05/12 (noche): EL GEMELO ANCLADO CON UN QR. Preparado, NO activo: vive fuera de Assets hasta que Daniel decida.
-// Para activarlo: copiar este archivo a Assets/SiloSeguro/ y compilar el APK. Para apagarlo: borrarlo de ahí.
+// 🆕 05/12 (noche): EL GEMELO ANCLADO CON UN QR.
+// 🆕 06/12 (madrugada, Daniel lo pidió sin controles): ACTIVO. Ahora el QR va EN LA BASE de cartón, adelante del
+//    balde (del lado de quien mira), con el borde de arriba del código tocando la caja. Así no se mueve al abrir la
+//    tapa (la puerta). El centro del balde queda «distanciaAlCentro» más allá del centro del QR, y su fondo
+//    «alturaCaja» más arriba (el balde va sobre la caja de 4 cm). El sentido se decide una vez, la primera vez que
+//    se ve el QR (el balde está del otro lado del QR, visto desde quien mira), y después usa el giro del propio QR:
+//    caminar alrededor no lo mueve. Después de afinar 4 s queda FIJO; solo se vuelve a anclar si se mueve la base.
+//    enLaTapa = true vuelve al modo viejo (QR centrado sobre la tapa). Imprimir: docs/maqueta/qr-silo-seguro.pdf
+// Para apagarlo: borrarlo de Assets/SiloSeguro/ (la copia del repo vive en quest/opcional/).
 //
 // Un QR impreso con el texto SILO-SEGURO, pegado PLANO y CENTRADO sobre la TAPA del balde. MRUK lo detecta con las
 // cámaras del Quest 3 y el silo virtual se pone con la base «bajoElQR» metros (el alto del balde) debajo del centro del QR.
@@ -24,7 +31,13 @@ public class GemeloQR : MonoBehaviour
 {
     [Tooltip("Texto del QR (se compara sin distinguir mayúsculas y sin espacios en los bordes)")]
     public string payload = "SILO-SEGURO";
-    [Tooltip("Metros desde el centro del QR hasta la BASE del balde, hacia abajo. QR sobre la tapa = alto del balde (0,21)")]
+    [Tooltip("true = QR centrado sobre la tapa (modo viejo). false = QR en la base, adelante del balde (06/12)")]
+    public bool enLaTapa = false;
+    [Tooltip("QR en la base: metros en horizontal del centro del QR al centro del balde (caja 20 cm / 2 + medio QR de 12 cm + su margen blanco de 1,9 cm)")]
+    public float distanciaAlCentro = 0.18f;
+    [Tooltip("QR en la base: metros del QR (sobre la base) al fondo del balde (la caja de abajo mide 4 cm)")]
+    public float alturaCaja = 0.04f;
+    [Tooltip("Metros desde el centro del QR hasta la BASE del balde, hacia abajo. Solo con enLaTapa (alto del balde, 0,21)")]
     public float bajoElQR = 0.21f;
     [Tooltip("Desfase horizontal extra, visto desde quien mira: x = derecha, z = hacia el fondo. 0 con el QR sobre la tapa")]
     public Vector3 desfase = Vector3.zero;
@@ -37,6 +50,7 @@ public class GemeloQR : MonoBehaviour
     readonly List<MRUKTrackable> qrs = new List<MRUKTrackable>();
     GemeloBalde gemelo; RayosX rayos;
     float vistoDesde = -1f; Vector3 ultimoObjetivo; bool anclado;
+    float signo = 0f;   // 🆕 06/12: +1 o −1 sobre el «arriba» del QR, decidido la primera vez que se lo ve
     float proximoPermiso, proximoReintento, permisoDesde = -1f; int pedidosPermiso, reintentos;
     bool avisoPermiso, avisoSoporte, avisoDeCostado;
 
@@ -51,7 +65,7 @@ public class GemeloQR : MonoBehaviour
     {
         gemelo = FindAnyObjectByType<GemeloBalde>();
         rayos = FindAnyObjectByType<RayosX>();
-        if (gemelo != null) bajoElQR = gemelo.altoBalde;   // QR sobre la tapa: la base está un balde más abajo
+        if (gemelo != null) bajoElQR = gemelo.altoBalde;   // solo con enLaTapa: la base está un balde más abajo
         proximoPermiso = Time.time + 1f;                    // deja pasar los permisos que pide OVRManager al arrancar
         PrepararMRUK();
     }
@@ -117,14 +131,32 @@ public class GemeloQR : MonoBehaviour
         Vector3 c = qr.transform.position;
         if (!avisoDeCostado && Mathf.Abs(qr.transform.forward.y) < 0.7f)
         {
-            avisoDeCostado = true;   // el plano del QR es el XY local: forward = la normal. De costado = no está sobre la tapa
-            Avisar("El QR está de costado: pegalo PLANO y centrado sobre la tapa del balde", 5f);
+            avisoDeCostado = true;   // el plano del QR es el XY local: forward = la normal. De costado = no está acostado
+            Avisar(enLaTapa ? "El QR está de costado: pegalo PLANO y centrado sobre la tapa del balde"
+                            : "El QR está de costado: pegalo PLANO sobre la base, adelante del balde", 5f);
         }
         var cam = Camera.main;
         Vector3 haciaQR = cam != null ? c - cam.transform.position : Vector3.forward;
         haciaQR.y = 0f; if (haciaQR.sqrMagnitude < 1e-4f) haciaQR = Vector3.forward;
-        Quaternion giro = Quaternion.LookRotation(haciaQR.normalized, Vector3.up);
-        Vector3 objetivo = c + Vector3.down * bajoElQR + giro * desfase;
+        haciaQR.Normalize();
+        Quaternion giro; Vector3 objetivo;
+        if (enLaTapa)
+        {
+            giro = Quaternion.LookRotation(haciaQR, Vector3.up);
+            objetivo = c + Vector3.down * bajoElQR + giro * desfase;
+        }
+        else
+        {
+            // 🆕 06/12: el «arriba» del código, acostado sobre la base, apunta al balde (o al revés): el sentido se fija
+            // la primera vez con la mirada (el balde queda del otro lado del QR) y después no depende de dónde se pare uno
+            Vector3 arriba = qr.transform.up; arriba.y = 0f;
+            if (arriba.sqrMagnitude < 1e-4f) arriba = haciaQR;
+            arriba.Normalize();
+            if (signo == 0f) signo = Vector3.Dot(arriba, haciaQR) >= 0f ? 1f : -1f;
+            Vector3 alBalde = arriba * signo;
+            giro = Quaternion.LookRotation(alBalde, Vector3.up);
+            objetivo = c + alBalde * distanciaAlCentro + Vector3.up * alturaCaja + giro * desfase;
+        }
 
         if (vistoDesde < 0f) vistoDesde = Time.time;
         bool afinando = Time.time - vistoDesde < afinarDurante;
@@ -143,7 +175,7 @@ public class GemeloQR : MonoBehaviour
         }
         if (gemelo != null) gemelo.ColocarBase(pos, rot); else ancla.SetPositionAndRotation(pos, rot);
         ultimoObjetivo = objetivo;
-        if (!anclado || movido) Avisar("Silo anclado al QR del balde", 3f);
+        if (!anclado || movido) Avisar(enLaTapa ? "Silo anclado al QR del balde" : "Silo anclado al QR de la base", 3f);
         anclado = true;
     }
 
