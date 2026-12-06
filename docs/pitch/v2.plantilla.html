@@ -60,7 +60,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 .screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:3}
 .screen video.on{display:block}
 /* 06/12 12:10: el clip se ve ENTERO (contain) y atrás, la misma toma desenfocada: nada recortado */
-#stage,#stage iframe{pointer-events:none}/* el 3D gira solo: así el clic llega a la página y arranca */#vid{object-fit:contain}#vidbg{object-fit:cover;z-index:2;filter:blur(2.4cqw) brightness(.45) saturate(1.2);transform:scale(1.15)}
+#stage,#stage iframe{pointer-events:none}/* el 3D gira solo: así el clic llega a la página y arranca */#vid{object-fit:contain}
 .screen .eje-tit{--c:var(--mon);position:absolute;z-index:4;left:0;right:0;top:0;padding:.7cqw 1.2cqw;font-size:1.5cqw;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,var(--c),transparent 85%);color:#061a35}
 .screen .cap{position:absolute;z-index:4;left:1.2cqw;bottom:1cqw;right:1.2cqw;font-size:1.9cqw;font-weight:700;text-shadow:0 2px 8px #000}
 .screen .cap small{display:block;font-size:1.25cqw;font-weight:500;color:#d6ecff}
@@ -325,6 +325,10 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
    y a la derecha el paso actual y los 7 pasos en columna. */
 #s3 .screen,#s3 .slot{left:5.6%;right:auto;width:62.5%;height:auto;aspect-ratio:16/9;top:21.5%}
 [data-at]{opacity:1;transform:none!important;transition:none!important}/* 06/12 13:05: sin aparición en espera */
+#s3 .pasos li{position:relative;overflow:hidden}
+#s3 .pasos li.on::after{content:"";position:absolute;left:0;bottom:0;height:.22cqw;width:0;background:var(--c);animation:avance var(--dur,6s) linear forwards}
+@keyframes avance{to{width:100%}}
+#vid{will-change:transform}
 #s3{--mon:#3fb2ff;--ene:#ffc83d;--seg:#ff4d4d}/* 06/12 12:55 (Daniel): en la demo, el marco y la columna toman el color de su eje */
 #s3 .screen{transition:border-radius .5s,border-color .5s,box-shadow .6s}
 .lado{transition:color .5s}.lado h3{border-left:.3cqw solid var(--c,var(--mon));padding-left:.8cqw;transition:border-color .5s}
@@ -396,7 +400,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 
 <section id="s3" data-time="50" data-label="Solución"><div class="tag">Demo · la maqueta, el tablero, el visor y la IA</div>
 <div class="sol-head"><h2>Así trabaja Silo Inteligente</h2><div class="ejebar"><b class="eje-mon" data-e="0">Monitoreo</b><b class="eje-ene" data-e="1">Energía</b><b class="eje-seg" data-e="2">Seguridad</b></div></div>
-<div class="screen" id="screen"><video id="vidbg" muted playsinline preload="auto" aria-hidden="true"></video><video id="vid" muted playsinline preload="auto"></video><div class="eje-tit" id="ejeTit">Monitoreo · Energía · Seguridad</div><span class="kind badge" id="kind"></span>
+<div class="screen" id="screen"><video id="vid" muted playsinline preload="auto"></video><div class="eje-tit" id="ejeTit">Monitoreo · Energía · Seguridad</div><span class="kind badge" id="kind"></span>
 <div class="ov" id="ov-sens" style="left:1.2cqw;top:3.8cqw"><div class="sens"><span>Abajo <b>74 %</b></span><span>Arriba <b>71 %</b></span><span>Afuera <b>55 %</b></span></div></div>
 <div class="ov" id="ov-dash" style="right:1.2cqw;top:3.8cqw"><div class="ov-card dash"><div class="row"><b>Tablero</b><span>en vivo</span></div><div>Agua adentro</div><div class="bar" style="--c:#ffce58"><i></i></div><div>Agua afuera</div><div class="bar"><i style="animation-direction:alternate-reverse"></i></div><div><b>¿Por qué?</b> afuera hay menos agua: ventila</div></div></div>
 <div class="ov" id="ov-xr" style="right:1.2cqw;top:3.8cqw"><div class="ov-card xr"><svg viewBox="0 0 90 120"><circle cx="45" cy="24" r="14" fill="#d9b48f"/><rect x="27" y="17" width="36" height="13" rx="5" fill="#eef2f4"/><rect x="31" y="20" width="28" height="7" rx="3" fill="#1d2b3a"/><path d="M18 118V72q0-26 27-26t27 26v46z" fill="#2f6bff"/></svg><svg viewBox="0 0 110 130"><defs><clipPath id="xc"><path d="M15 25 55 5l40 20v90l-40 12-40-12z"/></clipPath></defs><g clip-path="url(#xc)"><rect width="110" height="130" fill="#13304f"/><rect y="40" width="110" height="26" fill="#b0d369"/><rect y="66" width="110" height="26" fill="#c3d162"/><rect y="92" width="110" height="30" fill="#ccd05f"/><rect class="sweep" y="0" width="110" height="5" fill="#ffc94d"/></g><path d="M15 25 55 5l40 20v90l-40 12-40-12z" fill="none" stroke="#addefa" stroke-width="2"/><g font-size="11" font-weight="700" fill="#061a35"><text x="62" y="56">71 %</text><text x="62" y="82">73 %</text><text x="62" y="110">74 %</text></g></svg></div></div>
@@ -490,6 +494,7 @@ const DEMO=[
  {at:27,e:1,t:'La IA predice la humedad',s:'Próximas 6 h, con la serie de la placa',clip:'C2-ia.mp4',dev:'laptop',estado:'ventila',ov:'ov-pred'},
  {at:34.5,e:2,t:'Puerta abierta: ventilador en 0 %',s:'LED rojo, alarma, compuerta cerrada',clip:'C6-puerta.mp4',dev:'cam',estado:'puerta',ov:''},
  {at:41,e:2,t:'Persona adentro: la IA frena',s:'La visión solo puede frenar, nunca prender',clip:'C9-persona.mp4',dev:'laptop',estado:'persona',ov:'ov-vis'}];
+const BLOB={};DEMO.forEach(d=>fetch('video/'+d.clip).then(x=>x.ok?x.blob():null).then(b=>{if(b)BLOB[d.clip]=URL.createObjectURL(b)}).catch(()=>{}));   // 06/12 13:10: precarga: el paso cambia sin esperar la red
 const EJES=[{n:'Monitoreo y control de procesos',c:'var(--mon)'},{n:'Eficiencia energética',c:'var(--ene)'},{n:'Seguridad industrial',c:'var(--seg)'}];
 const IC=['i-search','i-chart','i-vr','i-fan','i-brain','i-door','i-person'];$('#pasos3').innerHTML=DEMO.map((d,i)=>'<li class="'+['eje-mon','eje-ene','eje-seg'][d.e]+'"><svg><use href="#'+IC[i]+'"/></svg><span>'+d.t+'</span></li>').join('');
 const LOOP=[
@@ -508,7 +513,7 @@ function place(){const sec=slides.find(s=>s.classList.contains('active'));const 
  const r=slot.getBoundingClientRect(),mr=mainEl.getBoundingClientRect();Object.assign(stage.style,{left:(r.left-mr.left)+'px',top:(r.top-mr.top)+'px',width:r.width+'px',height:r.height+'px'});stage.classList.add('on');ensureModel()}
 addEventListener('resize',place);
 function model3(m){m.grid=false;last.m=m;send(m)}
-function activate(sec){slides.forEach(s=>s.classList.toggle('active',s===sec));const slot=sec.querySelector('.slot');
+function activate(sec){slides.forEach(s=>s.classList.toggle('active',s===sec));if(sec.id!=='s3'){const v=document.getElementById('vid');if(v)v.pause()}const slot=sec.querySelector('.slot');
  if(slot){place();setTimeout(place,450);setTimeout(place,1100);send({silo3:1,xray:false});const c=slot.dataset.cam?slot.dataset.cam.split(',').map(Number):[30,32,60,-2,9,0];const fin={estado:slot.dataset.estado,vista:slot.dataset.vista||'terminada',giro:slot.dataset.giro==='1',etiq:false,cam:{p:c.slice(0,3),t:c.slice(3)}};
   if(slot.dataset.intro&&!TODO){model3({estado:'estable',vista:'explosion',giro:true,etiq:false,cam:{p:[50,80,140],t:[-2,36,0]}});clearTimeout(window._intro);window._intro=setTimeout(()=>{if(sec.classList.contains('active'))model3(fin)},1600)}else model3(fin)}else stage.classList.remove('on');
  dIdx=-1;lIdx=-1}
@@ -518,9 +523,9 @@ function show(t){elapsed=Math.min(end,Math.max(0,t));const i=timed.findIndex((_,
  timed[n].querySelectorAll('[data-at]').forEach(el=>el.classList.add('on'));   // 06/12 13:05 (Daniel): todo a la vista desde que entra la lámina; sin animaciones de espera
  if(timed[n].id==='s3')demo(TODO?0:local);contar(timed[n]);
  const sec=Math.floor(elapsed);$('output').textContent=(n+1)+' / '+timed.length+' · '+timed[n].dataset.label+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');$('.track').style.width=elapsed/end*100+'%'}
-const vid=$('#vid'),vbg=$('#vidbg');let vidOk={};
-vid.addEventListener('loadeddata',()=>{vidOk[vid.dataset.clip]=true;vid.classList.add('on');vbg.classList.add('on');vbg.currentTime=0;vbg.play().catch(()=>{});document.querySelectorAll('#screen .ov').forEach(o=>o.classList.remove('on'));/* 06/12: sobre el video real no van los carteles de ejemplo (sus cifras no son las del clip) */$('#slot3').dataset.hide='1';stage.classList.remove('on');$('#kind').textContent='video real';$('#kind').className='kind badge b-med';vid.play().catch(()=>{})});
-vid.addEventListener('error',()=>{vidOk[vid.dataset.clip]=false;marco('3d');vid.classList.remove('on');vbg.classList.remove('on');$('#slot3').dataset.hide='0';place()});
+const vid=$('#vid');let vidOk={};
+vid.addEventListener('loadeddata',()=>{vidOk[vid.dataset.clip]=true;vid.classList.add('on');document.querySelectorAll('#screen .ov').forEach(o=>o.classList.remove('on'));/* 06/12: sobre el video real no van los carteles de ejemplo (sus cifras no son las del clip) */$('#slot3').dataset.hide='1';stage.classList.remove('on');$('#kind').textContent='video real';$('#kind').className='kind badge b-med';vid.play().catch(()=>{})});
+vid.addEventListener('error',()=>{vidOk[vid.dataset.clip]=false;marco('3d');dIdx=-1;vid.classList.remove('on');$('#slot3').dataset.hide='0';place()});
 function contar(sec){const now=performance.now();sec.querySelectorAll('[data-count]').forEach(el=>{const on=el.closest('[data-at]');if(on&&!on.classList.contains('on')){el._t0=0;el.textContent='0';return}{el.textContent=fmt(el)(+el.dataset.count);return}   // el número final, sin contar desde 0
  if(!el._t0)el._t0=now;const k=Math.min(1,(now-el._t0)/1300),e=1-Math.pow(1-k,3);el.textContent=fmt(el)(Math.round(e*el.dataset.count))})}
 const fmt=el=>v=>el.dataset.sep?v.toLocaleString('es-BO').replace(/,/g,'.'):String(v);
@@ -529,12 +534,13 @@ function marco(k){const sc=$('#screen');sc.classList.remove('dev-laptop','dev-qu
 function demo(local){const k=DEMO.filter(d=>local>=d.at).length-1;if(k===dIdx||k<0)return;dIdx=k;const d=DEMO[k];
  const sc=$('#screen');sc.style.setProperty('--c',EJES[d.e].c);$('#ejeTit').textContent=EJES[d.e].n;$('#cap').innerHTML=d.t+'<small>'+d.s+'</small>';$('#lEje3').textContent=EJES[d.e].n;document.querySelector('#s3 .lado').style.setProperty('--c',EJES[d.e].c);$('#lTit3').textContent=d.t;$('#lSub3').textContent=d.s;marco(vidOk[d.clip]===false?'3d':(d.dev||'3d'));
  document.querySelectorAll('#s3 .ejebar b').forEach((b,i)=>b.classList.toggle('on',i===d.e));
- document.querySelectorAll('#pasos3 li').forEach((li,i)=>li.classList.toggle('on',i===k));
+ const dur=(k+1<DEMO.length?DEMO[k+1].at:50)-d.at;document.querySelectorAll('#pasos3 li').forEach((li,i)=>{li.classList.toggle('on',i===k);li.style.setProperty('--dur',dur+'s')});
  document.querySelectorAll('#screen .ov').forEach(o=>o.classList.toggle('on',o.id===d.ov));
- $('#kind').textContent='gemelo digital 3D';$('#kind').className='kind badge b-sim';
- vid.classList.remove('on');vbg.classList.remove('on');$('#slot3').dataset.hide='0';place();
- model3({estado:d.estado,vista:'terminada',giro:true,etiq:false,pot:d.pot||null,xray:d.vista==='explosion',cam:d.vista==='explosion'?{p:[54,86,152],t:[-2,40,0]}:{p:[30,30,54],t:[-3,14,0]}});
- if(vidOk[d.clip]!==false){vid.dataset.clip=d.clip;vid.src='video/'+d.clip;vid.load();vbg.src=vid.src;vbg.load()}}
+ // 06/12 13:15: si el clip existe, el video anterior queda hasta que el nuevo está listo (sin parpadeo del 3D ni dibujarlo de más)
+ if(vidOk[d.clip]===false){$('#kind').textContent='gemelo digital 3D';$('#kind').className='kind badge b-sim';
+  vid.classList.remove('on');$('#slot3').dataset.hide='0';place();
+  model3({estado:d.estado,vista:'terminada',giro:true,etiq:false,pot:d.pot||null,xray:d.vista==='explosion',cam:d.vista==='explosion'?{p:[54,86,152],t:[-2,40,0]}:{p:[30,30,54],t:[-3,14,0]}})}
+ else{vid.dataset.clip=d.clip;vid.src=BLOB[d.clip]||('video/'+d.clip);vid.load()}}
 function loopTick(){const t=(performance.now()-loopT0)/1000,k=Math.floor(t/LOOP_S)%LOOP.length;if(k===lIdx)return;lIdx=k;const L=LOOP[k];
  loopS.style.setProperty('--c',EJES[L.e].c);$('#lEje').textContent=EJES[L.e].n;$('#lTit').textContent=L.t;$('#vAb').textContent=L.v[0];$('#vAr').textContent=L.v[1];$('#vAf').textContent=L.v[2];$('#lDec').textContent=L.d;
  $('#lDots').innerHTML=LOOP.map((_,i)=>'<i class="'+(i===k?'on':'')+'"></i>').join('');
