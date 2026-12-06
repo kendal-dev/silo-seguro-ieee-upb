@@ -6,9 +6,11 @@
 //   · la recomendación, el ahorro contra un temporizador a ciegas y el por qué
 //   · las últimas 3 del historial, si el servidor lo manda (puede no venir)
 // La física (Magnus, en el ESP32) controla el ventilador. La IA solo aconseja: este panel no manda nada.
+//   🆕 05/12: salvo la ronda del operario (EnviarRonda), que es un DATO para la laptop, nunca una orden.
 // Arranca solo (RuntimeInitializeOnLoadMethod), sin tocar Silo.unity. Hecho en el evento (sáb 05/12).
 using System;
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Text;
 using UnityEngine;
 using Meta.Net.NativeWebSocket;
@@ -43,6 +45,24 @@ public class PanelDecisiones : MonoBehaviour
     public static AnocheIA Anoche { get; private set; }
     public static float UltimaHora { get; private set; } = -999f;
     public static bool Fresca => Ultima != null && Time.time - UltimaHora < 30f;
+
+    // 🆕 05/12: la ronda del operario (RondaOperario) viaja a la laptop por este mismo 8082. Es un DATO, no una
+    // orden: la IA la guarda (ia/rondas.py) y no cambia nada del silo. False = no hay conexión abierta con la IA.
+    static PanelDecisiones instancia;
+    public static bool EnviarRonda(string json)
+    {
+        var p = instancia;
+        if (p == null || p.ws == null || !p.abierto || string.IsNullOrEmpty(json)) return false;
+        Enviar(p.ws, json);
+        return true;
+    }
+
+    // SendText es async: se llama sin bloquear y el error se atrapa acá (si no, se pierde en silencio)
+    static async void Enviar(WebSocket destino, string json)
+    {
+        try { await destino.SendText(json); }
+        catch (Exception e) { Debug.LogWarning("Decisiones IA: no se pudo mandar la ronda · " + e.Message); }
+    }
 
     [Tooltip("Vacío = usa la misma máquina que SiloWebSocket, puerto 8082")]
     public string url = "";
@@ -90,6 +110,7 @@ public class PanelDecisiones : MonoBehaviour
 
     void Start()
     {
+        instancia = this;   // 🆕 05/12: para EnviarRonda
         mpb = new MaterialPropertyBlock(); mpbFondo = new MaterialPropertyBlock();
         mpbBorde = new MaterialPropertyBlock(); mpbRaya = new MaterialPropertyBlock();
         rayos = FindAnyObjectByType<RayosX>();
@@ -253,17 +274,38 @@ public class PanelDecisiones : MonoBehaviour
         Semaforo(c, 0.95f, nivel == "" ? "SIN DATO" : nivel.ToUpperInvariant());
 
         // 1) qué hacer, en una frase y grande
-        sQue = string.IsNullOrEmpty(d.recomendacion) ? "" : Partir(d.recomendacion, Chars(EstiloSilo.AltoValor));
+        int chico = EstiloSilo.Tamano(EstiloSilo.AltoDetalle, EstiloSilo.AltoValor);
+        var sb = new StringBuilder();
+        if (!string.IsNullOrEmpty(d.recomendacion)) sb.Append(Partir(d.recomendacion, Chars(EstiloSilo.AltoValor)));
+        // 🆕 05/12: el punto caliente, con DÓNDE lo ve la IA (la recomendación dice siempre «abajo»), y la pausa
+        // por puerta en tenue. Líneas chicas dentro del mismo bloque: Bloque() las cuenta como líneas de AltoValor
+        // (se sobra alto, nunca se pisa el bloque de abajo).
+        var pc = d.punto_caliente;
+        if (pc != null && pc.alerta && !string.IsNullOrEmpty(pc.donde))
+            LineasChicas(sb, "Punto caliente " + Lugar(pc.donde), chico, EstiloSilo.HexRojo);
+        if (pc != null && pc.pausado_por_puerta)
+            LineasChicas(sb, "Aviso de calor en pausa: la puerta está abierta", chico, EstiloSilo.HexGris);
+        sQue = sb.ToString();
         que.color = EstiloSilo.Tinta;
 
         // 2) ahorro (solo si vinieron los dos números; si no, se dice que no hay dato)
-        int chico = EstiloSilo.Tamano(EstiloSilo.AltoDetalle, EstiloSilo.AltoValor);
-        var sb = new StringBuilder();
+        sb.Length = 0;
         sb.Append("<size=").Append(chico).Append("><color=").Append(EstiloSilo.HexGris).Append(">Ahorro  </color></size>");
+        // 🔧 05/12: los números con coma decimal, como el resto del visor (antes salían con la cultura del equipo)
         if (d.ahorro != null && d.ahorro.horas_ahorradas >= 0f && d.ahorro.kwh_ahorrados >= 0f)
-            sb.Append(d.ahorro.horas_ahorradas.ToString("0.#")).Append(" h · ").Append(d.ahorro.kwh_ahorrados.ToString("0.#")).Append(" kWh")
+            sb.Append(F(d.ahorro.horas_ahorradas, "0.#")).Append(" h · ").Append(F(d.ahorro.kwh_ahorrados, "0.#")).Append(" kWh")
               .Append("\n<size=").Append(chico).Append("><color=").Append(EstiloSilo.HexGris).Append(">cálculo con pronóstico</color></size>");
         else sb.Append("<size=").Append(chico).Append("><color=").Append(EstiloSilo.HexGris).Append(">sin dato</color></size>");
+        // 🆕 05/12: lo MEDIDO anoche (ia/ahorro_serie.py), debajo del cálculo con pronóstico. Sin «anoche» no se agrega
+        // nada; cada número sale solo si vino (−1 = no vino: no se inventa). Con 2 decimales, como los manda la IA.
+        var an = Anoche;
+        if (an != null && an.horas_regla >= 0f && an.horas_temporizador >= 0f)
+        {
+            string medido = "Medido anoche: la regla ventiló " + F(an.horas_regla, "0.##") + " h contra "
+                          + F(an.horas_temporizador, "0.##") + " h del temporizador";
+            if (an.kwh_ahorrados >= 0f) medido += " · " + F(an.kwh_ahorrados, "0.##") + " kWh menos";
+            LineasChicas(sb, medido, chico, EstiloSilo.HexCian);
+        }
         sAhorro = sb.ToString();
 
         // 3) por qué (motivo del riesgo + por qué de la recomendación)
@@ -369,6 +411,31 @@ public class PanelDecisiones : MonoBehaviour
         return y - lineas * alto * EstiloSilo.FactorLinea - Hueco;
     }
 
+    // 🆕 05/12: agrega «texto» en líneas chicas (alto de detalle) y de un color, debajo de lo que ya tiene sb.
+    // Cada línea lleva sus propias etiquetas: así ninguna <size>/<color> queda abierta de una línea a otra.
+    void LineasChicas(StringBuilder sb, string texto, int tamano, string hex)
+    {
+        foreach (var linea in Partir(texto, Chars(EstiloSilo.AltoDetalle)).Split('\n'))
+        {
+            if (linea.Length == 0) continue;
+            if (sb.Length > 0) sb.Append('\n');
+            sb.Append("<size=").Append(tamano).Append("><color=").Append(hex).Append('>').Append(linea).Append("</color></size>");
+        }
+    }
+
+    // 🆕 05/12: «donde» del punto caliente dicho en palabras, igual que ia/decisiones.py (punto_caliente):
+    // abajo / arriba = la capa · «sonda N» = esa sonda de la varilla.
+    static string Lugar(string donde)
+    {
+        if (donde == "abajo") return "en la capa de abajo";
+        if (donde == "arriba") return "en la capa de arriba";
+        if (donde.StartsWith("sonda ", StringComparison.Ordinal)) return "en la " + donde + " de la varilla";
+        return "en " + donde;
+    }
+
+    // Número con coma decimal (cultura invariante + coma), como el resto del visor
+    static string F(float v, string fmt) => v.ToString(fmt, CultureInfo.InvariantCulture).Replace('.', ',');
+
     // Parte el texto a mano en líneas de ~n caracteres, por palabras.
     static string Partir(string s, int n)
     {
@@ -408,6 +475,7 @@ public class PanelDecisiones : MonoBehaviour
 
     void OnDestroy()
     {
+        if (instancia == this) instancia = null;
         if (ws != null) { var w = ws; ws = null; _ = w.Close(); }
         if (wsCam != null) { var w = wsCam; wsCam = null; _ = w.Close(); }
     }

@@ -5,11 +5,13 @@
 //   · Desde la última ronda: cuántos minutos ventiló y cuántos minutos el aire de afuera de verdad secaba
 //   · La varilla (DS18B20) si está conectada: cada sonda y la más caliente
 //   · Botón REGISTRAR RONDA: guarda la hora y las lecturas en el visor (rondas.csv + PlayerPrefs) y reinicia la cuenta.
+//     🆕 05/12 22:00: y la manda a la laptop por el 8082 (PanelDecisiones.EnviarRonda → ia/rondas.py), como dato.
 // No manda NINGUNA orden a la placa: solo lee. Arranca solo (RuntimeInitializeOnLoadMethod), sin tocar Silo.unity.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -193,30 +195,53 @@ public class RondaOperario : MonoBehaviour
     {
         var l = L;
         if (!Conectado || !Valido(l.abajo)) { Avisar("Sin lectura de la placa: la ronda no se registró", EstiloSilo.Ambar); return; }
+        // 🔧 05/12: con el DHT22 de abajo sin leer (abOk 0) la tarjeta muestra «sin dato»: no se guarda ese número viejo
+        if (l.abOk == 0) { Avisar("El sensor de abajo no lee: la ronda no se registró", EstiloSilo.Ambar); return; }
         if (l.Marca != null) { Avisar(l.Marca + ": con datos que no son en vivo no se registra la ronda", EstiloSilo.Ambar); return; }
         var ahora = DateTime.Now;
-        float arT = Valido(l.arriba) ? l.arriba.T : float.NaN, arHR = Valido(l.arriba) ? l.arriba.HR : float.NaN;
+        // 🔧 05/12: arriba y afuera valen lo mismo que en las tarjetas (arOk, y afuera ni «viejo» ni «ninguno»)
+        bool arOk = Valido(l.arriba) && l.arOk != 0;
+        bool afOk = Valido(l.afuera) && l.afFuente != "viejo" && l.afFuente != "ninguno";
+        float arT = arOk ? l.arriba.T : float.NaN, arHR = arOk ? l.arriba.HR : float.NaN;
         nRondas++;
+
+        // 🆕 05/12: los mismos textos van al CSV del visor y al JSON de la laptop (punto decimal: son datos, no pantalla)
+        var ci = CultureInfo.InvariantCulture;
+        string sHora = ahora.ToString("yyyy-MM-dd HH:mm:ss", ci), sEstado = EstadoPalabra(l).Item1.ToUpperInvariant();
+        string sAbT = l.abajo.T.ToString("0.0", ci), sAbHR = l.abajo.HR.ToString("0", ci);
+        string sArT = arOk ? arT.ToString("0.0", ci) : "", sArHR = arOk ? arHR.ToString("0", ci) : "";
+        string sAfT = afOk ? l.afuera.T.ToString("0.0", ci) : "", sAfHR = afOk ? l.afuera.HR.ToString("0", ci) : "";
+        string sVentilo = (segVentilo / 60f).ToString("0", ci), sSecaba = (segSecaba / 60f).ToString("0", ci);
         try
         {
             string ruta = Path.Combine(Application.persistentDataPath, "rondas.csv");
             bool nuevo = !File.Exists(ruta);
-            var ci = CultureInfo.InvariantCulture;
             string varilla = l.ds != null ? string.Join("|", Array.ConvertAll(l.ds, v => v.ToString("0.0", ci))) : "";
             using (var w = new StreamWriter(ruta, true))
             {
                 if (nuevo) w.WriteLine("ronda,hora,estado,abT,abHR,arT,arHR,afT,afHR,duty,puerta,min_ventilo,min_aire_secaba,varilla");
                 w.WriteLine(string.Join(",", new[] {
-                    nRondas.ToString(ci), ahora.ToString("yyyy-MM-dd HH:mm:ss", ci), EstadoPalabra(l).Item1,
-                    l.abajo.T.ToString("0.0", ci), l.abajo.HR.ToString("0", ci),
-                    float.IsNaN(arT) ? "" : arT.ToString("0.0", ci), float.IsNaN(arHR) ? "" : arHR.ToString("0", ci),
-                    Valido(l.afuera) ? l.afuera.T.ToString("0.0", ci) : "", Valido(l.afuera) ? l.afuera.HR.ToString("0", ci) : "",
-                    l.duty.ToString(ci), l.puerta.ToString(ci),
-                    (segVentilo / 60f).ToString("0", ci), (segSecaba / 60f).ToString("0", ci), varilla }));
+                    nRondas.ToString(ci), sHora, sEstado, sAbT, sAbHR, sArT, sArHR, sAfT, sAfHR,
+                    l.duty.ToString(ci), l.puerta.ToString(ci), sVentilo, sSecaba, varilla }));
             }
             Debug.Log("Silo ronda: registrada " + nRondas + " en " + ruta);
         }
         catch (Exception e) { Debug.LogWarning("Silo ronda: no se pudo escribir rondas.csv · " + e.Message); }
+
+        // 🆕 05/12 22:00: la ronda viaja a la laptop por el 8082 (PanelDecisiones → ia/rondas.py). Es un DATO, no una
+        // orden: no toca el ventilador. Armado a mano porque JsonUtility no escribe los "" de un dato que falta.
+        // Contrato (el mismo que valida ia/rondas.py):
+        // {"tipo":"ronda","ronda":3,"hora":"2026-12-05 22:01:00","estado":"VIGILAR","abT":20.0,"abHR":71,"arT":20.4,
+        //  "arHR":70,"afT":19.8,"afHR":72,"duty":0,"puerta":0,"min_ventilo":12,"min_aire_secaba":30}
+        var j = new StringBuilder(260);
+        j.Append("{\"tipo\":\"ronda\",\"ronda\":").Append(nRondas.ToString(ci))
+         .Append(",\"hora\":\"").Append(sHora).Append("\",\"estado\":\"").Append(sEstado).Append('"')
+         .Append(",\"abT\":").Append(sAbT).Append(",\"abHR\":").Append(sAbHR)
+         .Append(",\"arT\":").Append(Num(sArT)).Append(",\"arHR\":").Append(Num(sArHR))
+         .Append(",\"afT\":").Append(Num(sAfT)).Append(",\"afHR\":").Append(Num(sAfHR))
+         .Append(",\"duty\":").Append(l.duty.ToString(ci)).Append(",\"puerta\":").Append(l.puerta.ToString(ci))
+         .Append(",\"min_ventilo\":").Append(sVentilo).Append(",\"min_aire_secaba\":").Append(sSecaba).Append('}');
+        bool enLaptop = PanelDecisiones.EnviarRonda(j.ToString());
 
         hayRonda = true; rondaHora = ahora;
         rAbT = l.abajo.T; rAbHR = l.abajo.HR; rArT = float.IsNaN(arT) ? 0f : arT; rArHR = float.IsNaN(arHR) ? 0f : arHR;
@@ -226,8 +251,13 @@ public class RondaOperario : MonoBehaviour
         PlayerPrefs.SetFloat(K + "arT", rArT); PlayerPrefs.SetFloat(K + "arHR", rArHR);
         PlayerPrefs.Save();
         segVentilo = 0f; segSecaba = 0f;
-        Avisar("Ronda " + nRondas + " registrada a las " + ahora.ToString("HH:mm") + " · guardada en el visor", EstiloSilo.Verde);
+        Avisar("Ronda " + nRondas + " registrada a las " + ahora.ToString("HH:mm", CultureInfo.InvariantCulture)
+               + (enLaptop ? " · en el visor y en la laptop" : " · en el visor (la laptop no respondió)"),
+               enLaptop ? EstiloSilo.Verde : EstiloSilo.Ambar);
     }
+
+    // 🆕 05/12: un número del JSON, o "" si ese dato no vino (así lo pide el contrato de ia/rondas.py)
+    static string Num(string s) => s.Length > 0 ? s : "\"\"";
 
     // ───────────────────────────── apretar ─────────────────────────────
 
@@ -334,9 +364,12 @@ public class RondaOperario : MonoBehaviour
                 hayRonda ? Delta(l.abajo.T, rAbT, " °C", "0.0") + " · " + Delta(l.abajo.HR, rAbHR, " %", "0") : desde,
                 EstiloSilo.EstadoGrano(l.abajo.T, l.abajo.HR));
         else PintarTile(tAbajo, "—", "sin dato", EstiloSilo.Gris);
+        // 🔧 05/12: si la ronda anterior no tuvo arriba se guardó 0 (una HR válida nunca es 0): sin esto la
+        // diferencia salía contra 0 (+20,4 °C), un número inventado
         if (con && Valido(l.arriba) && l.arOk != 0)
             PintarTile(tArriba, F(l.arriba.T, "0.0") + " °C · " + F(l.arriba.HR, "0") + " %",
-                hayRonda ? Delta(l.arriba.T, rArT, " °C", "0.0") + " · " + Delta(l.arriba.HR, rArHR, " %", "0") : desde,
+                hayRonda && rArHR > 0f ? Delta(l.arriba.T, rArT, " °C", "0.0") + " · " + Delta(l.arriba.HR, rArHR, " %", "0")
+                : hayRonda ? "sin dato previo" : desde,
                 EstiloSilo.EstadoGrano(l.arriba.T, l.arriba.HR));
         else PintarTile(tArriba, "—", "sin dato", EstiloSilo.Gris);
 
@@ -377,7 +410,7 @@ public class RondaOperario : MonoBehaviour
         else if (PanelDecisiones.Fresca && !string.IsNullOrEmpty(PanelDecisiones.Ultima.recomendacion))
         {   // 🆕 05/12 21:20: en la ronda, lo que aconseja la IA (o el punto caliente, primero)
             var d = PanelDecisiones.Ultima;
-            bool pc = d.punto_caliente != null && d.punto_caliente.alerta;
+            bool pc = d.punto_caliente != null && d.punto_caliente.alerta && !string.IsNullOrEmpty(d.punto_caliente.accion);
             s = "IA: " + (pc ? d.punto_caliente.accion : d.recomendacion);
             if (s.Length > 92) s = s.Substring(0, 91).TrimEnd() + "…";
             cp = pc ? EstiloSilo.Rojo : EstiloSilo.Cian;
