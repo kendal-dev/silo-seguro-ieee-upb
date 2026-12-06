@@ -92,13 +92,22 @@ sigue apagada, el domingo a las 7:00 no hay noche medida y `anoche` sale `null` 
 1. ⬜ **Daniel:** compilar con Ctrl+Alt+4 y ver en el visor la consola, la ronda (que llegue a la laptop) y la sombra
    de los dedos. Es lo único del XR que no se vio.
 2. ⬜ **Denzel:** que la placa vuelva a mandar datos (sin datos desde las 17:44) y que gire el ventilador.
-3. ⬜ **Noche:** placa + `registrar.py` andando de 22:00 a 06:00. **Domingo 7:00:** `python ia/ahorro_serie.py` y el
-   número al guion, solo si la noche quedó cubierta.
+3. ⬜ **Noche:** placa + `registrar.py` andando de 22:00 a 06:00. **Domingo 7:00:** desde `ia/`,
+   `python ahorro_serie.py --anoche` y el número al guion, solo si la noche quedó cubierta (exige 432 de 480 min con
+   dato: la placa tiene que estar mandando antes de las 22:48). 🗄️ Decía `python ia/ahorro_serie.py`: sin `--anoche`
+   toma solo `serie-2026-12-06.csv` (00:00-07:00), que no es la noche (corregido 21:30, commit `b26fa6d`).
+   🔧 21:20: `servidor_ia.py` y `registrar.py` se cayeron al cerrarse el chat anterior; se levantaron de nuevo como
+   procesos aparte (logs en `ia/datos/_log_*.txt`).
 4. ⬜ **Daniel decide:** la regla de incendio en el firmware.
 5. ⬜ El nombre del mentor de silos de soya. El tamaño del ventilador real para la maqueta 3D.
-6. ⬜ Tablero: el panel «Decisiones» ya se cortaba a 1280×800 y sigue igual. Hay que desplazar dentro del panel.
-7. ⬜ Gemelo (`tablero/gemelo.html`): no marca REPETICIÓN ni SIMULADO.
-8. ⬜ El aviso «en la laptop» del visor dice que la ronda salió con la conexión abierta, no que la laptop confirmó.
+6. ✅ Tablero (21:35, `c063b5d`): a 1280×800 «¿Por qué?» se desplaza adentro y el borde de «Decisiones» se
+   desvanece mientras queda algo abajo. Medido: el documento sigue en 800 de alto. 🗄️ Decía: «el panel
+   «Decisiones» ya se cortaba a 1280×800 y sigue igual».
+7. ✅ Gemelo (21:35, `7d52757`): cartel ámbar «REPETICIÓN HH:MM (no es en vivo)» o «SIMULADO (no es la placa)».
+   Para probarlo sin pisar la placa: `gemelo.html?esp=ws://localhost:8091` con `servidor_falso.py --puerto 8091`.
+8. ✅ Ronda (21:40, `ed73ec1`): el visor dice «en el visor y en la laptop» recién cuando el 8082 reenvía la
+   `ultima_ronda` que coincide; mientras, «enviando a la laptop…» en ámbar, y a los 5 s sin respuesta «la laptop no
+   confirmó». Compila sin Unity (0 errores); **falta verlo en el visor** con el próximo Ctrl+Alt+4.
 9. ⬜ El video de la demo (planeado a las 19:00): sin confirmar si se grabó.
 10. ⬜ `docs/pitch/`: lo trabajó otro chat. Se subió tal como estaba a las 21:05, sin revisar en este.
 
@@ -136,7 +145,8 @@ Lo primero:
 1. Yo compilo con Ctrl+Alt+4 y acepto la depuración USB. Vos hacés el adb reverse y revisás en el visor la consola
    del silo, la ronda del operario (que diga «en el visor y en la laptop») y la sombra de los dedos.
 2. Ver si la placa volvió a mandar datos (no manda desde las 17:44). La placa la arregla Denzel: yo sigo con XR e IA.
-3. Domingo 7:00: python ia\ahorro_serie.py y el número al guion, solo si la noche de 22:00 a 06:00 quedó medida.
+3. Domingo 7:00: desde ia\, python ahorro_serie.py --anoche y el número al guion, solo si la noche de 22:00 a 06:00
+   quedó medida.
 
 Reglas: respondeme solo en español. Commits solo como kendal-dev (lozano.daniel.dev@gmail.com), sin Co-Authored-By
 ni firmas de IA, en partes. Máximo 3 agentes a la vez. Nada de 220 V. La IA puede frenar el ventilador, nunca
