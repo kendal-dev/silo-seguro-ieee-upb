@@ -54,7 +54,7 @@ Lámina 3: si en video/ están los clips (C4-placa.mp4, C1-tablero.mp4, C8-quest
 
 **Propuesta:** < USD 3.000 de instalación, USD 25/mes, 38 silos. **Simulado:** la maqueta 3D, los % de las animaciones.
 
-**Anoche (medido, `ahorro_serie.py --anoche`, 06/12 06:35):** 475 de 480 min con dato · la placa: 422 min BLOQUEADO, 1 min ventilando, 49 estable, 3 en MANUAL (a mano). Frase: «Anoche un temporizador a ciegas habría metido 6,08 h de aire más húmedo que el del grano. La regla lo bloqueó.» Los kWh son de un ventilador SUPUESTO: no decirlos. Ojo: desde las 03:58 «afuera» es el sensor de la sala, no el clima. La lámina 4 dice «6 h · de aire húmedo bloqueadas anoche (medido)».
+**Anoche (medido, `ahorro_serie.py --anoche`, 06/12 06:35):** 475 de 480 min con dato · la placa: 422 min BLOQUEADO, 1 min ventilando, 49 estable, 3 en MANUAL (a mano). Frase: «Anoche un temporizador a ciegas habría metido 6,08 h de aire más húmedo que el del grano. La regla lo bloqueó.» Los kWh son de un ventilador SUPUESTO: no decirlos. Ojo: desde las 03:58 «afuera» es el sensor de la sala, no el clima. La lámina 4 dice «6 h · de aire húmedo, medidas anoche».
 
 **Ventilador sin transistor (06:40):** no hay TIP31C: el ventilador lo corta la puerta por cable (etapa 20) y la orden de la placa se ve en un LED en D5 (etapa 21). Decir: «en la maqueta, la puerta corta el ventilador por cable; el control desde la placa lleva un transistor, y es lo próximo».
 
