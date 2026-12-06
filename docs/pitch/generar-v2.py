@@ -18,6 +18,7 @@ portada = "maqueta-v3-portada.png" if (BASE / "maqueta-v3-portada.png").exists()
 html = tpl.replace("@@COVER@@", "data:image/png;base64," + b64(portada))
 html = html.replace("@@ACOPIO@@", "data:image/jpeg;base64," + b64("foto-acopio-soya.jpg"))
 html = html.replace("@@PLACA@@", "data:image/jpeg;base64," + b64("foto-placa-puerta.jpg"))
+html = html.replace("@@QR@@", "data:image/svg+xml;base64," + b64("qr-repo.svg"))  # QR al repo (06/12)
 html = html.replace("@@CUADERNO@@", "data:image/jpeg;base64," + b64("foto-cuaderno-quest.jpg"))
 # fotos del equipo: solo si están en equipo/ (fuera de Git: el repo es público). Si falta una, queda el ícono
 for k in ("DENZEL", "JOSE_MIGUEL", "DANIEL", "ORLANDO"):
