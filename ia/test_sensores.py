@@ -34,6 +34,22 @@ sube = [21.0 + 3.0 * i / 300 for i in range(300)]
 r = S.analizar(filas=serie(sube, afuera=[26.0 + 3.0 * i / 300 for i in range(300)]))
 assert not r["punto_caliente"]["alerta"], r
 
+# 3b) 🆕 Calentamiento con la puerta CERRADA (4 °C/h, sin mano): tiene que avisar.
+lento = [21.0 + 4.0 * (i * 2 / 3600) for i in range(300)]          # 10 min a 4 °C/h = +0,67 °C
+r = S.analizar(filas=serie(lento))
+assert r["punto_caliente"]["alerta"], r
+# ... y el mismo calentamiento con la puerta abierta: se pausa (hay alguien adentro tocando).
+abierta = serie(lento)
+for f in abierta: f["puerta"] = "1"
+r = S.analizar(filas=abierta)
+assert not r["punto_caliente"]["alerta"] and r["punto_caliente"]["pausado_por_puerta"], r
+# ... y si la puerta se abrió hace más de 10 min, ya no pausa.
+vieja = serie([21.0] * 30) ; t0 = datetime.datetime.fromisoformat(vieja[-1]["hora"])
+for f in vieja: f["puerta"] = "1"
+siguen = [fila(t0 + datetime.timedelta(minutes=12, seconds=i * 2), T) for i, T in enumerate(lento)]
+r = S.analizar(filas=vieja + siguen)
+assert r["punto_caliente"]["alerta"] and not r["punto_caliente"]["pausado_por_puerta"], r
+
 # 4) La serie REAL de la placa de hoy, recorrida cada 10 s: cero alertas.
 real = os.path.join(AQUI, "datos", "serie-2026-12-05.csv")
 if os.path.exists(real):

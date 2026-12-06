@@ -55,7 +55,9 @@ def ventana(filas, minutos):
     for r in filas:
         try:
             t = datetime.datetime.fromisoformat(r["hora"])
-            puntos.append((t, {k: float(r[k]) for k in ("abajo_T", "abajo_HR", "afuera_T", "afuera_HR")}))
+            p = {k: float(r[k]) for k in ("abajo_T", "abajo_HR", "afuera_T", "afuera_HR")}
+            p["puerta"] = str(r.get("puerta") or "0").strip() == "1"     # sin columna = cerrada
+            puntos.append((t, p))
         except (ValueError, KeyError, TypeError):
             continue
     if not puntos:
@@ -100,6 +102,13 @@ def analizar(minutos=None, umbral=None, filas=None, subida_min=None):
     # Y en total subió al menos SUBIDA_MIN más que afuera.
     caliente = (sube_abajo > umbral and (sube_abajo - sube_afuera) > umbral
                 and d_abajo >= subida_min and (d_abajo - d_afuera) >= subida_min)
+    # 🆕 05/12 20:45: con la puerta abierta en la ventana hay alguien adentro tocando los sensores
+    # (serie real 15:49-15:54: 29 alertas, todas con puerta=1; a las 15:51 una mano subió abajo 0,7 °C en 30 s).
+    # Ese calor no nace en el grano: el aviso se PAUSA y lo dice. Vuelve solo cuando la ventana
+    # entera es con la puerta cerrada. Un calentamiento con la puerta cerrada sigue avisando.
+    pausado = any(p.get("puerta") for _, p in v)
+    if pausado:
+        caliente = False
 
     hr_ahora, hr_pend = ajuste["abajo_HR"], pend["abajo_HR"]
     if hr_ahora > hr_limite:
@@ -120,7 +129,8 @@ def analizar(minutos=None, umbral=None, filas=None, subida_min=None):
         "punto_caliente": {"alerta": caliente, "umbral_c_h": umbral,
                            "sube_abajo_c_h": round(sube_abajo, 2), "sube_afuera_c_h": round(sube_afuera, 2),
                            "subida_min_c": subida_min,
-                           "subio_abajo_c": round(d_abajo, 2), "subio_afuera_c": round(d_afuera, 2)},
+                           "subio_abajo_c": round(d_abajo, 2), "subio_afuera_c": round(d_afuera, 2),
+                           "pausado_por_puerta": pausado},
         "hr_70": hr70,
         "grano_ahora": {"T": round(ajuste["abajo_T"], 2), "HR": round(hr_ahora, 2)},
         "afuera_medio": {"T": round(medio("afuera_T"), 2), "HR": round(medio("afuera_HR"), 2)},

@@ -101,4 +101,12 @@ with tempfile.TemporaryDirectory() as tmp:
         H2.anotar(dict(vivo, estado="estable" if k % 2 else "bloqueado"), "sensor", t0)
     assert len(H2.ultimos()) == 8
 
-print("test_decisiones: 6 casos OK")
+# 7) 🆕 B1: la diferencia de arriba en palabras, con coma (antes «arriba -0.9 °C»)
+assert D._dif_arriba(-0.9) == "arriba 0,9 °C más fría que abajo"
+assert D._dif_arriba(1.25) == "arriba 1,2 °C más caliente que abajo" or D._dif_arriba(1.25) == "arriba 1,3 °C más caliente que abajo"
+assert D._dif_arriba(0.1) == "arriba igual que abajo"
+est7 = {"estado": "estable", "abajo": {"T": 20.0, "HR": 60}, "afuera": {"T": 25, "HR": 50}, "arriba": {"T": 19.1, "HR": 60}}
+assert "arriba 0,9 °C más fría que abajo" in D.por_que(est7, "sensor", ["abajo", "afuera", "arriba"]), D.por_que(est7)
+assert "-0.9" not in D.por_que(est7, "sensor", ["abajo", "afuera", "arriba"])
+
+print("test_decisiones: 7 casos OK")

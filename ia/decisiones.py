@@ -135,8 +135,19 @@ def ahorro(horas, grano_T, grano_HR, potencia_w=None):
 
 def punto_caliente(pc):
     alerta = bool((pc or {}).get("alerta"))
-    return {"alerta": alerta,
-            "accion": "Revisá la capa de abajo en el visor, no entres al silo." if alerta else "Nada que hacer."}
+    pausado = bool((pc or {}).get("pausado_por_puerta"))
+    accion = ("Revisá la capa de abajo en el visor, no entres al silo." if alerta
+              else "Con la puerta abierta no se juzga el calentamiento: vuelve a vigilar al cerrarla." if pausado
+              else "Nada que hacer.")
+    return {"alerta": alerta, "pausado_por_puerta": pausado, "accion": accion}
+
+def _dif_arriba(d):
+    """🆕 05/12 (B1): la diferencia arriba − abajo dicha en palabras, con coma decimal.
+    Antes decía «arriba -0.9 °C» y se leía como 0,9 bajo cero."""
+    if abs(d) < 0.2:
+        return "arriba igual que abajo"
+    n = f"{abs(d):.1f}".replace(".", ",")
+    return f"arriba {n} °C más {'caliente' if d > 0 else 'fría'} que abajo"
 
 def por_que(vivo, afs="sensor", reales=("abajo", "afuera", "arriba")):
     """Por qué el silo hace lo que hace ahora, desde el estado del ESP32."""
@@ -171,7 +182,7 @@ def por_que(vivo, afs="sensor", reales=("abajo", "afuera", "arriba")):
         return f"Quiere ventilar ({g}) pero el aire de afuera mojaría el grano ({a}): se frena."
     if e == "estable":
         arT = _num(ar.get("T")) if "arriba" in reales else None     # arriba de relleno: no se afirma nada
-        dif = f", arriba {arT - T:+.1f} °C" if arT is not None and T is not None else ""
+        dif = ", " + _dif_arriba(arT - T) if arT is not None and T is not None else ""
         return f"No hace falta ventilar: {g}{dif}, todo bajo el límite."
     return f"Estado del ESP32: {e}. {g}."
 
