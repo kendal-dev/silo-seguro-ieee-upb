@@ -4,11 +4,11 @@ Daniel · 3:00 · después, la lámina 8 en bucle durante las preguntas
 
 ## 0:00–0:15 · Gancho
 
-Esto es **Silo Inteligente**: decide **cuándo airear y cuándo no**, y te deja **ver adentro sin entrar**. Tres ejes: monitoreo, energía y seguridad.
+Buenas tardes. Nosotros somos **SekaiXR Labs** y esto es **Silo Inteligente**: un silo que decide **cuándo ventilar y cuándo no**, y te deja **ver adentro sin entrar**. Elegimos tres ejes: **monitoreo, energía y seguridad**.
 
 ## 0:15–0:40 · Problema
 
-Hoy el operario **decide a ciegas**: mide una vez por ronda, y entre rondas el aire de afuera cambia. Si ventila mal, **moja el grano**: unos **dieciséis mil dólares** en riesgo por campaña en un silo de cinco mil toneladas. Y entrar con el ventilador andando es peligroso: **veintiún atrapados y seis muertos** en un año en Estados Unidos. Santa Cruz tiene el **ochenta y cinco por ciento** del almacenamiento de Bolivia.
+Hoy el operario **decide a ciegas**: mide una vez por ronda, y entre rondas el aire de afuera cambia. Si ventila mal, **moja el grano**, y son unos **dieciséis mil dólares** en riesgo por campaña en un silo de cinco mil toneladas. Y entrar con el ventilador andando es peligroso: **veintiún atrapados y seis muertos** en un año en Estados Unidos. Imagínense en **Santa Cruz**, que tiene el **ochenta y cinco por ciento** del almacenamiento de Bolivia.
 
 ## 0:40–1:30 · Solución
 
@@ -16,11 +16,11 @@ Hoy el operario **decide a ciegas**: mide una vez por ronda, y entre rondas el a
 
 ## 1:30–1:55 · Beneficios
 
-¿Qué gana la planta? Vigila **cada dos segundos**, no una vez por ronda, y cada decisión dice por qué. Ventila solo cuando el aire seca: el control automático reduce **entre veinte y sesenta por ciento** las horas de ventilador, y **anoche, en nuestra maqueta, la regla bloqueó seis horas** de aire más húmedo que el grano. Y con la puerta abierta, el ventilador queda en **cero**: medido en nuestra placa.
+¿Qué gana la planta? Vigila **cada dos segundos**, no una vez por ronda, y cada decisión dice por qué. Ventila solo cuando el aire seca: el control automático reduce **entre veinte y sesenta por ciento** las horas de ventilador, y **anoche, en nuestra maqueta, la regla bloqueó seis horas** de aire más húmedo que el grano. Y con la puerta abierta, el ventilador queda en **cero**: medido en nuestra placa. <i>(Señalá la tarjeta de seguridad.)</i> Y en la puerta está la IA: si ve a una persona adentro, **frena**. **Puede frenar, nunca prender.**
 
 ## 1:55–2:15 · Costos
 
-Un sistema comercial ronda los **diez mil dólares** por silo. El nuestro, implementado, **menos de tres mil**, más veinticinco al mes: **un tercio del precio**. Se paga solo salvando el **dieciocho por ciento** del grano en riesgo de una campaña. La maqueta que ven costó unos **cuatrocientos noventa bolivianos**.
+Un sistema comercial ronda los **diez mil dólares** por silo. El nuestro, implementado, cuesta **menos de tres mil**, más veinticinco al mes: **un tercio del precio**. Y **se paga solo**: alcanza con salvar el **dieciocho por ciento** del grano en riesgo de una campaña. La maqueta que ven costó unos **cuatrocientos noventa bolivianos**: **pusimos todo lo que teníamos**, y lo demás lo pedimos prestado.
 
 ## 2:15–2:32 · Competencia
 
@@ -28,7 +28,7 @@ Ventilar según el aire de afuera ya existe: **AGI, OPI y GSI**, a unos diez mil
 
 ## 2:32–2:45 · Equipo
 
-Somos **SekaiXR Labs**. Yo, la IA, la realidad mixta y la integración. Denzel, la electrónica, el firmware y el negocio. José Miguel, el backend y los dashboards. Orlando, la investigación, el control de procesos y la validación de los datos.
+Yo me encargué de la **conexión entre la IA, el hardware y la realidad mixta**. Denzel, la electrónica, el firmware y el negocio. José Miguel, el backend y los dashboards. Orlando, la investigación, el control de procesos y la validación de los datos.
 
 ## 2:45–3:00 · Pedido
 
