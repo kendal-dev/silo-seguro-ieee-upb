@@ -53,3 +53,14 @@ conserva). **Código congelado a las 12:00. Demo Day 14:00.** Después de las 12
 Español · commits como `kendal-dev`, sin firmas de IA, en partes · nada de 220 V · la IA puede
 frenar, nunca prender · no inventar cifras · repo público: sin caras, sin datos personales, sin la clave WiFi · no subir
 `DevAgentSettings.asset` · los instaladores los corre Daniel · parar o reiniciar un proceso, con permiso de Daniel.
+
+## 6. Después de las 12:00 (solo pitch y documentación)
+- **Lámina 3 rediseñada:** cada clip en 16:9 dentro de un marco según de dónde sale la toma (laptop = el tablero web ·
+  visor = el Meta Quest 3 · celular = la maqueta real), y a la derecha el paso actual y los 7 pasos en columna.
+- **Clips con filtros** (estabilizado, sin ruido, enfoque y color): C4 solo con la LCD en «BLOQUEADO · Ab 76 % Af 76 %» y los
+  DHT22 · C6 = la tapa + la foto real «PUERTA 0 %» con el LED rojo · C8 en dos partes (la vista completa del visor y el detalle).
+- **C9 persona (9 s):** `herramientas/grabar_persona.py`. La tarjeta de la cámara del tablero recibe «persona» y a la placa se le
+  manda la misma orden que manda `vision_persona.py` (`{"cmd":"persona","on":1}`): la placa real respondió «PERSONA DENTRO ·
+  ventilador cortado». Al terminar se soltó (`on:0`); verificado: «estable», persona 0.
+- **Un clic arranca el pitch** (el reloj empieza en 0:10: los 10 s de presentación antes del clic) y a las 3:00 queda en bucle.
+- **Repo:** README para quien llega de afuera; notas de trabajo en voz neutra; sin correo personal en los documentos.
