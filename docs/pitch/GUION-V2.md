@@ -20,7 +20,7 @@ Primero, monitoreo: tres sensores miden el grano abajo, arriba y el aire de afue
 
 ## 1:55–2:15 · Costos
 
-Hablemos de plata. Nuestra maqueta costó unos cuatrocientos noventa bolivianos, contando lo que nos prestaron. Lo que se pierde hoy es mucho más: en un silo de cinco mil toneladas hay unos dieciséis mil dólares de grano en riesgo por campaña, y en Bolivia, unos once millones de dólares al año en soya que se pierde en el almacenamiento. Y un sistema comercial cuesta diez mil dólares por silo: un acopio mediano no lo paga. Por eso diseñamos con piezas de bajo costo.
+¿Cuánto cuesta? Un sistema comercial ronda los diez mil dólares por silo. El nuestro, implementado, menos de tres mil, más veinticinco dólares al mes. Un tercio del precio. Y se paga solo: al acopio le alcanza con salvar el dieciocho por ciento del grano en riesgo de una campaña. Y la maqueta que ven costó unos cuatrocientos noventa bolivianos.
 
 ## 2:15–2:32 · Competencia
 
