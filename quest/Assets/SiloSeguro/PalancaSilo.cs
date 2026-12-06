@@ -16,7 +16,7 @@ using UnityEngine.InputSystem;
 public class PalancaSilo : MonoBehaviour
 {
     [Tooltip("Metros desde el borde del silo hacia el costado (lado opuesto al panel de decisiones)")]
-    public float alCostado = 0.12f;
+    public float alCostado = 0.32f;   // 06/12 08:05: más afuera, para no chocar con los medidores de adentro (izquierda)
     [Tooltip("Distancia máxima de la punta del control / del pellizco a la bolita para agarrarla")]
     public float radioAgarre = 0.08f;
     [Tooltip("Cada cuánto se renueva la orden manual mientras la palanca está arriba (el firmware la suelta a los 120 s)")]
