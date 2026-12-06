@@ -24,7 +24,7 @@ sensores (DHT22 abajo, arriba y afuera) → ESP32 (decide cada 2 s, mueve el ven
 | **Denzel** (electrónica) | [`docs/TAREA-DENZEL-ELECTRONICA.md`](docs/TAREA-DENZEL-ELECTRONICA.md) y [`docs/circuito/conexion-completa.html`](docs/circuito/conexion-completa.html) |
 | **Miguel** (backend y tablero) | [`docs/TAREA-MIGUEL-NOCHE.md`](docs/TAREA-MIGUEL-NOCHE.md) y [`tablero/LEEME-tablero.md`](tablero/LEEME-tablero.md) |
 | **Daniel** (XR e IA) | [`docs/VUELTA-2200.md`](docs/VUELTA-2200.md) §2 y §3 (qué cambió y cómo probarlo en el visor) y [`ia/LEEME.md`](ia/LEEME.md) |
-| **José Miguel** (maqueta) | [`docs/maqueta/maqueta-3d-v2.html`](docs/maqueta/maqueta-3d-v2.html): la guía 3D por etapas, con el ventilador |
+| **José Miguel** (maqueta) | [`docs/maqueta/maqueta-3d-v3.html`](docs/maqueta/maqueta-3d-v3.html): la guía 3D por etapas para armar la maqueta real (06/12). 🗄️ Antes: `maqueta-3d-v2.html` |
 | **Orlando** (contacto del mentor de soya) | [`docs/pitch/MENTOR-SILO-SOYA.md`](docs/pitch/MENTOR-SILO-SOYA.md) §2-ter |
 | La mentora de finanzas | [`docs/finanzas/finanzas.html`](docs/finanzas/finanzas.html) |
 | El mentor de silos de soya | [`docs/circuito/esquema-proceso.html`](docs/circuito/esquema-proceso.html) (esquema eléctrico, proceso, análisis dinámico, gases, XR en la ronda) y [`docs/pitch/MENTOR-SILO-SOYA.md`](docs/pitch/MENTOR-SILO-SOYA.md) |

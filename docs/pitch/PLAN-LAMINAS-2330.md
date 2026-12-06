@@ -59,7 +59,11 @@ ajusta a lo que duren los clips; todo el pitch entra en 3:00.
 
 ---
 
-## ETAPA 2 · Maqueta 3D súper detallada (`docs/maqueta/`)
+## ETAPA 2 · Maqueta 3D súper detallada ✅ (`docs/maqueta/`)
+
+✅ Hecha el 06/12 a las 01:00: `docs/maqueta/maqueta-3d-v3.html` (índice en `docs/maqueta/LEEME-maqueta.md`).
+Para las láminas: `?vista=explosion&foto=1&etiq=0` · `?vista=terminada&estado=ventila&foto=1`.
+
 
 - Igual a la maqueta real según `armado-por-etapas.html`: balde transparente, piso perforado (malla), ESP32,
   **3 DHT22** (abajo, arriba, afuera), **ventilador 12 V** con TIP31C, diodo y protoboard chica, **servo en la puerta
