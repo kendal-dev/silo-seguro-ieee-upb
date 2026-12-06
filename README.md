@@ -20,10 +20,10 @@ sensores (DHT22 abajo, arriba y afuera) → ESP32 (decide cada 2 s, mueve el ven
 
 | Si sos… | Abrí primero |
 |---|---|
-| Cualquiera, para saber cómo está todo | [`docs/VUELTA-2100.md`](docs/VUELTA-2100.md): estado medido a las 21:05, lo nuevo de la noche, contratos y lo que falta con dueño. 🗄️ Antes: [`docs/VUELTA-1700.md`](docs/VUELTA-1700.md) |
+| Cualquiera, para saber cómo está todo | [`docs/VUELTA-2200.md`](docs/VUELTA-2200.md): estado medido a las 22:13, lo nuevo de la noche (manos, paneles fijos, gemelo bajo), cómo probar en el visor y lo que falta con dueño. 🗄️ Antes: [`docs/VUELTA-2100.md`](docs/VUELTA-2100.md) (contratos del 8082 y de la ronda) · [`docs/VUELTA-1700.md`](docs/VUELTA-1700.md) |
 | **Denzel** (electrónica) | [`docs/TAREA-DENZEL-ELECTRONICA.md`](docs/TAREA-DENZEL-ELECTRONICA.md) y [`docs/circuito/conexion-completa.html`](docs/circuito/conexion-completa.html) |
 | **Miguel** (backend y tablero) | [`docs/TAREA-MIGUEL-NOCHE.md`](docs/TAREA-MIGUEL-NOCHE.md) y [`tablero/LEEME-tablero.md`](tablero/LEEME-tablero.md) |
-| **Daniel** (XR e IA) | [`docs/VUELTA-2100.md`](docs/VUELTA-2100.md) §2 y §4 (cómo compilar y probar en el visor) y [`ia/LEEME.md`](ia/LEEME.md) |
+| **Daniel** (XR e IA) | [`docs/VUELTA-2200.md`](docs/VUELTA-2200.md) §2 y §3 (qué cambió y cómo probarlo en el visor) y [`ia/LEEME.md`](ia/LEEME.md) |
 | **José Miguel** (maqueta) | [`docs/maqueta/maqueta-3d-v2.html`](docs/maqueta/maqueta-3d-v2.html): la guía 3D por etapas, con el ventilador |
 | **Orlando** (contacto del mentor de soya) | [`docs/pitch/MENTOR-SILO-SOYA.md`](docs/pitch/MENTOR-SILO-SOYA.md) §2-ter |
 | La mentora de finanzas | [`docs/finanzas/finanzas.html`](docs/finanzas/finanzas.html) |

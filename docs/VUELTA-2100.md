@@ -1,5 +1,8 @@
 # Vuelta de las 21:00 · sáb 05/12 · IEEE UPB 4.0
 
+> 🗄️ **Reemplazada a las 22:15 por [`VUELTA-2200.md`](VUELTA-2200.md)**, el punto de entrada vigente. Esta se
+> conserva: cuenta lo que era cierto a las 21:05 (con los puntos 6-8 del §5 marcados como hechos a las 21:40).
+
 Lo que se midió o se probó, no lo que se planea. Reemplaza a [`VUELTA-1700.md`](VUELTA-1700.md) como punto de entrada
 (aquella se conserva: cuenta lo que era cierto a las 17:00).
 
