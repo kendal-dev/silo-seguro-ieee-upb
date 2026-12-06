@@ -64,6 +64,10 @@ pasos cortos, de a uno, y que Claude mande las órdenes a la placa.
 - **La IA (8082) se cayó a las 07:39**; levantada 07:40 (`ia/datos/_log-ia-0740.txt`).
 - 🔴 **10:55: «no encuentra la IA» = se borraron los `adb reverse`** (pasa al reinstalar con Ctrl+Alt+4 o al
   reconectar el cable). Arreglo: `adb reverse tcp:8081 tcp:8081` (y 8082, 8083). Hacerlo después de CADA build.
+- 🆕 **11:22: cámara de seguridad = el celular por DroidCam (USB).** App DroidCam OBS en el celular · `adb forward tcp:4747 tcp:4747` ·
+  cliente DroidCam en la laptop · `vision_persona.py --camara "DroidCam Video"` en **modo real** (frena con 2 SÍ, suelta con 2 NO;
+  decisión de Daniel 11:22). Responde en ~3 s. Apuntar desde arriba hacia adentro del balde. Log `ia/datos/_log-vision-1130.txt`.
+- 11:20: RAM liberada (1,7 → 3,1 GB) cerrando Notion, ChatGPT, Chrome, Teams, WhatsApp, Unity Hub, Codex (permiso de Daniel).
 - ⬜ Clips: ninguno grabado (la soya no llegó). Guía: `docs/pitch/video/GUIA-TOMAS.md`.
 
 ## 2. Páginas que se hicieron esta mañana (todas en el repo y copiadas a Descargas)
