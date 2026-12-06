@@ -78,7 +78,7 @@ public class PlanCielo : MonoBehaviour
     {
         if (!string.IsNullOrEmpty(url)) return url;
         var s = FindAnyObjectByType<SiloWebSocket>();
-        try { if (s) return "ws://" + new Uri(s.url).Host + ":8082"; } catch (Exception) { }
+        try { if (s) return "ws://" + s.HostLaptop() + ":8082"; } catch (Exception) { }
         return "ws://localhost:8082";
     }
 

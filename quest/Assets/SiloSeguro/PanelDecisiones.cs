@@ -181,7 +181,7 @@ public class PanelDecisiones : MonoBehaviour
     {
         if (!string.IsNullOrEmpty(url)) return url;
         var s = FindAnyObjectByType<SiloWebSocket>();
-        try { if (s) return "ws://" + new Uri(s.url).Host + ":8082"; } catch (Exception) { }
+        try { if (s) return "ws://" + s.HostLaptop() + ":8082"; } catch (Exception) { }
         return "ws://localhost:8082";
     }
 
@@ -199,7 +199,7 @@ public class PanelDecisiones : MonoBehaviour
     {
         if (!string.IsNullOrEmpty(urlCamara)) return urlCamara;
         var s = FindAnyObjectByType<SiloWebSocket>();
-        try { if (s) return "ws://" + new Uri(s.url).Host + ":8083"; } catch (Exception) { }
+        try { if (s) return "ws://" + s.HostLaptop() + ":8083"; } catch (Exception) { }
         return "ws://localhost:8083";
     }
 

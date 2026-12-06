@@ -45,10 +45,31 @@ public class SiloWebSocket : MonoBehaviour
     void Start() { Conectar(); }
 
     // Prueba una dirección y después la otra: la misma app sirve con el servidor falso y con el ESP32, sin recompilar.
+    // 🆕 06/12 (auditoría Q1): también prueba ws://localhost:8081, que llega a la laptop por el cable USB con
+    // «adb reverse tcp:8081 tcp:8081». La IP del WiFi queda grabada al compilar y, si la red de la sala cambia
+    // (o hay una VPN), el visor no la ve: por USB anda igual. Orden: url · localhost · ESP32.
+    string[] Candidatas()
+    {
+        var l = new System.Collections.Generic.List<string>();
+        if (!string.IsNullOrEmpty(url)) l.Add(url);
+        const string usb = "ws://localhost:8081";
+        if (!l.Contains(usb)) l.Add(usb);
+        if (!string.IsNullOrEmpty(urlEsp32)) l.Add(urlEsp32);
+        return l.ToArray();
+    }
+
+    // El host de la laptop para los otros puertos (8082 la IA, 8083 la cámara): el que conectó, si no es el ESP32.
+    public string HostLaptop()
+    {
+        string u = (conectado && !string.IsNullOrEmpty(urlActual) && urlActual != urlEsp32) ? urlActual : url;
+        try { return new Uri(u).Host; } catch (Exception) { return "localhost"; }
+    }
+
     async void Conectar()
     {
         seCerro = false;
-        urlActual = (!string.IsNullOrEmpty(urlEsp32) && intento++ % 2 == 1) ? urlEsp32 : url;
+        var c = Candidatas();
+        urlActual = c[intento++ % c.Length];
         inicioIntento = Time.time;
         var esta = new WebSocket(urlActual);
         ws = esta;
