@@ -9,6 +9,11 @@
 //   · Joystick IZQUIERDO hacia ARRIBA 1 s ............ alterna «tamaño real del silo» (×30) / tamaño maqueta
 // Editor (sin visor): C mantenida 1 s = calibrar (sigue a la cámara, 60 cm adelante) · Enter = fijar ·
 // T mantenida 1 s = tamaño real.
+// 🆕 06/12 (madrugada): SIN CONTROLES, CON LAS MANOS (Daniel no tiene los controles):
+//   · PELLIZCO CON LAS DOS MANOS (índice y pulgar) mantenido 1,5 s .... entra en «Calibrar» (otra vez: cancela)
+//   · En «Calibrar»: el silo sigue la punta del ÍNDICE DERECHO. Apoyala en la mesa, pegada al balde por delante,
+//     apuntando a su centro, y hacé un PELLIZCO con la mano IZQUIERDA (apretar y soltar): queda fijado y guardado.
+//   Con controles sigue andando todo como antes. Si está GemeloQR (QR en la base), no hace falta calibrar.
 // Arranca solo (RuntimeInitializeOnLoadMethod), sin tocar Silo.unity. Hecho en el evento (sáb 05/12).
 //
 // 🆕 05/12 (noche): POR QUÉ EL SILO APARECÍA MUY ARRIBA. El «Ancla» de Silo.unity está en (0; 0,8; 0,6), pensada
@@ -49,6 +54,12 @@ public class GemeloBalde : MonoBehaviour
     bool calibrando, gatilloVisto, tamanoReal;
     float clicDesde = -1f, arribaDesde = -1f;
     bool clicUsado, arribaUsado;
+    // 🆕 06/12: con las manos
+    [Tooltip("Segundos de pellizco con las dos manos para entrar o cancelar Calibrar")]
+    public float mantenerManos = 1.5f;
+    float manosDesde = -1f; bool manosUsado;
+    bool esperaSoltarIzq, izqVisto;
+    OVRHand[] manos = new OVRHand[0]; float proximaBusquedaManos;
     Vector3 posAntes; Quaternion rotAntes;
     ControlesPrueba controlesApagados;
     PlacaTexto guia; float guiaHasta; string ultimaGuia;
@@ -233,6 +244,11 @@ public class GemeloBalde : MonoBehaviour
                             : "Tamaño MAQUETA (el balde)\nJoystick izquierdo arriba 1 s: tamaño real", 4f);
         }
 
+        // 🆕 06/12: las dos manos en pellizco 1,5 s = entrar o cancelar (no choca con agarrar un panel ni la palanca:
+        // esos usan UNA mano cerca de su barra o su bolita)
+        bool dos = Pellizca(OVRPlugin.Hand.HandLeft) && Pellizca(OVRPlugin.Hand.HandRight);
+        if (Mantenido(dos, ref manosDesde, ref manosUsado, mantenerManos)) { if (calibrando) Terminar(false); else Empezar(); }
+
         if (calibrando) Calibrar(kb);
         MoverGuia();
     }
@@ -266,11 +282,21 @@ public class GemeloBalde : MonoBehaviour
     }
 
     // true UNA vez cuando el botón lleva «mantener» segundos apretado; se rearma al soltarlo.
-    bool Mantenido(bool apretado, ref float desde, ref bool usado)
+    bool Mantenido(bool apretado, ref float desde, ref bool usado) => Mantenido(apretado, ref desde, ref usado, mantener);
+    bool Mantenido(bool apretado, ref float desde, ref bool usado, float segundos)
     {
         if (!apretado) { desde = -1f; usado = false; return false; }
         if (desde < 0f) desde = Time.time;
-        if (!usado && Time.time - desde >= mantener) { usado = true; return true; }
+        if (!usado && Time.time - desde >= segundos) { usado = true; return true; }
+        return false;
+    }
+
+    // 🆕 06/12: ¿esa mano está rastreada y haciendo pellizco con el índice?
+    bool Pellizca(OVRPlugin.Hand lado)
+    {
+        if (Time.time >= proximaBusquedaManos) { manos = FindObjectsByType<OVRHand>(); proximaBusquedaManos = Time.time + 2f; }
+        foreach (var m in manos)
+            if (m != null && m.IsTracked && m.GetHand() == lado) return m.GetFingerIsPinching(OVRHand.HandFinger.Index);
         return false;
     }
 
@@ -279,10 +305,14 @@ public class GemeloBalde : MonoBehaviour
         if (ancla == null) return;
         CambiarTamano(false);   // se calibra siempre a tamaño maqueta: lo que se guarda es la pose del balde
         calibrando = true; gatilloVisto = false;
+        esperaSoltarIzq = true; izqVisto = false;   // 🆕 06/12: primero soltar el pellizco con que se entró
         posAntes = ancla.position; rotAntes = ancla.rotation;
         var cp = FindAnyObjectByType<ControlesPrueba>();
         if (cp != null && cp.enabled) { cp.enabled = false; controlesApagados = cp; }
-        Guia("CALIBRAR EL SILO\nApoyá la punta del control derecho en la mesa,\npegada al balde por delante y apuntando a su centro.\nApretá y soltá el GATILLO derecho para fijarlo.\nJoystick izquierdo apretado 1 s: cancelar", 0f);
+        bool hayControl = OVRInput.IsControllerConnected(OVRInput.Controller.RTouch);
+        Guia(hayControl
+            ? "CALIBRAR EL SILO\nApoyá la punta del control derecho en la mesa,\npegada al balde por delante y apuntando a su centro.\nApretá y soltá el GATILLO derecho para fijarlo.\nJoystick izquierdo apretado 1 s: cancelar"
+            : "CALIBRAR EL SILO (con las manos)\nApoyá la punta del ÍNDICE DERECHO en la mesa,\npegada al balde por delante y apuntando a su centro.\nPellizco con la mano IZQUIERDA para fijarlo.\nPellizco con las dos manos 1,5 s: cancelar", 0f);
     }
 
     void Calibrar(Keyboard kb)
@@ -295,6 +325,11 @@ public class GemeloBalde : MonoBehaviour
             punta = a.position + a.forward * 0.03f;   // la punta del anillo del control, aprox.
             adelante = a.forward;
             g = OVRInput.Get(OVRInput.Axis1D.PrimaryIndexTrigger, OVRInput.Controller.RTouch);
+        }
+        else if (ManoDerecha(out punta))   // 🆕 06/12: la punta del índice derecho
+        {
+            var cam = Camera.main;
+            adelante = cam != null ? punta - cam.transform.position : Vector3.forward;
         }
         else
         {
@@ -312,8 +347,20 @@ public class GemeloBalde : MonoBehaviour
         ancla.rotation = Quaternion.LookRotation(adelante, Vector3.up);
 
         if (g > 0.6f) gatilloVisto = true;
-        bool fijar = (gatilloVisto && g < 0.3f) || (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame));
+        // 🆕 06/12: pellizco con la mano izquierda (apretar y soltar), después de soltar el de entrada
+        bool izq = Pellizca(OVRPlugin.Hand.HandLeft);
+        if (esperaSoltarIzq) { if (!izq) esperaSoltarIzq = false; }
+        else if (izq) izqVisto = true;
+        bool fijarMano = izqVisto && !izq && !Pellizca(OVRPlugin.Hand.HandRight);
+        bool fijar = (gatilloVisto && g < 0.3f) || fijarMano || (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame));
         if (fijar) Terminar(true);
+    }
+
+    bool ManoDerecha(out Vector3 p)
+    {
+        DedosSilo.Actualizar();
+        p = DedosSilo.Punto[3];
+        return DedosSilo.Valido[3];
     }
 
     void Terminar(bool guardar)
