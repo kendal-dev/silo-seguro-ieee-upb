@@ -567,8 +567,8 @@ function place(){const sec=slides.find(s=>s.classList.contains('active'));const 
 addEventListener('resize',place);
 // 06/12 13:40 (Daniel): la portada empieza con el Meta Quest 3 solo y después muestra las capas de humedad en rayos X
 function portadaQuest(){const sec=window._s1,Q={estado:'estable',vista:'terminada',giro:false,etiq:false,quest:true};
- model3(Object.assign({},Q,{xray:false,cam:{p:[-8,34,44],t:[20,31,24]}}));clearTimeout(window._intro);
- window._intro=setTimeout(()=>{if(sec&&sec.classList.contains('active'))model3(Object.assign({},Q,{xray:true,capas:['Abajo 24,9 °C · 78 %','','Arriba 25,2 °C · 80 %'],cam:{p:[-10,44,90],t:[7,15,4]}}))},3500)}
+ model3(Object.assign({},Q,{xray:false,cam:{p:[-8,33,36],t:[20,31,24]}}));clearTimeout(window._intro);
+ window._intro=setTimeout(()=>{if(sec&&sec.classList.contains('active'))model3(Object.assign({},Q,{xray:true,capas:['Abajo 24,9 °C · 78 %','','Arriba 25,2 °C · 80 %'],cam:{p:[-4,45,100],t:[12,17,5]}}))},3500)}
 function model3(m){m.grid=false;if(m.quest===undefined)m.quest=false;last.m=m;send(m)}
 function activate(sec){slides.forEach(s=>s.classList.toggle('active',s===sec));if(sec.id!=='s3'){const v=document.getElementById('vid');if(v)v.pause()}const slot=sec.querySelector('.slot');
  if(slot){place();setTimeout(place,450);setTimeout(place,1100);send({silo3:1,xray:false});const c=slot.dataset.cam?slot.dataset.cam.split(',').map(Number):[30,32,60,-2,9,0];const fin={estado:slot.dataset.estado,vista:slot.dataset.vista||'terminada',giro:slot.dataset.giro==='1',etiq:false,cam:{p:c.slice(0,3),t:c.slice(3)}};if(sec.id==='s8'){fin.quest=true;fin.giro=false;fin.cam={p:[-16,40,92],t:[4,16,4]}}   // 06/12 13:50 (Daniel): el Quest junto a la maqueta
