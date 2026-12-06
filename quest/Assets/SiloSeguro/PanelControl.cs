@@ -17,6 +17,9 @@
 // Seguridad: con la puerta abierta solo quedan AUTO, CERRAR, luces, buzzer y Navidad; la puerta gana a todo en la
 // placa igual. La IA no toca esta consola. Arranca sola (RuntimeInitializeOnLoadMethod), sin tocar Silo.unity.
 // 🗄️ La versión de las 17:30 (panel pegado al silo, 3 tarjetas) está en el historial de git (commit d465d9b).
+// 🆕 06/12 (madrugada, Daniel): DOS PESTAÑAS en la cabecera. SILO (arranca acá): estado, gemelo, sensores, etapas
+//    y la decisión en grande, SIN botones. PRUEBAS: los botones (ventilador, compuerta, luces, buzzer, Navidad, fin).
+//    Se recuerda la última elegida. Y «por cable» → «por la puerta» (auditoría: el corte es por el firmware).
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
@@ -41,6 +44,7 @@ public class PanelControl : MonoBehaviour
         public Transform raiz; public Renderer cara, borde; public TextMesh txt;
         public MaterialPropertyBlock mpbCara, mpbBorde;
         public bool habilitado = true, elegido; public float empuje, ultimo = -9f;
+        public int pestana = 2;   // 🆕 06/12: 0 = siempre (las pestañas) · 1 = SILO · 2 = PRUEBAS
     }
     class Tile { public TextMesh rotulo, valor, detalle; public Renderer barra; public MaterialPropertyBlock mpb; }
     class Pieza { public Renderer r; public MaterialPropertyBlock mpb; }
@@ -55,6 +59,9 @@ public class PanelControl : MonoBehaviour
     SombrasPanel sombras;
     readonly int[] armado = { -1, -1, -1, -1 };
     readonly int[] estadoDedo = new int[4];
+    int pestanaActual = 1;                                  // 🆕 06/12: 1 = SILO · 2 = PRUEBAS
+    readonly List<TextMesh> rotulosPruebas = new List<TextMesh>();
+    TextMesh txtResumen;
     AgarrarPanel agarre;   // 🆕 05/12 (noche): la barra para moverla; mientras no está Fijo, se acomoda delante
 
     int dutyRenovar = -1; float proxManual, ultimaOrden = -9f;
@@ -73,6 +80,7 @@ public class PanelControl : MonoBehaviour
     void Start()
     {
         silo = FindAnyObjectByType<SiloWebSocket>();
+        pestanaActual = PlayerPrefs.GetInt("silo_consola_pestana", 1) == 2 ? 2 : 1;
         Construir();
         sombras = new SombrasPanel(transform, Ancho * 0.5f, Alto * 0.5f);
         agarre = AgarrarPanel.Agregar(gameObject, Ancho, -(Alto * 0.5f + 0.004f));   // 🆕 05/12 (noche): debajo del marco
@@ -114,7 +122,7 @@ public class PanelControl : MonoBehaviour
         Rect("Fondo", 0f, 0f, Ancho, Alto, 0.005f, new Color(0.04f, 0.11f, 0.15f, 0.97f), new MaterialPropertyBlock(), EstiloSilo.OrdenBorde);
         Rect("Cabecera", 0f, 0.158f, Ancho, 0.044f, 0.004f, new Color(0.07f, 0.16f, 0.22f, 0.95f), new MaterialPropertyBlock(), EstiloSilo.OrdenFondo);
         Rect("Raya", 0f, 0.1355f, Ancho, 0.002f, 0.003f, EstiloSilo.Cian, new MaterialPropertyBlock(), EstiloSilo.OrdenRaya);
-        Txt("Titulo", -0.248f, 0.158f, EstiloSilo.AltoMinimo, TextAnchor.MiddleLeft, "<b>CONSOLA DEL SILO</b>  ·  SILO SEGURO", EstiloSilo.Tinta);
+        Txt("Titulo", -0.248f, 0.158f, EstiloSilo.AltoMinimo, TextAnchor.MiddleLeft, "<b>CONSOLA DEL SILO</b>", EstiloSilo.Tinta);
         enLinea = Txt("En linea", 0.248f, 0.158f, EstiloSilo.AltoMinimo, TextAnchor.MiddleRight, "", EstiloSilo.Gris);
 
         tEstado = NuevaTile("ESTADO", -0.195f, tarjeta);
@@ -142,9 +150,14 @@ public class PanelControl : MonoBehaviour
         txtEtapas   = Txt("Etapas", -0.118f, -0.004f, AltoTxt, TextAnchor.UpperLeft, "", EstiloSilo.Tinta);
 
         // ── botones ──
-        Txt("Rotulo vent", -0.256f, -0.0595f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "VENTILADOR", EstiloSilo.Gris);
-        Txt("Rotulo comp", 0.086f, -0.0595f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "COMPUERTA", EstiloSilo.Gris);
-        Txt("Rotulo prueba", -0.256f, -0.1065f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "PRUEBA DE LA PLACA (30 s)", EstiloSilo.Gris);
+        // 🆕 06/12: las pestañas, en la cabecera
+        NuevoBoton("tab_silo", "SILO", -0.030f, 0.158f, 0.085f, 0.030f, EstiloSilo.Cian, 0);
+        NuevoBoton("tab_pruebas", "PRUEBAS", 0.062f, 0.158f, 0.085f, 0.030f, EstiloSilo.Ambar, 0);
+        rotulosPruebas.Add(Txt("Rotulo vent", -0.256f, -0.0595f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "VENTILADOR", EstiloSilo.Gris));
+        rotulosPruebas.Add(Txt("Rotulo comp", 0.086f, -0.0595f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "COMPUERTA", EstiloSilo.Gris));
+        rotulosPruebas.Add(Txt("Rotulo prueba", -0.256f, -0.1065f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "PRUEBA DE LA PLACA (30 s)", EstiloSilo.Gris));
+        // 🆕 06/12: en la pestaña SILO, donde estaban los botones, la decisión en grande
+        txtResumen = Txt("Resumen", 0f, -0.097f, EstiloSilo.AltoDetalle * 1.15f, TextAnchor.MiddleCenter, "", EstiloSilo.Tinta);
         string[] ids = { "auto", "0", "30", "60", "100" };
         string[] tx = { "AUTO", "0 %", "30 %", "60 %", "100 %" };
         for (int i = 0; i < 5; i++) NuevoBoton(ids[i], tx[i], -0.225f + i * 0.066f, -0.083f, 0.062f, 0.032f, EstiloSilo.Cian);
@@ -169,9 +182,9 @@ public class PanelControl : MonoBehaviour
         return t;
     }
 
-    void NuevoBoton(string id, string texto, float x, float y, float w, float h, Color acento)
+    void NuevoBoton(string id, string texto, float x, float y, float w, float h, Color acento, int pestana = 2)
     {
-        var b = new Boton { id = id, texto = texto, x = x, y = y, w = w, h = h, acento = acento, mpbCara = new MaterialPropertyBlock(), mpbBorde = new MaterialPropertyBlock() };
+        var b = new Boton { id = id, texto = texto, x = x, y = y, w = w, h = h, acento = acento, pestana = pestana, mpbCara = new MaterialPropertyBlock(), mpbBorde = new MaterialPropertyBlock() };
         b.raiz = new GameObject("Boton " + id).transform;
         b.raiz.SetParent(transform, false);
         b.raiz.localPosition = new Vector3(x, y, 0f);
@@ -238,6 +251,7 @@ public class PanelControl : MonoBehaviour
         for (int k = 0; k < botones.Count; k++)
         {
             var b = botones[k];
+            if (!Visible(b)) continue;   // 🆕 06/12: los de la otra pestaña no se aprietan
             if (Mathf.Abs(local.x - b.x) <= b.w * 0.5f + margen && Mathf.Abs(local.y - b.y) <= b.h * 0.5f + margen) return k;
         }
         return -1;
@@ -280,12 +294,23 @@ public class PanelControl : MonoBehaviour
         if (k >= 0) Apretar(botones[k]);
     }
 
+    bool Visible(Boton b) => b.pestana == 0 || b.pestana == pestanaActual;
+
+    void CambiarPestana(int n)
+    {
+        pestanaActual = n;
+        PlayerPrefs.SetInt("silo_consola_pestana", n); PlayerPrefs.Save();
+        Avisar(n == 2 ? "PRUEBAS: los botones de la placa (30 s cada prueba)" : "SILO: lo que decide la placa y por qué", EstiloSilo.Cian);
+    }
+
     bool EsDePrueba(string id) => id == "verde" || id == "rojo" || id == "buzzer" || id == "navidad" || id == "terminar";
 
     void Apretar(Boton b)
     {
         if (Time.time - b.ultimo < 0.35f) return;
         b.ultimo = Time.time; b.empuje = 1f;
+        if (b.id == "tab_silo") { CambiarPestana(1); return; }      // 🆕 06/12
+        if (b.id == "tab_pruebas") { CambiarPestana(2); return; }
         if (EsDePrueba(b.id))
         {
             var bm = BotonesMano.Instancia;
@@ -403,7 +428,7 @@ public class PanelControl : MonoBehaviour
             else if (l.abajo.HR > 70f || capas) PintarTile(tEstado, "VIGILAR", capas ? "arriba más caliente" : "humedad alta abajo", EstiloSilo.Ambar);
             else PintarTile(tEstado, "BIEN", "grano estable", EstiloSilo.Verde);
 
-            if (puerta) PintarTile(tPuerta, "ABIERTA", "todo frenado por cable", EstiloSilo.Rojo);
+            if (puerta) PintarTile(tPuerta, "ABIERTA", "ventilador frenado", EstiloSilo.Rojo);
             else PintarTile(tPuerta, "CERRADA", "enclavamiento listo", EstiloSilo.Verde);
             bool manual = l.modo == "manual";
             Color cv = l.duty > 0 ? (manual ? EstiloSilo.Cian : EstiloSilo.Ambar) : EstiloSilo.Verde;
@@ -494,12 +519,31 @@ public class PanelControl : MonoBehaviour
             e3 = "3. Decisión:  " + dec;
         }
         Poner(txtEtapas, e1 + "\n" + e2 + "\n" + e3);
+        // 🆕 06/12: pestaña SILO = la decisión en grande donde estaban los botones; PRUEBAS = los botones
+        bool enSilo = pestanaActual == 1;
+        if (txtResumen != null)
+        {
+            txtResumen.gameObject.SetActive(enSilo);
+            if (enSilo) Poner(txtResumen, (e3.StartsWith("3. Decisión:  ") ? e3.Substring(14) : e3) + "\n<color=" + EstiloSilo.HexGris + ">Probar la placa: pestaña PRUEBAS</color>");
+        }
+        foreach (var r in rotulosPruebas) if (r != null) r.gameObject.SetActive(!enSilo);
 
         // ── botones ──
         var bm = BotonesMano.Instancia;
         string idElegido = !con ? null : l.modo == "auto" ? "auto" : (l.duty == 0 || l.duty == 30 || l.duty == 60 || l.duty == 100) ? l.duty.ToString() : null;
         foreach (var b in botones)
         {
+            b.raiz.gameObject.SetActive(Visible(b));   // 🆕 06/12
+            if (b.pestana == 0)
+            {
+                bool act = (b.id == "tab_silo" && pestanaActual == 1) || (b.id == "tab_pruebas" && pestanaActual == 2);
+                EstiloSilo.Pintar(b.cara, act ? Color.Lerp(new Color(0.13f, 0.27f, 0.36f, 1f), b.acento, 0.6f) : new Color(0.10f, 0.20f, 0.27f, 1f), b.mpbCara);
+                EstiloSilo.Pintar(b.borde, act ? EstiloSilo.Tinta : b.acento, b.mpbBorde);
+                b.txt.color = act ? new Color(0.03f, 0.08f, 0.10f, 1f) : EstiloSilo.Tinta;
+                b.empuje = Mathf.MoveTowards(b.empuje, 0f, Time.deltaTime * 6f);
+                b.raiz.localPosition = new Vector3(b.x, b.y, b.empuje * 0.006f);
+                continue;
+            }
             bool prueba = EsDePrueba(b.id);
             b.habilitado = prueba ? bm != null : con && (!puerta || b.id == "auto" || b.id == "cerrar");
             b.elegido = prueba
@@ -522,7 +566,7 @@ public class PanelControl : MonoBehaviour
         if (aviso != null && Time.time < avisoHasta) { s = aviso; cp = avisoColor; }
         else if (avisoBm != null) { s = avisoBm; cp = bm.UltimoFueError ? EstiloSilo.Ambar : EstiloSilo.Verde; }
         else if (!con) { s = "Sin datos de la placa: revisá el puente USB o la WiFi SiloSeguro"; cp = EstiloSilo.Ambar; }
-        else if (puerta) { s = "PUERTA ABIERTA · ventilador y compuerta bloqueados por cable"; cp = EstiloSilo.Rojo; }
+        else if (puerta) { s = "PUERTA ABIERTA · ventilador y compuerta frenados por la puerta"; cp = EstiloSilo.Rojo; }
         else if (LineaIA(out var sIA, out var cIA)) { s = sIA; cp = cIA; }
         else { s = "Tocá con el dedo: apretar · grip o pellizco en la barra de abajo: mover"; cp = EstiloSilo.Gris; }   // 🆕 05/12 (noche)
         Poner(pie, s); pie.color = cp;

@@ -157,6 +157,12 @@ public class ControlesPrueba : MonoBehaviour
     {
         proximoTexto = Time.time + 0.25f;
         if (panel == null) return;
+        // 🆕 06/12 (auditoría Q17: demasiadas cosas flotando): sin controles, este panel de A/B/X/Y no sirve y se esconde.
+        // Las mismas pruebas están en la consola, pestaña PRUEBAS, con el dedo.
+        bool hayControles = Application.isEditor || OVRInput.IsControllerConnected(OVRInput.Controller.LTouch)
+                            || OVRInput.IsControllerConnected(OVRInput.Controller.RTouch);
+        if (panel.gameObject.activeSelf != hayControles) panel.gameObject.SetActive(hayControles);
+        if (!hayControles) return;
         var l = silo != null ? silo.ultima : null;
         string conexion = silo == null ? "no hay objeto Silo en la escena"
                         : silo.conectado ? "sí · " + silo.urlActual
