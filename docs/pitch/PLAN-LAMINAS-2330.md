@@ -7,6 +7,7 @@ Este chat trabaja `docs/pitch/` desde ahora (Daniel, 05/12).
 
 **Plazos:** código congelado domingo 12:00 · Demo Day 14:00 · pitch 3:00 + 2:00 de preguntas.
 **Las láminas también se cierran a las 12:00.** Presenta solo Daniel; el video lo acompaña mientras habla.
+**En voz también se dice «Silo Inteligente».**
 **Formato:** se trabaja el HTML a fondo; el PDF se exporta recién al final (etapa 5).
 
 ---
@@ -72,6 +73,18 @@ ajusta a lo que duren los clips; todo el pitch entra en 3:00.
 
 ---
 
+## ETAPA 2b · Firmware: la potencia depende de cuánto seca el aire (Daniel eligió, 06/12)
+
+- Hoy (`firmware/silo_seguro/silo_seguro.ino`, línea 405) ventila **siempre al 80 %** o al 0 %. El gancho dice «a qué
+  potencia»: hay que hacerlo verdad.
+- Cambio: cuando `necesita && sirve`, la potencia sube con cuánto seca el aire de afuera (diferencia de humedad
+  absoluta adentro − afuera): poco margen → potencia baja, mucho margen → alta. Con un piso para que el ventilador
+  arranque y un techo. Las paradas (puerta, persona, sonda) siguen ganando y la IA sigue sin poder prender.
+- Dueño: **Denzel** (firmware). Claude puede dejarle el cambio escrito y compilado para que lo revise.
+- 🔴 **Se carga a la placa y se prueba recién después de las 06:00** (la placa mide la noche) y antes de las 12:00.
+  Si no anda a tiempo, vuelve el firmware del 80 % y la frase se explica con «ventila al 80 %, no al 100 %».
+- Lo que el visor, el tablero y la IA muestran del `duty` tiene que seguir funcionando con valores distintos de 80.
+
 ## ETAPA 3 · Investigación a fondo (cuando Daniel diga «ya»)
 
 - Cifras con fuente del problema en los 3 ejes: pérdidas de grano en el almacenamiento, energía de la aireación,
@@ -87,12 +100,12 @@ ajusta a lo que duren los clips; todo el pitch entra en 3:00.
 | **1 · Gancho** | Nombre **Silo Inteligente** (solo en la lámina; repo, tablero y visor no cambian). Frase: **«Silo Inteligente: decide cuándo airear, a qué potencia, y te deja ver adentro sin entrar.»** Modelo 3D en mejor ángulo. |
 | **2 · Problema** | El dolor real del operario, que vaya preparando la solución. Cifras que respalden el problema en los 3 ejes y en lo que resolvimos con IA y XR. **El año no se dice en voz**; la fuente con su año queda en chico. |
 | **3 · Solución** | Demo en video: la secuencia de la etapa 1, con un título por eje arriba. Animaciones mejoradas de ventilar, visión con IA, rayos X en XR y predicción de humedad. |
-| **4 · Beneficios** | 3 bloques: título = el eje, abajo 2 beneficios con su métrica de impacto. **Sin videos.** |
+| **4 · Beneficios** | 3 bloques: título = el eje, abajo 2 beneficios con su métrica de impacto. **Sin videos.** Los 6 los elige Claude: los más impactantes. |
 | **4b · Costos y negocio** | Lámina nueva, vistosa y simple, que hable de plata: costo de la maqueta, costo de implementación, modelo de negocio, cuánto ahorra y gana la empresa. |
 | **5 · Competencia** | Lo que ya existe, mejor presentado (imagen de dominio público, fuente en chico). Lo nuestro: el cuadro de Silo Seguro con íconos, con lo más impactante. |
 | **6 · Equipo** | Tarjetas al mismo peso (Daniel apenas más grande). **Solo título + cualidades con íconos, sin «aportes».** Nombre del equipo: **SekaiXR Labs** (también en la lámina 1). |
 | **7 · Pedido** | **«Acceso a un silo real o a un banco de pruebas para medir el ahorro.»** (Daniel: el objetivo es ganar, no seguir el proyecto; nada de pilotos de 30 días ni Aceleratec.) Mejor diseño de «Hoy / Siguiente paso» con datos medidos. Frase final mejorada. |
-| **8 · Bucle** | Se repite durante las preguntas, por partes: **Monitoreo** (los valores de cada sensor; clima húmedo afuera → no ventila; aire que seca → ventila) · **Energía** (no usa el 100 %; la IA analizando y prediciendo la humedad) · **Seguridad** (la puerta corta, alarma). Modelo 3D en explosión por capas. |
+| **8 · Bucle** | **Fuera de los 3:00** (el pitch son las láminas 1 a 7). Queda en bucle mientras el jurado pregunta, por partes: **Monitoreo** (los valores de cada sensor; clima húmedo afuera → no ventila; aire que seca → ventila) · **Energía** (no usa el 100 %; la IA analizando y prediciendo la humedad) · **Seguridad** (la puerta corta, alarma). Modelo 3D en explosión por capas. |
 
 **Ejes:** 01 Monitoreo y control de procesos · 03 Seguridad industrial inteligente · 04 Eficiencia energética en planta.
 
@@ -114,6 +127,8 @@ contacto con el campo (06/12).
 ### Frase final (elegida por Daniel, 06/12)
 
 **«Menos rondas a ciegas, menos energía perdida, cero personas en riesgo.»** Nombra los 3 ejes en orden.
+Daniel mantiene «cero»: el equipo lo va a perfeccionar. Si el jurado pregunta, lo que ya anda: la puerta corta y la
+cámara frena si ve a alguien (firmware, línea 402).
 🗄️ Propuesta anterior: «El silo decide. El operario lo ve. El grano se salva.»
 
 ### La carta de seguridad (Daniel: no la estábamos mostrando)
