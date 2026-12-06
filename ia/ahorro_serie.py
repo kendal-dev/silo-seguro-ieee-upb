@@ -2,6 +2,7 @@
 # Compara un temporizador a ciegas (22:00-06:00, práctica común sin sensores) contra la regla del
 # firmware (la misma de magnus.py) usando la serie guardada por registrar.py.
 # Uso: python ahorro_serie.py [ruta.csv] [--potencia 5500]
+#      python ahorro_serie.py --anoche     ← 🆕 el número del guion: la noche 22:00-06:00 entera, o nada
 # Escribe datos/ahorro-AAAA-MM-DD.json (git lo ignora).
 import csv, datetime, glob, json, os, sys
 from magnus import humedad_absoluta, necesita_ventilar, aire_sirve
@@ -151,8 +152,36 @@ def resumen(r, ruta):
     out.append("Supuesto: " + r["supuesto"])
     return "\n".join(out)
 
+def _coma(x):
+    return f"{x:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+
+def texto_anoche(r):
+    """🆕 05/12 (21:30): lo de anoche para personas, con coma decimal. Es el número del guion."""
+    d, h = config.get("temporizador.desde")[:5], config.get("temporizador.hasta")[:5]
+    out = [f"Noche {r['noche']} · {r['minutos_con_dato']} de {r['minutos_noche']} min con dato"]
+    if r["arriba_es_relleno"]:
+        out.append("Arriba: relleno 23,0 / 70,0 (sin sensor) → no se usa.")
+    out.append(f"Temporizador a ciegas {d}-{h}: {_coma(r['horas_temporizador'])} h ({_coma(r['kwh_temporizador'])} kWh), "
+               f"de las que {_coma(r['horas_temporizador_con_aire_que_moja'])} h el aire de afuera mojaba el grano.")
+    out.append(f"Regla del firmware: {_coma(r['horas_regla'])} h ({_coma(r['kwh_regla'])} kWh).")
+    out.append(f"Ahorro: {_coma(r['horas_ahorradas'])} h = {_coma(r['kwh_ahorrados'])} kWh con {_coma(r['potencia_w'])} W.")
+    out.append("Supuesto: " + r["supuesto"])
+    return "\n".join(out)
+
 if __name__ == "__main__":
     a = sys.argv[1:]
+    # 🆕 05/12 (21:30): el número del guion es la NOCHE (22:00 del sábado a 06:00 del domingo), que cruza dos
+    # archivos. Sin --anoche, a las 7:00 se calcula solo serie-2026-12-06.csv (00:00-07:00): no es la noche.
+    if "--anoche" in a:
+        r, motivo = anoche()
+        if r is None:
+            sys.exit(f"Sin número de anoche: {motivo}. No se inventa.")
+        print(texto_anoche(r))
+        salida = os.path.join(DATOS, f"ahorro-anoche-{datetime.date.today().isoformat()}.json")
+        with open(salida, "w", encoding="utf-8") as f:
+            json.dump(r, f, ensure_ascii=False, indent=2)
+        print("Escrito:", os.path.relpath(salida, AQUI))
+        sys.exit(0)
     pot = float(a[a.index("--potencia") + 1]) if "--potencia" in a else config.get("ventilador.potencia_w")
     libres = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] != "--potencia")]
     ruta = libres[0] if libres else csv_de_hoy()

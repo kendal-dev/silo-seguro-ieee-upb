@@ -31,4 +31,8 @@ r, m = A.anoche(D6.replace(hour=7), d)
 assert m == "ok" and r["minutos_noche"] == 480 and r["minutos_con_dato"] == 480, (m, r and r["minutos_con_dato"])
 assert r["horas_temporizador"] == 8.0 and r["noche"] == "05/12 22:00 a 06/12 06:00", r
 print(f"anoche: regla {r['horas_regla']} h · temporizador {r['horas_temporizador']} h · ahorro {r['kwh_ahorrados']} kWh")
+# 🆕 el texto del guion (--anoche): la noche entera y coma decimal, sin puntos en los números
+t = A.texto_anoche(r)
+assert t.startswith("Noche 05/12 22:00 a 06/12 06:00 · 480 de 480 min con dato"), t
+assert ": 8 h (" in t and A._coma(1.25) == "1,25" and A._coma(0.5) == "0,5" and A._coma(8.0) == "8", t
 print("test_anoche: OK")
