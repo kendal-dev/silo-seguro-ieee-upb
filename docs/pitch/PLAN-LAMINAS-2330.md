@@ -160,7 +160,15 @@ Daniel saca fotos especiales (sin caras) para las láminas; mientras tanto se us
 
 ## ETAPA 5 · Cierre
 
-Revisar los 3:00 con los clips reales · exportar el PDF de respaldo · commit · cierre antes de las 12:00.
+✅ 06/12, 01:20: PDF de respaldo `pitch-v2.pdf` (8 láminas, sin el bucle; el 3D va como foto) con `python -I exportar-v2.py`.
+Placa midiendo sin cortes a las 01:14.
+
+**Lo que queda, en orden y con dueño:**
+1. ⬜ **Daniel, esta noche:** grabar los clips con los nombres de `video/LEEME-video.md` (C1, C2 y C4 ya se pueden; los que tocan la placa, después de las 06:00).
+2. ⬜ **Denzel, después de las 06:00:** cargar el firmware de potencia variable y mirar que el ventilador arranque a 50 %. Si no anda, `POTENCIA_VARIABLE 0` y en la lámina 4 «50-100 %» pasa a «80 %».
+3. ⬜ **07:00, desde `ia/`:** `python ahorro_serie.py --anoche`. Si dice al menos 432 de 480 minutos, el número va a la lámina 4 (Energía) como «medido en una noche». Si no, no se pone.
+4. ⬜ **Daniel:** revisar el pitch (`pitch-v2.html?todo=1`) y el precio propuesto de la lámina 5. Con los clips puestos, ensayar los 3:00 y ajustar `DEMO` en `v2.plantilla.html` a lo que duren.
+5. ⬜ Después de cualquier cambio: `python -I exportar-v2.py` (arma el HTML y el PDF) y commit. **Cierre a las 12:00.**
 
 ## Criterios por defecto (decididos al guardar este plan)
 
