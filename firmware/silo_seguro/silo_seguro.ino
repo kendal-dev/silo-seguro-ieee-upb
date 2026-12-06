@@ -43,7 +43,15 @@
 //      el Quest y el tablero no necesitan buscar la IP). Además intenta unirse a RED (opcional; vacío = no intenta).
 //      En Wokwi: RED = "Wokwi-GUEST" sin clave. En el evento puede quedar vacío.
 const char* AP_RED   = "SiloSeguro";
+// 🆕 06/12 05:25: el repo es público y la clave de siempre está publicada: cualquiera en la sala podía entrar a la WiFi
+//    y mandar órdenes. La clave del evento vive en clave_wifi.h (en esta carpeta, FUERA de Git, solo en la laptop de
+//    Daniel). Sin ese archivo compila igual con la vieja.
+#if __has_include("clave_wifi.h")
+#include "clave_wifi.h"
+const char* AP_CLAVE = AP_CLAVE_LOCAL;
+#else
 const char* AP_CLAVE = "silo2026";
+#endif
 const char* RED   = "";   // vacío en la placa real (con una red inexistente esperaba 10 s y reintentaba cada 15 s). En Wokwi: "Wokwi-GUEST"
 const char* CLAVE = "";
 

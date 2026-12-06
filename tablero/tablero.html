@@ -1097,7 +1097,7 @@ function caida(){
     else pintaConn('off','Sin conexión · reintento en '+cuenta+' s');},1000);
 }
 /* qué revisar si no llega nada, según a dónde se conecta */
-function pista(){return /192\.168\.4\.1/.test($('url').value)?'Si tarda, revisá que esta compu esté en la WiFi SiloSeguro (clave silo2026).':'Si tarda, revisá que esté corriendo servidor_falso.py, o tocá ESP32.';}
+function pista(){return /192\.168\.4\.1/.test($('url').value)?'Si tarda, revisá que esta compu esté en la WiFi SiloSeguro (la clave está en firmware/silo_seguro/clave_wifi.h).':'Si tarda, revisá que esté corriendo servidor_falso.py, o tocá ESP32.';}
 function mandar(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true;}return false;}
 function avisoSinConexion(b){if(b.disabled)return;const t=b.textContent;b.textContent='Sin conexión';b.classList.add('aviso');b.disabled=true;
   setTimeout(()=>{b.textContent=t;b.classList.remove('aviso');b.disabled=false;},1400);}

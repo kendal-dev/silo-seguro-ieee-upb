@@ -16,7 +16,7 @@ La placa tiene que estar mandando datos. Lo más fácil: `herramientas\arrancar.
 | `ws://localhost:8081` | La placa por USB (o el servidor falso si no hay placa) | `herramientas\puente_usb.py COM7 8081` |
 | `ws://localhost:8082` | La IA: plan de 24 h, decisiones, aviso temprano | `ia\servidor_ia.py` |
 | `ws://localhost:8083` | La cámara: persona dentro del silo | `herramientas\vision_persona.py` |
-| `ws://192.168.4.1:81` | La placa por WiFi (red «SiloSeguro», clave `silo2026`) | el ESP32 solo |
+| `ws://192.168.4.1:81` | La placa por WiFi (red «SiloSeguro», clave en `firmware/silo_seguro/clave_wifi.h`, solo local) | el ESP32 solo |
 
 Si la placa no está conectada, la página dice «sin conexión» y reintenta sola.
 

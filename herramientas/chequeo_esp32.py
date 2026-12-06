@@ -2,7 +2,7 @@
 # Se conecta al WebSocket del ESP32, muestra el primer dato en castellano y revisa que vengan todos los campos.
 # Con --salidas prueba los LEDs y el buzzer, paso a paso, y te pregunta si los viste.
 #
-# Uso (la laptop conectada a la WiFi «SiloSeguro», clave silo2026):
+# Uso (la laptop conectada a la WiFi «SiloSeguro», clave en firmware/silo_seguro/clave_wifi.h):
 #   python -I chequeo_esp32.py                 → solo mira el dato
 #   python -I chequeo_esp32.py --salidas       → además prueba LED verde, LED rojo y pitido
 #   python -I chequeo_esp32.py ws://localhost:8081 --salidas   → contra el servidor falso
@@ -59,9 +59,9 @@ def ayuda_sin_conexion(url, error):
     print("Revisá, en este orden:")
     if red:
         marca = "OK" if red == "SiloSeguro" else "MAL"
-        print(f"  [{marca}] La laptop está en la WiFi «{red}». Tiene que ser «SiloSeguro» (clave silo2026).")
+        print(f"  [{marca}] La laptop está en la WiFi «{red}». Tiene que ser «SiloSeguro» (clave en firmware/silo_seguro/clave_wifi.h).")
     else:
-        print("  [ ] ¿La laptop está en la WiFi «SiloSeguro» (clave silo2026)? Mirá el ícono de WiFi.")
+        print("  [ ] ¿La laptop está en la WiFi «SiloSeguro» (clave en firmware/silo_seguro/clave_wifi.h)? Mirá el ícono de WiFi.")
     print("  [ ] ¿El ESP32 está prendido? El cable USB enchufado y el LED rojo de la placa encendido.")
     print("  [ ] ¿Aparece la red «SiloSeguro» en la lista de WiFi? Si NO aparece, el ESP32 no arrancó:")
     print("      apretá el botón EN (reset) de la placa y esperá 5 s.")

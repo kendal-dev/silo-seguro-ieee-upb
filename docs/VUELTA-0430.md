@@ -100,8 +100,12 @@ organización en qué formato se proyecta (¿HTML en la laptop o PDF?) · clave 
 - 🔧 **Auditoría cerrada en texto:** `PREGUNTAS-JURADO.md` #10 y #13 (en la maqueta **la puerta frena por código**;
   en planta va en serie con el motor) y #18 (afuera **es un sensor** desde las 03:58) · tablero: «Puerta abierta:
   ventilador frenado» (decía «cortado por cable») · README: plan B `--desde 16:38`.
-- ⬜ Sigue abierto: la clave WiFi `silo2026` publicada en el repo (cambiarla obliga a recompilar y a reconectar el Quest:
-  decide Daniel) · preguntar a la organización el formato de proyección.
+- ✅ **Clave WiFi nueva (05:25, Daniel: «decidilo vos»):** la vieja estaba publicada en el repo público y la WiFi acepta
+  órdenes. La nueva vive en `firmware/silo_seguro/clave_wifi.h`, **solo en esta laptop** (`.gitignore`); comprobado que
+  el firmware la usa. 🔴 **El firmware se carga desde ESTA laptop** (en otra, sin ese archivo, vuelve a la clave vieja).
+  🔴 **Después de cargarlo, el Quest pierde la WiFi:** Ajustes → WiFi → SiloSeguro → olvidar → conectar con la clave del
+  archivo. El tablero no cambia (va por USB, 8081).
+- ⬜ Sigue abierto: preguntar a la organización el formato de proyección.
 
 ## 6. Reglas que siguen valiendo
 Responder en español · commits como `kendal-dev` (lozano.daniel.dev@gmail.com), sin firmas de IA, en partes · máximo
