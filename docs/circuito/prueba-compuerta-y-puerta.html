@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silo Seguro · compuerta y puerta: circuito, prueba y montaje</title>
+<style>
+:root{--tinta:#1f2a2e;--gris:#6b7478;--linea:#d9d4c7;--papel:#fbfaf6;--cel:#2f7fbf;--ama:#c98a00;--cor:#d2453f;--ver:#3f8f3a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tinta);background:var(--papel)}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:21px;margin:34px 0 10px;padding-top:10px;border-top:1px solid var(--linea)}
+h3{font-size:17px;margin:18px 0 6px}
+p.sub{color:var(--gris);margin:0 0 18px}
+.aviso{border-left:4px solid var(--cor);background:#fff;padding:10px 14px;margin:14px 0}
+.ok{border-left-color:var(--ver)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:14px 16px}
+.card h3{margin-top:0}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border:1px solid var(--linea);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#f2efe6}
+.k{font-family:Consolas,monospace;background:#f2efe6;border-radius:4px;padding:0 4px}
+ol li,ul li{margin:4px 0}
+.ver{color:var(--ver);font-weight:600}
+.mal{color:var(--cor);font-weight:600}
+figure{margin:10px 0;background:#fff;border:1px solid var(--linea);border-radius:10px;padding:10px}
+figcaption{color:var(--gris);font-size:14px;margin-top:6px}
+svg text{font-family:system-ui,sans-serif}
+.hora{display:inline-block;min-width:92px;font-weight:600}
+label.chk{display:block;margin:3px 0}
+@media print{h2{break-before:auto}.card,figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Compuerta y puerta: circuito, prueba y montaje</h1>
+<p class="sub">Silo Seguro · IEEE UPB 4.0 · dom 06/12 · la <b>compuerta</b> es el servo SG90 que tapa la entrada de aire; la <b>puerta</b> es la tapa del balde con el fin de carrera.</p>
+
+<div class="aviso"><b>Antes de tocar nada:</b> desenchufá el USB y la fuente de 12 V. Nada de 220 V. D23 lleva solo 3V3, nunca VIN ni 12 V.</div>
+
+<h2>1 · Qué sigue, en orden</h2>
+<table>
+<tr><th>Cuándo</th><th>Qué</th><th>Quién</th></tr>
+<tr><td><span class="hora">ya</span></td><td>Montar el servo y la compuerta de cartón en el balde (§4). <b>Antes del falso fondo</b>: después ya no se llega.</td><td>Daniel</td></tr>
+<tr><td><span class="hora">ya</span></td><td>Pegar el fin de carrera en el borde de atrás (§4). Sin conectar.</td><td>Daniel</td></tr>
+<tr><td><span class="hora">desde 05:20</span></td><td>Prueba 1: la compuerta sola (§3). La noche ya pasó los 432 minutos: un corte ya no la arruina.</td><td>Daniel</td></tr>
+<tr><td><span class="hora">06:00</span></td><td>Cargar el firmware <b>desde la laptop de Daniel</b> (tiene la clave WiFi nueva). Después: el Quest se reconecta a SiloSeguro con la clave de <span class="k">firmware/silo_seguro/clave_wifi.h</span>.</td><td>Denzel + Daniel</td></tr>
+<tr><td><span class="hora">06:00</span></td><td>Conectar la puerta (§2) y las pruebas 2 y 3 (§3).</td><td>Daniel</td></tr>
+<tr><td><span class="hora">06:15</span></td><td>Ventilador a 12 V → grabar <b>C7</b> y enseguida <b>C6</b> (prueba 4).</td><td>Daniel</td></tr>
+<tr><td><span class="hora">07:00</span></td><td><span class="k">python ahorro_serie.py --anoche</span> desde <span class="k">ia\</span>.</td><td>Claude</td></tr>
+</table>
+
+<h2>2 · El circuito básico</h2>
+<p>Solo dos piezas sobre lo que ya está armado. Nada de esto toca los DHT22, la pantalla ni el ventilador.</p>
+<figure>
+<svg viewBox="0 0 900 380" width="100%" role="img" aria-label="Circuito: servo en D13 y fin de carrera en D23">
+ <!-- ESP32 -->
+ <rect x="330" y="60" width="200" height="260" rx="10" fill="#2c2c2a"/>
+ <text x="430" y="95" fill="#f1efe8" font-size="20" font-weight="700" text-anchor="middle">ESP32</text>
+ <g font-size="15" fill="#fac775">
+  <text x="345" y="140">VIN (5 V)</text><text x="345" y="185">D13</text><text x="345" y="230">GND</text>
+  <text x="515" y="140" text-anchor="end">3V3</text><text x="515" y="185" text-anchor="end">D23</text><text x="515" y="230" text-anchor="end">GND</text>
+ </g>
+ <!-- servo -->
+ <rect x="40" y="120" width="150" height="90" rx="8" fill="#1e4d8c"/>
+ <text x="115" y="160" fill="#fff" font-size="17" font-weight="700" text-anchor="middle">Servo SG90</text>
+ <text x="115" y="183" fill="#cfe0f5" font-size="14" text-anchor="middle">= COMPUERTA</text>
+ <path d="M190 135 H330" stroke="#d2453f" stroke-width="4"/><text x="200" y="128" font-size="13" fill="#d2453f">rojo → VIN</text>
+ <path d="M190 180 H330" stroke="#e08a1e" stroke-width="4"/><text x="200" y="173" font-size="13" fill="#b86d0c">naranja → D13</text>
+ <path d="M190 200 V225 H330" stroke="#7a4a22" stroke-width="4" fill="none"/><text x="200" y="245" font-size="13" fill="#7a4a22">marrón → GND</text>
+ <!-- fin de carrera -->
+ <rect x="700" y="105" width="150" height="80" rx="8" fill="#3d3d3a"/>
+ <text x="775" y="140" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Fin de carrera</text>
+ <text x="775" y="162" fill="#d3d1c7" font-size="13" text-anchor="middle">= PUERTA (tapa)</text>
+ <path d="M530 135 H700" stroke="#d2453f" stroke-width="4"/><text x="690" y="128" font-size="13" fill="#d2453f" text-anchor="end">3V3 → C (común)</text>
+ <path d="M530 180 H700" stroke="#7f77dd" stroke-width="4"/><text x="690" y="173" font-size="13" fill="#5b52c4" text-anchor="end">D23 → NO</text>
+ <text x="775" y="205" font-size="13" fill="#6b7478" text-anchor="middle">NC: libre</text>
+ <!-- 10k -->
+ <path d="M600 180 V250" stroke="#7f77dd" stroke-width="3"/>
+ <rect x="585" y="250" width="30" height="50" rx="4" fill="#b5d4f4" stroke="#185fa5"/>
+ <text x="625" y="280" font-size="14" fill="#185fa5">10 kΩ</text>
+ <path d="M600 300 V330 H545 V230 H530" stroke="#5f5e5a" stroke-width="3" fill="none"/>
+ <text x="610" y="350" font-size="13" fill="#6b7478">de D23 a GND</text>
+</svg>
+<figcaption>Servo: rojo a VIN (5 V), nunca a 3V3. Fin de carrera: C a 3V3, NO a D23, una 10 kΩ de D23 a GND.</figcaption>
+</figure>
+
+<div class="grid">
+<div class="card"><h3>Compuerta (servo SG90)</h3>
+<table><tr><th>Cable</th><th>Va a</th><th>En la protoboard</th></tr>
+<tr><td>Naranja (señal)</td><td>D13</td><td><span class="k">j3</span> (columna 3 de ARRIBA)</td></tr>
+<tr><td>Rojo (+5 V)</td><td>VIN</td><td><span class="k">i44</span> (columna 44 = 5 V, con el puente de <span class="k">j1</span>)</td></tr>
+<tr><td>Marrón (GND)</td><td>GND</td><td>línea − de arriba</td></tr></table>
+<p>Si el ESP32 se reinicia cuando el brazo se mueve, el servo le roba corriente al USB: rojo a la <b>batería de 6 V</b> (como el 05/12) y el − de la batería unido al GND del ESP32.</p></div>
+<div class="card"><h3>Puerta (fin de carrera)</h3>
+<table><tr><th>Pata</th><th>Va a</th><th>En la protoboard</th></tr>
+<tr><td>C (común)</td><td>3V3</td><td>línea +</td></tr>
+<tr><td>NO</td><td>D23</td><td><span class="k">a33</span> (llega por <span class="k">b15 → b33</span>)</td></tr>
+<tr><td>NC</td><td>—</td><td>libre</td></tr>
+<tr><td>10 kΩ</td><td>D23 → GND</td><td><span class="k">d33 → d37</span>, <span class="k">a37</span> a la línea −</td></tr></table>
+<p class="mal">Sacá el cable de a15 a la línea +: si queda puesto, la puerta lee siempre «cerrada» y no frena nada.</p></div>
+</div>
+
+<h3>Cómo decide la placa (para entender lo que vas a ver)</h3>
+<ul>
+<li><b>Tapa cerrada</b> → aprieta la palanquita → C y NO se unen → D23 recibe 3V3 → «puerta cerrada».</li>
+<li><b>Tapa abierta</b> (o un cable suelto) → la 10 kΩ lleva D23 a 0 V → «puerta abierta» → <b>ventilador a 0, compuerta cerrada, LED rojo, pitido</b>. Falla del lado seguro.</li>
+<li><b>La compuerta no se abre sola con el ventilador</b> (<span class="k">COMPUERTA_CON_VENTILADOR 0</span>, decidido el 05/12): se abre con la orden de prueba (ABRIR) y vuelve sola a cerrada a los 30 s. <b>La puerta abierta la cierra siempre</b>, aunque esté en prueba.</li>
+</ul>
+
+<h2>3 · Las pruebas, y qué tenés que ver</h2>
+<p>Las órdenes salen del tablero (pestaña <b>Pruebas</b>, botón <b>«Abrir compuerta»</b>, que alterna 90° / 0°) o del visor (pestaña <b>PRUEBAS</b>, ABRIR / CERRAR). Marcá cada una cuando la veas.</p>
+<div class="grid">
+<div class="card"><h3>Prueba 1 · Compuerta sola <small>(desde 05:20)</small></h3>
+<ol>
+<li>Enchufá el USB: a los 3 s el brazo va a <b>0°</b> (cerrada) y se queda quieto.</li>
+<li><b>ABRIR</b>: gira a <b>90°</b> en ~1 s y la compuerta de cartón destapa la entrada de aire.</li>
+<li>Esperá 30 s sin tocar: vuelve sola a <b>0°</b>.</li>
+</ol>
+<label class="chk"><input type="checkbox"> 0° al arrancar</label>
+<label class="chk"><input type="checkbox"> 90° con ABRIR, destapa el agujero</label>
+<label class="chk"><input type="checkbox"> Vuelve sola a los 30 s</label>
+<p class="mal">Mal: tiembla o zumba quieto → el cartón roza la pared (correlo 2-3 mm) · el ESP32 se reinicia → batería de 6 V (§2).</p></div>
+<div class="card"><h3>Prueba 2 · Puerta sola <small>(06:00, con el firmware nuevo)</small></h3>
+<ol>
+<li>Tapa cerrada, enchufá: el tablero dice <b>puerta 0</b> y el estado de siempre.</li>
+<li>Abrí la tapa 5 s: pantalla <b>«PUERTA 0%»</b>, <b>LED rojo</b>, <b>pitido</b>, tablero «Puerta abierta: ventilador frenado».</li>
+<li>Cerrala: vuelve sola al estado anterior.</li>
+</ol>
+<label class="chk"><input type="checkbox"> Cerrada = puerta 0</label>
+<label class="chk"><input type="checkbox"> Abierta = PUERTA 0%, rojo, pitido</label>
+<label class="chk"><input type="checkbox"> Sin tocarla, no cambia sola</label>
+<p class="mal">Mal: siempre abierta → la tapa no aprieta la palanquita, o está en NC · siempre cerrada → quedó el cable a15 · cambia sola → la 10 kΩ no llega a GND.</p></div>
+<div class="card"><h3>Prueba 3 · Las dos juntas</h3>
+<ol>
+<li>Tapa cerrada. <b>ABRIR</b> la compuerta: 90°.</li>
+<li>Mientras está abierta, <b>levantá la tapa</b>: la compuerta <b>se cierra sola a 0°</b>, LED rojo y pitido.</li>
+<li>Bajá la tapa: la compuerta queda cerrada (la puerta no la vuelve a abrir).</li>
+</ol>
+<label class="chk"><input type="checkbox"> La puerta cierra la compuerta</label>
+<p>Esto es lo que se dice en el pitch: <i>«si alguien abre la puerta, el silo cierra el aire y frena el ventilador»</i>.</p></div>
+<div class="card"><h3>Prueba 4 · Con el ventilador = clip C6 ⭐</h3>
+<ol>
+<li>Ventilador a 12 V. En el tablero: deslizador al 100 % → <b>Manual</b>. Gira y la pantalla dice «MANUAL 100%» (eso es el <b>C7</b>).</li>
+<li>Grabando de frente (tapa, pantalla y LED en el cuadro): <b>levantá la tapa</b>.</li>
+<li>Se ve: «PUERTA 0%», LED rojo, pitido y <b>el ventilador se para</b>. Bajá la tapa.</li>
+</ol>
+<label class="chk"><input type="checkbox"> El ventilador se para al abrir</label>
+<p>Si el ventilador no gira a 12 V: grabalo igual con la pantalla y el LED, y en el pitch decí «la orden al ventilador baja a cero».</p></div>
+</div>
+
+<h2>4 · Dónde va cada cosa en la maqueta</h2>
+<figure>
+<svg viewBox="0 0 900 420" width="100%" role="img" aria-label="Vista de arriba de la maqueta">
+ <text x="450" y="26" font-size="15" fill="#6b7478" text-anchor="middle">VISTA DE ARRIBA · el jurado mira desde abajo del dibujo</text>
+ <!-- base -->
+ <rect x="80" y="45" width="740" height="330" rx="8" fill="#f7efd6" stroke="#c9b98a"/>
+ <!-- balde -->
+ <circle cx="330" cy="200" r="120" fill="#e9f2f7" stroke="#7aa6c2" stroke-width="3"/>
+ <text x="330" y="195" font-size="16" text-anchor="middle" fill="#1f2a2e" font-weight="600">Balde (silo)</text>
+ <text x="330" y="215" font-size="13" text-anchor="middle" fill="#6b7478">falso fondo a 4 cm</text>
+ <!-- entrada + ventilador -->
+ <rect x="150" y="185" width="62" height="30" rx="3" fill="#2f7fbf"/>
+ <text x="181" y="205" font-size="12" fill="#fff" text-anchor="middle">ventilador</text>
+ <text x="150" y="240" font-size="12" fill="#2f7fbf">afuera, pared izq.</text>
+ <circle cx="214" cy="200" r="9" fill="#fff" stroke="#2f7fbf" stroke-width="3"/>
+ <text x="214" y="176" font-size="12" fill="#2f7fbf" text-anchor="middle">entrada Ø 3 cm</text>
+ <!-- servo -->
+ <rect x="232" y="222" width="34" height="20" rx="3" fill="#1e4d8c"/>
+ <text x="249" y="262" font-size="12" fill="#1e4d8c" text-anchor="middle">servo (adentro, piso)</text>
+ <path d="M240 222 L222 205" stroke="#c98a00" stroke-width="5" stroke-linecap="round"/>
+ <text x="290" y="160" font-size="12" fill="#c98a00">compuerta de cartón 4×4 cm</text>
+ <path d="M288 156 L232 204" stroke="#c98a00" stroke-width="1" stroke-dasharray="3 3"/>
+ <!-- fin de carrera atrás -->
+ <rect x="315" y="72" width="30" height="16" rx="3" fill="#3d3d3a"/>
+ <text x="330" y="66" font-size="12" fill="#3d3d3a" text-anchor="middle">fin de carrera · borde de ATRÁS</text>
+ <!-- afuera dht -->
+ <rect x="740" y="80" width="40" height="50" rx="4" fill="#1e4d8c"/>
+ <text x="760" y="148" font-size="12" text-anchor="middle" fill="#1e4d8c">DHT22 afuera</text>
+ <!-- protoboard -->
+ <rect x="500" y="270" width="290" height="80" rx="6" fill="#fff" stroke="#9a978d"/>
+ <text x="645" y="300" font-size="14" text-anchor="middle" font-weight="600">Protoboard + ESP32 + pantalla</text>
+ <text x="645" y="320" font-size="12" text-anchor="middle" fill="#6b7478">al frente a la derecha, a la vista</text>
+ <rect x="470" y="200" width="110" height="45" rx="5" fill="#fff" stroke="#9a978d"/>
+ <text x="525" y="227" font-size="12" text-anchor="middle">protoboard chica 12 V</text>
+ <text x="450" y="400" font-size="14" text-anchor="middle" font-weight="600" fill="#c98a00">FRENTE · JURADO</text>
+</svg>
+<figcaption>Ventilador afuera, contra la entrada de la pared izquierda · servo adentro, en el piso, al lado de la entrada · fin de carrera atrás · electrónica al frente a la derecha.</figcaption>
+</figure>
+
+<div class="grid">
+<div class="card"><h3>Montar la compuerta (antes del falso fondo)</h3>
+<ol>
+<li>Entrada de aire en la pared izquierda: <b>Ø 3 cm</b>, centro a <b>2 cm</b> del piso de adentro. Al lado, un agujerito para el cable del servo.</li>
+<li>Servo pegado con silicona <b>en el piso de adentro, al lado de la entrada</b>, con el eje hacia la entrada.</li>
+<li>Con el servo en 0° (enchufado y quieto), pegá el cartón de <b>4 × 4 cm</b> al brazo de forma que <b>tape el agujero por dentro</b>.</li>
+<li>Hacé la prueba 1. Recién cuando abre y cierra sin rozar, poné el falso fondo.</li>
+</ol></div>
+<div class="card"><h3>Montar la puerta</h3>
+<ol>
+<li>Fin de carrera en el <b>borde de atrás</b>, palanquita hacia arriba.</li>
+<li>Presentalo y cerrá la tapa: tiene que sonar el <b>clic</b>. Si no, subilo 2-3 mm o doblá la palanquita.</li>
+<li>Silicona <b>por el cuerpo</b>, nunca en la palanquita.</li>
+<li>Los cables bajan por atrás y van por el costado hasta la protoboard, sin cruzar el frente.</li>
+</ol></div>
+</div>
+
+<div class="aviso ok"><b>Lo que queda demostrado con esto:</b> la puerta manda sobre todo (frena el ventilador y cierra el aire) y la compuerta abre y cierra de verdad. En la maqueta lo hace el código; en planta, el interruptor de la puerta va además en serie con el motor.</div>
+
+<p class="sub" style="margin-top:28px">Pines y comportamiento leídos de <span class="k">firmware/silo_seguro/silo_seguro.ino</span> (D13 servo, D23 puerta, <span class="k">COMPUERTA_CON_VENTILADOR 0</span>, prueba de 30 s) y de las etapas 12 y 18 de <span class="k">armado-por-etapas.html</span>. Medidas del balde: <span class="k">maqueta-3d-v3.html</span>, etapas 2, 3 y 8.</p>
+</main>
+</body>
+</html>
