@@ -68,7 +68,7 @@ nav button.extra{border-style:dashed;border-color:#ba7517}
 </header>
 <p class="aviso"><strong>Siempre:</strong> desenchufá el USB (y, desde la etapa 9, la fuente del ventilador: el broche de la batería o el cargador) antes de mover cables. Las dos patas de una pieza <em>nunca</em> van en la misma columna (número). Lo nuevo de cada etapa titila en el dibujo.</p>
 <section class="mapa" aria-label="Mapa de etapas hasta la demo">
-  <div class="clave ancho"><h3>🆕 Hoy, dom 06/12 · lo último</h3><a href="#18">18</a> <strong>La puerta de verdad:</strong> el fin de carrera en el borde del balde reemplaza al pulsador. La tapa cerrada aprieta la palanquita. <strong>Montarlo ya; conectarlo a D23 después de las 06:00</strong> (con el firmware nuevo), para no cortar la noche medida. Las resistencias de 33 kΩ y 47 kΩ eran del divisor viejo (12 V por la puerta): con el fin de carrera a 3V3 no van, quedan de repuesto.</div>
+  <div class="clave ancho"><h3>🆕 Hoy, dom 06/12 · lo último</h3><a href="#18">18</a> <strong>La puerta de verdad:</strong> el fin de carrera en el borde del balde reemplaza al pulsador. La tapa cerrada aprieta la palanquita. <strong>Montarlo ya; conectarlo a D23 después de las 06:00</strong> (con el firmware nuevo), para no cortar la noche medida. Las resistencias de 33 kΩ y 47 kΩ eran del divisor viejo (12 V por la puerta): con el fin de carrera a 3V3 no van, quedan de repuesto. <a href="#19">19</a> <strong>Todo junto:</strong> la placa como queda para la demo (DHT22, LEDs, buzzer, puerta, servo, pantalla y ventilador en la chica), para revisar cable por cable.</div>
   <div class="hecho"><h3>Hecho (04/12)</h3>Etapas <a href="#1">1</a>–<a href="#5">5</a>: los dos LEDs, el buzzer y la puerta, probados por el cable USB.</div>
   <div class="clave"><h3>Antes de la final · sí o sí</h3><a href="#6">6</a> DHT22 <strong>abajo</strong> (D4) · el tablero por el puente USB · el Quest en el WiFi SiloSeguro · el video de respaldo grabado.</div>
   <div><h3>Deseable, en este orden</h3><a href="#7">7</a> DHT22 <strong>afuera</strong>: sin él, el «se niega» no se puede mostrar de verdad · <a href="#8">8</a> DHT22 arriba · <a href="#9">9</a> ventilador de 12 V (TIP31C y batería de 9 V, en una protoboard chica): si a las 21:00 no anda, se desenchufa.</div>
@@ -313,7 +313,23 @@ const ETAPAS = [
    "<b class='k'>NO</b> → <b class='k'>a33</b> (la columna de D23).",
    "<b class='k'>C</b> → un agujero libre de la línea <b class='k'>+</b> (3V3). 🔴 <strong>Nunca VIN ni 12 V</strong>: el ESP32 aguanta 3,3 V en sus pines. <b class='k'>NC</b> queda libre."],
   prueba:"Enchufá con la tapa cerrada: la serie (o el tablero) dice puerta 0. Abrí la tapa 5 s: «PUERTA 0%» en la pantalla, LED rojo y pitido; puerta 1. Cerrala: vuelve sola. Con el ventilador girando a 12 V (MANUAL desde el tablero), abrir la tapa lo para: ese es el clip C6. Si un cable se suelta, lee «abierta» y frena: falla del lado seguro.",
-  falla:"Siempre «abierta» con la tapa cerrada: la tapa no llega a apretar la palanquita (subilo o doblala), o está en NC en lugar de NO (cambiá el cable), o C no llega a la línea +. Siempre «cerrada» aunque abras: quedó el cable de a15 a la línea +, o está en NC. Cambia solo, sin tocarla: la 10 kΩ no llega a la línea − (d37 → a37 → −). Las 33 kΩ y la 47 kΩ no van: eran del divisor viejo, con 12 V por la puerta."}
+  falla:"Siempre «abierta» con la tapa cerrada: la tapa no llega a apretar la palanquita (subilo o doblala), o está en NC en lugar de NO (cambiá el cable), o C no llega a la línea +. Siempre «cerrada» aunque abras: quedó el cable de a15 a la línea +, o está en NC. Cambia solo, sin tocarla: la 10 kΩ no llega a la línea − (d37 → a37 → −). Las 33 kΩ y la 47 kΩ no van: eran del divisor viejo, con 12 V por la puerta."},
+ // 🆕 06/12 06:00: etapa 19, TODO JUNTO como está hoy para la demo. Junta la 9 (ventilador en la chica), la 12 (servo),
+ //    la 13 (pantalla) y la 18 (fin de carrera). Sin pulsador ni cable de a15 (los reemplaza el fin de carrera) y sin
+ //    los extras que no van en la demo (RGB, buzzer pasivo, perilla, DHT11, balanza). nuevo:[] = todo a color pleno.
+ {t:"Etapa 19 · Todo junto (06/12)", m:"Cómo queda la placa para la demo, con todo lo que anda: los 3 DHT22, los dos LEDs, el buzzer, la puerta (fin de carrera), el servo de la compuerta, la pantalla y el ventilador de 12 V con el TIP31C en la protoboard chica. No se arma nada nuevo: es para revisar cable por cable antes de grabar y antes del Demo Day. ⬜ El ventilador está dibujado como lo dejó documentado la etapa 9; si Denzel lo conectó distinto, una foto y se corrige.",
+  partes:["esp","gnd","v3","verde","rojo","buz","dhtAb","dhtAf","dhtAr","fc","rielAr","cinco","servo","lcd","fan"],nuevo:[],
+  pasos:["Desenchufá el USB y la fuente del ventilador. Revisá con el dibujo, uno por uno, y tildá.",
+   "<strong>Abajo:</strong> LED verde (D19 por 220 Ω) · LED rojo (D21 por 220 Ω) · buzzer activo (D22, sin resistencia) · las patas cortas a la línea <b class='k'>−</b>.",
+   "<strong>DHT22:</strong> abajo <b class='k'>D4</b> · arriba <b class='k'>RX2</b> · afuera <b class='k'>TX2</b>, los tres con + a la línea + (3V3) y − a la línea −.",
+   "<strong>Puerta:</strong> fin de carrera C → línea +, NO → <b class='k'>a33</b> (D23), 10 kΩ de d33 a d37. <strong>Sin</strong> pulsador y <strong>sin</strong> el cable de a15 a la línea +.",
+   "<strong>Arriba:</strong> el puente de <b class='k'>j1</b> (VIN) a <b class='k'>j44</b> = la columna de 5 V. Servo: naranja <b class='k'>j3</b> (D13), rojo a la columna 44, marrón a la línea − de arriba.",
+   "<strong>Pantalla:</strong> SDA a D32, SCL a D33, VCC a la columna 44 (5 V), GND a la línea −.",
+   "<strong>Ventilador (protoboard chica):</strong> D5 de la grande a <b class='k'>a3</b> · 220 Ω de d3 a d7 · TIP31C de frente en <b class='k'>e7 · e8 · e9</b> (B · C · E) · diodo de c8 a c12 con la raya en la 12 · rojo del ventilador a e12 · negro a d8.",
+   "<strong>GND común:</strong> el cable de la línea − de la grande a <b class='k'>a9</b> de la chica. Sin él el ventilador no gira aunque la señal salga.",
+   "<strong>Fuente:</strong> el cargador de 12 V (o la batería): − a <b class='k'>b9</b>, + a <b class='k'>a12</b>. Los 12 V solo en la chica: nunca a la grande ni a un pin del ESP32."],
+  prueba:"Enchufá el USB y después la fuente. Al arrancar: la pantalla prende, el servo va a 0°, el ventilador queda QUIETO y un LED prendido según el estado. Tablero → Pruebas: «Abrir compuerta» (90° y vuelve a los 30 s). Tablero → Manual 100 %: gira y la pantalla dice «MANUAL 100%» (eso es el C7). Con el ventilador girando, abrí la tapa: «PUERTA 0%», LED rojo, pitido y se para (eso es el C6). Diagrama con todo en una hoja: diagrama-completo.html.",
+  falla:"Si algo no anda, volvé a su etapa: LEDs y buzzer 1-4 · DHT22 6-8 · ventilador 9 · servo 12 · pantalla 13 · puerta 18. El ventilador no gira con la señal saliendo: falta el GND común (a9) o la fuente no da 12 V. El ESP32 se reinicia cuando se mueve el servo o arranca el ventilador: el servo a la batería de 6 V con GND común, o un cable USB más corto."}
 ];
 const X=c=>50+(c-1)*15, ns="http://www.w3.org/2000/svg";
 const R={j:50,i:64,h:78,g:92,f:106,e:136,d:150,c:164,b:178,a:192};
@@ -572,7 +588,8 @@ ETAPAS.forEach((e,k)=>{if(e.v&&JSON.parse(localStorage.getItem(claveDe(k))||"[]"
 const nav=document.getElementById("nav");
 ETAPAS.forEach((e,k)=>{const b=document.createElement("button");b.textContent=(k+1)+". "+e.t.split("· ")[1];if(k>=10)b.classList.add("extra");b.onclick=()=>ir(k);nav.appendChild(b);});
 function ir(k){i=k;const e=ETAPAS[k];EXT=k>=10&&!e.abajo;const fuera=e.partes.some(p=>p==="servo"||p==="lcd"||p==="peri"||p==="hx");
- svg.setAttribute("viewBox",!EXT?(e.partes.includes("fan")?"8 28 712 516":"8 28 712 352"):fuera?"8 -170 712 550":"8 -14 712 394");base();
+ // 🆕 06/12: la etapa 19 (todo junto) tiene la mitad de arriba (servo, pantalla) Y el ventilador abajo: el dibujo va de -170 a 545
+ svg.setAttribute("viewBox",!EXT?(e.partes.includes("fan")?"8 28 712 516":"8 28 712 352"):fuera?(e.partes.includes("fan")?"8 -170 712 715":"8 -170 712 550"):"8 -14 712 394");base();
  // 🆕 en las etapas extra, lo de abajo (ya probado) queda más tenue para que se lea la mitad de arriba
  e.partes.forEach(p=>{const g=el("g",e.nuevo.includes(p)?{class:"nuevo"}:{opacity:e.nuevo.length?(EXT&&ABAJO.has(p)?0.3:0.55):1});DIB[p](g);});
  document.getElementById("tit").textContent=e.t;document.getElementById("meta").textContent=e.m;
