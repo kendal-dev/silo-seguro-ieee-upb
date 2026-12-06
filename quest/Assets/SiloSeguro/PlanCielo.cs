@@ -152,12 +152,15 @@ public class PlanCielo : MonoBehaviour
         return "ws://localhost:8082";
     }
 
+    float inicioIA; volatile bool abierto;
     async void Conectar()
     {
+        inicioIA = Time.time; abierto = false;
         var esta = new WebSocket(Url()); ws = esta;
+        esta.OnOpen += () => { if (esta == ws) abierto = true; };
         esta.OnMessage += (data, off, len) => { if (esta == ws) cola.Enqueue(System.Text.Encoding.UTF8.GetString(data, off, len)); };
-        esta.OnClose += (c) => { if (esta == ws) reintento = Time.time + 5f; };
-        esta.OnError += (e) => { if (esta == ws) reintento = Time.time + 5f; };
+        esta.OnClose += (c) => { if (esta == ws) { abierto = false; reintento = Time.time + 5f; } };
+        esta.OnError += (e) => { if (esta == ws) { abierto = false; reintento = Time.time + 5f; } };
         try { await esta.Connect(); } catch (Exception) { if (esta == ws) reintento = Time.time + 5f; }
     }
 
@@ -169,6 +172,8 @@ public class PlanCielo : MonoBehaviour
             catch (Exception e) { Debug.LogWarning("Plan IA: JSON raro " + e.Message); }
         }
         if (reintento > 0f && Time.time > reintento) { reintento = 0f; Conectar(); }
+        // 06/12 08:15: conexión colgada 8 s = se suelta y se prueba de nuevo (igual que PanelDecisiones)
+        if (!abierto && reintento == 0f && Time.time - inicioIA > 8f) { var w = ws; ws = null; try { if (w != null) _ = w.Close(); } catch (Exception) { } Conectar(); }
 
         // latido: las horas «punteado» y la mancha roja
         float lat = 0.5f + 0.5f * Mathf.Sin(Time.time * 4f);

@@ -185,8 +185,10 @@ public class PanelDecisiones : MonoBehaviour
         return "ws://localhost:8082";
     }
 
+    float inicioIA;
     async void Conectar()
     {
+        inicioIA = Time.time;
         var esta = new WebSocket(Url()); ws = esta;
         esta.OnOpen += () => { if (esta == ws) abierto = true; };
         esta.OnMessage += (data, off, len) => { if (esta == ws) cola.Enqueue(Encoding.UTF8.GetString(data, off, len)); };
@@ -245,6 +247,8 @@ public class PanelDecisiones : MonoBehaviour
         // Esta copia de NativeWebSocket no tiene DispatchMessageQueue: los mensajes llegan a la cola y se leen acá.
         while (cola.TryDequeue(out var json)) Leer(json);
         if (reintento > 0f && Time.time > reintento) { reintento = 0f; Conectar(); }
+        // 06/12 08:15: si en 8 s no abrió (conexión colgada), se suelta y se prueba de nuevo con la dirección de ahora
+        if (!abierto && reintento == 0f && Time.time - inicioIA > 8f) { var w = ws; ws = null; try { if (w != null) _ = w.Close(); } catch (Exception) { } Conectar(); }
         if (hayDatos && (!abierto || Time.time - ultimoMensaje > sinDatosTras)) { hayDatos = false; SinConexion(); }
     }
 

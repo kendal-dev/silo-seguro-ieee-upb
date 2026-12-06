@@ -63,6 +63,9 @@ public class SiloWebSocket : MonoBehaviour
     {
         // conectado a la WiFi propia de la placa: la laptop no está en esa red, se llega por el cable USB (adb reverse)
         if (conectado && !string.IsNullOrEmpty(urlActual) && urlActual == urlEsp32) return "localhost";
+        // 06/12 08:15: sin conexión todavía, también por el cable. Antes devolvía la IP del WiFi grabada al compilar:
+        // sin WiFi, la conexión a la IA quedaba colgada y el panel decía «SIN CONEXIÓN» aunque la IA andaba.
+        if (!conectado) return "localhost";
         string u = (conectado && !string.IsNullOrEmpty(urlActual)) ? urlActual : url;
         try { return new Uri(u).Host; } catch (Exception) { return "localhost"; }
     }
