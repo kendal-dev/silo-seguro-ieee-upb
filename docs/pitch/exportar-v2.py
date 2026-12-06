@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1100, "height": 900})
     pg.goto(MAQ.as_uri() + "?vista=terminada&estado=ventila&foto=1&etiq=0")
     pg.add_style_tag(content="body,.vp{background:transparent!important}.leyenda{display:none!important}")
-    pg.evaluate("window.postMessage({silo3:1,grid:false,cam:{p:[30,30,56],t:[-4,11,0]}},'*')")
+    pg.evaluate("window.postMessage({silo3:1,grid:false,quest:true,xray:false,cam:{p:[-14,40,88],t:[6,16,4]}},'*')")   # 06/12 13:55: la foto de la maqueta con el Meta Quest 3 al lado
     pg.wait_for_timeout(3500)
     pg.screenshot(path=str(BASE / "maqueta-v3-portada.png"), omit_background=True)
     b.close()

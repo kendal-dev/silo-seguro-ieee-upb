@@ -318,7 +318,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 @media print{nav,dialog,#stage{display:none!important}body{display:block}main{width:1280px;height:auto;aspect-ratio:auto;overflow:visible}section{display:block!important;position:relative;width:1280px;height:720px;break-after:page}[data-at]{opacity:1!important;transform:none!important}.ov{opacity:1!important}*{animation:none!important;transition:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:1280px 720px;margin:0}.slot{background:url(@@COVER@@) center/contain no-repeat}#s9{display:none!important}.apila .a1{width:74%!important}.apila .a2{width:26%!important}.b-com{width:100%!important;background:#7f97ab}.b-us{width:30%!important;background:var(--acc)}#s3 .ov{opacity:0!important}#s3 .pasos li{opacity:1!important}}
 
 /* 06/12 11:50: QR al repositorio (la documentación) — al final del pitch y en el bucle de las preguntas */
-.qr{position:absolute;display:flex;align-items:center;gap:1.1cqw;padding:.8cqw 1.1cqw .8cqw .8cqw;border:1px solid #2c6aa0;border-radius:1cqw;background:#0a2547e6;box-shadow:0 .6cqw 2cqw #0007;z-index:3}.qr img{width:8.6cqw;height:8.6cqw;border-radius:.5cqw;background:#fff;display:block}.qr b{display:block;font-size:1.45cqw;line-height:1.2;color:#fff}.qr small{display:block;margin-top:.4cqw;font-size:.95cqw;color:#8fd3f5;letter-spacing:.02em}#s8 .qr{right:5.6cqw;bottom:4.6cqw}#s8 .ask{text-align:left;max-width:60%;margin-top:2.6cqw}#s9 .qr{right:5.6cqw;bottom:10.5cqw}
+.qr{position:absolute;display:flex;align-items:center;gap:1.1cqw;padding:.8cqw 1.1cqw .8cqw .8cqw;border:1px solid #2c6aa0;border-radius:1cqw;background:#0a2547e6;box-shadow:0 .6cqw 2cqw #0007;z-index:3}.qr img{width:8.6cqw;height:8.6cqw;border-radius:.5cqw;background:#fff;display:block}.qr b{display:block;font-size:1.45cqw;line-height:1.2;color:#fff}.qr small{display:block;margin-top:.4cqw;font-size:.95cqw;color:#8fd3f5;letter-spacing:.02em}#s8 .qr{right:5.6cqw;bottom:4.6cqw}#s8 .ask{text-align:left;max-width:60%;margin-top:2.6cqw}#s9 .qr{right:5.6cqw;bottom:10.5cqw}#s9 .ovbox{right:auto;left:3%;top:auto;bottom:22%;width:27%}
 
 /* ── 06/12 12:35 · lámina 3 rediseñada: el video en 16:9 dentro de un marco según de dónde sale la toma
    (laptop = el tablero web · visor = el Meta Quest 3 · celular = la maqueta real · sin marco = el gemelo 3D),
@@ -376,7 +376,7 @@ tr.xr-row td.us .q{width:2.6cqw;height:1.65cqw;vertical-align:middle;margin-righ
 
 /* 06/12 13:30 (Daniel): en la portada, el Meta Quest 3 viendo las capas de humedad en rayos X (colores del video del visor) */
 .xr-vineta{display:none;position:absolute;z-index:3;right:1.5%;top:2.5%;width:33%;pointer-events:none;filter:drop-shadow(0 .8cqw 1.6cqw #0009)}
-main:has(#s1.active) .xr-vineta{display:block}
+
 .xr-vineta svg{width:100%;height:auto;display:block}
 .vz-q{animation:vzflota 3.2s ease-in-out infinite}
 @keyframes vzflota{50%{transform:translateY(-6px)}}
@@ -419,7 +419,7 @@ main:has(#s1.active) .xr-vineta{display:block}
 <section id="s1" data-time="15" data-label="Gancho" class="ejecolor"><div class="tag">SekaiXR Labs · IEEE UPB Hackathon 4.0</div>
 <h1 class="cover-title">Silo <span>Inteligente</span></h1>
 <p class="cover-phrase" data-at="2">Decide <b>cuándo airear</b> y <b>cuándo no</b>, te deja <b>ver adentro sin entrar</b>, y <b>frena si hay peligro</b>.</p>
-<div class="ejes-tit" data-at="6">Los 3 ejes que resolvemos</div><div class="ejes"><span class="eje-mon" data-at="7"><svg><use href="#i-mon"/></svg>Monitoreo y control</span><span class="eje-ene" data-at="8.5"><svg><use href="#i-ene"/></svg>Eficiencia energética</span><span class="eje-seg" data-at="10"><svg><use href="#i-seg"/></svg>Seguridad industrial</span><span class="xr-chip" data-at="10"><svg class="q"><use href="#i-quest"/></svg>Realidad mixta · Meta Quest 3</span></div>
+<div class="ejes-tit" data-at="6">Los 3 ejes que resolvemos</div><div class="ejes"><span class="eje-mon" data-at="7"><svg><use href="#i-mon"/></svg>Monitoreo y control</span><span class="eje-ene" data-at="8.5"><svg><use href="#i-ene"/></svg>Eficiencia energética</span><span class="eje-seg" data-at="10"><svg><use href="#i-seg"/></svg>Seguridad industrial</span></div>
 <div class="slot" data-vista="terminada" data-estado="ventila" data-giro="1" data-cam="34,28,64,1,10,0" data-intro="1"></div>
 <aside hidden>Buenas tardes, somos <b>SekaiXR Labs</b> y esto es <b>Silo Inteligente</b>: decide <b>cuándo ventilar</b>, te deja <b>ver adentro sin entrar</b> y <b>frena si hay peligro</b>. Tres ejes: monitoreo, energía y seguridad.</aside></section>
 
@@ -561,14 +561,19 @@ const LOOP_S=5,TODO=/[?&]todo=1/.test(location.search);   // ?todo=1 muestra cad
 let elapsed=0,running=false,origin=0,scene=-1,manual=true,manualStart=performance.now(),loaded=false,inLoop=false,loopT0=0,dIdx=-1,lIdx=-1,last={};
 function send(m){if(loaded&&model.contentWindow){model.contentWindow.postMessage(Object.assign({silo3:1},m),'*')}}
 function ensureModel(){if(!model.srcdoc)model.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(modelData),c=>c.charCodeAt(0)))}
-model.onload=()=>{if(!model.srcdoc)return;loaded=true;place();if(last.m)send(last.m)};
+model.onload=()=>{if(!model.srcdoc)return;loaded=true;place();if(window._s1pend){window._s1pend=false;setTimeout(portadaQuest,300)}else if(last.m)send(last.m)};
 function place(){const sec=slides.find(s=>s.classList.contains('active'));const slot=sec&&sec.querySelector('.slot');if(!slot||slot.dataset.hide==='1'){stage.classList.remove('on');return}
  const r=slot.getBoundingClientRect(),mr=mainEl.getBoundingClientRect();Object.assign(stage.style,{left:(r.left-mr.left)+'px',top:(r.top-mr.top)+'px',width:r.width+'px',height:r.height+'px'});stage.classList.add('on');ensureModel()}
 addEventListener('resize',place);
-function model3(m){m.grid=false;last.m=m;send(m)}
+// 06/12 13:40 (Daniel): la portada empieza con el Meta Quest 3 solo y después muestra las capas de humedad en rayos X
+function portadaQuest(){const sec=window._s1,Q={estado:'estable',vista:'terminada',giro:false,etiq:false,quest:true};
+ model3(Object.assign({},Q,{xray:false,cam:{p:[-8,34,44],t:[20,31,24]}}));clearTimeout(window._intro);
+ window._intro=setTimeout(()=>{if(sec&&sec.classList.contains('active'))model3(Object.assign({},Q,{xray:true,capas:['Abajo 24,9 °C · 78 %','','Arriba 25,2 °C · 80 %'],cam:{p:[-10,44,90],t:[7,15,4]}}))},3500)}
+function model3(m){m.grid=false;if(m.quest===undefined)m.quest=false;last.m=m;send(m)}
 function activate(sec){slides.forEach(s=>s.classList.toggle('active',s===sec));if(sec.id!=='s3'){const v=document.getElementById('vid');if(v)v.pause()}const slot=sec.querySelector('.slot');
- if(slot){place();setTimeout(place,450);setTimeout(place,1100);send({silo3:1,xray:false});const c=slot.dataset.cam?slot.dataset.cam.split(',').map(Number):[30,32,60,-2,9,0];const fin={estado:slot.dataset.estado,vista:slot.dataset.vista||'terminada',giro:slot.dataset.giro==='1',etiq:false,cam:{p:c.slice(0,3),t:c.slice(3)}};
-  if(slot.dataset.intro&&!TODO){model3({estado:'estable',vista:'explosion',giro:true,etiq:false,cam:{p:[50,80,140],t:[-2,36,0]}});clearTimeout(window._intro);window._intro=setTimeout(()=>{if(sec.classList.contains('active'))model3(fin)},1600)}else model3(fin)}else stage.classList.remove('on');
+ if(slot){place();setTimeout(place,450);setTimeout(place,1100);send({silo3:1,xray:false});const c=slot.dataset.cam?slot.dataset.cam.split(',').map(Number):[30,32,60,-2,9,0];const fin={estado:slot.dataset.estado,vista:slot.dataset.vista||'terminada',giro:slot.dataset.giro==='1',etiq:false,cam:{p:c.slice(0,3),t:c.slice(3)}};if(sec.id==='s8'){fin.quest=true;fin.giro=false;fin.cam={p:[-16,40,92],t:[4,16,4]}}   // 06/12 13:50 (Daniel): el Quest junto a la maqueta
+  if(sec.id==='s1'&&!TODO){window._s1=sec;if(loaded)portadaQuest();else window._s1pend=true}
+  else if(slot.dataset.intro&&!TODO){model3({estado:'estable',vista:'explosion',giro:true,etiq:false,cam:{p:[50,80,140],t:[-2,36,0]}});clearTimeout(window._intro);window._intro=setTimeout(()=>{if(sec.classList.contains('active'))model3(fin)},1600)}else model3(fin)}else stage.classList.remove('on');
  dIdx=-1;lIdx=-1}
 function show(t){elapsed=Math.min(end,Math.max(0,t));const i=timed.findIndex((_,j)=>elapsed<starts[j+1]);const n=i<0?timed.length-1:i;
  if(n!==scene||inLoop){inLoop=false;scene=n;manualStart=performance.now();activate(timed[n]);history.replaceState(null,'','#'+(n+1))}
@@ -599,7 +604,7 @@ function loopTick(){const t=(performance.now()-loopT0)/1000,k=Math.floor(t/LOOP_
  loopS.style.setProperty('--c',EJES[L.e].c);$('#lEje').textContent=EJES[L.e].n;$('#lTit').textContent=L.t;$('#vAb').textContent=L.v[0];$('#vAr').textContent=L.v[1];$('#vAf').textContent=L.v[2];$('#lDec').textContent=L.d;
  $('#lDots').innerHTML=LOOP.map((_,i)=>'<i class="'+(i===k?'on':'')+'"></i>').join('');
  document.querySelectorAll('#s9 .ov').forEach(o=>o.classList.toggle('on',o.id===L.ov));
- model3({estado:L.estado,vista:L.vista||'terminada',giro:true,etiq:false,pot:L.pot||null,xray:!!L.xray,cam:{p:L.cam.slice(0,3),t:L.cam.slice(3)}})}
+ model3({estado:L.estado,vista:L.vista||'terminada',giro:true,etiq:false,pot:L.pot||null,xray:!!L.xray,quest:!!L.xray,cam:{p:L.cam.slice(0,3),t:L.cam.slice(3)}})}   // en el bucle, el caso de rayos X muestra el Quest
 function startLoop(){running=false;inLoop=true;scene=-1;loopT0=performance.now();activate(loopS);$('output').textContent='Bucle · los 3 ejes';$('#play').textContent='Repetir 3:00';history.replaceState(null,'','#bucle')}
 function setRun(v){manual=false;running=v;origin=performance.now()-elapsed*1000;manualStart=performance.now();$('#play').textContent=v?'Pausar':elapsed===end?'Repetir 3:00':elapsed?'Continuar':'Iniciar 3:00'}
 // 06/12 13:00 (Daniel): se presenta en la portada el tiempo que quiera; el clic pasa a la lámina 2 y desde ahí todo corre solo hasta el bucle
