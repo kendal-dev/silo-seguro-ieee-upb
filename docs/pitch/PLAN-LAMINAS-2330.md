@@ -77,7 +77,9 @@ Para las láminas: `?vista=explosion&foto=1&etiq=0` · `?vista=terminada&estado=
 
 ---
 
-## ETAPA 2b · Firmware: la potencia depende de cuánto seca el aire (Daniel eligió, 06/12)
+## ETAPA 2b · Firmware: la potencia depende de cuánto seca el aire (Daniel eligió, 06/12) ✅ escrita
+
+✅ 06/12, 01:30: `POTENCIA_VARIABLE 1`, 50-100 % en pasos de 10 (`POT_MIN` 50). Compila (80 % de la flash). 🔴 **Sin cargar**: Denzel la carga y prueba después de las 06:00. Si a 50 % no arranca, subir `POT_MIN`.
 
 - Hoy (`firmware/silo_seguro/silo_seguro.ino`, línea 405) ventila **siempre al 80 %** o al 0 %. El gancho dice «a qué
   potencia»: hay que hacerlo verdad.
@@ -89,7 +91,9 @@ Para las láminas: `?vista=explosion&foto=1&etiq=0` · `?vista=terminada&estado=
   Si no anda a tiempo, vuelve el firmware del 80 % y la frase se explica con «ventila al 80 %, no al 100 %».
 - Lo que el visor, el tablero y la IA muestran del `duty` tiene que seguir funcionando con valores distintos de 80.
 
-## ETAPA 3 · Investigación a fondo (cuando Daniel diga «ya»)
+## ETAPA 3 · Investigación a fondo ✅
+
+✅ 06/12: las cifras del problema ya estaban verificadas el 05/12 (`RESPUESTAS-MENTORES.md`, `finanzas.html`). Nuevo: 20-60 % menos horas de ventilador y energía con control automático (Clemson, extensión agrícola) y hasta 40 % menos energía que el control manual (HGCA, vía Farmers Weekly). Precios de AGI y OPI: no publicados (se cotizan); queda GSI GrainVue USD 10.000 + 200/año. Precios del servo y la LCD en Bolivia: no aparecen en la web; se dejaron como «prestados».
 
 - Cifras con fuente del problema en los 3 ejes: pérdidas de grano en el almacenamiento, energía de la aireación,
   accidentes en silos (atrapamiento, gases). **El año no se dice en voz; la fuente con su año, en chico.**
@@ -97,7 +101,9 @@ Para las láminas: `?vista=explosion&foto=1&etiq=0` · `?vista=terminada&estado=
 - Precios que faltan en `finanzas.html` (investigación − 15 %, «estimado») y referencias del modelo de negocio.
 - Sin fuente, la cifra no va.
 
-## ETAPA 4 · Las láminas
+## ETAPA 4 · Las láminas ✅ (primera versión)
+
+✅ 06/12, 01:40: `pitch-v2.html` (se arma con `python -I generar-v2.py` desde `v2.plantilla.html`; guion en `GUION-V2.md`). 8 láminas en 3:00 + la 8 en bucle. Revisar todo sin esperar: `pitch-v2.html?todo=1`. Precio propuesto en la lámina de costos: < USD 3.000 de instalación y USD 25/mes (lo eligió Claude; Daniel puede cambiarlo).
 
 | Lámina | Qué va |
 |---|---|

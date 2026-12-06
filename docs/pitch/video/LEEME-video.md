@@ -3,7 +3,7 @@
 Los videos de esta carpeta **no entran a Git** (pesan); este índice sí. Graba y edita Daniel.
 Plan completo: [`../PLAN-LAMINAS-2330.md`](../PLAN-LAMINAS-2330.md), etapa 1.
 
-**Nombres:** `C1-tablero.mp4`, `C2-ia.mp4`, … (el número del clip primero). Anotar abajo la duración real de cada uno:
+**Nombres exactos (los busca `pitch-v2.html`):** `C1-tablero.mp4` · `C2-ia.mp4` · `C4-placa.mp4` · `C6-puerta.mp4` · `C7-ventila.mp4` · `C8-quest.mp4` · `C9-persona.mp4`. C3 y C5 son para editar aparte. Si un clip falta, el pitch muestra la maqueta 3D en su lugar. Mudos: hablás encima. Anotar abajo la duración real de cada uno:
 la lámina 3 se ajusta a lo que duren.
 
 🔴 Hasta las 06:00 no tocar los sensores, la puerta ni la placa (la noche se está midiendo).
