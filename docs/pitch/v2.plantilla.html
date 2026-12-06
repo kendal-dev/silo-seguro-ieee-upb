@@ -323,7 +323,7 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 /* ── 06/12 12:35 · lámina 3 rediseñada: el video en 16:9 dentro de un marco según de dónde sale la toma
    (laptop = el tablero web · visor = el Meta Quest 3 · celular = la maqueta real · sin marco = el gemelo 3D),
    y a la derecha el paso actual y los 7 pasos en columna. */
-#s3 .screen,#s3 .slot{left:5.6%;right:auto;width:62.5%;height:auto;aspect-ratio:16/9;top:21.5%}
+#s3 .screen,#s3 .slot{left:36.4%;right:auto;width:58%;height:auto;aspect-ratio:16/9;top:21.5%}
 [data-at]{opacity:1;transform:none!important;transition:none!important}/* 06/12 13:05: sin aparición en espera */
 #s3 .pasos li{position:relative;overflow:hidden}
 #s3 .pasos li.on::after{content:"";position:absolute;left:0;bottom:0;height:.22cqw;width:0;background:var(--c);animation:avance var(--dur,6s) linear forwards}
@@ -338,19 +338,28 @@ nav output{margin-right:auto;font-size:1.2cqw;color:#c4dade}.track{position:abso
 #s3 .screen.dev-quest{border:.55cqw solid #e8edf1;border-radius:3.2cqw;box-shadow:inset 0 0 3.5cqw #000c,0 0 0 .5cqw var(--c),0 0 4.5cqw color-mix(in srgb,var(--c) 60%,transparent),0 1.4cqw 3cqw #000a}
 #s3 .screen.dev-cam{border:.6cqw solid #161a1e;border-radius:1.8cqw;box-shadow:0 0 0 .5cqw var(--c),0 0 4.5cqw color-mix(in srgb,var(--c) 60%,transparent),0 1.4cqw 3cqw #000a}
 #s3 .screen.dev-3d{border:.5cqw solid var(--c);box-shadow:0 0 4.5cqw color-mix(in srgb,var(--c) 60%,transparent),0 1.4cqw 3cqw #000a}
-.dev-base{position:absolute;left:3.4%;width:66.9%;top:calc(21.5% + 62.5cqw*9/16 + .35cqw);height:1.5cqw;border-radius:0 0 1.6cqw 1.6cqw;background:linear-gradient(#d5dde4,#8f9cab);box-shadow:0 .8cqw 1.6cqw #0009;opacity:0;transition:opacity .4s;z-index:3}
+.dev-base{position:absolute;left:34.2%;width:62.4%;top:calc(21.5% + 58cqw*9/16 + .35cqw);height:1.5cqw;border-radius:0 0 1.6cqw 1.6cqw;background:linear-gradient(#d5dde4,#8f9cab);box-shadow:0 .8cqw 1.6cqw #0009;opacity:0;transition:opacity .4s;z-index:3}
 .dev-base::before{content:"";position:absolute;left:44%;width:12%;top:0;height:.55cqw;border-radius:0 0 .6cqw .6cqw;background:#7d8a98}
 .dev-base.on{opacity:1}
-.lado{position:absolute;left:72%;right:4.4%;top:21.5%;z-index:4}
+.lado{position:absolute;left:5.6%;right:auto;width:28.5%;top:21.5%;z-index:4}
 .lado .l-eje{font-size:1.05cqw;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--mon))}
 .lado h3{margin:.5cqw 0 .3cqw;font-size:2.3cqw;line-height:1.1;color:#fff}
 .lado p{margin:0;font-size:1.25cqw;line-height:1.3;color:#cfe3f3}
 .lado .l-dev{white-space:nowrap;display:inline-flex;align-items:center;gap:.5cqw;margin-top:.9cqw;padding:.35cqw .8cqw;border-radius:2cqw;border:1px solid var(--c,#3e78a0);transition:border-color .5s;background:#0b2a4acc;font-size:1cqw;color:#bfe3ff}
 .lado .l-dev svg{width:1.5cqw;height:1.5cqw}
-#s3 .pasos{left:72%;right:4.4%;top:54%;grid-template-columns:1fr;gap:.2cqw}
+#s3 .pasos{left:5.6%;right:auto;width:28.5%;top:51%;grid-template-columns:1fr;gap:.2cqw}
 #s3 .pasos li{flex-direction:row;align-items:center;text-align:left;gap:.7cqw;font-size:1.08cqw;padding:.25cqw .5cqw;border-radius:.4cqw}
 #s3 .pasos li svg{width:1.5cqw;height:1.5cqw;flex:none}
 #s3 .pasos li.on{background:#ffffff14;box-shadow:inset .25cqw 0 0 var(--c)}
+
+/* 06/12 13:20 (Daniel): la columna a la izquierda y más grande; los pasos en cuadros grandes (2 columnas) */
+.lado h3{font-size:2.6cqw}.lado p{font-size:1.35cqw}.lado .l-eje{font-size:1.15cqw}.lado .l-dev{font-size:1.1cqw}
+#s3 .pasos{grid-template-columns:1fr 1fr;gap:.55cqw}
+#s3 .pasos li{flex-direction:column;align-items:flex-start;justify-content:center;gap:.45cqw;min-height:4.4cqw;padding:.7cqw .8cqw;font-size:1.12cqw;line-height:1.15;border:1px solid #2c5a80;background:#0b2545b3;border-radius:.7cqw}
+#s3 .pasos li svg{width:1.8cqw;height:1.8cqw}
+#s3 .pasos li:last-child{grid-column:span 2}#s3 .pasos li{opacity:.62}#s3 .pasos li.on{opacity:1}
+#s3 .pasos li.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#0b2545);box-shadow:0 0 1.6cqw color-mix(in srgb,var(--c) 35%,transparent)}
+#s3 .pasos li.on::after{height:.3cqw}
 </style><main>
 <!-- iconos de los ejes -->
 <svg width="0" height="0" style="position:absolute"><defs>
