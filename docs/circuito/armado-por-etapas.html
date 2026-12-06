@@ -317,7 +317,7 @@ const ETAPAS = [
  // 🆕 06/12 06:00: etapa 19, TODO JUNTO como está hoy para la demo. Junta la 9 (ventilador en la chica), la 12 (servo),
  //    la 13 (pantalla) y la 18 (fin de carrera). Sin pulsador ni cable de a15 (los reemplaza el fin de carrera) y sin
  //    los extras que no van en la demo (RGB, buzzer pasivo, perilla, DHT11, balanza). nuevo:[] = todo a color pleno.
- {t:"Etapa 19 · Todo junto (06/12)", m:"Cómo queda la placa para la demo, con todo lo que anda: los 3 DHT22, los dos LEDs, el buzzer, la puerta (fin de carrera), el servo de la compuerta, la pantalla y el ventilador de 12 V con el TIP31C en la protoboard chica. No se arma nada nuevo: es para revisar cable por cable antes de grabar y antes del Demo Day. ✅ El ventilador es el de la etapa 9, tal como lo conectó Denzel (confirmado por Daniel el 06/12). Dibujado con la batería de 9 V; el cargador de 12 V va en los mismos agujeros (− b9 · + a12).",
+ {t:"Etapa 19 · Todo junto (06/12)", m:"Cómo queda la placa para la demo, con todo lo que anda: los 3 DHT22, los dos LEDs, el buzzer, la puerta (fin de carrera), el servo de la compuerta, la pantalla y el ventilador de 12 V con el TIP31C en la protoboard chica. No se arma nada nuevo: es para revisar cable por cable antes de grabar y antes del Demo Day. ✅ El ventilador es el de la etapa 9, tal como lo conectó Denzel (confirmado por Daniel el 06/12). 🔧 06:15: va con la FUENTE DE 12 V DC en los mismos agujeros (− b9 · + a12): con la 9 V no arrancaba. El firmware ventila siempre al 100 %.",
   partes:["esp","gnd","v3","verde","rojo","buz","dhtAb","dhtAf","dhtAr","fc","rielAr","cinco","servo","lcd","fan"],nuevo:[],
   pasos:["Desenchufá el USB y la fuente del ventilador. Revisá con el dibujo, uno por uno, y tildá.",
    "<strong>Abajo:</strong> LED verde (D19 por 220 Ω) · LED rojo (D21 por 220 Ω) · buzzer activo (D22, sin resistencia) · las patas cortas a la línea <b class='k'>−</b>.",
@@ -327,7 +327,7 @@ const ETAPAS = [
    "<strong>Pantalla:</strong> SDA a D32, SCL a D33, VCC a la columna 44 (5 V), GND a la línea −.",
    "<strong>Ventilador (protoboard chica):</strong> D5 de la grande a <b class='k'>a3</b> · 220 Ω de d3 a d7 · TIP31C de frente en <b class='k'>e7 · e8 · e9</b> (B · C · E) · diodo de c8 a c12 con la raya en la 12 · rojo del ventilador a e12 · negro a d8.",
    "<strong>GND común:</strong> el cable de la línea − de la grande a <b class='k'>a9</b> de la chica. Sin él el ventilador no gira aunque la señal salga.",
-   "<strong>Fuente:</strong> el cargador de 12 V (o la batería): − a <b class='k'>b9</b>, + a <b class='k'>a12</b>. Los 12 V solo en la chica: nunca a la grande ni a un pin del ESP32."],
+   "<strong>Fuente de 12 V DC:</strong> la etiqueta tiene que decir 12 V y ⎓. Negro (−) a <b class='k'>b9</b>, rojo (+) a <b class='k'>a12</b>. Si no sabés cuál es el +: multímetro en V DC, la punta roja en un cable y la negra en el otro; si marca +12, la roja está en el +. Los 12 V solo en la chica: nunca a la grande ni a un pin del ESP32. La batería de 9 V queda de repuesto, en los mismos agujeros."],
   prueba:"Enchufá el USB y después la fuente. Al arrancar: la pantalla prende, el servo va a 0°, el ventilador queda QUIETO y un LED prendido según el estado. Tablero → Pruebas: «Abrir compuerta» (90° y vuelve a los 30 s). Tablero → Manual 100 %: gira y la pantalla dice «MANUAL 100%» (eso es el C7). Con el ventilador girando, abrí la tapa: «PUERTA 0%», LED rojo, pitido y se para (eso es el C6). Diagrama con todo en una hoja: diagrama-completo.html.",
   falla:"Si algo no anda, volvé a su etapa: LEDs y buzzer 1-4 · DHT22 6-8 · ventilador 9 · servo 12 · pantalla 13 · puerta 18. El ventilador no gira con la señal saliendo: falta el GND común (a9) o la fuente no da 12 V. El ESP32 se reinicia cuando se mueve el servo o arranca el ventilador: el servo a la batería de 6 V con GND común, o un cable USB más corto."}
 ];
@@ -477,10 +477,13 @@ const DIB={
   const bx=672,by=440;
   cable(`M${bx} 446 H${MX(9)+7.5} L${MX(9)} ${MR.b}`,"#3d3d3a",g);punta(g,MX(9),MR.b,"#3d3d3a");
   cable(`M${bx} 452 L${bx-10} 463 H${MX(12)+7.5} L${MX(12)} ${MR.a}`,"#e24b4a",g);punta(g,MX(12),MR.a,"#e24b4a");
-  el("rect",{x:bx,y:by,width:38,height:16,rx:3,fill:"#2c2c2a"},g);
-  el("rect",{x:bx+2,y:by+16,width:34,height:64,rx:3,fill:"#1e4d8c"},g);
-  txt(bx+19,by+52,"9 V",{fill:"#fff","font-size":13,"font-weight":700},g);
-  txt(712,534,"batería de 9 V · opcional: 6 V + 9 V en serie (paso 14) · o cargador 12 V con jack",{"text-anchor":"end",fill:"#a32d2d","font-size":11,"font-weight":600},g);},
+  // 🔧 06/12 06:15: la fuente es la de 12 V DC (con la 9 V el ventilador no arrancaba). Mismos agujeros: − b9 · + a12.
+  el("rect",{x:bx,y:by,width:38,height:58,rx:5,fill:"#2c2c2a"},g);
+  txt(bx+19,by+24,"12 V",{fill:"#fff","font-size":13,"font-weight":700},g);
+  txt(bx+19,by+40,"⎓ DC",{fill:"#b4b2a9","font-size":10},g);
+  cable(`M${bx+19} ${by+58} V${by+74} H${bx+4}`,"#2c2c2a",g);
+  txt(bx,by+78,"al enchufe",{"text-anchor":"end",fill:"#6b7478","font-size":9.5},g);
+  txt(712,534,"fuente de 12 V DC: − (negro) a b9 · + (rojo) a a12 · la batería de 9 V va en los mismos agujeros, de repuesto",{"text-anchor":"end",fill:"#a32d2d","font-size":11,"font-weight":600},g);},
  // 🆕 04/12 noche: piezas de las etapas extra (mitad de arriba, filas f-j)
  rielAr(g){
   cable(`M${X(32)} ${MENOS} C${X(32)-16} ${MENOS-70} ${X(32)-16} ${MENOS_AR+70} ${X(32)} ${MENOS_AR}`,"#5f5e5a",g);
