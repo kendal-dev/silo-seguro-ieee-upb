@@ -42,7 +42,7 @@ La maqueta 3D pasa sola por los 3 ejes, 8 s cada caso: no ventila con aire húme
 
 Abrí pitch-v2.html, Pantalla completa, «Iniciar 3:00». Al llegar a 3:00 pasa solo al bucle. Flechas para ensayar una lámina; «Guion» (tecla n) muestra lo que se dice.
 
-Lámina 3: si en video/ están los clips (C4-placa.mp4, C1-tablero.mp4, C8-quest.mp4, C7-ventila.mp4, C2-ia.mp4, C6-puerta.mp4, C9-persona.mp4), se ven los videos; si falta alguno, en su lugar corre la maqueta 3D con la animación y el cartel «simulación 3D». Las duraciones se ajustan en DEMO (v2.plantilla.html).
+Lámina 3: si en video/ están los clips (C4-placa.mp4, C1-tablero.mp4, C8-quest.mp4, C7-ventila.mp4, C2-ia.mp4, C6-puerta.mp4, C9-persona.mp4), se ven los videos; si falta alguno, en su lugar corre la maqueta 3D con la animación y el cartel «gemelo digital 3D». Las duraciones se ajustan en DEMO (v2.plantilla.html).
 
 ## Qué es medido, referencia, propuesta o simulado
 

@@ -41,7 +41,7 @@ if seg != 180:
     raise ValueError(f"Los bloques suman {seg} s, no 180")
 out += ["## Bucle (después de 3:00)", "La maqueta 3D pasa sola por los 3 ejes, 8 s cada caso: no ventila con aire húmedo · ventila con aire seco · la IA predice · puerta · persona. Botón «Bucle» o tecla b.",
         "## Cómo se presenta", "Abrí pitch-v2.html, Pantalla completa, «Iniciar 3:00». Al llegar a 3:00 pasa solo al bucle. Flechas para ensayar una lámina; «Guion» (tecla n) muestra lo que se dice.",
-        "Lámina 3: si en video/ están los clips (C4-placa.mp4, C1-tablero.mp4, C8-quest.mp4, C7-ventila.mp4, C2-ia.mp4, C6-puerta.mp4, C9-persona.mp4), se ven los videos; si falta alguno, en su lugar corre la maqueta 3D con la animación y el cartel «simulación 3D». Las duraciones se ajustan en DEMO (v2.plantilla.html).",
+        "Lámina 3: si en video/ están los clips (C4-placa.mp4, C1-tablero.mp4, C8-quest.mp4, C7-ventila.mp4, C2-ia.mp4, C6-puerta.mp4, C9-persona.mp4), se ven los videos; si falta alguno, en su lugar corre la maqueta 3D con la animación y el cartel «gemelo digital 3D». Las duraciones se ajustan en DEMO (v2.plantilla.html).",
         "## Qué es medido, referencia, propuesta o simulado",
         "**Medido:** la placa decide cada 2 s · PUERTA 0 % (foto del 05/12, 14:41) · el freno por persona probado en la placa · Bs 362 de materiales de la maqueta.",
         "**Referencia con fuente:** 85 % y 381 silos (MDPyEP, datos a 2021) · 21 atrapados y 6 muertos (Purdue, EE. UU., 2025) · 20-60 % menos horas de ventilador con control automático (Clemson) · USD 10.000 + 200/año (GSI GrainVue, Farm Progress).",
