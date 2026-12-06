@@ -62,6 +62,8 @@ pasos cortos, de a uno, y que Claude mande las órdenes a la placa.
   alto (antes, en pantallas < 900 px quedaba al 62 %) y no invade las columnas · rayos X con los colores del visor ·
   el muñequito es un operario (casco, barbijo, chaleco reflectivo). El PDF NO se volvió a exportar.
 - **La IA (8082) se cayó a las 07:39**; levantada 07:40 (`ia/datos/_log-ia-0740.txt`).
+- 🔴 **10:55: «no encuentra la IA» = se borraron los `adb reverse`** (pasa al reinstalar con Ctrl+Alt+4 o al
+  reconectar el cable). Arreglo: `adb reverse tcp:8081 tcp:8081` (y 8082, 8083). Hacerlo después de CADA build.
 - ⬜ Clips: ninguno grabado (la soya no llegó). Guía: `docs/pitch/video/GUIA-TOMAS.md`.
 
 ## 2. Páginas que se hicieron esta mañana (todas en el repo y copiadas a Descargas)
