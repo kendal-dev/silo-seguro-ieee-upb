@@ -73,3 +73,19 @@ assert S.arriba_real(filas=f1) is False
 for f in f1: del f["arOk"]
 assert S.arriba_real(filas=f1) is False                  # sin columna y sin variar: relleno
 print("test_sensores (arOk): OK")
+
+# 6) 🆕 Punto caliente por sonda: abajo quieto, la sonda 3 de la varilla sube 4 °C/h → avisa y dice dónde
+import decisiones as D
+var = serie([21.0] * 300)
+for i, f in enumerate(var):
+    f.update(ds0="21.0", ds1="21.1", ds2=str(round(21.0 + 4.0 * (i * 2 / 3600), 2)), ds3="-127")
+r = S.analizar(filas=var)
+pc = r["punto_caliente"]
+assert pc["alerta"] and pc["donde"] == "sonda 3", pc
+assert [e["donde"] for e in pc["puntos"]] == ["abajo", "sonda 1", "sonda 2", "sonda 3"], pc["puntos"]   # la 4 (−127) no está
+acc = D.punto_caliente(pc)["accion"]
+assert "la sonda 3 de la varilla" in acc and "°C en la ventana" in acc, acc
+# ... sin sondas, el resultado es el de siempre (solo abajo)
+r = S.analizar(filas=serie([21.0] * 300))
+assert not r["punto_caliente"]["alerta"] and len(r["punto_caliente"]["puntos"]) == 1
+print("test_sensores (sondas): OK")

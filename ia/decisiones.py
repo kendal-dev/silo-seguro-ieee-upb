@@ -136,10 +136,14 @@ def ahorro(horas, grano_T, grano_HR, potencia_w=None):
 def punto_caliente(pc):
     alerta = bool((pc or {}).get("alerta"))
     pausado = bool((pc or {}).get("pausado_por_puerta"))
-    accion = ("Revisá la capa de abajo en el visor, no entres al silo." if alerta
+    donde = (pc or {}).get("donde") or "abajo"
+    lugar = {"abajo": "la capa de abajo", "arriba": "la capa de arriba"}.get(donde, "la " + donde + " de la varilla")
+    sub = (pc or {}).get("subio_donde_c")
+    cuanto = f" (subió {sub:.1f} °C en la ventana)".replace(".", ",") if isinstance(sub, (int, float)) else ""
+    accion = (f"Revisá {lugar} en el visor{cuanto}, no entres al silo." if alerta
               else "Con la puerta abierta no se juzga el calentamiento: vuelve a vigilar al cerrarla." if pausado
               else "Nada que hacer.")
-    return {"alerta": alerta, "pausado_por_puerta": pausado, "accion": accion}
+    return {"alerta": alerta, "pausado_por_puerta": pausado, "donde": donde if alerta else None, "accion": accion}
 
 def _dif_arriba(d):
     """🆕 05/12 (B1): la diferencia arriba − abajo dicha en palabras, con coma decimal.

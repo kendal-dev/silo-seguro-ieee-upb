@@ -57,6 +57,16 @@ def ventana(filas, minutos):
             t = datetime.datetime.fromisoformat(r["hora"])
             p = {k: float(r[k]) for k in ("abajo_T", "abajo_HR", "afuera_T", "afuera_HR")}
             p["puerta"] = str(r.get("puerta") or "0").strip() == "1"     # sin columna = cerrada
+            # 🆕 05/12 21:15: las sondas de la varilla y el sensor de arriba, si están (−127 o vacío = no hay)
+            opc = {}
+            for k in OPCIONALES:
+                try:
+                    x = float(r.get(k) or "nan")
+                except (TypeError, ValueError):
+                    continue
+                if x == x and x > -100:
+                    opc[k] = x
+            p["opc"] = opc
             puntos.append((t, p))
         except (ValueError, KeyError, TypeError):
             continue
@@ -65,6 +75,22 @@ def ventana(filas, minutos):
     fin = puntos[-1][0]
     desde = fin - datetime.timedelta(minutes=minutos)
     return [((t - fin).total_seconds() / 3600, v) for t, v in puntos if t >= desde]
+
+OPCIONALES = ("arriba_T", "ds0", "ds1", "ds2", "ds3")
+NOMBRE = {"abajo_T": "abajo", "arriba_T": "arriba", "ds0": "sonda 1", "ds1": "sonda 2", "ds2": "sonda 3", "ds3": "sonda 4"}
+
+def punto_extra(v, k, sube_afuera, d_afuera, umbral, subida_min):
+    """🆕 05/12 21:15 (lo que pidió el mentor: vigilar grano por grano). El mismo criterio que abajo,
+    para una sonda de la varilla o el sensor de arriba. None si esa columna casi no tiene dato."""
+    pts = [(x, p["opc"][k]) for x, p in v if k in p.get("opc", {})]
+    if len(pts) < max(3, len(v) // 2):            # la mitad de la ventana como mínimo
+        return None
+    m, _ = recta([x for x, _ in pts], [y for _, y in pts])
+    med = lambda xs: sorted(xs)[len(xs) // 2]
+    ys = [y for _, y in pts]
+    d = med(ys[-max(1, len(ys) // 10):]) - med(ys[:max(1, len(ys) // 3)])
+    alerta = m > umbral and (m - sube_afuera) > umbral and d >= subida_min and (d - d_afuera) >= subida_min
+    return {"donde": NOMBRE[k], "sube_c_h": round(m, 2), "subio_c": round(d, 2), "ahora": round(ys[-1], 1), "alerta": alerta}
 
 def subida_total(v, k):
     """Cuánto subió en la ventana (°C): mediana del último décimo (≈ el último minuto)
@@ -106,9 +132,21 @@ def analizar(minutos=None, umbral=None, filas=None, subida_min=None):
     # (serie real 15:49-15:54: 29 alertas, todas con puerta=1; a las 15:51 una mano subió abajo 0,7 °C en 30 s).
     # Ese calor no nace en el grano: el aviso se PAUSA y lo dice. Vuelve solo cuando la ventana
     # entera es con la puerta cerrada. Un calentamiento con la puerta cerrada sigue avisando.
+    puntos = [{"donde": "abajo", "sube_c_h": round(sube_abajo, 2), "subio_c": round(d_abajo, 2),
+               "ahora": round(v[-1][1]["abajo_T"], 1), "alerta": caliente}]
+    filas_arriba = filas if "arriba_T" in (filas[-1] if filas else {}) else []
+    for k in OPCIONALES:
+        if k == "arriba_T" and not (filas_arriba and arriba_real(filas_arriba)):
+            continue                              # arriba de relleno: no se juzga
+        e = punto_extra(v, k, sube_afuera, d_afuera, umbral, subida_min)
+        if e:
+            puntos.append(e)
+    caliente = any(e["alerta"] for e in puntos)
+    alertas = sorted((e for e in puntos if e["alerta"]), key=lambda e: -e["subio_c"])
+    donde = alertas[0]["donde"] if alertas else None
     pausado = any(p.get("puerta") for _, p in v)
     if pausado:
-        caliente = False
+        caliente, donde = False, None
 
     hr_ahora, hr_pend = ajuste["abajo_HR"], pend["abajo_HR"]
     if hr_ahora > hr_limite:
@@ -130,7 +168,9 @@ def analizar(minutos=None, umbral=None, filas=None, subida_min=None):
                            "sube_abajo_c_h": round(sube_abajo, 2), "sube_afuera_c_h": round(sube_afuera, 2),
                            "subida_min_c": subida_min,
                            "subio_abajo_c": round(d_abajo, 2), "subio_afuera_c": round(d_afuera, 2),
-                           "pausado_por_puerta": pausado},
+                           "pausado_por_puerta": pausado, "donde": donde,
+                           "subio_donde_c": alertas[0]["subio_c"] if alertas and donde else None,
+                           "puntos": puntos},
         "hr_70": hr70,
         "grano_ahora": {"T": round(ajuste["abajo_T"], 2), "HR": round(hr_ahora, 2)},
         "afuera_medio": {"T": round(medio("afuera_T"), 2), "HR": round(medio("afuera_HR"), 2)},
