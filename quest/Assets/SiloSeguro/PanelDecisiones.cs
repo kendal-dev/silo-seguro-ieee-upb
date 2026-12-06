@@ -227,7 +227,9 @@ public class PanelDecisiones : MonoBehaviour
     {
         if (camara == null || e == estadoCam) return;
         estadoCam = e;
-        sCamara = e == 1 ? "Cámara: PERSONA" : e == 0 ? "Cámara: nadie" : e == -1 ? "Cámara: la IA no respondió" : "Cámara: sin conexión";
+        // 🔧 06/12 05:40: sin cámara (8083 apagada a propósito: no está validada) la línea NO aparece. Decía «Cámara: sin
+        //    conexión» y en el visor se leía como una falla del sistema. Si la cámara se prende, vuelve sola.
+        sCamara = e == 1 ? "Cámara: PERSONA" : e == 0 ? "Cámara: nadie" : e == -1 ? "Cámara: la IA no respondió" : "";
         camara.text = sCamara;
         camara.color = e == 1 ? Rojo : e == 0 ? Verde : Gris;
         Acomodar();
