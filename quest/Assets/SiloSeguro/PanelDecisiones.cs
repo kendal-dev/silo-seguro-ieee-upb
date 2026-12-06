@@ -88,7 +88,7 @@ public class PanelDecisiones : MonoBehaviour
     [Tooltip("Sin mensajes durante esto (s), se muestra «sin conexión»")]
     public float sinDatosTras = 30f;
 
-    const string Pie = "La física controla el ventilador. La IA solo aconseja.";
+    const string Pie = "La IA solo aconseja: puede frenar, nunca prender.";   // 06/12 09:20: más corto
     // 🆕 05/12 (interfaz): la paleta y los tamaños salen de EstiloSilo (los mismos que el tablero)
     static readonly Color Verde = EstiloSilo.Verde, Oro = EstiloSilo.Ambar, Rojo = EstiloSilo.Rojo, Gris = EstiloSilo.Gris;
     static readonly int ColorId = Shader.PropertyToID("_BaseColor"), ColorIdSprite = Shader.PropertyToID("_Color");
@@ -300,7 +300,7 @@ public class PanelDecisiones : MonoBehaviour
         if (!string.IsNullOrEmpty(d.error) && d.riesgo == null)
         {
             Semaforo(Gris, 0.6f, "SIN DECISIÓN");
-            sQue = Partir("El servidor de la IA tuvo un error. El ventilador sigue su regla.", Chars(EstiloSilo.AltoValor));
+            sQue = Partir("La IA tuvo un error. La placa sigue sola.", Chars(EstiloSilo.AltoValor));
             sAhorro = ""; sPorque = ""; sUltimas = "";
             que.color = Gris;
             Poner();
@@ -330,17 +330,16 @@ public class PanelDecisiones : MonoBehaviour
         sb.Append("<size=").Append(chico).Append("><color=").Append(EstiloSilo.HexGris).Append(">Ahorro  </color></size>");
         // 🔧 05/12: los números con coma decimal, como el resto del visor (antes salían con la cultura del equipo)
         if (d.ahorro != null && d.ahorro.horas_ahorradas >= 0f && d.ahorro.kwh_ahorrados >= 0f)
-            sb.Append(F(d.ahorro.horas_ahorradas, "0.#")).Append(" h · ").Append(F(d.ahorro.kwh_ahorrados, "0.#")).Append(" kWh")
-              .Append("\n<size=").Append(chico).Append("><color=").Append(EstiloSilo.HexGris).Append(">cálculo con pronóstico</color></size>");
+            // 06/12 09:20: solo las horas (los kWh son de un ventilador supuesto) y «pronóstico» en la misma línea
+            sb.Append(F(d.ahorro.horas_ahorradas, "0.#")).Append(" h de ventilador")
+              .Append(" <size=").Append(chico).Append("><color=").Append(EstiloSilo.HexGris).Append(">(pronóstico)</color></size>");
         else sb.Append("<size=").Append(chico).Append("><color=").Append(EstiloSilo.HexGris).Append(">sin dato</color></size>");
         // 🆕 05/12: lo MEDIDO anoche (ia/ahorro_serie.py), debajo del cálculo con pronóstico. Sin «anoche» no se agrega
         // nada; cada número sale solo si vino (−1 = no vino: no se inventa). Con 2 decimales, como los manda la IA.
         var an = Anoche;
         if (an != null && an.horas_regla >= 0f && an.horas_temporizador >= 0f)
         {
-            string medido = "Medido anoche: la regla ventiló " + F(an.horas_regla, "0.##") + " h contra "
-                          + F(an.horas_temporizador, "0.##") + " h del temporizador";
-            if (an.kwh_ahorrados >= 0f) medido += " · " + F(an.kwh_ahorrados, "0.##") + " kWh menos";
+            string medido = "Anoche (medido): " + F(an.horas_regla, "0.#") + " h contra " + F(an.horas_temporizador, "0.#") + " h a ciegas";
             LineasChicas(sb, medido, chico, EstiloSilo.HexCian);
         }
         sAhorro = sb.ToString();
@@ -354,7 +353,9 @@ public class PanelDecisiones : MonoBehaviour
             if (sb.Length > 0) sb.Append('\n');
             sb.Append(Partir("Por qué: " + d.por_que, n));
         }
-        sPorque = sb.ToString();
+        // 06/12 09:20 (Daniel: menos texto): el porqué largo ya está en la consola (las 3 fichas) y en el tablero.
+        // Acá queda solo el motivo del riesgo, en una línea.
+        sPorque = d.riesgo != null && !string.IsNullOrEmpty(d.riesgo.motivo) ? Partir(d.riesgo.motivo, n) : "";
 
         // 4) últimas 3 del historial (el servidor manda el más nuevo primero: ia/decisiones.py Historial.ultimos)
         sb.Length = 0;
@@ -368,7 +369,7 @@ public class PanelDecisiones : MonoBehaviour
                 sb.Append('\n').Append(Partir("· " + h.hora + " " + h.estado + (string.IsNullOrEmpty(h.motivo) ? "" : ": " + h.motivo), m));
             }
         }
-        sUltimas = sb.ToString();
+        sUltimas = "";   // 06/12 09:20: el historial ya está en la consola y en el tablero
         Poner();
     }
 
@@ -376,7 +377,7 @@ public class PanelDecisiones : MonoBehaviour
     {
         if (titulo == null) return;
         Semaforo(Gris, 0.3f, "SIN CONEXIÓN");
-        sQue = Partir("El ventilador sigue su regla en la placa.", Chars(EstiloSilo.AltoValor));
+        sQue = Partir("La placa sigue decidiendo sola.", Chars(EstiloSilo.AltoValor));
         que.color = Gris;
         sAhorro = ""; sPorque = ""; sUltimas = "";
         Poner();
