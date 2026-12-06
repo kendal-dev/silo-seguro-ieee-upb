@@ -1465,18 +1465,48 @@ resize();
 const qg=new T.Group();qg.visible=false;scene.add(qg);
 {const blanco=new T.MeshStandardMaterial({color:0xf3f6f8,roughness:.45,metalness:.05}),gris=new T.MeshStandardMaterial({color:0x7d8d9c,roughness:.8}),negro=new T.MeshStandardMaterial({color:0x162230,roughness:.3,metalness:.2});
  const cuerpo=new T.Group();
- const caja=new T.Mesh(new T.BoxGeometry(11,6.4,4.2),blanco);cuerpo.add(caja);
- [-5.5,5.5].forEach(x=>{const c=new T.Mesh(new T.CylinderGeometry(3.2,3.2,4.2,32),blanco);c.rotation.x=Math.PI/2;c.position.x=x;cuerpo.add(c)});
- const frente=new T.Mesh(new T.BoxGeometry(13.6,5.2,.4),new T.MeshStandardMaterial({color:0xdfe6ec,roughness:.5}));frente.position.z=2.15;cuerpo.add(frente);
- [-4.6,0,4.6].forEach(x=>{const pil=new T.Mesh(new T.BoxGeometry(1.3,3.8,.5),negro);pil.position.set(x,0,2.4);cuerpo.add(pil);
-  [1.9,-1.9].forEach(y=>{const e=new T.Mesh(new T.CylinderGeometry(.65,.65,.5,20),negro);e.rotation.x=Math.PI/2;e.position.set(x,y,2.4);cuerpo.add(e)})});
- const correa=new T.Mesh(new T.TorusGeometry(7.6,.55,10,48,Math.PI),gris);correa.rotation.x=Math.PI/2;correa.rotation.z=Math.PI;correa.position.z=-1.2;cuerpo.add(correa);
- const acol=new T.Mesh(new T.BoxGeometry(12,4.6,1.4),new T.MeshStandardMaterial({color:0x2a3542,roughness:.9}));acol.position.z=-2.6;cuerpo.add(acol);
+ /* 06/12 14:00 · Meta Quest 3 lo más fiel posible: frente blanco brillante de una pieza, redondeado y apenas curvo,
+    tres franjas negras verticales con sus cámaras (la del medio con el sensor de profundidad), espuma negra atrás
+    y la correa de tela gris que da la vuelta. El frente mira a +z (qg.lookAt apunta +z al silo). */
+ const rr=(w,h,r)=>{const sh=new T.Shape(),x=-w/2,y=-h/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+h-r);
+   sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);return sh};
+ const curvar=(g,k)=>{const a=g.attributes.position;for(let n=0;n<a.count;n++){const x=a.getX(n);a.setZ(n,a.getZ(n)-k*x*x)}a.needsUpdate=true;g.computeVertexNormals();return g};
+ const K=.016;   // curva del frente
+ const carcasa=new T.MeshPhysicalMaterial({color:0xf6f7f8,roughness:.32,metalness:0,clearcoat:.7,clearcoatRoughness:.25});
+ const vidrio=new T.MeshPhysicalMaterial({color:0x0b0f14,roughness:.12,metalness:.3,clearcoat:1,clearcoatRoughness:.05});
+ const lente=new T.MeshPhysicalMaterial({color:0x26303c,roughness:.08,metalness:.6,clearcoat:1});
+ const espuma=new T.MeshStandardMaterial({color:0x15181c,roughness:.95});
+ const tela=new T.MeshStandardMaterial({color:0x58636e,roughness:1});
+ const grisQ=new T.MeshStandardMaterial({color:0xc9d0d6,roughness:.5});
+ // el frente: una pieza redondeada (extrusión con bisel)
+ const gF=new T.ExtrudeGeometry(rr(18,9.6,4.4),{depth:4.2,bevelEnabled:true,bevelThickness:1.1,bevelSize:1.1,bevelSegments:8,curveSegments:24});
+ gF.translate(0,0,-4.2);curvar(gF,K);const frente=new T.Mesh(gF,carcasa);cuerpo.add(frente);
+ // las tres franjas negras con sus cámaras
+ [[-5.9,6.4],[0,6.0],[5.9,6.4]].forEach(([x,h],n)=>{const gP=new T.ExtrudeGeometry(rr(2.5,h,1.25),{depth:.35,bevelEnabled:true,bevelThickness:.15,bevelSize:.15,bevelSegments:4,curveSegments:16});
+  gP.translate(x,0,1.05);curvar(gP,K);cuerpo.add(new T.Mesh(gP,vidrio));
+  const ys=n===1?[1.5,-1.5]:[1.65,-1.65];ys.forEach((y,m)=>{const r=(n===1&&m===1)?.42:.62;const c=new T.Mesh(new T.CircleGeometry(r,24),lente);c.position.set(x,y,1.62-K*x*x);cuerpo.add(c);
+   const aro=new T.Mesh(new T.RingGeometry(r,r+.12,24),grisQ);aro.position.set(x,y,1.61-K*x*x);cuerpo.add(aro)})});
+ // la espuma que va contra la cara
+ const gE=new T.ExtrudeGeometry(rr(16.4,8.2,3.8),{depth:2.4,bevelEnabled:true,bevelThickness:.5,bevelSize:.5,bevelSegments:4,curveSegments:16});
+ gE.translate(0,-.2,-7.6);curvar(gE,K*.9);cuerpo.add(new T.Mesh(gE,espuma));
+ // por dentro: la cavidad y los dos lentes (miran hacia atrás, hacia la cara)
+ const cav=new T.Mesh(new T.ShapeGeometry(rr(13.6,6.4,2.8),16),new T.MeshStandardMaterial({color:0x3d454f,roughness:.8}));cav.visible=false;
+ const cristal=new T.MeshPhysicalMaterial({color:0x10243a,emissive:0x050f1c,roughness:.02,metalness:.1,clearcoat:1,clearcoatRoughness:0,reflectivity:1});
+ [-3.25,3.25].forEach(x=>{const z=-8.85-K*.9*x*x;const l=new T.Mesh(new T.CircleGeometry(2.35,40),cristal);l.rotation.y=Math.PI;l.position.set(x,.15,z);cuerpo.add(l);
+  const a=new T.Mesh(new T.RingGeometry(2.35,2.75,40),new T.MeshStandardMaterial({color:0xa9b4bf,roughness:.35,metalness:.4}));a.rotation.y=Math.PI;a.position.set(x,.15,z+.01);cuerpo.add(a);
+  const b=new T.Mesh(new T.CircleGeometry(.45,20),new T.MeshBasicMaterial({color:0xcfeaff,transparent:true,opacity:.38}));b.rotation.y=Math.PI;b.position.set(x-.8,.95,z-.01);cuerpo.add(b)});
+ // los encastres de la correa a los costados
+ [-1,1].forEach(sx=>{const e=new T.Mesh(new T.BoxGeometry(1.4,3.2,3.6),grisQ);e.position.set(sx*9.9,0,-3.6-K*81);cuerpo.add(e)});
+ // la correa de tela: da la vuelta por atrás de la cabeza, chata como una cinta
+ const curva=new T.CatmullRomCurve3([V(-9.9,0,-4.8),V(-11.4,.2,-9.5),V(-9.8,.5,-15.2),V(-5,.7,-18),V(0,.8,-18.8),V(5,.7,-18),V(9.8,.5,-15.2),V(11.4,.2,-9.5),V(9.9,0,-4.8)]);
+ const correa=new T.Mesh(new T.TubeGeometry(curva,90,.32,10,false),tela);correa.scale.y=3.6;cuerpo.add(correa);   // cinta chata de tela
+ const hebilla=new T.Mesh(new T.BoxGeometry(3.4,2.6,.9),new T.MeshStandardMaterial({color:0x3a434c,roughness:.7}));hebilla.position.set(0,.8,-18.9);cuerpo.add(hebilla);
+ cuerpo.scale.setScalar(.82);
  qg.add(cuerpo);qg.userData.cuerpo=cuerpo;
  const Q=V(20,31,24),O=V(BX,yPiso+7,BZ);qg.position.copy(Q);qg.lookAt(O);
  const dist=Q.distanceTo(O),haz=new T.Mesh(new T.ConeGeometry(8.5,dist,40,1,true),new T.MeshBasicMaterial({color:0x6fd3ee,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide}));
  haz.position.copy(Q.clone().add(O).multiplyScalar(.5));haz.quaternion.setFromUnitVectors(V(0,1,0),Q.clone().sub(O).normalize());scene.add(haz);qg.userData.haz=haz;haz.visible=false;
- const tq=new T.Sprite(new T.SpriteMaterial({map:texto("META QUEST 3","#061a35","#6fd3ee",512,80,46),depthTest:false}));tq.scale.set(9,1.4,1);tq.position.set(0,6.2,0);qg.add(tq);
+ const tq=new T.Sprite(new T.SpriteMaterial({map:texto("META QUEST 3","#061a35","#6fd3ee",512,80,46),depthTest:false}));tq.scale.set(9,1.4,1);tq.position.set(0,7.4,-3);qg.add(tq);
  const q0=Q.y;(function vaiven(t){if(qg.visible){qg.position.y=q0+Math.sin(t/650)*.45;haz.material.opacity=.12+.07*(1+Math.sin(t/420))/2}requestAnimationFrame(vaiven)})(0);}
 function setQuest(on){qg.visible=on;qg.userData.haz.visible=on}
 function setCapas(L){L.forEach((v,i)=>{const x=xrSp[i];if(!x)return;if(!v){x.sp.visible=false;return}x.sp.visible=true;
