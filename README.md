@@ -20,15 +20,18 @@ sensores (DHT22 abajo, arriba y afuera) → ESP32 (decide cada 2 s, mueve el ven
 
 | Si sos… | Abrí primero |
 |---|---|
-| Cualquiera, para saber cómo está todo | [`docs/VUELTA-1700.md`](docs/VUELTA-1700.md): estado medido de la placa y lo que sigue |
+| Cualquiera, para saber cómo está todo | [`docs/VUELTA-2100.md`](docs/VUELTA-2100.md): estado medido a las 21:05, lo nuevo de la noche, contratos y lo que falta con dueño. 🗄️ Antes: [`docs/VUELTA-1700.md`](docs/VUELTA-1700.md) |
 | **Denzel** (electrónica) | [`docs/TAREA-DENZEL-ELECTRONICA.md`](docs/TAREA-DENZEL-ELECTRONICA.md) y [`docs/circuito/conexion-completa.html`](docs/circuito/conexion-completa.html) |
 | **Miguel** (backend y tablero) | [`docs/TAREA-MIGUEL-NOCHE.md`](docs/TAREA-MIGUEL-NOCHE.md) y [`tablero/LEEME-tablero.md`](tablero/LEEME-tablero.md) |
-| **Daniel** (XR) | [`docs/TRASPASO-1440.md`](docs/TRASPASO-1440.md) §Quest y [`docs/VUELTA-1430.md`](docs/VUELTA-1430.md) §3 |
+| **Daniel** (XR e IA) | [`docs/VUELTA-2100.md`](docs/VUELTA-2100.md) §2 y §4 (cómo compilar y probar en el visor) y [`ia/LEEME.md`](ia/LEEME.md) |
+| **José Miguel** (maqueta) | [`docs/maqueta/maqueta-3d-v2.html`](docs/maqueta/maqueta-3d-v2.html): la guía 3D por etapas, con el ventilador |
+| **Orlando** (contacto del mentor de soya) | [`docs/pitch/MENTOR-SILO-SOYA.md`](docs/pitch/MENTOR-SILO-SOYA.md) §2-ter |
 | La mentora de finanzas | [`docs/finanzas/finanzas.html`](docs/finanzas/finanzas.html) |
 | El mentor de silos de soya | [`docs/circuito/esquema-proceso.html`](docs/circuito/esquema-proceso.html) (esquema eléctrico, proceso, análisis dinámico, gases, XR en la ronda) y [`docs/pitch/MENTOR-SILO-SOYA.md`](docs/pitch/MENTOR-SILO-SOYA.md) |
 | El pitch y el video | [`docs/pitch/`](docs/pitch/): guion, preguntas del jurado, video de la demo |
 
 Levantar todo de una: `herramientas\arrancar.ps1`. Ver qué falta: `python -I herramientas\diagnostico.py`.
+Ver si los scripts del Quest compilan sin abrir Unity: `python -I herramientas\compilar_quest.py` (termina en `ERRORES: 0`).
 
 | Carpeta | Qué va |
 |---|---|
@@ -61,12 +64,14 @@ Cada paso se registra con su hora en [`BITACORA.md`](BITACORA.md) y en el histor
 
 ## Equipo
 
-SekaiXR Labs, desde el sáb 05/12 a las 17:15:
+SekaiXR Labs, desde el sáb 05/12 a la noche:
 
 | Quién | Se encarga de |
 |---|---|
-| **Daniel Lozano** | El XR: probar a fondo la escena del Meta Quest 3 (`quest/`) |
+| **Daniel Lozano** | El XR (`quest/`) y la IA (`ia/`) |
 | **Denzel** | Toda la electrónica: el circuito, la placa y el firmware (`firmware/`) |
-| **José Miguel** | Los componentes (llegó con los de su lista el 05/12, 17:00), el backend (`ia/`) y el diseño del tablero (`tablero/`) |
+| **José Miguel** | Los componentes (llegó con los de su lista el 05/12, 17:00), la maqueta física y el diseño del tablero (`tablero/`) |
+| **Orlando** | El contacto con el mentor de silos de soya |
 
 🗄️ Antes decía: «Daniel Lozano (visor y regla de control) · Denzel (firmware) · Luis Miguel (tablero)».
+🗄️ A las 17:15 decía: «Daniel: el XR · José Miguel: los componentes, el backend (`ia/`) y el diseño del tablero».

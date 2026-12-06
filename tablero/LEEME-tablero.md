@@ -43,6 +43,20 @@ Con la **puerta abierta** el ventilador queda en 0 % y el servo cerrado, pidas l
 | `gemelo.html?esp=ws://192.168.4.1:81` | El gemelo leyendo la placa por WiFi |
 
 Con datos falsos que cambian, sin placa: `python herramientas\servidor_falso.py` (ocupa el 8081) y abrís `tablero.html`.
+🆕 05/12 (noche): con `--repetir ia\datos\serie-2026-12-05.csv --desde 15:40` repite lo que midió la placa. En los dos casos
+el tablero lo marca: un cartel ámbar debajo de la barra y la conexión dice «Simulado» o «Repetición» (no «En línea»).
+
+## 🆕 La tarjeta «Medido, no estimado» (pestaña Silo, abajo)
+
+Lee la raíz del JSON del 8082, no `decisiones`:
+
+- **`anoche`**: «Medido anoche (05/12 22:00 a 06/12 06:00): la regla ventiló X h contra Y h del temporizador · Z kWh menos».
+  Con `null`, una línea tenue que dice cuándo sale (la hora de fin viene de `decisiones.config.temporizador`).
+- **`ultima_ronda`**: la última ronda del operario que mandó el visor, con la hora, el estado y abajo. Sin ronda: «Sin rondas del operario hoy».
+- Sin IA, la tarjeta queda atenuada. Con `?demo=` no inventa nada.
+
+El panel de la IA dice además dónde está el punto caliente («PUNTO CALIENTE · SONDA 3») y si la alerta está en pausa
+porque la puerta está abierta. ⬜ A 1280×800 el panel «Decisiones» se corta y hay que desplazar dentro (pasaba antes).
 
 ## Lo que llega de la placa (cada 2 s)
 
@@ -66,5 +80,6 @@ Lo que se manda en modo prueba vuelve solo a la regla a los 30 s.
 
 ## Quién la cambia
 
-- **Diseño y backend:** Miguel (`docs/TAREA-MIGUEL-NOCHE.md`, tareas D1-D4 y B1-B4).
+- **Diseño y backend:** Miguel (`docs/TAREA-MIGUEL-NOCHE.md`, tareas D1-D4 y B1-B4). 🆕 05/12 (noche): B1, B2 y D2
+  quedaron hechos (la diferencia de arriba en palabras, el punto caliente sin falsas alarmas y sin las fuentes que daban 404).
 - **No cambiar** los puertos ni los nombres de los campos del JSON: los leen también el Quest y la IA.
