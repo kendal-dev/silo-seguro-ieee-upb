@@ -111,6 +111,13 @@ organización en qué formato se proyecta (¿HTML en la laptop o PDF?) · clave 
   recta 5,77 · promedio 4,67 · persistencia 4,54): la prueba usa las últimas horas, con los saltos de 04:37-04:48 al
   armar la maqueta. Es el diseño (empate o duda → persistencia), no se fuerza. Para el clip C2, la noche entera:
   `python validar_prediccion.py --resumen` (gana el promedio de 3 h en 30, 60 y 120 min).
+- 🔴 **Ventilador (06:15):** directo a la batería de 9 V gira; con el TIP31C y la placa, no. Solo hay resistencias, 2 diodos
+  1N4007, la 9 V y una **fuente de 12 V**: no hay otro transistor. Decidido por Daniel: **fuente de 12 V** en los mismos
+  agujeros (− b9 · + a12) y **100 % fijo** al ventilar (`POT_MIN 100`, compila). Diagnóstico en el chat: prueba 1 = el cable
+  de a3 a la línea de 3V3 (si gira, el TIP31C anda); TIP31C con el multímetro en modo diodo (B-E y B-C ≈ 0,6 · C-E abierto).
+  Pitch corregido a lo que hace hoy: lámina 4 «100 % · solo cuando el aire de afuera seca», portada «cuándo airear, cuándo
+  no», sin «potencia justa» en el texto hablado, sin el caso «potencia baja» en el bucle. Etapa 19 y dibujo del ventilador
+  con la fuente de 12 V; maqueta 3D v3 con la batería de 9 V (✅ pasar a 12 V si se confirma que anda).
 - ⬜ Sigue abierto: preguntar a la organización el formato de proyección.
 
 ## 6. Reglas que siguen valiendo
