@@ -355,8 +355,9 @@ const ESTADOS={
  ventila:{lcd:"VENTILANDO 80%\nAb 74% Af 55%",led:"v",fan:.8,n:"El grano necesita aire y el de afuera lo seca: la compuerta se abre y el ventilador empuja el aire por el piso perforado, a través del grano, hasta las salidas de la tapa."},
  puerta:{lcd:"PUERTA 0%\nAb 64% Af 77%",led:"r",fan:0,alarma:true,n:"Se abre la tapa y se suelta el fin de carrera: la orden al ventilador baja a cero, la compuerta se cierra, LED rojo y pitido. (Esta pantalla es la de la foto real del 05/12, 14:41.)"},
  persona:{lcd:"PERSONA 0%\nAb 64% Af 77%",led:"r",fan:0,alarma:true,n:"La cámara ve a alguien adentro (el muñequito) y la visión pide freno: la placa corta el ventilador. La IA solo puede frenar, nunca prender."}};
-function aplicarEstado(){const e=ESTADOS[cfg.estado];lcdMesh.material.map=texto(e.lcd,"#eef4ff","#1d48c8",512,190,52);lcdMesh.material.needsUpdate=true;
- $("lcd").textContent=e.lcd;$("estNota").textContent=e.n+(cfg.estado!=="puerta"?" Los % de humedad son de ejemplo.":"");
+let potExt=null;   // potencia que manda el pitch (postMessage), solo para «ventila»
+function aplicarEstado(){const e=ESTADOS[cfg.estado];const L=(cfg.estado==="ventila"&&potExt)?e.lcd.replace("80%",potExt+"%"):e.lcd;lcdMesh.material.map=texto(L,"#eef4ff","#1d48c8",512,190,52);lcdMesh.material.needsUpdate=true;
+ $("lcd").textContent=L;$("estNota").textContent=e.n+(cfg.estado!=="puerta"?" Los % de humedad son de ejemplo.":"");
  const on=(m,c,b)=>{m.material=mat(c,{emissive:c,emissiveIntensity:b?1.4:.05});m.userData.cap.material=m.material};
  on(ledV,"#3ee58f",e.led==="v");on(ledR,"#ff5a6a",e.led==="r");
  const dentro=cfg.estado==="persona";muneco.position.set(dentro?BX+2:BX+12,dentro?yGrano+.3:0,dentro?BZ+1:BZ+9.5)}
@@ -388,6 +389,16 @@ if(Q.get("giro")==="1"){cfg.giro=true;controls.autoRotate=true;$("bGiro").setAtt
 if(Q.get("foto")==="1")document.body.classList.add("foto");
 if(Q.get("etiq")==="0"){cfg.etiq=false;$("bEtiq").setAttribute("aria-pressed",false);hacerEtiquetas()}
 resize();
+// 🆕 el pitch la maneja: postMessage({silo3:1, estado, vista, giro, etiq, pot})
+addEventListener("message",ev=>{const m=ev.data;if(!m||!m.silo3)return;
+ if(m.pot!==undefined)potExt=m.pot;
+ if(m.estado&&ESTADOS[m.estado]){cfg.estado=m.estado;$("sEstado").value=m.estado}
+ aplicarEstado();
+ if(m.vista&&VISTAS.includes(m.vista)&&m.vista!==cfg.vista)setVista(m.vista);
+ if(m.giro!==undefined){cfg.giro=!!m.giro;controls.autoRotate=cfg.giro}
+ if(m.etiq!==undefined){cfg.etiq=!!m.etiq;hacerEtiquetas()}
+ if(m.grid!==undefined)grid.visible=!!m.grid;
+ if(m.cam){camGoal={p:V(...m.cam.p),t:V(...m.cam.t)}}});
 
 let last=performance.now(),ang=0,tapaY=0,giro=0;const o3=new T.Object3D(),pv=new T.Vector3();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;
@@ -397,7 +408,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
  exK+=((cfg.vista==="explosion"?1:0)-exK)*Math.min(1,dt*3);
  for(const id in parts){const p=parts[id],ex=p.ex||[0,0,0];p.g.position.set(ex[0]*exK,ex[1]*exK,ex[2]*exK)}
  const e=ESTADOS[cfg.estado],vent=e.fan>0;
- giro+=((e.fan*20)-giro)*Math.min(1,dt*2);if(rotor)rotor.rotation.z-=dt*giro;
+ giro+=(((cfg.estado==="ventila"&&potExt?potExt/100:e.fan)*20)-giro)*Math.min(1,dt*2);if(rotor)rotor.rotation.z-=dt*giro;
  ang+=((vent?-1.35:0)-ang)*Math.min(1,dt*4);compuerta.rotation.y=ang;
  const abre=cfg.estado==="puerta"||cfg.estado==="persona";
  tapaY+=((abre?4.5:0)-tapaY)*Math.min(1,dt*4);tapa.position.y=yTop+tapaY;tapa.rotation.z=-tapaY*.06;
