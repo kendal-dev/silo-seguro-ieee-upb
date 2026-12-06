@@ -597,6 +597,16 @@ button.sw.apaga[aria-pressed=true]{background:var(--ink);color:var(--paper);box-
 .dc-hist li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dc-hist li:nth-child(n+6){display:none}
 @media (max-height:820px) and (min-width:1101px){.dc-hist li:nth-child(n+4){display:none}}   /* 1280x800: 3 a la vista, el dibujo no se achica */
+/* 🆕 05/12 (noche): a 1280×800 el dibujo llega a su mínimo (180) y «¿Por qué?» + «Últimas decisiones» se salía 17 px de
+   la fila del medio, por debajo de «Control manual». Ahora se achica hasta el alto que queda y se desplaza adentro. */
+.m-izq>.dc-pq{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
+/* 🆕 05/12 (noche): el cuerpo de «Decisiones» ya se desplazaba adentro, pero el corte a mitad de línea parecía un error.
+   Mientras quede algo abajo, el borde de abajo se desvanece; al llegar al final, el degradado queda en el hueco vacío.
+   Solo con el panel al costado: angosto (≤1100) el cuerpo no se desplaza y el degradado quedaría pegado a la ventana. */
+@media (min-width:1101px){
+  .dc-cuerpo::after{content:'';flex:none;position:sticky;bottom:-7px;height:20px;margin-top:-7px;
+    background:linear-gradient(transparent,var(--card));pointer-events:none}
+}
 .dc-pie{flex:none;display:flex;align-items:center;gap:7px;padding:5px 14px;border-top:1px solid var(--line);font-size:13px;font-weight:700;background:var(--paper2)}
 .dc-pie svg{width:15px;height:15px;flex:none;color:var(--ok)}
 @media (min-width:1700px){
