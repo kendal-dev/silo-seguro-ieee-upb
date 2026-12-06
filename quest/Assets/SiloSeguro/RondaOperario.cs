@@ -43,6 +43,21 @@ public class RondaOperario : MonoBehaviour
     readonly int[] estadoDedo = new int[4];
     SombrasPanel sombras;
     AgarrarPanel agarre;   // 🆕 05/12 (noche): la barra para moverla; mientras no está Fijo, se acomoda delante
+    // 06/12 09:15 (Daniel: «solo 2 paneles flotantes»): la ronda va DENTRO de la consola, en su pestaña RONDA.
+    // La consola llama a Acoplar(su transform, si la pestaña está elegida). Acoplada no flota, no se agarra y,
+    // con otra pestaña, no se ve ni se aprieta (pero sigue contando los minutos desde la ronda).
+    public static RondaOperario Instancia;
+    Transform consola; bool verEnConsola, vistoAntes = true; Renderer[] propios;
+    static readonly Vector3 EnConsola = new Vector3(0.070f, -0.043f, -0.006f); const float EscalaEnConsola = 0.70f;
+    public void Acoplar(Transform c, bool ver) { consola = c; verEnConsola = ver; }
+    void Awake() { Instancia = this; }
+    void Mostrar(bool ver)
+    {
+        if (ver == vistoAntes) return;
+        vistoAntes = ver;
+        propios = GetComponentsInChildren<Renderer>(true);
+        foreach (var r in propios) if (r != null) r.enabled = ver;
+    }
 
     // lo de la ronda anterior
     bool hayRonda; DateTime rondaHora; float rAbT, rAbHR, rArT, rArHR; int nRondas;
@@ -148,6 +163,15 @@ public class RondaOperario : MonoBehaviour
 
     void LateUpdate()
     {
+        if (consola != null)
+        {
+            if (agarre != null && agarre.enabled) agarre.enabled = false;
+            transform.SetPositionAndRotation(consola.TransformPoint(EnConsola), consola.rotation);
+            transform.localScale = Vector3.one * EscalaEnConsola * consola.lossyScale.x;
+            Mostrar(verEnConsola);
+            if (verEnConsola) sombras?.Mostrar(estadoDedo);
+            return;
+        }
         if (agarre == null || !agarre.Fijo) Colocar();   // 🆕 05/12 (noche): solo al arrancar (1,5 s) o al recentrar
         sombras?.Mostrar(estadoDedo);
     }
@@ -309,6 +333,7 @@ public class RondaOperario : MonoBehaviour
     // Se arma con la punta DELANTE del botón (z < -2 cm) y se dispara al llegar a la cara (z > -0,4 cm).
     void Tocar()
     {
+        if (consola != null && !verEnConsola) { for (int i = 0; i < 4; i++) { armado[i] = -1; estadoDedo[i] = 0; } return; }
         DedosSilo.Actualizar();
         // 🆕 05/12 (noche): mientras se arrastra un panel (y un instante después de soltarlo) no se aprieta nada
         if (AgarrarPanel.Ocupado)
@@ -334,6 +359,7 @@ public class RondaOperario : MonoBehaviour
     {
         var m = Mouse.current;
         if (m == null || !m.leftButton.wasPressedThisFrame) return;
+        if (consola != null && !verEnConsola) return;
         var cam = Camera.main;
         if (cam == null) return;
         var rayo = cam.ScreenPointToRay(m.position.ReadValue());

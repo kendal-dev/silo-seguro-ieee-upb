@@ -59,7 +59,12 @@ public class PanelControl : MonoBehaviour
     SombrasPanel sombras;
     readonly int[] armado = { -1, -1, -1, -1 };
     readonly int[] estadoDedo = new int[4];
-    int pestanaActual = 1;                                  // 🆕 06/12: 1 = SILO · 2 = PRUEBAS
+    int pestanaActual = 1;                                  // 🆕 06/12: 1 = SILO · 2 = PRUEBAS · 3 = RONDA (09:15)
+    // 06/12 09:15 (Daniel: «menos texto, gráficos»): barras de humedad y 3 fichas de la decisión en vez de 7 líneas
+    readonly List<GameObject> soloSiloPruebas = new List<GameObject>();
+    readonly Renderer[] barFill = new Renderer[3]; readonly MaterialPropertyBlock[] barMpb = new MaterialPropertyBlock[3]; readonly TextMesh[] barVal = new TextMesh[3];
+    readonly Renderer[] chip = new Renderer[3]; readonly MaterialPropertyBlock[] chipMpb = new MaterialPropertyBlock[3]; readonly TextMesh[] chipTxt = new TextMesh[3];
+    const float BarX0 = -0.062f, BarW = 0.20f, BarH = 0.014f;
     readonly List<TextMesh> rotulosPruebas = new List<TextMesh>();
     TextMesh txtResumen;
     AgarrarPanel agarre;   // 🆕 05/12 (noche): la barra para moverla; mientras no está Fijo, se acomoda delante
@@ -80,7 +85,8 @@ public class PanelControl : MonoBehaviour
     void Start()
     {
         silo = FindAnyObjectByType<SiloWebSocket>();
-        pestanaActual = PlayerPrefs.GetInt("silo_consola_pestana", 1) == 2 ? 2 : 1;
+        int guardada = PlayerPrefs.GetInt("silo_consola_pestana", 1);
+        pestanaActual = guardada >= 1 && guardada <= 3 ? guardada : 1;
         Construir();
         sombras = new SombrasPanel(transform, Ancho * 0.5f, Alto * 0.5f);
         agarre = AgarrarPanel.Agregar(gameObject, Ancho, -(Alto * 0.5f + 0.004f));   // 🆕 05/12 (noche): debajo del marco
@@ -146,13 +152,36 @@ public class PanelControl : MonoBehaviour
         gPersona = P("Persona", -0.193f, -0.050f, 0.0f, 0.0f, EstiloSilo.Rojo, EstiloSilo.OrdenTexto);
 
         // ── sensores y etapas ──
-        txtSensores = Txt("Sensores", -0.118f, 0.062f, AltoTxt, TextAnchor.UpperLeft, "", EstiloSilo.Tinta);
-        txtEtapas   = Txt("Etapas", -0.118f, -0.004f, AltoTxt, TextAnchor.UpperLeft, "", EstiloSilo.Tinta);
+        // 06/12 09:15: la humedad de cada sensor en una barra (la raya blanca es el 70 %) y la decisión en 3 fichas
+        string[] nb = { "ABAJO", "ARRIBA", "AFUERA" };
+        for (int i = 0; i < 3; i++)
+        {
+            float y = 0.050f - i * 0.025f;
+            Guardar(Txt("Barra rotulo " + i, -0.118f, y, AltoTxt * 0.78f, TextAnchor.MiddleLeft, nb[i], EstiloSilo.Gris));
+            Guardar(Rect("Barra fondo " + i, BarX0 + BarW * 0.5f, y, BarW, BarH, 0.003f, new Color(0.10f, 0.22f, 0.30f, 0.92f), new MaterialPropertyBlock(), EstiloSilo.OrdenFondo));
+            barMpb[i] = new MaterialPropertyBlock();
+            barFill[i] = Rect("Barra " + i, BarX0, y, 0.001f, BarH, 0.002f, EstiloSilo.Gris, barMpb[i], EstiloSilo.OrdenRaya);
+            Guardar(barFill[i]);
+            if (i < 2) Guardar(Rect("Barra 70 " + i, BarX0 + BarW * 0.70f, y, 0.0016f, BarH + 0.006f, 0.0015f, EstiloSilo.Tinta, new MaterialPropertyBlock(), EstiloSilo.OrdenTexto));
+            barVal[i] = Txt("Barra valor " + i, BarX0 + BarW + 0.008f, y, AltoTxt * 0.95f, TextAnchor.MiddleLeft, "—", EstiloSilo.Tinta);
+            Guardar(barVal[i]);
+        }
+        string[] nc = { "¿HACE FALTA?", "¿AFUERA SECA?", "¿SIN ROCÍO?" };
+        for (int i = 0; i < 3; i++)
+        {
+            float x = -0.060f + i * 0.126f;
+            chipMpb[i] = new MaterialPropertyBlock();
+            chip[i] = Rect("Ficha " + i, x, -0.032f, 0.118f, 0.034f, 0.003f, tarjeta, chipMpb[i], EstiloSilo.OrdenFondo);
+            Guardar(chip[i]);
+            chipTxt[i] = Txt("Ficha texto " + i, x, -0.032f, AltoTxt * 0.8f, TextAnchor.MiddleCenter, nc[i] + "\n—", EstiloSilo.Tinta);
+            Guardar(chipTxt[i]);
+        }
 
         // ── botones ──
         // 🆕 06/12: las pestañas, en la cabecera
-        NuevoBoton("tab_silo", "SILO", -0.030f, 0.158f, 0.085f, 0.030f, EstiloSilo.Cian, 0);
-        NuevoBoton("tab_pruebas", "PRUEBAS", 0.062f, 0.158f, 0.085f, 0.030f, EstiloSilo.Ambar, 0);
+        NuevoBoton("tab_silo", "SILO", -0.058f, 0.158f, 0.068f, 0.030f, EstiloSilo.Cian, 0);
+        NuevoBoton("tab_ronda", "RONDA", 0.016f, 0.158f, 0.068f, 0.030f, EstiloSilo.Verde, 0);   // 06/12 09:15
+        NuevoBoton("tab_pruebas", "PRUEBAS", 0.090f, 0.158f, 0.068f, 0.030f, EstiloSilo.Ambar, 0);
         rotulosPruebas.Add(Txt("Rotulo vent", -0.256f, -0.0595f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "VENTILADOR", EstiloSilo.Gris));
         rotulosPruebas.Add(Txt("Rotulo comp", 0.086f, -0.0595f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "COMPUERTA", EstiloSilo.Gris));
         rotulosPruebas.Add(Txt("Rotulo prueba", -0.256f, -0.1065f, AltoTxt * 0.75f, TextAnchor.MiddleLeft, "PRUEBA DE LA PLACA (30 s)", EstiloSilo.Gris));
@@ -169,6 +198,31 @@ public class PanelControl : MonoBehaviour
         for (int i = 0; i < 5; i++) NuevoBoton(ids2[i], tx2[i], -0.208f + i * 0.104f, -0.130f, 0.098f, 0.032f, ac2[i]);
 
         pie = Txt("Pie", 0f, -0.164f, AltoTxt * 0.95f, TextAnchor.MiddleCenter, "", EstiloSilo.Gris);
+    }
+
+    void Guardar(Component c) { if (c != null) soloSiloPruebas.Add(c.gameObject); }
+
+    void PintarBarra(int i, bool ok, Aire a, bool grano)
+    {
+        if (barFill[i] == null) return;
+        float hr = ok ? Mathf.Clamp(a.HR, 0f, 100f) : 0f;
+        float w = Mathf.Max(0.001f, BarW * hr / 100f);
+        var tr = barFill[i].transform;
+        tr.localScale = new Vector3(w, BarH, 1f);
+        tr.localPosition = new Vector3(BarX0 + w * 0.5f, tr.localPosition.y, tr.localPosition.z);
+        Color c = !ok ? EstiloSilo.Gris : grano ? EstiloSilo.EstadoGrano(a.T, a.HR) : EstiloSilo.Agua;
+        EstiloSilo.Pintar(barFill[i], c, barMpb[i]);
+        Poner(barVal[i], ok ? F(a.HR, "0") + " % · " + F(a.T, "0.0") + "°" : "sin dato");
+    }
+
+    // k: -1 sin dato · 1 SÍ · 0 NO. siBueno: si el SÍ es lo que deja ventilar (verde) o un aviso (ámbar)
+    void PintarFicha(int i, int k, bool siBueno, string nombre)
+    {
+        if (chip[i] == null) return;
+        var fondo = new Color(0.10f, 0.22f, 0.30f, 0.92f);
+        Color c = k < 0 ? fondo : (k == 1) == siBueno ? Color.Lerp(fondo, EstiloSilo.Verde, 0.55f) : Color.Lerp(fondo, EstiloSilo.Ambar, 0.55f);
+        EstiloSilo.Pintar(chip[i], c, chipMpb[i]);
+        Poner(chipTxt[i], nombre + "\n<b>" + (k < 0 ? "—" : k == 1 ? "SÍ" : "NO") + "</b>");
     }
 
     Tile NuevaTile(string rotulo, float x, Color fondo)
@@ -300,7 +354,7 @@ public class PanelControl : MonoBehaviour
     {
         pestanaActual = n;
         PlayerPrefs.SetInt("silo_consola_pestana", n); PlayerPrefs.Save();
-        Avisar(n == 2 ? "PRUEBAS: los botones de la placa (30 s cada prueba)" : "SILO: lo que decide la placa y por qué", EstiloSilo.Cian);
+        Avisar(n == 2 ? "PRUEBAS: 30 s cada prueba" : n == 3 ? "RONDA: anotá lo que mediste" : "SILO: qué decide y por qué", EstiloSilo.Cian);
     }
 
     bool EsDePrueba(string id) => id == "verde" || id == "rojo" || id == "buzzer" || id == "navidad" || id == "terminar";
@@ -311,6 +365,7 @@ public class PanelControl : MonoBehaviour
         b.ultimo = Time.time; b.empuje = 1f;
         if (b.id == "tab_silo") { CambiarPestana(1); return; }      // 🆕 06/12
         if (b.id == "tab_pruebas") { CambiarPestana(2); return; }
+        if (b.id == "tab_ronda") { CambiarPestana(3); return; }
         if (EsDePrueba(b.id))
         {
             var bm = BotonesMano.Instancia;
@@ -402,7 +457,7 @@ public class PanelControl : MonoBehaviour
         float lim = l != null && l.lim > 0f ? l.lim : limSonda;
         string marca = con ? l.Marca : null;      // 🆕 05/12 21:40: repetición o simulado, nunca «EN LÍNEA»
         Poner(enLinea, marca != null ? "<color=" + EstiloSilo.HexAmbar + ">• " + marca + "</color>  (no es en vivo)"
-                     : con ? "<color=" + EstiloSilo.HexVerde + ">•</color> EN LÍNEA  " + System.DateTime.Now.ToString("HH:mm") : "<color=" + EstiloSilo.HexRojo + ">•</color> SIN CONEXIÓN");
+                     : con ? "<color=" + EstiloSilo.HexVerde + ">•</color> " + System.DateTime.Now.ToString("HH:mm") : "<color=" + EstiloSilo.HexRojo + ">•</color> SIN CONEXIÓN");
 
         bool abOk = con && Valido(l.abajo) && l.abOk != 0;
         bool arOk = con && Valido(l.arriba) && l.arOk != 0;
@@ -484,7 +539,7 @@ public class PanelControl : MonoBehaviour
             "<color=" + gris + ">VARILLA</color> " + sVa);
 
         // ── etapas de la decisión (mismas reglas que decidir() en el firmware) ──
-        string e1, e2, e3;
+        string e1, e2, e3; int k1 = -1, k2 = -1, k3 = -1;
         if (!con) { e1 = "1. ¿Necesita?  —"; e2 = "2. ¿Seca el aire de afuera?  —"; e3 = "3. Decisión:  sin datos de la placa"; }
         else
         {
@@ -493,6 +548,7 @@ public class PanelControl : MonoBehaviour
             bool porHR = abOk && l.abajo.HR > umbral;
             bool porCapas = abOk && arOk && l.arriba.T - l.abajo.T > 4f;
             bool necesita = porHR || porCapas;
+            k1 = !abOk ? -1 : necesita ? 1 : 0;
             string si = "<color=" + EstiloSilo.HexAmbar + "><b>SÍ</b></color>", no = "<color=" + EstiloSilo.HexVerde + "><b>NO</b></color>";
             e1 = "1. ¿Necesita?  " + (!abOk ? "— sin sensor abajo"
                  : necesita ? si + (porHR ? " · HR abajo " + F(l.abajo.HR, "0") + " % > " + F(umbral, "0") + " %" : " · arriba +" + F(l.arriba.T - l.abajo.T, "0.0") + " °C")
@@ -504,6 +560,7 @@ public class PanelControl : MonoBehaviour
                 float haAf = AH(l.afuera.T, l.afuera.HR), haLim = AH(l.abajo.T, l.abajo.HR) - 1f, roc = Rocio(l.afuera.T, l.afuera.HR);
                 bool seca = haAf < haLim, sinCondensar = l.abajo.T > roc + 2f;
                 sirve = seca && sinCondensar;
+                k2 = seca ? 1 : 0; k3 = sinCondensar ? 1 : 0;
                 string siV = "<color=" + EstiloSilo.HexVerde + "><b>SÍ</b></color>", noA = "<color=" + EstiloSilo.HexAmbar + "><b>NO</b></color>";
                 e2 = "2. ¿Seca el aire de afuera?  " + (sirve ? siV + " · agua " + F(haAf, "0.0") + " < " + F(haLim, "0.0") + " g/m³"
                      : !seca ? noA + " · agua afuera " + F(haAf, "0.0") + ", hace falta < " + F(haLim, "0.0")
@@ -524,8 +581,18 @@ public class PanelControl : MonoBehaviour
         if (txtResumen != null)
         {
             txtResumen.gameObject.SetActive(enSilo);
-            if (enSilo) Poner(txtResumen, (e3.StartsWith("3. Decisión:  ") ? e3.Substring(14) : e3) + "\n<color=" + EstiloSilo.HexGris + ">Probar la placa: pestaña PRUEBAS</color>");
+            if (enSilo) Poner(txtResumen, e3.StartsWith("3. Decisión:  ") ? e3.Substring(14) : e3);
         }
+        // 06/12 09:15: barras, fichas y la ronda dentro de la consola
+        PintarBarra(0, abOk, abOk ? l.abajo : null, true);
+        PintarBarra(1, arOk, arOk ? l.arriba : null, true);
+        PintarBarra(2, afOk, afOk ? l.afuera : null, false);
+        PintarFicha(0, k1, false, "¿HACE FALTA?");
+        PintarFicha(1, k2, true, "¿AFUERA SECA?");
+        PintarFicha(2, k3, true, "¿SIN ROCÍO?");
+        bool enRonda = pestanaActual == 3;
+        foreach (var g in soloSiloPruebas) if (g != null && g.activeSelf == enRonda) g.SetActive(!enRonda);
+        if (RondaOperario.Instancia != null) RondaOperario.Instancia.Acoplar(transform, enRonda);
         foreach (var r in rotulosPruebas) if (r != null) r.gameObject.SetActive(!enSilo);
 
         // ── botones ──
@@ -536,7 +603,7 @@ public class PanelControl : MonoBehaviour
             b.raiz.gameObject.SetActive(Visible(b));   // 🆕 06/12
             if (b.pestana == 0)
             {
-                bool act = (b.id == "tab_silo" && pestanaActual == 1) || (b.id == "tab_pruebas" && pestanaActual == 2);
+                bool act = (b.id == "tab_silo" && pestanaActual == 1) || (b.id == "tab_pruebas" && pestanaActual == 2) || (b.id == "tab_ronda" && pestanaActual == 3);
                 EstiloSilo.Pintar(b.cara, act ? Color.Lerp(new Color(0.13f, 0.27f, 0.36f, 1f), b.acento, 0.6f) : new Color(0.10f, 0.20f, 0.27f, 1f), b.mpbCara);
                 EstiloSilo.Pintar(b.borde, act ? EstiloSilo.Tinta : b.acento, b.mpbBorde);
                 b.txt.color = act ? new Color(0.03f, 0.08f, 0.10f, 1f) : EstiloSilo.Tinta;
@@ -568,7 +635,7 @@ public class PanelControl : MonoBehaviour
         else if (!con) { s = "Sin datos de la placa: revisá el puente USB o la WiFi SiloSeguro"; cp = EstiloSilo.Ambar; }
         else if (puerta) { s = "PUERTA ABIERTA · ventilador y compuerta frenados por la puerta"; cp = EstiloSilo.Rojo; }
         else if (LineaIA(out var sIA, out var cIA)) { s = sIA; cp = cIA; }
-        else { s = "Tocá con el dedo: apretar · grip o pellizco en la barra de abajo: mover"; cp = EstiloSilo.Gris; }   // 🆕 05/12 (noche)
+        else { s = "Dedo: tocar · barra de abajo: mover"; cp = EstiloSilo.Gris; }   // 🆕 05/12 (noche)
         Poner(pie, s); pie.color = cp;
         EstiloSilo.Pintar(bordePanel, !con || L.Marca != null ? EstiloSilo.Ambar : puerta ? EstiloSilo.Rojo : EstiloSilo.Gris, mpbPanel);
     }
