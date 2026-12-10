@@ -8,7 +8,7 @@ con rayos X del silo y una IA local que predice la humedad y frena si la cámara
 
 > La IA solo puede frenar el ventilador, nunca prenderlo.
 
-- **Pitch en línea:** https://kendal-dev.github.io/silo-seguro-ieee-upb/ (versión pública, sin videos)
+- **Pitch en línea:** https://kendalxr.github.io/silo-seguro-ieee-upb/ (versión pública, sin videos)
 - **Preguntas y respuestas del pitch:** [`docs/pitch/PREGUNTAS-V2.md`](docs/pitch/PREGUNTAS-V2.md)
 - **Estado más reciente:** [`docs/VUELTA-1200.md`](docs/VUELTA-1200.md)
 

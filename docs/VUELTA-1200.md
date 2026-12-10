@@ -43,7 +43,7 @@ conserva). **Código congelado a las 12:00. Demo Day 14:00.** Después de las 12
 - **Hoja de preguntas:** [`pitch/PREGUNTAS-V2.md`](pitch/PREGUNTAS-V2.md) (y su PDF), con las cifras de las láminas finales.
 
 ## 4. Dónde está publicado
-- **GitHub Pages:** https://kendal-dev.github.io/silo-seguro-ieee-upb/ (rama `gh-pages`, aparte de `main`). Versión **pública**:
+- **GitHub Pages:** https://kendalxr.github.io/silo-seguro-ieee-upb/ (rama `gh-pages`, aparte de `main`). Versión **pública**:
   sin las fotos del equipo y sin los videos (en la lámina 3 corre el gemelo 3D). PDF: `silo-inteligente-pitch.pdf` en el mismo sitio.
 - **Drive:** no hay acceso desde la laptop. El paquete completo (pitch con fotos y videos, PDF, LEEME) quedó como
   `Silo-Inteligente-pitch.zip` para que Daniel lo arrastre a drive.google.com. Lleva caras: compartir solo con quien corresponda.
